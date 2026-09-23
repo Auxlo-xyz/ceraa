@@ -1,14 +1,16 @@
 # Soraa Agent
 
-Go coding harness + Telegram bridge. System prompt only from `soraacode`.
-
-Built from scratch in Go. Single `11M` binary. No Node, no Bun.
+Async-first Go coding harness + Telegram bridge.
 
 ## What it is
 
-- **Harness**: LLM agent loop with 6 tools (`read`, `write`, `edit`, `bash`, `glob`, `grep`), 10 rounds max, OpenAI-compatible API.
-- **Telegram bridge**: polling bot that combines directly into the harness, same as `soraacode` does (`soraacode serve` + `telegram-bridge`).
-- **Prompt**: sole system prompt is `prompt/system.txt`, taken verbatim from `soraacode/agent/soraacode/src/session/prompt/default.txt` and rebranded `Soraa Code -> Soraa Agent`.
+- **Harness**: async agent loop with 6 tools (`bash`, `read`, `write`, `glob`, `grep`, `view_image`).
+  Tools execute concurrently via goroutines in `harness/operation`.
+  The coordinator (`harness/coordinator`) runs an event loop selecting over
+  inbox events, operation results, and heartbeats.
+- **Telegram bridge**: long-polling bot, no open ports, strict user ID whitelist.
+- **Session persistence**: append-only JSON store in `sessions/` with fork/resume.
+- **Providers**: OpenAI-compatible (default: Atria `atria-dawn-preview`).
 
 ## Quick start
 
@@ -16,6 +18,11 @@ Built from scratch in Go. Single `11M` binary. No Node, no Bun.
 go build -o bin/soraa-agent .
 ./bin/soraa-agent version
 ./bin/soraa-agent "list files in ."
+
+# with telegram bridge
+export TELEGRAM_BOT_TOKEN=123:ABC
+export TELEGRAM_ALLOWED_USER_ID=5967460976
+./bin/soraa-agent telegram
 ```
 
 ## Config
@@ -25,44 +32,51 @@ go build -o bin/soraa-agent .
 | `SORAA_API_URL` | `https://api.atria-asi.ai/v1` | OpenAI-compatible base URL |
 | `SORAA_API_KEY` | `OPENAI_API_KEY` | API key |
 | `SORAA_MODEL` | `atria-dawn-preview` | Model ID |
+| `SORAA_MODEL_MAX_RETRIES` | `3` | Max API retries |
 | `TELEGRAM_BOT_TOKEN` | - | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | - | Allowlisted user/chat ID |
 
+## Architecture
+
+```
+Telegram (phone) -> getUpdates (long-poll, 30s)
+    |
+    v
+telegram/bot.go (auth check + inbox dedup)
+    |
+    v
+coordinator.RunAsync -> LLM (streaming) -> tool dispatch (concurrent)
+    |                    -> operation.LocalManager (goroutines)
+    v                    -> sessionstore (JSON persistence)
+harness/llm, harness/tool, harness/operation, harness/contextbuilder
+```
+
+### Components
+
+| Package | Responsibility |
+|---------|----------------|
+| `harness/inbox` | Per-session deduplication with control messages (stop, heartbeat, settings) |
+| `harness/coordinator` | Async event loop: inbox + operation results + heartbeat + grace period |
+| `harness/sessionstore` | JSON file persistence with versioned items and fork support |
+| `harness/contextbuilder` | Assembles LLM request, truncates, adds system prompt |
+| `harness/llm` | OpenAI-compatible streaming client with retry logic |
+| `harness/tool` | Registry of tools + translators that produce operation specs |
+| `harness/operation` | Concurrent operation executor with cancel support |
+
+## Development
+
 ```bash
-export SORAA_API_URL=https://api.atria-asi.ai/v1
-export SORAA_API_KEY=atr_...
-export SORAA_MODEL=atria-dawn-preview
-
-# harness only
-./bin/soraa-agent "fix bug in main.go"
-
-# telegram bridge + harness (polling)
-export TELEGRAM_BOT_TOKEN=123:ABC
-export TELEGRAM_ALLOWED_USER_ID=5967460976
-./bin/soraa-agent telegram
+make build     # build binary
+make test      # test with race detector
+make check     # vet + gofmt
+make fuzz      # run fuzz tests
+make clean     # clean artifacts
 ```
 
-## How it works
-
-```
-Telegram message -> polling (getUpdates) -> auth check -> agent.Run(prompt)
-  -> LLM chat/completions with tools -> read/write/edit/bash/glob/grep loop
-  -> reply to Telegram (Markdown, 4k chunked)
-```
-
-Reference: `soraacode/telegram-bridge` uses `grammy` + `@soraacode/sdk` + `soraacode serve` headless. This port reimplements the same flow in pure Go with `net/http` polling and direct `chat/completions` calls.
-
-## Project layout
-
-```
-prompt/system.txt          # sole system prompt (from soraacode)
-internal/prompt/prompt.go  # embed
-internal/llm/client.go     # OpenAI-compatible client
-internal/tools/tools.go    # 6 tools
-internal/agent/agent.go    # 10-round loop
-internal/telegram/bot.go   # polling bridge
-cmd/root.go, cmd/telegram.go
-main.go
+Docker:
+```bash
+docker build -t soraa-agent .
+docker run --rm soraa-agent version
 ```
 
 ## License
