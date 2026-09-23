@@ -9,10 +9,11 @@
 ## Build
 
 - `go build -o bin/soraa-agent .`
-- Go 1.23, single binary, no Node/Bun
+- Go 1.27.0 (`go 1.27`), single binary, no Node/Bun
 - System prompt only from `prompt/system.txt` (from soraacode)
 
 ## Style
 
 - Go only, no TypeScript
-- Keep telegram bridge and harness combined as in soraacode
+- Async-first coordinator with concurrent tool dispatch
+- Web tools (webfetch, websearch) via Exa/Parallel MCP
