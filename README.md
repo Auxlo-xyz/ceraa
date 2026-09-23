@@ -46,9 +46,9 @@ telegram/bot.go (auth check + inbox dedup)
     |
     v
 coordinator.RunAsync -> LLM (streaming) -> tool dispatch (concurrent)
-    |                    -> operation.LocalManager (goroutines)
+    |                    -> operation.LocalManager (goroutines) -> primitives (shell/file)
     v                    -> sessionstore (JSON persistence)
-harness/llm, harness/tool, harness/operation, harness/contextbuilder
+harness/llm, harness/tool, harness/operation, harness/contextbuilder, harness/primitives
 ```
 
 ### Components
@@ -62,6 +62,7 @@ harness/llm, harness/tool, harness/operation, harness/contextbuilder
 | `harness/llm` | OpenAI-compatible streaming client with retry logic |
 | `harness/tool` | Registry of tools + translators that produce operation specs |
 | `harness/operation` | Concurrent operation executor with cancel support |
+| `harness/primitives` | Low-level primitives: shell, file read, glob (bounded output, timeouts) |
 
 ## Development
 
