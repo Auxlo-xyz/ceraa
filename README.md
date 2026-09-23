@@ -10,7 +10,7 @@ Async-first Go coding harness + Telegram bridge.
   inbox events, operation results, and heartbeats.
 - **Telegram bridge**: long-polling bot, no open ports, strict user ID whitelist.
 - **Session persistence**: append-only JSON store in `sessions/` with fork/resume.
-- **Providers**: OpenAI-compatible (default: Atria `atria-dawn-preview`).
+- **Providers**: OpenAI-compatible (default: Poolside `poolside/laguna-xs-2.1`).
 
 ## Quick start
 
@@ -29,9 +29,9 @@ export TELEGRAM_ALLOWED_USER_ID=5967460976
 
 | Env | Default | Description |
 |-----|---------|-------------|
-| `SOORAA_API_URL` | `https://api.atria-asi.ai/v1` | OpenAI-compatible base URL |
-| `SOORAA_API_KEY` | `OPENAI_API_KEY` | API key |
-| `SOORAA_MODEL` | `atria-dawn-preview` | Model ID |
+| `SOORAA_API_URL` | `https://api.poolside.ai/v1` | OpenAI-compatible base URL |
+| `SOORAA_API_KEY` | (none) | API key for the provider |
+| `SOORAA_MODEL` | `poolside/laguna-xs-2.1` | Model ID |
 | `SOORAA_MODEL_MAX_RETRIES` | `3` | Max API retries |
 | `TELEGRAM_BOT_TOKEN` | - | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | - | Allowlisted user/chat ID |
