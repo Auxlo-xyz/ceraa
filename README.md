@@ -31,8 +31,8 @@ export TELEGRAM_ALLOWED_USER_ID=5967460976
 |-----|---------|-------------|
 | `SOORAA_API_URL` | `https://api.atria-asi.ai/v1` | OpenAI-compatible base URL |
 | `SOORAA_API_KEY` | `OPENAI_API_KEY` | API key |
-| `Sooraa_MODEL` | `atria-dawn-preview` | Model ID |
-| `Sooraa_MODEL_MAX_RETRIES` | `3` | Max API retries |
+| `SOORAA_MODEL` | `atria-dawn-preview` | Model ID |
+| `SOORAA_MODEL_MAX_RETRIES` | `3` | Max API retries |
 | `TELEGRAM_BOT_TOKEN` | - | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | - | Allowlisted user/chat ID |
 
