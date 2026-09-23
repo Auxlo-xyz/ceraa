@@ -1,16 +1,16 @@
-# AGENTS.md — Soraa Agent
+# AGENTS.md — Sooraa
 
 ## Module
 
-- Module name: `soraa-agent` (short, no `github.com/...` prefix)
-- Internal imports use `soraa-agent/internal/...`, not `github.com/emperormk01/soraa-agent/...`
+- Module name: `sooraa` (short, no `github.com/...` prefix)
+- Internal imports use `sooraa/internal/...`, not `github.com/emperormk01/sooraa/...`
 - Keep GitHub path only in README clone URL, not in Go imports
 
 ## Build
 
-- `go build -o bin/soraa-agent .`
+- `go build -o bin/sooraa .`
 - Go 1.27.0 (`go 1.27`), single binary, no Node/Bun
-- System prompt only from `prompt/system.txt` (from soraacode)
+- System prompt only from `prompt/system.txt` (from sooraacode)
 
 ## Style
 

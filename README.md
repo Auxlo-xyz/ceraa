@@ -1,4 +1,4 @@
-# Soraa Agent
+# Sooraa
 
 Async-first Go coding harness + Telegram bridge.
 
@@ -15,24 +15,24 @@ Async-first Go coding harness + Telegram bridge.
 ## Quick start
 
 ```bash
-go build -o bin/soraa-agent .
-./bin/soraa-agent version
-./bin/soraa-agent "list files in ."
+go build -o bin/sooraa .
+./bin/sooraa version
+./bin/sooraa "list files in ."
 
 # with telegram bridge
 export TELEGRAM_BOT_TOKEN=123:ABC
 export TELEGRAM_ALLOWED_USER_ID=5967460976
-./bin/soraa-agent telegram
+./bin/sooraa telegram
 ```
 
 ## Config
 
 | Env | Default | Description |
 |-----|---------|-------------|
-| `SORAA_API_URL` | `https://api.atria-asi.ai/v1` | OpenAI-compatible base URL |
-| `SORAA_API_KEY` | `OPENAI_API_KEY` | API key |
-| `SORAA_MODEL` | `atria-dawn-preview` | Model ID |
-| `SORAA_MODEL_MAX_RETRIES` | `3` | Max API retries |
+| `SOORAA_API_URL` | `https://api.atria-asi.ai/v1` | OpenAI-compatible base URL |
+| `SOORAA_API_KEY` | `OPENAI_API_KEY` | API key |
+| `Sooraa_MODEL` | `atria-dawn-preview` | Model ID |
+| `Sooraa_MODEL_MAX_RETRIES` | `3` | Max API retries |
 | `TELEGRAM_BOT_TOKEN` | - | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | - | Allowlisted user/chat ID |
 
@@ -76,8 +76,8 @@ make clean     # clean artifacts
 
 Docker:
 ```bash
-docker build -t soraa-agent .
-docker run --rm soraa-agent version
+docker build -t sooraa .
+docker run --rm sooraa version
 ```
 
 ## License
