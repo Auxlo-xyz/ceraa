@@ -38,9 +38,9 @@ Key files:
 - `soraacode/auto-restart.js` monitor `300s` interval.
 - `bot/services/event-subscription-service.js` 980+ lines aggregator: `summaryAggregator.setOnPartial/Complete/Tool/ToolFile/Subagent/Question/Permission/Thinking/Tokens/Cost/SessionCompacted/Idle/Error` + `ResponseStreamer`, `ToolCallStreamer`, `CompactProgressStreamer`, `ToolMessageBatcher`, `RunningToolTracker`, `assistantRunState`, `pinnedMessageManager`.
 
-Sooraa equiv: `internal/telegram/agent_bridge.go:38` `runAgent` does `llm.Stream` loop with `sessionstore` and `operation.LocalManager`, callbacks `onReasoning/onTool/onAnswer` -> `bot.go:288` handlePrompt edits thinking message. No SSE, no summaryAggregator fanout.
+Sooraa equiv: `internal/telegram/agent-bridge.go:38` `runAgent` does `llm.Stream` loop with `sessionstore` and `operation.LocalManager`, callbacks `onReasoning/onTool/onAnswer` -> `bot.go:288` handlePrompt edits thinking message. No SSE, no summaryAggregator fanout.
 
-Extraction: port SSE fallback + reconnect into `agent_bridge.go`, extend `coordinator.go` callbacks with `OnThinking/OnPermission/OnQuestion/OnToolFile`.
+Extraction: port SSE fallback + reconnect into `agent-bridge.go`, extend `coordinator.go` callbacks with `OnThinking/OnPermission/OnQuestion/OnToolFile`.
 
 ### 2.3 Managers (State Machines)
 
@@ -128,7 +128,7 @@ Sooraa: no server, only `bin/sooraa telegram` poller.
 
 ### P0 — Bridge Sync Parity
 
-1. **SSE subscription** Port `soraacode/events.js` fallback + `30s` idle + `1s->15s` reconnect into `internal/telegram/agent_bridge.go:38`. Replace raw `getUpdates` poll with `subscribeToEvents` talking to harness.
+1. **SSE subscription** Port `soraacode/events.js` fallback + `30s` idle + `1s->15s` reconnect into `internal/telegram/agent-bridge.go:38`. Replace raw `getUpdates` poll with `subscribeToEvents` talking to harness.
 
 2. **Summary fanout** Port `event-subscription-service.js` `setOn*` into `harness/coordinator/coordinator.go` extend `OnContent/OnReasoning/OnToolDone` with `OnThinking/OnPermission/OnQuestion/OnToolFile`.
 
