@@ -67,7 +67,7 @@ The OpenRouter catalog endpoint requires no authentication. Pricing is calculate
 
 Open the control hub with `/menu`, the persistent `📋 Menu` button, or the inline hub shown after `/start`.
 
-The hub provides buttons for status, sessions, model, agent mode, project, tools, todos, context, compaction, snapshots, permissions, memory, skill proposals, evaluations, schedules, and workspace files.
+The hub provides buttons for status, sessions, provider/model, agent mode, project, tools, todos, context, compaction, snapshots, permissions, memory, skill proposals, evaluations, schedules, and workspace files.
 
 - **Memory:** add compact facts through the Add Memory button, then send the fact as the next normal message. Saved entries can be removed with buttons.
 - **Skills:** feedback can create a versioned skill proposal through the agent. Approve or reject proposals with inline buttons. Approved versions can be rolled back from the skill store.
@@ -201,7 +201,7 @@ Changes the active provider or model profile.
 /model
 ```
 
-The Model button is the Provider/Model menu. It can select a saved provider, a built-in provider, or a custom provider.
+The Model button is the Provider/Model menu. It can select a saved provider, a built-in provider, or a custom provider. Choose Model opens a searchable inline catalog; model buttons select the model directly.
 
 ### Agent Mode
 
