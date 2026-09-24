@@ -13,12 +13,15 @@ Async-first Go coding agent with a durable Telegram bridge.
 - **Providers:** OpenAI-compatible APIs, with Poolside as the default configuration.
 
 ## Quick start
-
 ```bash
 go build -o bin/sooraa .
+./bin/sooraa setup
+./bin/sooraa doctor
 ./bin/sooraa version
 ./bin/sooraa "list files in ."
 ```
+
+`setup` interactively configures the provider, model, Telegram token, and allowed user ID. Credentials supplied through environment variables are not copied into the config file. `doctor` checks configuration, provider reachability, Telegram connectivity, workspace access, and writable storage.
 
 Run the Telegram bridge with environment variables:
 
