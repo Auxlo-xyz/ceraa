@@ -76,6 +76,356 @@ The hub provides buttons for status, sessions, model, agent mode, project, tools
 
 Text commands remain available for compatibility, but the normal user flow is the inline control hub and buttons.
 
+## Telegram onboarding guide
+
+### 1. Start the bot
+
+Send:
+
+```text
+/start
+```
+
+The bot shows buttons for:
+
+- **OpenRouter**
+- **Poolside**
+- **Custom Provider**
+- **Lock bot to this account**
+
+If the buttons do not appear, send:
+
+```text
+/menu
+```
+
+### 2. Choose a provider
+
+Choose a provider button first.
+
+For **OpenRouter** or **Poolside**, send the model ID and API key when asked.
+
+For **Custom Provider**, send:
+
+1. Provider base URL
+2. Model ID
+3. API key
+
+API keys entered during Telegram onboarding are stored in the encrypted secret store.
+
+### 3. Lock the bot
+
+Tap **Lock bot to this account** after setup. This records your Telegram user ID as the allowlisted user.
+
+Do this before sharing the bot with anyone else.
+
+### 4. Choose a project
+
+Open **Project** from the control hub and choose the folder where the agent should work.
+
+The project is important. The agent should work inside the selected project unless you explicitly choose another path.
+
+### 5. Send your first task
+
+Send a normal message such as:
+
+```text
+List the files in this project and explain what the project does.
+```
+
+The bot shows progress and sends the final answer.
+
+You do not need to memorize commands. Use the buttons for normal actions.
+
+## Main controls
+
+### Menu
+
+Opens the control hub.
+
+```text
+/menu
+```
+
+### Status
+
+Shows the current session, model, project, and system status.
+
+```text
+/status
+```
+
+### New Session
+
+Starts a fresh conversation while keeping saved sessions.
+
+```text
+/new
+```
+
+### Sessions
+
+Shows previous conversations.
+
+```text
+/sessions
+```
+
+Open one with:
+
+```text
+/open <session_id>
+```
+
+### Messages
+
+Shows recent messages from the current session.
+
+```text
+/messages
+```
+
+### Project
+
+Shows or changes the folder the agent works in.
+
+```text
+/project
+```
+
+### Provider
+
+Changes the active provider or model profile.
+
+```text
+/model
+```
+
+The Model button is the Provider/Model menu. It can select a saved provider, a built-in provider, or a custom provider.
+
+### Agent Mode
+
+Changes how the agent approaches the task.
+
+```text
+/agent
+```
+
+- **Build** can inspect and change the project.
+- **Plan** creates a plan without changing files.
+
+### Variant
+
+Changes the response style.
+
+```text
+/variant
+```
+
+- **Default** uses normal responses.
+- **Compact** uses shorter responses and more aggressive context compaction.
+
+## Context and memory
+
+### Context
+
+Shows how much conversation context is currently in use.
+
+```text
+/context
+```
+
+### Compaction
+
+Summarizes older conversation history to make room for more work.
+
+```text
+/compaction
+```
+
+Use:
+
+```text
+/compaction now
+```
+
+to request compaction on the next run.
+
+### Memory
+
+Stores useful facts, preferences, decisions, and project knowledge.
+
+```text
+/memory
+```
+
+Use **Add Memory**, then send the fact as the next normal message.
+
+### Todos
+
+Shows the current task checklist.
+
+```text
+/todos
+```
+
+## Tools and files
+
+### Tools
+
+Lists the tools the agent can use.
+
+```text
+/tools
+```
+
+### Files
+
+Opens the workspace file browser.
+
+```text
+/file_browser
+```
+
+### Search
+
+Searches the project index.
+
+```text
+/search <query>
+```
+
+Example:
+
+```text
+/search authentication
+```
+
+### Index
+
+Builds or refreshes the project search index.
+
+```text
+/index
+```
+
+### Snapshots
+
+Shows files changed by the agent and allows restoring the latest snapshot.
+
+```text
+/snapshots
+```
+
+### Revert
+
+Restores the latest snapshot for a file.
+
+```text
+/revert <path>
+```
+
+## Safety
+
+### Permissions
+
+Controls which tools require approval.
+
+```text
+/permission
+```
+
+### Abort
+
+Stops the current run.
+
+```text
+/abort
+```
+
+## Advanced features
+
+### Skills
+
+Shows reusable skill proposals created from user feedback.
+
+```text
+/skill
+```
+
+A proposal must be approved before it becomes active.
+
+### Evaluation
+
+Shows task success, token usage, and known cost.
+
+```text
+/eval
+```
+
+### Schedule
+
+Creates recurring or one-time jobs.
+
+```text
+/schedule
+```
+
+Choose an interval with the inline buttons, then send the task as the next normal message.
+
+### MCP
+
+Shows configured MCP integrations.
+
+```text
+/mcp_catalog
+```
+
+### Worktree
+
+Shows Git worktrees for the project.
+
+```text
+/worktree
+```
+
+### Secrets
+
+Stores encrypted integration secrets separately from normal configuration.
+
+```text
+/secrets
+/setsecret
+/delsecret
+```
+
+## Advanced commands
+
+These commands are useful but are not required for normal use:
+
+```text
+/help
+/settings
+/steps
+/ls
+/delete
+/rename
+/open
+/index
+/snapshots
+/revert
+/permission
+/detach
+/attach
+/skills_catalog
+/command_catalog
+/codex-login
+/codex-status
+```
+
+`detach` stops sending bot updates to the current chat.
+`attach` reconnects the chat.
+
 ## Architecture
 
 ```text
