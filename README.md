@@ -120,7 +120,7 @@ API keys entered during Telegram onboarding are stored in the encrypted secret s
 
 After the first meaningful task in a session, Sooraa automatically asks Gemini for a short descriptive title using `gemini-3.5-flash-lite`. The title is saved with the session and appears in the Sessions menu. Configure the key with `SOORAA_TITLE_API_KEY`, `GEMINI_API_KEY`, or `/setsecret gemini_title <key>`.
 
-The Sessions menu also provides inline buttons to open, rename, regenerate, or delete a session. Deleting requires confirmation. Session IDs remain internal.
+The Sessions menu also provides inline buttons to open, rename, regenerate, or delete a session. Deleting requires confirmation. Session IDs remain internal. Configure the title model, API key, and test the connection from **Settings → Session title settings**.
 
 ### 4. Lock the bot
 
