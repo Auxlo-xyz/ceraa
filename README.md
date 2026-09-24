@@ -49,6 +49,7 @@ Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
 | `SOORAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
 | `SOORAA_MAX_STEPS` | `10` | Maximum model/tool rounds per run |
 | `SOORAA_SESSION_FILE` | `sessions` | Session JSON directory |
+| `SOORAA_WORKSPACE_ROOT` | `~/sooraa/workspace` | Root containing selectable Telegram projects; Docker uses `/data/sooraa/workspace` |
 | `SOORAA_TOOL_OUTPUT_DIR` | OS temporary directory | Directory for saved large tool outputs |
 | `SOORAA_MAX_TOOL_RESULT_CHARS` | `12000` | Model-visible tool result limit |
 | `SOORAA_MEMORY_FILE` | `~/.config/sooraa/memory` | Compact project/session memory store |
@@ -132,7 +133,9 @@ Do this before sharing the bot with anyone else.
 
 Open **Project** from the control hub and choose the folder where the agent should work.
 
-The project is important. The agent should work inside the selected project unless you explicitly choose another path.
+The project is important. The agent should work inside the selected project unless you explicitly choose another path. Telegram will not run the first task until a project is selected. Projects live under `SOORAA_WORKSPACE_ROOT`; create or place project directories there before selecting them.
+
+The Project menu lists directories under the workspace root. FTS indexes are stored per project under the workspace `.sooraa/index` directory, so search results do not cross project boundaries. System files can still be inspected with read/glob/grep tools; the workspace restriction applies to project selection and FTS indexing, not a global tool-path sandbox.
 
 ### 6. Send your first task
 
