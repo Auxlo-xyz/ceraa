@@ -1,16 +1,16 @@
 # Sooraa
 
-Async-first Go coding harness + Telegram bridge.
+Async-first Go coding agent with a durable Telegram bridge.
 
 ## What it is
 
-- **Harness**: async agent loop with 6 tools (`bash`, `read`, `write`, `glob`, `grep`, `view_image`).
-  Tools execute concurrently via goroutines in `harness/operation`.
-  The coordinator (`harness/coordinator`) runs an event loop selecting over
-  inbox events, operation results, and heartbeats.
-- **Telegram bridge**: long-polling bot, no open ports, strict user ID whitelist.
-- **Session persistence**: append-only JSON store in `sessions/` with fork/resume.
-- **Providers**: OpenAI-compatible (default: Poolside `poolside/laguna-xs-2.1`).
+- **Shared agent engine:** CLI and Telegram use the same `harness/coordinator.Runner`.
+- **Durable execution:** sessions, model steps, tool operations, and recovery checkpoints are persisted as JSON.
+- **Concurrent tools:** tool calls from one model response run concurrently with cancellation, permissions, and durable result records.
+- **Telegram bridge:** long polling, no inbound port, strict user/chat allowlist, inline keyboards, callback controls, and a persistent Menu button.
+- **Adaptive workflows:** compact project memory, approval-based skill proposals, evaluation baselines, and durable scheduled jobs.
+- **Cost visibility:** provider usage is tracked by input, output, cached input, cache writes, reasoning, and total tokens. OpenRouter pricing is refreshed daily and stale prices are never used silently.
+- **Providers:** OpenAI-compatible APIs, with Poolside as the default configuration.
 
 ## Quick start
 
@@ -18,70 +18,138 @@ Async-first Go coding harness + Telegram bridge.
 go build -o bin/sooraa .
 ./bin/sooraa version
 ./bin/sooraa "list files in ."
+```
 
-# with telegram bridge
+Run the Telegram bridge with environment variables:
+
+```bash
+export SOORAA_API_URL=https://inference.poolside.ai/v1
+export SOORAA_API_KEY=your-provider-key
+export SOORAA_MODEL=poolside/laguna-xs-2.1
 export TELEGRAM_BOT_TOKEN=123:ABC
 export TELEGRAM_ALLOWED_USER_ID=5967460976
 ./bin/sooraa telegram
 ```
 
-## Config
+For supervised local operation, use one of the renamed launchers:
 
-| Env | Default | Description |
+```bash
+./run-sooraa.sh
+./start-bot.sh
+./start-daemon.sh
+```
+
+The systemd unit is `sooraa.service`.
+
+## Configuration
+
+Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
+
+| Variable | Default | Description |
 |-----|---------|-------------|
-| `SOORAA_API_URL` | `https://inference.poolside.ai/v1` | OpenAI-compatible base URL |
-| `SOORAA_API_KEY` | (none) | API key for the provider |
+| `SOORAA_API_URL` | `https://inference.poolside.ai/v1` | OpenAI-compatible provider base URL |
+| `SOORAA_API_KEY` | none | Provider API key |
 | `SOORAA_MODEL` | `poolside/laguna-xs-2.1` | Model ID |
-| `SOORAA_MODEL_MAX_RETRIES` | `3` | Max API retries |
-| `SOORAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Model pricing and metadata catalog |
-| `SOORAA_MODEL_CATALOG_CACHE` | `~/.config/sooraa/model-catalog.json` | Local catalog cache |
+| `SOORAA_CONTEXT_LIMIT` | `236000` | Maximum request context size |
+| `SOORAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
+| `SOORAA_MAX_STEPS` | `10` | Maximum model/tool rounds per run |
+| `SOORAA_SESSION_FILE` | `sessions` | Session JSON directory |
+| `SOORAA_TOOL_OUTPUT_DIR` | OS temporary directory | Directory for saved large tool outputs |
+| `SOORAA_MAX_TOOL_RESULT_CHARS` | `12000` | Model-visible tool result limit |
+| `SOORAA_MEMORY_FILE` | `~/.config/sooraa/memory` | Compact project/session memory store |
+| `SOORAA_SKILL_FILE` | `~/.config/sooraa/skills` | Versioned skills and proposals |
+| `SOORAA_EVALUATION_FILE` | `~/.config/sooraa/evaluations.json` | Run metrics and cost baseline |
+| `SOORAA_SCHEDULER_FILE` | `~/.config/sooraa/scheduler.json` | Durable scheduled jobs |
+| `SOORAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Public model metadata and pricing catalog |
+| `SOORAA_MODEL_CATALOG_CACHE` | `~/.config/sooraa/model-catalog.json` | Local model catalog cache |
 | `SOORAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
-| `TELEGRAM_BOT_TOKEN` | - | Telegram bot token |
-| `TELEGRAM_ALLOWED_USER_ID` | - | Allowlisted user/chat ID |
+| `TELEGRAM_BOT_TOKEN` | none | Telegram bot token |
+| `TELEGRAM_ALLOWED_USER_ID` | none | Allowed Telegram user/chat ID |
+
+The OpenRouter catalog endpoint requires no authentication. Pricing is calculated only when the exact model ID has a current, non-provider-variable price. A missing, stale, or uncertain catalog entry produces an explicit unavailable status rather than a guessed cost.
+
+## Telegram controls
+
+Open the control hub with `/menu`, the persistent `📋 Menu` button, or the inline hub shown after `/start`.
+
+The hub provides buttons for status, sessions, model, agent mode, project, tools, todos, context, compaction, snapshots, permissions, memory, skill proposals, evaluations, schedules, and workspace files.
+
+- **Memory:** add compact facts through the Add Memory button, then send the fact as the next normal message. Saved entries can be removed with buttons.
+- **Skills:** feedback can create a versioned skill proposal through the agent. Approve or reject proposals with inline buttons. Approved versions can be rolled back from the skill store.
+- **Evaluations:** the Eval button shows runs, success rate, average tokens, requests, and known cost per task. Candidate harness changes are guarded against quality drops, unknown costs, and cost-per-task regressions.
+- **Schedules:** choose an interval button, then send the task as the next normal message. Jobs survive restarts, are locked against duplicate execution, and send results back to Telegram.
+
+Text commands remain available for compatibility, but the normal user flow is the inline control hub and buttons.
 
 ## Architecture
 
-```
-Telegram (phone) -> getUpdates (long-poll, 30s)
-    |
-    v
-telegram/bot.go (auth check + inbox dedup)
-    |
-    v
-coordinator.RunAsync -> LLM (streaming) -> tool dispatch (concurrent)
-    |                    -> operation.LocalManager (goroutines) -> primitives (shell/file)
-    v                    -> sessionstore (JSON persistence)
-harness/llm, harness/tool, harness/operation, harness/contextbuilder, harness/primitives
+```text
+Telegram / CLI
+     |
+     v
+coordinator.Runner
+     |                    +----------------------+
+     |                    | OpenRouter catalog  |
+     |                    | daily price refresh  |
+     v                    +----------------------+
+sessionstore + memory + approved skills
+     |
+     v
+contextbuilder -> llm.StreamingClient -> provider /chat/completions
+     |
+     v
+operation.LocalManager -> concurrent tools -> durable results
+     |
+     v
+evaluation baseline + scheduler + Telegram callbacks
 ```
 
-### Components
+The runner persists the system/setup prefix, conversation, assistant tool calls, tool results, run status, operation state, usage, cost, pricing status, and recovery metadata.
+
+## Packages
 
 | Package | Responsibility |
 |---------|----------------|
-| `harness/inbox` | Per-session deduplication with control messages (stop, heartbeat, settings) |
-| `harness/coordinator` | Async event loop: inbox + operation results + heartbeat + grace period |
-| `harness/sessionstore` | JSON file persistence with versioned items and fork support |
-| `harness/contextbuilder` | Assembles LLM request, truncates, adds system prompt |
-| `harness/llm` | OpenAI-compatible streaming client with retry logic |
-| `harness/tool` | Registry of tools + translators that produce operation specs |
-| `harness/operation` | Concurrent operation executor with cancel support |
-| `harness/primitives` | Low-level primitives: shell, file read, glob (bounded output, timeouts) |
+| `harness/coordinator` | Shared durable runner, tool dispatch, callbacks, and recovery |
+| `harness/llm` | OpenAI-compatible streaming, retries, usage parsing, pricing catalog, and cost calculation |
+| `harness/sessionstore` | Atomic JSON sessions, operations, runs, usage, and crash recovery |
+| `harness/contextbuilder` | Request assembly, system/context setup, and token budgeting |
+| `harness/operation` | Concurrent tool execution and cancellation |
+| `harness/tool` | Built-in tools, catalog tools, memory, and skill proposal tools |
+| `harness/compaction` | Conversation summarization and tool-output pruning |
+| `harness/memory` | Compact project and session memory |
+| `harness/skills` | Versioned skills, feedback proposals, approval, and rollback |
+| `harness/evaluation` | Per-run metrics, baselines, and quality/cost guards |
+| `harness/scheduler` | Durable interval/one-time jobs and restart recovery |
+| `harness/permission` | Human approval and remembered tool permissions |
+| `harness/primitives` | Bounded shell, file, and glob primitives |
+| `internal/telegram` | Long polling, inline menus, callbacks, scheduler execution, and notifications |
+
+## Tool behavior
+
+The default registry includes shell, read, write, glob, grep, view image, web fetch, web search, FTS search, question, todo, and catalog tools. Memory and skill-proposal tools are exposed only when the request contains a relevant intent, keeping the normal request schema small.
+
+Large tool results are written to a file and replaced in the model context with a short path/size/tail summary. Web-search context limits are enforced. Snapshot, todo, permission, and operation state remain durable across restarts.
 
 ## Development
 
 ```bash
-make build     # build binary
-make test      # test with race detector
-make check     # vet + gofmt
-make fuzz      # run fuzz tests
-make clean     # clean artifacts
+make build     # build the single binary
+make test      # run tests with the race detector
+make check     # run vet and gofmt checks
+make fuzz      # run coordinator fuzz tests
+make clean     # remove build and runtime artifacts
 ```
 
-Docker:
+Direct validation commands:
+
 ```bash
-docker build -t sooraa .
-docker run --rm sooraa version
+go test -race ./...
+go vet ./...
+go build -o bin/sooraa .
 ```
+
+The system prompt is maintained in `prompt/system.txt`. The project is Go-only and uses the short module path `sooraa`.
 
 ## License
 
