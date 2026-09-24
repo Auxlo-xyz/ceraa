@@ -78,7 +78,7 @@ The hub provides buttons for status, sessions, provider/model, agent mode, proje
 - **Evaluations:** the Eval button shows runs, success rate, average tokens, requests, and known cost per task. Candidate harness changes are guarded against quality drops, unknown costs, and cost-per-task regressions.
 - **Schedules:** choose an interval button, then send the task as the next normal message. Jobs survive restarts, are locked against duplicate execution, and send results back to Telegram.
 
-Text commands remain available for compatibility, but the normal user flow is the inline control hub and buttons. Telegram assistant output uses a real preview message with `editMessageText` updates, avoiding Telegram client draft gaps and stale preview banners. Tool progress is shown once in the live status message with readable names, never internal operation IDs.
+Text commands remain available for compatibility, but the normal user flow is the inline control hub and buttons. Telegram assistant output uses a real preview message with `editMessageText` updates, avoiding Telegram client draft gaps and stale preview banners. Tool progress appears in a readable **Tools used** section with concise redacted arguments, never internal operation IDs.
 
 ## Telegram onboarding guide
 
