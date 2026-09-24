@@ -49,7 +49,7 @@ Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
 | `SOORAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
 | `SOORAA_MAX_STEPS` | `10` | Maximum model/tool rounds per run |
 | `SOORAA_SESSION_FILE` | `sessions` | Session JSON directory |
-| `SOORAA_WORKSPACE_ROOT` | `~/sooraa/workspace` | Root containing selectable Telegram projects; Docker uses `/data/sooraa/workspace` |
+| `SOORAA_WORKSPACE_ROOT` | `<installation-root>/workspace` | Root containing selectable Telegram projects; Docker uses `/data/sooraa/workspace` |
 | `SOORAA_TOOL_OUTPUT_DIR` | OS temporary directory | Directory for saved large tool outputs |
 | `SOORAA_MAX_TOOL_RESULT_CHARS` | `12000` | Model-visible tool result limit |
 | `SOORAA_MEMORY_FILE` | `~/.config/sooraa/memory` | Compact project/session memory store |
