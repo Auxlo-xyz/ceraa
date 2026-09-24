@@ -10,39 +10,31 @@ Async-first Go coding agent with a durable Telegram bridge.
 - **Telegram bridge:** long polling, no inbound port, strict user/chat allowlist, inline keyboards, callback controls, and a persistent Menu button.
 - **Adaptive workflows:** compact project memory, approval-based skill proposals, evaluation baselines, and durable scheduled jobs.
 - **Cost visibility:** provider usage is tracked by input, output, cached input, cache writes, reasoning, and total tokens. OpenRouter pricing is refreshed daily and stale prices are never used silently.
-- **Providers:** OpenAI-compatible APIs, with Poolside as the default configuration.
+- **Providers:** OpenAI-compatible APIs, with no automatic provider or model default; choose a provider during Telegram onboarding.
 
 ## Quick start
 ```bash
 go build -o bin/sooraa .
 ./bin/sooraa setup
 ./bin/sooraa doctor
+./bin/sooraa start
 ./bin/sooraa version
 ./bin/sooraa "list files in ."
 ```
 
-`setup` interactively configures the provider, model, Telegram token, and allowed user ID. Credentials supplied through environment variables are not copied into the config file. `doctor` checks configuration, provider reachability, Telegram connectivity, workspace access, and writable storage.
+`setup` asks only for the Telegram bot token. Start the service with `sooraa start`, then choose a provider and complete provider/model/API-key setup in Telegram onboarding. Credentials supplied through environment variables are not copied into the config file. `doctor` checks configuration, provider reachability, Telegram connectivity, workspace access, and writable storage.
 
 Run the Telegram bridge with environment variables:
 
 ```bash
-export SOORAA_API_URL=https://inference.poolside.ai/v1
+export SOORAA_API_URL=https://your-provider.example/v1
 export SOORAA_API_KEY=your-provider-key
-export SOORAA_MODEL=poolside/laguna-xs-2.1
+export SOORAA_MODEL=provider/model-id
 export TELEGRAM_BOT_TOKEN=123:ABC
-export TELEGRAM_ALLOWED_USER_ID=5967460976
-./bin/sooraa telegram
+./bin/sooraa start
 ```
 
-For supervised local operation, use one of the renamed launchers:
-
-```bash
-./run-sooraa.sh
-./start-bot.sh
-./start-daemon.sh
-```
-
-The systemd unit is `sooraa.service`.
+The unified `sooraa start` command runs the Telegram service in the foreground. The systemd unit is `sooraa.service`.
 
 ## Configuration
 
@@ -50,9 +42,9 @@ Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
 
 | Variable | Default | Description |
 |-----|---------|-------------|
-| `SOORAA_API_URL` | `https://inference.poolside.ai/v1` | OpenAI-compatible provider base URL |
+| `SOORAA_API_URL` | none | OpenAI-compatible provider base URL |
 | `SOORAA_API_KEY` | none | Provider API key |
-| `SOORAA_MODEL` | `poolside/laguna-xs-2.1` | Model ID |
+| `SOORAA_MODEL` | none | Model ID |
 | `SOORAA_CONTEXT_LIMIT` | `236000` | Maximum request context size |
 | `SOORAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
 | `SOORAA_MAX_STEPS` | `10` | Maximum model/tool rounds per run |
@@ -133,6 +125,36 @@ The runner persists the system/setup prefix, conversation, assistant tool calls,
 The default registry includes shell, read, write, glob, grep, view image, web fetch, web search, FTS search, question, todo, and catalog tools. Memory and skill-proposal tools are exposed only when the request contains a relevant intent, keeping the normal request schema small.
 
 Large tool results are written to a file and replaced in the model context with a short path/size/tail summary. Web-search context limits are enforced. Snapshot, todo, permission, and operation state remain durable across restarts.
+
+## Docker
+
+The image is a long-polling service, so it does not expose an HTTP port. It includes CA certificates for provider, Telegram, and web-tool HTTPS requests, runs as a non-root user, and keeps runtime state under `/data/sooraa`.
+
+Build the image:
+
+```bash
+docker build -t sooraa .
+```
+
+Run interactive setup once and persist the configuration/state volume:
+
+```bash
+docker volume create sooraa-data
+docker run --rm -it -v sooraa-data:/data/sooraa sooraa setup
+```
+
+Start the Telegram service with the project directory mounted at `/workspace`:
+
+```bash
+docker run -d \\
+  --name sooraa \\
+  --restart unless-stopped \\
+  -v sooraa-data:/data/sooraa \\
+  -v "$PWD:/workspace" \\
+  sooraa
+```
+
+`/data/sooraa` persists configuration, sessions, memory, skills, evaluations, schedules, model pricing cache, and the encrypted secret store. `/workspace` is the project the agent operates on. Use `docker logs -f sooraa` for process logs. Provider and Telegram environment variables remain supported as overrides; the normal onboarding path configures them from Telegram.
 
 ## Development
 
