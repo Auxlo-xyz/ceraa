@@ -47,7 +47,6 @@ Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
 | `SOORAA_MODEL` | none | Model ID |
 | `SOORAA_CONTEXT_LIMIT` | `236000` | Maximum request context size |
 | `SOORAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
-| `SOORAA_MAX_STEPS` | `10` | Maximum model/tool rounds per run |
 | `SOORAA_SESSION_FILE` | `sessions` | Session JSON directory |
 | `SOORAA_WORKSPACE_ROOT` | `<installation-root>/workspace` | Root containing selectable Telegram projects; Docker uses `/data/sooraa/workspace` |
 | `SOORAA_TOOL_OUTPUT_DIR` | OS temporary directory | Directory for saved large tool outputs |
@@ -420,7 +419,6 @@ These commands are useful but are not required for normal use:
 ```text
 /help
 /settings
-/steps
 /ls
 /delete
 /rename
