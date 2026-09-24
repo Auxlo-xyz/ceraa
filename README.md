@@ -58,6 +58,9 @@ Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
 | `SOORAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Public model metadata and pricing catalog |
 | `SOORAA_MODEL_CATALOG_CACHE` | `~/.config/sooraa/model-catalog.json` | Local model catalog cache |
 | `SOORAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
+| `SOORAA_TITLE_API_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini OpenAI-compatible endpoint for automatic session titles |
+| `SOORAA_TITLE_API_KEY` | none | Gemini key for session titles; `GEMINI_API_KEY` is also accepted |
+| `SOORAA_TITLE_MODEL` | `gemini-3.5-flash-lite` | Model used for automatic session titles |
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | none | Allowed Telegram user/chat ID |
 
@@ -113,19 +116,25 @@ For **Custom Provider**, send:
 
 API keys entered during Telegram onboarding are stored in the encrypted secret store.
 
-### 3. Lock the bot
+### 3. Session names
+
+After the first meaningful task in a session, Sooraa automatically asks Gemini for a short descriptive title using `gemini-3.5-flash-lite`. The title is saved with the session and appears in the Sessions menu. Configure the key with `SOORAA_TITLE_API_KEY`, `GEMINI_API_KEY`, or `/setsecret gemini_title <key>`.
+
+The Sessions menu also provides inline buttons to open, rename, regenerate, or delete a session. Deleting requires confirmation. Session IDs remain internal.
+
+### 4. Lock the bot
 
 Tap **Lock bot to this account** after setup. This records your Telegram user ID as the allowlisted user.
 
 Do this before sharing the bot with anyone else.
 
-### 4. Choose a project
+### 5. Choose a project
 
 Open **Project** from the control hub and choose the folder where the agent should work.
 
 The project is important. The agent should work inside the selected project unless you explicitly choose another path.
 
-### 5. Send your first task
+### 6. Send your first task
 
 Send a normal message such as:
 
@@ -171,7 +180,9 @@ Shows previous conversations.
 /sessions
 ```
 
-Open one with:
+Open one with the inline Sessions menu. The menu shows the automatic title and message count, with buttons to open, rename, regenerate the title, or delete. Deleting asks for confirmation.
+
+The text command remains available for automation:
 
 ```text
 /open <session_id>
@@ -457,7 +468,8 @@ The runner persists the system/setup prefix, conversation, assistant tool calls,
 |---------|----------------|
 | `harness/coordinator` | Shared durable runner, tool dispatch, callbacks, and recovery |
 | `harness/llm` | OpenAI-compatible streaming, retries, usage parsing, pricing catalog, and cost calculation |
-| `harness/sessionstore` | Atomic JSON sessions, operations, runs, usage, and crash recovery |
+| `harness/sessionstore` | Atomic JSON sessions, titles, operations, runs, usage, and crash recovery |
+| `harness/sessionnamer` | Automatic Gemini session-title generation and fallback naming |
 | `harness/contextbuilder` | Request assembly, system/context setup, and token budgeting |
 | `harness/operation` | Concurrent tool execution and cancellation |
 | `harness/tool` | Built-in tools, catalog tools, memory, and skill proposal tools |
