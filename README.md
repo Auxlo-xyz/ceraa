@@ -33,6 +33,9 @@ export TELEGRAM_ALLOWED_USER_ID=5967460976
 | `SOORAA_API_KEY` | (none) | API key for the provider |
 | `SOORAA_MODEL` | `poolside/laguna-xs-2.1` | Model ID |
 | `SOORAA_MODEL_MAX_RETRIES` | `3` | Max API retries |
+| `SOORAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Model pricing and metadata catalog |
+| `SOORAA_MODEL_CATALOG_CACHE` | `~/.config/sooraa/model-catalog.json` | Local catalog cache |
+| `SOORAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
 | `TELEGRAM_BOT_TOKEN` | - | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | - | Allowlisted user/chat ID |
 
