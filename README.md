@@ -61,7 +61,7 @@ Environment variables override `ceraa.json` and `~/.config/ceraa/config.json`.
 | `CERAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Public model metadata and pricing catalog |
 | `CERAA_MODEL_CATALOG_CACHE` | `~/.config/ceraa/model-catalog.json` | Local model catalog cache |
 | `CERAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
-| `CERAA_TITLE_API_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini OpenAI-compatible endpoint for automatic session titles |
+| `CERAA_TITLE_API_URL` | `https://generativelanguage.googleapis.com/v1beta` | Gemini native endpoint used for automatic session titles |
 | `CERAA_TITLE_API_KEY` | none | Gemini key for session titles; `GEMINI_API_KEY` is also accepted |
 | `CERAA_TITLE_MODEL` | `gemini-3.5-flash-lite` | Model used for automatic session titles |
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token |
