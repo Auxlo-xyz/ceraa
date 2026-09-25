@@ -25,7 +25,9 @@ go build -o bin/ceraa .
 
 `setup` asks only for the Telegram bot token. Start the service with `ceraa start`, then choose a provider and complete provider/model/API-key setup in Telegram onboarding. Credentials supplied through environment variables are not copied into the config file. `doctor` checks configuration, provider reachability, Telegram connectivity, workspace access, and writable storage.
 
-Run the Telegram bridge with environment variables:
+**There is no default provider.** Ceraa ships with no provider URL, model, or key, and picks none on your behalf: on first run it asks which provider to use and stores that per provider. `CERAA_API_URL`, `CERAA_MODEL`, and `CERAA_API_KEY` are an optional way to pre-seed one from the environment instead.
+
+Run the Telegram bridge with environment variables (the provider variables are optional; the bot will prompt if they are absent):
 
 ```bash
 export CERAA_API_URL=https://your-provider.example/v1
