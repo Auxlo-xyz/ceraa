@@ -5,6 +5,7 @@ Async-first Go coding agent with a durable Telegram bridge.
 ## What it is
 
 - **Shared agent engine:** CLI and Telegram use the same `harness/coordinator.Runner`.
+- **Compact tool interface:** the LLM sees one `run` function plus a compact active-tool catalog; the harness dispatches inner calls through the existing registry while preserving permissions, cancellation, redaction, and durable results.
 - **Durable execution:** sessions, model steps, tool operations, and recovery checkpoints are persisted as JSON.
 - **Concurrent tools:** tool calls from one model response run concurrently with cancellation, permissions, and durable result records.
 - **Telegram bridge:** long polling, no inbound port, strict user/chat allowlist, inline keyboards, callback controls, and a persistent Menu button.
