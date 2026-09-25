@@ -8,6 +8,7 @@
 - [x] Refresh expiring credentials through native HTTP token endpoints.
 - [x] Remove the runtime dependency on the Hermes CLI.
 - [x] Add a Telegram onboarding option for Hermes-backed chat providers.
+- [x] Add Sooraa-native Nous Portal device login with encrypted credential storage.
 - [x] Keep credentials in memory only.
 - [ ] Add native Responses API transport for `openai-codex`.
 - [ ] Add native Anthropic Messages transport for `minimax-oauth`.
