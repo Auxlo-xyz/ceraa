@@ -1,6 +1,6 @@
 # IMPLEMENTATION.md — Ceraa Extraction from Soraacode
 
-> Source analysis: `/workspace/soraacode` (Bun 1.3 + Effect, 400+ TS files, `agent/core`, `agent/llm`, `agent/soraacode`, `telegram-bridge`) vs `/workspace/sooraa` (Go 1.27 single binary).
+> Source analysis: `/workspace/soraacode` (Bun 1.3 + Effect, 400+ TS files, `agent/core`, `agent/llm`, `agent/soraacode`, `telegram-bridge`) vs `/workspace/ceraa` (Go 1.27 single binary).
 
 ## 1. Overview
 
@@ -98,7 +98,7 @@ Ceraa: `harness/primitives` + `harness/search` only.
 
 Soraacode: `config.ts` layered `global ~/.config/soraacode` + `project soraacode.jsonc` + `.soraacode` dirs, 15 sub-configs `agent/attachments/command/compaction/mcp/provider/permission`, `credential.ts` + `account.ts` SQL.
 
-Ceraa: `internal/config/config.go:10` `SOORAA_API_URL/KEY/MODEL`, `internal/secret/secret.go` AES `secret.key/secrets.json`, `internal/codexauth/codexauth.go` polling.
+Ceraa: `internal/config/config.go:10` `CERAA_API_URL/KEY/MODEL`, `internal/secret/secret.go` AES `secret.key/secrets.json`, `internal/codexauth/codexauth.go` polling.
 
 ### 3.6 Prompting
 
@@ -160,7 +160,7 @@ Ceraa: no server, only `bin/ceraa telegram` poller.
 
 ### P3 — Observability
 
-14. **Logging** `logger.js` `~/.soraacode/logs/bridge.log` + `safeBackgroundTask` -> `~/.config/sooraa`.
+14. **Logging** `logger.js` `~/.soraacode/logs/bridge.log` + `safeBackgroundTask` -> `~/.config/ceraa`.
 
 15. **Utils** `retry` backoff, `effect-flock`, `ripgrep/binary`, `session/todo`, `session/revert` snapshot.
 
@@ -180,4 +180,4 @@ Ceraa: no server, only `bin/ceraa telegram` poller.
 2. Then P1 5-9 for tool parity.
 3. P2/P3 as needed.
 
-All paths above are absolute under `/workspace/soraacode` or `/workspace/sooraa` ready for `Read`/`Grep`.
+All paths above are absolute under `/workspace/soraacode` or `/workspace/ceraa` ready for `Read`/`Grep`.
