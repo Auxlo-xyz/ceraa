@@ -115,19 +115,7 @@ For **Custom Provider**, send:
 2. Model ID
 3. API key
 
-For **Freebuff subscription** and **Hermes subscription**, no API key is needed. Ceraa starts a browser device login, stores the resulting credential in the encrypted secret store, and activates the provider.
-
-Freebuff can also be managed without the bot:
-
-```
-ceraa freebuff login    # request a browser login and wait for approval
-ceraa freebuff status   # show the stored identity and verify it live
-ceraa freebuff logout   # clear the stored credential
-```
-
-Freebuff grants its daily allowance per hosted session rather than per token, so Ceraa admits a session before each run, keeps it alive, and reports the remaining free hours in `/freebuff-status`.
-
-If you already use the Freebuff CLI, Ceraa imports its existing login read-only, so you only sign in once. Ceraa never writes to the Freebuff CLI's own credential file.
+For **Hermes subscription**, no API key is needed. Ceraa starts a Nous Portal device login, stores the resulting credential in the encrypted secret store, and activates the provider.
 
 API keys entered during Telegram onboarding are stored in the encrypted secret store.
 
