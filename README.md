@@ -115,6 +115,18 @@ For **Custom Provider**, send:
 2. Model ID
 3. API key
 
+For **Freebuff subscription** and **Hermes subscription**, no API key is needed. Sooraa starts a browser device login, stores the resulting credential in the encrypted secret store, and activates the provider.
+
+Freebuff can also be managed without the bot:
+
+```
+sooraa freebuff login    # request a browser login and wait for approval
+sooraa freebuff status   # show the stored identity and verify it live
+sooraa freebuff logout   # clear the stored credential
+```
+
+If you already use the Freebuff CLI, Sooraa imports its existing login read-only, so you only sign in once. Sooraa never writes to the Freebuff CLI's own credential file.
+
 API keys entered during Telegram onboarding are stored in the encrypted secret store.
 
 ### 3. Session names
