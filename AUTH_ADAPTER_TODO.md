@@ -2,18 +2,18 @@
 
 ## Hermes
 
-- [x] Read Hermes `auth.json` without copying credentials into Sooraa.
+- [x] Read Hermes `auth.json` without copying credentials into Ceraa.
 - [x] Resolve API-key pool entries and provider state entries.
 - [x] Normalize common Hermes provider aliases.
 - [x] Refresh expiring credentials through native HTTP token endpoints.
 - [x] Remove the runtime dependency on the Hermes CLI.
 - [x] Add a Telegram onboarding option for Hermes-backed chat providers.
-- [x] Add Sooraa-native Nous Portal device login with encrypted credential storage.
+- [x] Add Ceraa-native Nous Portal device login with encrypted credential storage.
 - [x] Keep credentials in memory only.
 - [ ] Add native Responses API transport for `openai-codex`.
 - [ ] Add native Anthropic Messages transport for `minimax-oauth`.
 - [ ] Add Hermes profile selection when multiple Hermes providers are configured.
-- [ ] Add explicit Hermes credential status and rotation commands in Sooraa.
+- [ ] Add explicit Hermes credential status and rotation commands in Ceraa.
 
 ## Freebuff
 
@@ -24,7 +24,7 @@ Implemented (mirrors the public CLI where client-side):
 - [x] Reproduce the device-code login flow (`POST /api/auth/cli/code` + `GET /api/auth/cli/status`).
 - [x] Echo `expiresAt` byte-for-byte and never reformat it (it is an HMAC input).
 - [x] Use the CLI's 5-minute poll timeout and 5s interval; only a `user` object ends polling.
-- [x] Store the Freebuff CLI "default" profile in Sooraa's encrypted secret store (no plaintext `credentials.json` mirror).
+- [x] Store the Freebuff CLI "default" profile in Ceraa's encrypted secret store (no plaintext `credentials.json` mirror).
 - [x] Read-only import of an existing Freebuff CLI `credentials.json` (including `null` name handling); never write it.
 - [x] Stable `codebuff-cli-`-prefixed fingerprint id; reuse the CLI's when imported.
 - [x] Reproduce the `Authorization: Bearer` API client with bounded retries, jittered backoff, and no retry on TLS failures.
@@ -47,7 +47,7 @@ Still open:
 
 ### How quota is consumed
 
-Quota is granted per **hosted session**, not per token. The sequence Sooraa runs:
+Quota is granted per **hosted session**, not per token. The sequence Ceraa runs:
 
 1. `GET /api/v1/freebuff/session` — probe for a live row before committing.
 2. `POST /api/v1/freebuff/session/admission` with `x-freebuff-model` — claim the slot.
@@ -58,11 +58,11 @@ A gate rejection ending the session (`session_expired` 410 and friends) is recov
 
 ### Live-production findings (verified, not inferred)
 
-- The API host is **`https://www.codebuff.com`**. The bare `codebuff.com` host answers a 301 to `www`, and Go strips `Authorization` on a cross-host redirect — so using the bare host makes every authenticated call arrive unauthenticated and look like a revoked token. Released Freebuff binaries bake in the `www` host. Sooraa does too, plus a redirect guard that re-attaches the credential only on an exact host:port match and refuses anything else.
+- The API host is **`https://www.codebuff.com`**. The bare `codebuff.com` host answers a 301 to `www`, and Go strips `Authorization` on a cross-host redirect — so using the bare host makes every authenticated call arrive unauthenticated and look like a revoked token. Released Freebuff binaries bake in the `www` host. Ceraa does too, plus a redirect guard that re-attaches the credential only on an exact host:port match and refuses anything else.
 - `/api/auth/cli/code` answers HTTP 200 even on failures; only a `user` object in `/api/auth/cli/status` means approved.
 - `expiresAt` is epoch-millis as a JSON **number** in production, despite the TypeScript types declaring a string.
 - `codebuff_metadata` is a **top-level** request-body field, not a nested provider object: the reference spreads `providerOptions["codebuff"]` into the body.
-- The official CLI starts in `LITE` agent mode, which maps to `cost_mode: "free"`. Declaring any other cost mode alongside a Freebuff agent is the documented escalation shape, so Sooraa sends `free` and accepts the free-tier enforcement regime.
-- Sooraa advertises `Freebuff-CLI/<version>` on hosted requests, matching the official CLI's `getCliAdRequestUserAgent` format, at the operator's request so traffic is not treated as an unrecognized client. The version tracks a published CLI release and is overridable with `SOORAA_FREEBUFF_CLI_VERSION`; an override that is not version-shaped or exceeds 16 characters falls back to the tracked default, because the server silently discards a version it cannot parse. Note that the server treats this header as a *lead for analysis*, not as enforcement — gating and throttling are driven by `cost_mode` and the hosted session, so this header changes how traffic is classified rather than what it is allowed to do.
+- The official CLI starts in `LITE` agent mode, which maps to `cost_mode: "free"`. Declaring any other cost mode alongside a Freebuff agent is the documented escalation shape, so Ceraa sends `free` and accepts the free-tier enforcement regime.
+- Ceraa advertises `Freebuff-CLI/<version>` on hosted requests, matching the official CLI's `getCliAdRequestUserAgent` format, at the operator's request so traffic is not treated as an unrecognized client. The version tracks a published CLI release and is overridable with `CERAA_FREEBUFF_CLI_VERSION`; an override that is not version-shaped or exceeds 16 characters falls back to the tracked default, because the server silently discards a version it cannot parse. Note that the server treats this header as a *lead for analysis*, not as enforcement — gating and throttling are driven by `cost_mode` and the hosted session, so this header changes how traffic is classified rather than what it is allowed to do.
 
-Freebuff's hosted provider keys, session admission, quota, purchase, and country gating are server-side and are not available in the public repository. Sooraa treats Freebuff as a hosted API client, not as a local subscription-passthrough adapter. The hosted API base URL is a compile-time constant and is intentionally not env-overridable, because a process that can set one variable could otherwise redirect a bearer token to a host of its choosing.
+Freebuff's hosted provider keys, session admission, quota, purchase, and country gating are server-side and are not available in the public repository. Ceraa treats Freebuff as a hosted API client, not as a local subscription-passthrough adapter. The hosted API base URL is a compile-time constant and is intentionally not env-overridable, because a process that can set one variable could otherwise redirect a bearer token to a host of its choosing.

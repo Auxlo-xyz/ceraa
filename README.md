@@ -1,4 +1,4 @@
-# Sooraa
+# Ceraa
 
 Async-first Go coding agent with a durable Telegram bridge.
 
@@ -15,53 +15,53 @@ Async-first Go coding agent with a durable Telegram bridge.
 
 ## Quick start
 ```bash
-go build -o bin/sooraa .
-./bin/sooraa setup
-./bin/sooraa doctor
-./bin/sooraa start
-./bin/sooraa version
-./bin/sooraa "list files in ."
+go build -o bin/ceraa .
+./bin/ceraa setup
+./bin/ceraa doctor
+./bin/ceraa start
+./bin/ceraa version
+./bin/ceraa "list files in ."
 ```
 
-`setup` asks only for the Telegram bot token. Start the service with `sooraa start`, then choose a provider and complete provider/model/API-key setup in Telegram onboarding. Credentials supplied through environment variables are not copied into the config file. `doctor` checks configuration, provider reachability, Telegram connectivity, workspace access, and writable storage.
+`setup` asks only for the Telegram bot token. Start the service with `ceraa start`, then choose a provider and complete provider/model/API-key setup in Telegram onboarding. Credentials supplied through environment variables are not copied into the config file. `doctor` checks configuration, provider reachability, Telegram connectivity, workspace access, and writable storage.
 
 Run the Telegram bridge with environment variables:
 
 ```bash
-export SOORAA_API_URL=https://your-provider.example/v1
-export SOORAA_API_KEY=your-provider-key
-export SOORAA_MODEL=provider/model-id
+export CERAA_API_URL=https://your-provider.example/v1
+export CERAA_API_KEY=your-provider-key
+export CERAA_MODEL=provider/model-id
 export TELEGRAM_BOT_TOKEN=123:ABC
-./bin/sooraa start
+./bin/ceraa start
 ```
 
-The unified `sooraa start` command runs the Telegram service in the foreground. The systemd unit is `sooraa.service`.
+The unified `ceraa start` command runs the Telegram service in the foreground. The systemd unit is `ceraa.service`.
 
 ## Configuration
 
-Environment variables override `sooraa.json` and `~/.config/sooraa/config.json`.
+Environment variables override `ceraa.json` and `~/.config/ceraa/config.json`.
 
 | Variable | Default | Description |
 |-----|---------|-------------|
-| `SOORAA_API_URL` | none | OpenAI-compatible provider base URL |
-| `SOORAA_API_KEY` | none | Provider API key |
-| `SOORAA_MODEL` | none | Model ID |
-| `SOORAA_CONTEXT_LIMIT` | `236000` | Maximum request context size |
-| `SOORAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
-| `SOORAA_SESSION_FILE` | `sessions` | Session JSON directory |
-| `SOORAA_WORKSPACE_ROOT` | `<installation-root>/workspace` | Root containing selectable Telegram projects; Docker uses `/data/sooraa/workspace` |
-| `SOORAA_TOOL_OUTPUT_DIR` | OS temporary directory | Directory for saved large tool outputs |
-| `SOORAA_MAX_TOOL_RESULT_CHARS` | `12000` | Model-visible tool result limit |
-| `SOORAA_MEMORY_FILE` | `~/.config/sooraa/memory` | Compact project/session memory store |
-| `SOORAA_SKILL_FILE` | `~/.config/sooraa/skills` | Versioned skills and proposals |
-| `SOORAA_EVALUATION_FILE` | `~/.config/sooraa/evaluations.json` | Run metrics and cost baseline |
-| `SOORAA_SCHEDULER_FILE` | `~/.config/sooraa/scheduler.json` | Durable scheduled jobs |
-| `SOORAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Public model metadata and pricing catalog |
-| `SOORAA_MODEL_CATALOG_CACHE` | `~/.config/sooraa/model-catalog.json` | Local model catalog cache |
-| `SOORAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
-| `SOORAA_TITLE_API_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini OpenAI-compatible endpoint for automatic session titles |
-| `SOORAA_TITLE_API_KEY` | none | Gemini key for session titles; `GEMINI_API_KEY` is also accepted |
-| `SOORAA_TITLE_MODEL` | `gemini-3.5-flash-lite` | Model used for automatic session titles |
+| `CERAA_API_URL` | none | OpenAI-compatible provider base URL |
+| `CERAA_API_KEY` | none | Provider API key |
+| `CERAA_MODEL` | none | Model ID |
+| `CERAA_CONTEXT_LIMIT` | `236000` | Maximum request context size |
+| `CERAA_MAX_OUTPUT_TOKENS` | `8192` | Maximum response tokens |
+| `CERAA_SESSION_FILE` | `sessions` | Session JSON directory |
+| `CERAA_WORKSPACE_ROOT` | `<installation-root>/workspace` | Root containing selectable Telegram projects; Docker uses `/data/ceraa/workspace` |
+| `CERAA_TOOL_OUTPUT_DIR` | OS temporary directory | Directory for saved large tool outputs |
+| `CERAA_MAX_TOOL_RESULT_CHARS` | `12000` | Model-visible tool result limit |
+| `CERAA_MEMORY_FILE` | `~/.config/ceraa/memory` | Compact project/session memory store |
+| `CERAA_SKILL_FILE` | `~/.config/ceraa/skills` | Versioned skills and proposals |
+| `CERAA_EVALUATION_FILE` | `~/.config/ceraa/evaluations.json` | Run metrics and cost baseline |
+| `CERAA_SCHEDULER_FILE` | `~/.config/ceraa/scheduler.json` | Durable scheduled jobs |
+| `CERAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Public model metadata and pricing catalog |
+| `CERAA_MODEL_CATALOG_CACHE` | `~/.config/ceraa/model-catalog.json` | Local model catalog cache |
+| `CERAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
+| `CERAA_TITLE_API_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini OpenAI-compatible endpoint for automatic session titles |
+| `CERAA_TITLE_API_KEY` | none | Gemini key for session titles; `GEMINI_API_KEY` is also accepted |
+| `CERAA_TITLE_MODEL` | `gemini-3.5-flash-lite` | Model used for automatic session titles |
 | `TELEGRAM_BOT_TOKEN` | none | Telegram bot token |
 | `TELEGRAM_ALLOWED_USER_ID` | none | Allowed Telegram user/chat ID |
 
@@ -115,25 +115,25 @@ For **Custom Provider**, send:
 2. Model ID
 3. API key
 
-For **Freebuff subscription** and **Hermes subscription**, no API key is needed. Sooraa starts a browser device login, stores the resulting credential in the encrypted secret store, and activates the provider.
+For **Freebuff subscription** and **Hermes subscription**, no API key is needed. Ceraa starts a browser device login, stores the resulting credential in the encrypted secret store, and activates the provider.
 
 Freebuff can also be managed without the bot:
 
 ```
-sooraa freebuff login    # request a browser login and wait for approval
-sooraa freebuff status   # show the stored identity and verify it live
-sooraa freebuff logout   # clear the stored credential
+ceraa freebuff login    # request a browser login and wait for approval
+ceraa freebuff status   # show the stored identity and verify it live
+ceraa freebuff logout   # clear the stored credential
 ```
 
-Freebuff grants its daily allowance per hosted session rather than per token, so Sooraa admits a session before each run, keeps it alive, and reports the remaining free hours in `/freebuff-status`.
+Freebuff grants its daily allowance per hosted session rather than per token, so Ceraa admits a session before each run, keeps it alive, and reports the remaining free hours in `/freebuff-status`.
 
-If you already use the Freebuff CLI, Sooraa imports its existing login read-only, so you only sign in once. Sooraa never writes to the Freebuff CLI's own credential file.
+If you already use the Freebuff CLI, Ceraa imports its existing login read-only, so you only sign in once. Ceraa never writes to the Freebuff CLI's own credential file.
 
 API keys entered during Telegram onboarding are stored in the encrypted secret store.
 
 ### 3. Session names
 
-After the first meaningful task in a session, Sooraa automatically asks Gemini for a short descriptive title using `gemini-3.5-flash-lite`. The title is saved with the session and appears in the Sessions menu. Configure the key with `SOORAA_TITLE_API_KEY`, `GEMINI_API_KEY`, or `/setsecret gemini_title <key>`.
+After the first meaningful task in a session, Ceraa automatically asks Gemini for a short descriptive title using `gemini-3.5-flash-lite`. The title is saved with the session and appears in the Sessions menu. Configure the key with `CERAA_TITLE_API_KEY`, `GEMINI_API_KEY`, or `/setsecret gemini_title <key>`.
 
 The Sessions menu also provides inline buttons to open, rename, regenerate, or delete a session. Deleting requires confirmation. Session IDs remain internal. Configure the title model, API key, and test the connection from **Settings → Session title settings**.
 
@@ -147,9 +147,9 @@ Do this before sharing the bot with anyone else.
 
 Open **Project** from the control hub and choose the folder where the agent should work.
 
-The project is important. The agent should work inside the selected project unless you explicitly choose another path. Telegram will not run the first task until a project is selected. Projects live under `SOORAA_WORKSPACE_ROOT`; create or place project directories there before selecting them.
+The project is important. The agent should work inside the selected project unless you explicitly choose another path. Telegram will not run the first task until a project is selected. Projects live under `CERAA_WORKSPACE_ROOT`; create or place project directories there before selecting them.
 
-The Project menu lists directories under the workspace root. FTS indexes are stored per project under the workspace `.sooraa/index` directory, so search results do not cross project boundaries. System files can still be inspected with read/glob/grep tools; the workspace restriction applies to project selection and FTS indexing, not a global tool-path sandbox.
+The Project menu lists directories under the workspace root. FTS indexes are stored per project under the workspace `.ceraa/index` directory, so search results do not cross project boundaries. System files can still be inspected with read/glob/grep tools; the workspace restriction applies to project selection and FTS indexing, not a global tool-path sandbox.
 
 ### 6. Send your first task
 
@@ -506,33 +506,33 @@ Large tool results are written to a file and replaced in the model context with 
 
 ## Docker
 
-The image is a long-polling service, so it does not expose an HTTP port. It includes CA certificates for provider, Telegram, and web-tool HTTPS requests, runs as a non-root user, and keeps runtime state under `/data/sooraa`.
+The image is a long-polling service, so it does not expose an HTTP port. It includes CA certificates for provider, Telegram, and web-tool HTTPS requests, runs as a non-root user, and keeps runtime state under `/data/ceraa`.
 
 Build the image:
 
 ```bash
-docker build -t sooraa .
+docker build -t ceraa .
 ```
 
 Run interactive setup once and persist the configuration/state volume:
 
 ```bash
-docker volume create sooraa-data
-docker run --rm -it -v sooraa-data:/data/sooraa sooraa setup
+docker volume create ceraa-data
+docker run --rm -it -v ceraa-data:/data/ceraa ceraa setup
 ```
 
 Start the Telegram service with the project directory mounted at `/workspace`:
 
 ```bash
 docker run -d \\
-  --name sooraa \\
+  --name ceraa \\
   --restart unless-stopped \\
-  -v sooraa-data:/data/sooraa \\
+  -v ceraa-data:/data/ceraa \\
   -v "$PWD:/workspace" \\
-  sooraa
+  ceraa
 ```
 
-`/data/sooraa` persists configuration, sessions, memory, skills, evaluations, schedules, model pricing cache, and the encrypted secret store. `/workspace` is the project the agent operates on. Use `docker logs -f sooraa` for process logs. Provider and Telegram environment variables remain supported as overrides; the normal onboarding path configures them from Telegram.
+`/data/ceraa` persists configuration, sessions, memory, skills, evaluations, schedules, model pricing cache, and the encrypted secret store. `/workspace` is the project the agent operates on. Use `docker logs -f ceraa` for process logs. Provider and Telegram environment variables remain supported as overrides; the normal onboarding path configures them from Telegram.
 
 ## Development
 
@@ -549,10 +549,10 @@ Direct validation commands:
 ```bash
 go test -race ./...
 go vet ./...
-go build -o bin/sooraa .
+go build -o bin/ceraa .
 ```
 
-The system prompt is maintained in `prompt/system.txt`. The project is Go-only and uses the short module path `sooraa`.
+The system prompt is maintained in `prompt/system.txt`. The project is Go-only and uses the short module path `ceraa`.
 
 ## License
 
