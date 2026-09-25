@@ -36,20 +36,33 @@ Implemented (mirrors the public CLI where client-side):
 Still open:
 
 - [x] Reproduce hosted session admission and heartbeat headers (single-session profile; `GET` first, `POST` only when `GET` is `none`; POST retried only on 408/429/503).
-- [ ] Reproduce hosted chat-completions metadata (`codebuff_metadata` with `cost_mode: "free"`, `run_id`, `client_id`). **This is the last piece needed for inference to work.**
-- [x] Handle the completion gate codes (`waiting_room_required` 428, `session_expired` 410, `session_superseded` 409, `session_model_mismatch` 409, `waiting_room_queued` 429, `model_unavailable` 410) by code **and** status.
-- [ ] Wire gate-code recovery into Sooraa's HTTP error path (the lookup is implemented and tested; the transport does not yet classify completions errors).
-- [ ] Surface `429 free_mode_capacity_deferred` as a capacity message.
+- [x] Reproduce hosted chat-completions metadata (`codebuff_metadata` with `cost_mode: "free"`, `run_id`, `client_id`, `freebuff_instance_id`).
+- [x] Handle the completion gate codes (`waiting_room_required` 428, `session_expired` 410, `session_superseded` 409, `session_model_mismatch` 409, `waiting_room_queued` 429, `model_unavailable` 410) by code **and** status, and wire recovery into the transport.
+- [x] Distinguish `429 free_mode_capacity_deferred` (transient capacity) from a real rate limit.
 - [ ] Reproduce optional `CODEBUFF_BYOK_OPENROUTER` forwarding.
 - [ ] Reproduce direct BYOK behavior and credential redaction.
 - [ ] Blocked: sponsored-run capability tokens are minted and verified server-side and are not in the public repository.
 - [ ] Blocked: `x-freebuff-acting-user-id` / privileged user headers are honored only for the Freebuff Web service account.
 - [ ] Optional: Desktop-style multi-session (`cli:`-prefixed instance ids, purchase continuity, attempt route). A single-user Telegram bot has no tabs or purchases, so the single-session profile is correct for launch.
 
+### How quota is consumed
+
+Quota is granted per **hosted session**, not per token. The sequence Sooraa runs:
+
+1. `GET /api/v1/freebuff/session` — probe for a live row before committing.
+2. `POST /api/v1/freebuff/session/admission` with `x-freebuff-model` — claim the slot.
+3. `POST /api/v1/chat/completions` with `codebuff_metadata` (`cost_mode: "free"`, `run_id`, `client_id`, `freebuff_instance_id`) — spend the allowance.
+4. Re-poll the session every ~30s to hold liveness and refresh the quota snapshot; `DELETE` on release so the slot returns immediately.
+
+A gate rejection ending the session (`session_expired` 410 and friends) is recovered by re-admitting on the **same instance id** and re-issuing the request, bounded to two recoveries. A gate that does not end the session (`model_unavailable` 410) is never retried.
+
 ### Live-production findings (verified, not inferred)
 
 - The API host is **`https://www.codebuff.com`**. The bare `codebuff.com` host answers a 301 to `www`, and Go strips `Authorization` on a cross-host redirect — so using the bare host makes every authenticated call arrive unauthenticated and look like a revoked token. Released Freebuff binaries bake in the `www` host. Sooraa does too, plus a redirect guard that re-attaches the credential only on an exact host:port match and refuses anything else.
 - `/api/auth/cli/code` answers HTTP 200 even on failures; only a `user` object in `/api/auth/cli/status` means approved.
 - `expiresAt` is epoch-millis as a JSON **number** in production, despite the TypeScript types declaring a string.
+- `codebuff_metadata` is a **top-level** request-body field, not a nested provider object: the reference spreads `providerOptions["codebuff"]` into the body.
+- The official CLI starts in `LITE` agent mode, which maps to `cost_mode: "free"`. Declaring any other cost mode alongside a Freebuff agent is the documented escalation shape, so Sooraa sends `free` and accepts the free-tier enforcement regime.
+- The official CLI's `Freebuff-CLI/<version>` user agent is deliberately **not** forged; Sooraa identifies itself.
 
 Freebuff's hosted provider keys, session admission, quota, purchase, and country gating are server-side and are not available in the public repository. Sooraa treats Freebuff as a hosted API client, not as a local subscription-passthrough adapter. The hosted API base URL is a compile-time constant and is intentionally not env-overridable, because a process that can set one variable could otherwise redirect a bearer token to a host of its choosing.

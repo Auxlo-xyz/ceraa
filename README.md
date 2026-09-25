@@ -125,6 +125,8 @@ sooraa freebuff status   # show the stored identity and verify it live
 sooraa freebuff logout   # clear the stored credential
 ```
 
+Freebuff grants its daily allowance per hosted session rather than per token, so Sooraa admits a session before each run, keeps it alive, and reports the remaining free hours in `/freebuff-status`.
+
 If you already use the Freebuff CLI, Sooraa imports its existing login read-only, so you only sign in once. Sooraa never writes to the Freebuff CLI's own credential file.
 
 API keys entered during Telegram onboarding are stored in the encrypted secret store.
