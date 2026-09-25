@@ -5,7 +5,8 @@
 - [x] Read Hermes `auth.json` without copying credentials into Sooraa.
 - [x] Resolve API-key pool entries and provider state entries.
 - [x] Normalize common Hermes provider aliases.
-- [x] Refresh expiring credentials through `hermes auth refresh`.
+- [x] Refresh expiring credentials through native HTTP token endpoints.
+- [x] Remove the runtime dependency on the Hermes CLI.
 - [x] Add a Telegram onboarding option for Hermes-backed chat providers.
 - [x] Keep credentials in memory only.
 - [ ] Add native Responses API transport for `openai-codex`.
