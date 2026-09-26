@@ -447,6 +447,13 @@ These commands are useful but are not required for normal use:
 `detach` stops sending bot updates to the current chat.
 `attach` reconnects the chat.
 
+`/codex-login` signs in to ChatGPT/Codex with a device code and stores the
+tokens encrypted; `/codex-status` reports whether a credential is held and when
+it expires. Device code authorization must be enabled for the account in
+ChatGPT under **Codex → Security** first. See
+[docs/codex-auth.md](docs/codex-auth.md) for the protocol, token storage,
+rotation, and testing.
+
 ## Architecture
 
 ```text
