@@ -123,6 +123,11 @@ For **Custom Provider**, send:
 
 For **Hermes subscription**, no API key is needed. Ceraa starts a Nous Portal device login, stores the resulting credential in the encrypted secret store, and activates the provider.
 
+For **Codex (ChatGPT)**, no API key is needed either. Ceraa starts a ChatGPT
+device login and routes inference to the Codex subscription endpoint. If a
+credential is already stored, picking it activates immediately; otherwise the
+login starts and the provider activates on approval.
+
 API keys entered during Telegram onboarding are stored in the encrypted secret store.
 
 ### 3. Session names
@@ -448,11 +453,12 @@ These commands are useful but are not required for normal use:
 `attach` reconnects the chat.
 
 `/codex-login` signs in to ChatGPT/Codex with a device code and stores the
-tokens encrypted; `/codex-status` reports whether a credential is held and when
-it expires. Device code authorization must be enabled for the account in
-ChatGPT under **Codex → Security** first. See
-[docs/codex-auth.md](docs/codex-auth.md) for the protocol, token storage,
-rotation, and testing.
+tokens encrypted; `/codex-status` reports whether a credential is held and
+whether Codex is the active provider. Device code authorization must be enabled
+for the account in ChatGPT under **Codex → Security** first. Choosing
+🧠 Codex (ChatGPT) in the provider menu activates the subscription as a provider.
+See [docs/codex-auth.md](docs/codex-auth.md) for the sign-in protocol, the
+inference endpoint and its constraints, token rotation, and how to run the tests.
 
 ## Architecture
 

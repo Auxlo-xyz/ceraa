@@ -48,9 +48,18 @@
   carries provider-specific fields in places the OpenAI schema does not define,
   and every workaround for that is a guess about how a shim translates them.
 - Support matrices are per model, not per family. Check the vendor's table and
-  clamp a requested value to something the model accepts; sending an
+  clamp a requested value to something its model accepts; sending an
   unsupported one is a hard 400. Do not map a fine-grained scale onto a coarse
   one and hope.
+- A provider endpoint can be strict about fields the rest of the codebase treats
+  as free. The Codex endpoint rejects `store: true`, `stream: false`,
+  `temperature`, and `max_output_tokens` with a 400, and answers with two
+  different error envelopes. Its accepted model list was found by probing, not
+  by copying another client, whose list is stale in both directions. Probe the
+  live endpoint before trusting a reference implementation's request shape, and
+  keep the established constraints encoded as tests that assert the forbidden
+  fields are absent.
+
 - A fix you cannot observe is not a fix. Log what the request actually carried
   and what actually came back, so a failure is diagnosable from a log instead of
   from a guess. Record the endpoint host, never credentials or content.
