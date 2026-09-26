@@ -16,6 +16,53 @@
 - System prompt only from `prompt/system.txt` (vendored from the upstream
   TypeScript project; edit it there, never inline)
 
+## Adding a tool
+
+- A tool must be reachable twice: listed in `toolDefs` so the model can choose
+  it, and executed by the operation manager. A tool that is only registered is
+  offered to the model and then fails on every call.
+- Test the seam, not the pieces. Calling `tool.Run` directly, and separately
+  driving the browser driver, both pass while the tool is unreachable in
+  production. Go through `prepareTools` -> operation manager -> executor ->
+  tool, and read the result off `opMgr.Results()`.
+- Keep anything with external state (a browser, a long-lived process) behind a
+  narrow interface and owned by a manager, so it is testable without the real
+  thing and crashable without taking the process down.
+- Declare such a tool `Sequential()`. A batch is one model turn, so the calls in
+  it are a pipeline the model expects in order, not independent work. This
+  overrides "concurrent tool dispatch" for that tool only; one sequential tool
+  serialises the whole batch.
+- Never render tool arguments for a human with `%v` or `Sprint`. They arrive as
+  a `map`, so Go's default formatting emits `map[...]` syntax and a `content`
+  field dumps an entire file into the chat message. Show the argument that
+  identifies the call, report a payload as a size, and bound everything.
+
+## Providers
+
+- Prefer a provider's native API over its OpenAI-compatibility shim. The shim
+  carries provider-specific fields in places the OpenAI schema does not define,
+  and every workaround for that is a guess about how a shim translates them.
+- Support matrices are per model, not per family. Check the vendor's table and
+  clamp a requested value to something the model accepts; sending an
+  unsupported one is a hard 400. Do not map a fine-grained scale onto a coarse
+  one and hope.
+- A fix you cannot observe is not a fix. Log what the request actually carried
+  and what actually came back, so a failure is diagnosable from a log instead of
+  from a guess. Record the endpoint host, never credentials or content.
+
+## Diagnosing a failure
+
+- Read the file before concluding anything about it. Guessing a JSON key or
+  reading a plausible-looking directory produced two wrong conclusions in a row
+  on the same incident.
+- The bot's `HOME` is `/home/assistant`, so its data directory is
+  `~/.config/ceraa` **there**. `/workspace/.config/ceraa` belongs to the CLI.
+- Check that a toolchain still exists before relying on it. The Go install was
+  deleted from this host mid-session, which silently blocked every build.
+- One wrong diagnosis is a signal to instrument, not to guess again. A
+  multi-round error from one provider is a missing observation, not a missing
+  idea.
+
 ## Style
 
 - Go only, no TypeScript
