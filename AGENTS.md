@@ -32,6 +32,11 @@
   it are a pipeline the model expects in order, not independent work. This
   overrides "concurrent tool dispatch" for that tool only; one sequential tool
   serialises the whole batch.
+- A relative path from the model means "where my commands run", which is the
+  session workdir, not the Ceraa process directory. Resolve it with
+  `ResolvePathFrom(spec.Args["workdir"], path)` or a file the model just created
+  will look missing. Name the resolved path in any "not found" error, so a
+  retry can correct itself.
 - Never render tool arguments for a human with `%v` or `Sprint`. They arrive as
   a `map`, so Go's default formatting emits `map[...]` syntax and a `content`
   field dumps an entire file into the chat message. Show the argument that
