@@ -13,8 +13,13 @@
 
 - `go build -o bin/ceraa .`
 - Go 1.27.0 (`go 1.27`), single binary, no Node/Bun
-- System prompt only from `prompt/system.txt` (vendored from the upstream
-  TypeScript project; edit it there, never inline)
+- System prompt only from `prompt/system.txt`, and there is exactly one copy of
+  it. Never embed it in the binary or keep a second copy under `internal/`:
+  a previous version embedded one and silently overrode it from disk, so an edit
+  to the embedded file looked like it had been lost. It is read at startup, so an
+  edit needs a restart but not a rebuild. It is resolved against the working
+  directory and then the executable's directory, and its absence is logged
+  rather than passing unnoticed.
 
 ## Adding a tool
 

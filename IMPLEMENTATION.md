@@ -102,9 +102,9 @@ Ceraa: `internal/config/config.go:10` `CERAA_API_URL/KEY/MODEL`, `internal/secre
 
 ### 3.6 Prompting
 
-Soraacode: `prompt/system.txt` vendored to `ceraa/internal/prompt/system.txt`, `session/system.ts` + `instruction.ts` + `reminders.ts`, `instruction-context.ts` registry, `agent.ts` Plan/Build.
+Soraacode: `prompt/system.txt`, `session/system.ts` + `instruction.ts` + `reminders.ts`, `instruction-context.ts` registry, `agent.ts` Plan/Build.
 
-Ceraa: `internal/prompt/prompt.go`, `harness/contextbuilder/builder.go` truncates.
+Ceraa: `internal/prompt/prompt.go` reads `prompt/system.txt` at startup as the single copy (no embedded duplicate), `harness/contextbuilder/builder.go` truncates.
 
 ### 3.7 Permissions/Skills/Plugins/MCP/LSP/PTY
 
@@ -168,7 +168,7 @@ Ceraa: no server, only `bin/ceraa telegram` poller.
 
 - Keep module `ceraa` short per `AGENTS.md:5`, imports `ceraa/internal/...`.
 - Binary `go build -o bin/ceraa .` Go 1.27 single.
-- System prompt only from `prompt/system.txt`.
+- System prompt only from `prompt/system.txt`, one copy, read at startup, not embedded.
 - Async-first coordinator already exists, extend dispatch to concurrent.
 - Web tools via Exa/Parallel MCP already via `webfetch/websearch`.
 - Use `modernc.org/sqlite` for FTS (already added), keep `WAL` mode, batch in transactions.
