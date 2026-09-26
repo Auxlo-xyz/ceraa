@@ -61,6 +61,7 @@ Environment variables override `ceraa.json` and `~/.config/ceraa/config.json`.
 | `CERAA_MODEL_CATALOG_URL` | `https://openrouter.ai/api/v1/models` | Public model metadata and pricing catalog |
 | `CERAA_MODEL_CATALOG_CACHE` | `~/.config/ceraa/model-catalog.json` | Local model catalog cache |
 | `CERAA_MODEL_CATALOG_REFRESH_HOURS` | `24` | Maximum catalog age before refresh |
+| `send_media` | tool | Sends a file the agent produced to the user on Telegram. Telegram only, since it needs a destination. Holds no token or chat id: the model names a file and the configured account decides where it goes. |
 | `browser` | tool | Drives a real headless Chromium via go-rod: `open`, `screenshot`, `text`, `html`, `click`, `type`, `eval`, `status`, `close`. Chromium is downloaded once into `~/.config/ceraa/browser`. Not gated by approval prompts. |
 | `llm.reasoning` | *(provider default)* | Thinking level: `off`, `minimal`, `low`, `medium`, `high`, `max`. Clamped to what the model supports. Gemini 3 uses `thinkingLevel`; Gemini 2.5 uses `thinkingBudget` |
 | `CERAA_TITLE_API_URL` | `https://generativelanguage.googleapis.com/v1beta` | Gemini native endpoint used for automatic session titles |
