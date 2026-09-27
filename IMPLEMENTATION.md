@@ -277,7 +277,97 @@ Ceraa: no server, only the `bin/ceraa start` poller.
 - Use `modernc.org/sqlite` for FTS (already added), keep `WAL` mode, batch in transactions.
 - Rate limit wrapper `withTelegramRateLimitRetry` max 5 for `editMessageText` already partially in `bot.go:71` `http.Post`.
 
-## 6. Next Steps
+## 6. Prompt Cache Breakpoints
+
+Two different caching models, and using the wrong one is silently useless rather
+than loudly broken.
+
+**Implicit** is the default everywhere. You send the prompt and the provider finds
+the longest common prefix with your previous request on its own. Nothing extra is
+sent. This is what OpenAI-shaped and Gemini-shaped endpoints do, and it is what
+Ceraa relied on until the API trace was added.
+
+**Explicit breakpoints** mark specific content blocks with
+`cache_control: {"type": "ephemeral"}`, and the provider caches everything up to
+the end of each marked block. Up to four breakpoints. This is **Anthropic's**
+convention.
+
+### Explicit mode is Anthropic-shaped. Do not enable it elsewhere.
+
+`cache_control` on content blocks is Anthropic's scheme, and the only other thing
+that reliably honours it is OpenRouter, which carries it because it proxies to
+Anthropic. Enable `explicit` for:
+
+- Anthropic-direct endpoints (`*.anthropic.com`, Bedrock, Vertex)
+- OpenRouter routes that resolve to an Anthropic model
+
+Leave it `auto` (the default) for everything else, and specifically for:
+
+- **OpenAI-compatible gateways.** They cache implicitly and ignore the marker.
+  Atria (`api.atria-asi.ai`) is in this class: it reports `cached_tokens` without
+  being asked, which is the implicit model.
+- **Codex and Gemini.** `codex.go` and `gemini.go` build their own request bodies
+  and never call `applyCacheBreakpoints`, so `explicit` does nothing on those paths
+  regardless of the setting. Gemini also sends no `prompt_cache_key` at all.
+
+Enabling it on a provider that ignores it is pure downside: system content is
+reshaped from a string into a block array, which is a request-shape change for
+every provider, in exchange for nothing.
+
+### The three things that make explicit mode work, or not
+
+Each was verified by a test that fails without it.
+
+1. **The marker goes on a content block, not the request envelope.** A top-level
+   `cache_control` is not a field the API reads. It is ignored without complaint,
+   which is exactly what the first implementation did: it returned 200 and cached
+   nothing, and two tests pinned that behaviour in place.
+2. **The marked block must clear the provider's minimum cacheable size**, 1024
+   tokens here. `prompt/system.txt` is ~768 tokens, so a breakpoint on the system
+   prompt alone is discarded. The breakpoint that matters is on the **last stable
+   message** — the conversation, which in a long session is the overwhelming
+   majority of the prompt.
+3. **Blocks must reconcatenate to the original bytes.** The seam lands *after* the
+   existing separator and blocks concatenate plainly. Trimming the separator and
+   re-adding it on join produced a prompt one byte longer than the un-split form,
+   which changes the prefix on every request and defeats the cache it was enabling.
+
+The seam must also not be inferred from a part index: the identity block is
+optional, so without it the date moves from index 2 to index 1 and an index rule
+caches the date, re-reading the whole prefix on every rollover.
+`systemPromptParts` returns the stable count alongside the parts so the two cannot
+drift.
+
+### TTL is opt-in, and priced
+
+| operation | multiplier vs base input | break-even |
+| --- | --- | --- |
+| 5-minute cache write | 1.25x | 1 read |
+| 1-hour cache write | 2x | 2 reads |
+| cache read | 0.1x | — |
+
+`ttl=1h` is not the default at any tier. On a provider that never serves a read
+the premium is a straight loss, and the write side is often invisible: Atria
+reports no `cache_creation_input_tokens` at all, so its write cost cannot be
+checked from our side. An unparseable TTL falls back to the default rather than
+being forwarded, since a 400 costs the whole run.
+
+### Two cache ratios, and they are not comparable
+
+Providers and harnesses quote different denominators, which is why figures quoted
+against each other are meaningless. Measured on one Atria run:
+
+| metric | value | meaning |
+| --- | --- | --- |
+| provider dashboard | 90% | 42 of 47 requests *read* from cache |
+| `CacheReadRatio()` | 33.5% | share of input *tokens* that came from cache |
+
+Both were true at once, from byte-identical numbers, and both climbed as the
+session warmed (77%→90% and 31.5%→39.5%). The dashboard figure is request-level:
+no token denominator reproduces it. Quote which one you mean, or the comparison is
+noise.
+
+## 7. Next Steps
 
 1. Implement P0 1-4 first — gives Ceraa same reliability as soraacode bridge.
 2. Then P1 5-9 for tool parity.
