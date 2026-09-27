@@ -122,7 +122,7 @@ Ceraa: `harness/redact`, `harness/search` FTS, no OTLP.
 
 Soraacode: `agent/soraacode/src/server/server.ts` headless `soraacode serve` with 12 route groups `config/control/event/file/instance/mcp/permission/project/provider/pty/question/session/sync/workspace` + SSE `global.event` + WebSocket tracker.
 
-Ceraa: no server, only `bin/ceraa telegram` poller.
+Ceraa: no server, only the `bin/ceraa start` poller.
 
 ## 4. Prioritized Extraction Plan
 
