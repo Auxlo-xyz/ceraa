@@ -20,10 +20,14 @@ Ceraa equiv: `internal/telegram/bot.go` long-poll `getUpdates?timeout=30`, `inte
 
 **Supervision.** There is no init system on this host: PID 1 is `bun`, systemd is
 offline and cron is absent, so nothing restarts the bot and a crash stays a crash.
-`/workspace/ceraa_supervisor.sh {start|stop|watch}` fills that gap and lives
-outside the repo, so it is not version controlled and does not survive a
-`git clean`. It is safe to run more than once: the PID file is the lock and
-`ceraa start` refuses a second instance.
+`scripts/ceraa-supervisor.sh {start|stop|watch}` fills that gap. It is tracked,
+every path is overridable by environment variable, and `watch` takes an `flock`
+so only one watcher can run — two were running concurrently and double-logged
+every restart. `start` is safe to repeat: the pid file is the lock and `ceraa
+start` refuses a second instance.
+
+The launcher it invokes (`run_ceraa.sh`, outside the repo) supplies
+`TELEGRAM_BOT_TOKEN` and is deliberately untracked.
 
 Liveness must not be tested with `kill -0`, which succeeds on a zombie, and
 PID 1 never reaps one — so a killed bot stays in the process table looking
