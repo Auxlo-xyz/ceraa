@@ -16,7 +16,21 @@ Gap is largest in bridge sync: soraacode bridge is 120+ compiled modules vs Cera
 - `runtime/bootstrap.js` wizard from `.env.example`, `runtime/paths.js` `appHome/logFile`, `service/manager.js` daemon start/stop.
 - `package.json` `soraacode-telegram@0.25.0` with `grammY@1.45`, `@grammyjs/menu`, `@soraacode/sdk@1.18`, `better-sqlite3`, `ws`.
 
-Ceraa equiv: `internal/telegram/bot.go:130` long-poll `getUpdates?timeout=30`, `internal/config/config.go:66` env overrides. No daemon, no wizard, no proxy support.
+Ceraa equiv: `internal/telegram/bot.go` long-poll `getUpdates?timeout=30`, `internal/config/config.go` env overrides, `signal.NotifyContext` graceful shutdown, `ceraa stop` plus a PID file recording `start_ticks` for pid-reuse safety. No wizard, no proxy support.
+
+**Supervision.** There is no init system on this host: PID 1 is `bun`, systemd is
+offline and cron is absent, so nothing restarts the bot and a crash stays a crash.
+`/workspace/ceraa_supervisor.sh {start|stop|watch}` fills that gap and lives
+outside the repo, so it is not version controlled and does not survive a
+`git clean`. It is safe to run more than once: the PID file is the lock and
+`ceraa start` refuses a second instance.
+
+Liveness must not be tested with `kill -0`, which succeeds on a zombie, and
+PID 1 never reaps one — so a killed bot stays in the process table looking
+healthy forever. The supervisor rejects `Z` state explicitly. Equally, do not use
+`pgrep -f ceraa` to count instances: the pattern matches the shell running the
+grep, which reports a healthy bot as a duplicate and invites killing the wrong
+process. Use the PID file.
 
 ### 2.2 Sync Bridge <-> Server
 
@@ -66,7 +80,92 @@ Ceraa has `harness/inbox/inbox.go:18` dedup `RequestID` and `bot.go:213` `allowI
 - Streaming 6 (`response-streamer` edit vs draft, `tool-call-streamer`, `running-tool-tracker` tick `10s` max `2h`, `stream-throttle`, `compact-progress`).
 - Pinned 3 (`pinned-message-manager` tokens/cost/context/files).
 
-Ceraa: `bot.go:224` switch on `/start/help/menu/new/model/agent`, `callback.go:11` handles `close/menu`, `menus.Hub()` stub, `keyboard.Main()` reply, no STT/TTS, no chunker beyond `4000` truncate.
+Ceraa: `bot.go` switches on `/start/help/menu/new/model/agent/keyboard/apilog`, `callback.go` handles `close/menu`, `menus.Hub()` is fully built, `keyboard.Main()` reply per §2.5, no STT/TTS, no chunker beyond `4000` truncate.
+
+### 2.5 Reply Keyboard Contract
+
+A custom reply keyboard is not chat state the bot owns. It is a property of the
+messages that carry it, and the following govern every send path. Each was
+established against the live API, not inferred from the docs.
+
+1. **A carrier message is required.** There is no endpoint that sets a reply
+   keyboard without `sendMessage`. The keyboard exists only while at least one
+   message carrying it survives; delete the carriers and it is gone.
+2. **`is_persistent` is not durability.** It asks the client to keep showing the
+   keyboard while the *regular* on-screen keyboard is hidden. It does not survive
+   deletion of the message that carried it.
+3. **Bots are never told about deletions.** `getUpdates` is called with
+   `allowed_updates=["message","callback_query"]`; there is no deletion event at
+   all. The bot can re-assert but never react, so the only defence is
+   redundancy — every user-facing reply is a carrier, and losing any single
+   message does not lose the keyboard.
+4. **`reply_markup` is one of four mutually exclusive kinds** —
+   `ReplyKeyboardMarkup`, `ReplyKeyboardRemove`, `InlineKeyboardMarkup`,
+   `ForceReply`. A message carries buttons or the keyboard, never both, so every
+   menu necessarily displaces the keyboard.
+5. **An edit replaces `reply_markup`, it does not inherit it.** Every edit that
+   publishes user-visible text must carry the keyboard itself. Attaching it once
+   at message creation is not sufficient, because the next edit strips it.
+
+Send-path map. Getting this wrong is what broke the keyboard repeatedly:
+
+| path | API method | keyboard |
+| --- | --- | --- |
+| `send()` | `sendMessage` | `keyboard.Main()` |
+| `sendPlainMessage()` | `sendMessage` | `keyboard.Main()` |
+| `sendMenuMarkup()` | `sendMessage` | inline only — cannot carry both |
+| `newRunRenderer()` | `sendRichMessage` | none; attached after, see below |
+| `editTelegramMessage()` | `editMessageText` | none — use `editTelegramMessageWithKeyboard` |
+| `editTelegramHTMLMessage()` | `editMessageText` | `keyboard.Main()` |
+
+**Rich endpoint.** `sendRichMessage` is private and undocumented, and it is the
+live path: a run creates its assistant message through it, not through a plain
+send. Its payload is exactly `chat_id` plus `rich_message` and must be treated as
+fixed — adding `reply_markup` to it attached the keyboard and simultaneously broke
+the endpoint's own rendering of tool calls and thoughts, while still returning
+`ok:true`. The keyboard is therefore attached afterwards by a separate
+`editMessageReplyMarkup` call, which changes only the markup and leaves rendered
+content alone. The rich *edit* is rejected outright with `rich edit is
+unavailable`, so streaming always falls back to plain `editMessageText`.
+
+**`/keyboard` reset.** Re-sending a keyboard to a client that believes it already
+has one can be a no-op, which is the stuck state. `handleKeyboard` sends
+`ReplyKeyboardRemove` first and the keyboard second, forcing a rebuild; this is
+the closest available equivalent of a cache flush and the only lever there is.
+Its removal message is deleted afterwards, and since it carries no keyboard,
+deleting it cannot take a keyboard down.
+
+### 2.6 Telegram API Tracing
+
+`/apilog` toggles tracing at runtime; `/apilog off` disables it. Tracing is on at
+boot because the failure mode it exists for is silent. One line per call:
+
+```
+tgapi <method> markup=<kind> textlen=<n> verdict=<ok|REJECTED|HTTP n> raw=<response>
+```
+
+`markup` is the field that matters. A call that should carry a reply keyboard and
+logs `markup=none` is the bug, visible immediately; `markup=reply_keyboard` with
+`verdict=ok` proves the request was well formed and accepted, and nothing more.
+`ok:true` means the API accepted the call, never that a client rendered it — the
+same signature appeared for a keyboard a client ignored and for a rich message
+that delivered nothing usable.
+
+The trace is written through `logger.Warn`, and the logger prefers its legacy
+compat path when that file exists, so traces land in
+`/workspace/.soraacode/logs/bridge.log` and **not** under `CERAA_HOME`. Read
+`internal/logger/logger.go:26` before concluding a log is missing.
+
+The method name is taken from the last URL path segment, since the bot token sits
+in the path and must never reach a log.
+
+**Testing rule this exposed.** The suite must not encode a belief about the
+remote API that the remote API does not hold. A stub rejecting `sendRichMessage`
+with a `400` — taken from one early probe of an empty payload — routed every
+keyboard test through a fallback branch that production never executes, so the
+whole suite was green while validating dead code. When a stub disagrees with
+observed production behaviour, the stub is wrong. Assert on the call that decides
+the outcome, not on the setup that precedes it.
 
 ## 3. Full Feature Inventory — Ceraa vs Soraacode
 
