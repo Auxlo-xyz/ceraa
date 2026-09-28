@@ -1118,3 +1118,47 @@ distinguish a flow that hands the value to storage from one that hands it to
 nowhere, so the test now ends on `secret.Get` returning the value the user would
 otherwise have had to retype. Reintroducing the double take makes it fail with
 the live symptom, which is the only evidence a regression test is worth.
+
+
+## 20. A button that was never routed
+
+Switching from MiniMax to xAI and opening Model to pick a model showed MiniMax
+models. The switch had worked — the active provider was xai, the profile carried
+`grok-4.7`, and `/model` listed xAI models correctly. The fault was one button.
+
+`subscriptionMenu` emits `provider:<id>:models`. `handleCallback` matched
+`provider:<id>:model:<model>` and nothing else, and there is no fallback for an
+unhandled callback. So the Model button on every provider's screen did nothing:
+the tap answered with a spinner and no other feedback. The user was left looking
+at a list built before the switch, which was still correct when it was rendered
+and had no way to say it was stale.
+
+The model menu was never wrong, it was just never reached, and the surrounding
+screen gave no hint that anything had been missed. That is worse than an error.
+An error says the app is broken; a stale list says the app is working and the
+user is holding the wrong information.
+
+Two conventions had drifted. The menu resolver knew the model screen as
+`<id>:models`; the button emitted `provider:<id>:models`. Both spellings are now
+accepted, and `menus.SubscriptionModelMenu` exists so the callback that answers
+the button can render the screen.
+
+### The test that was not a test
+
+The first version of the routing test asked whether a callback matched a list the
+test itself carried. It passed. Removing the handler did not fail it, because the
+list was not connected to the code it claimed to check. The `provider:` prefix
+gave it a free pass, since every one of these buttons starts with that string.
+
+Routing now lives in a pure `routeProviderCallback` that `handleCallback`
+dispatches on, and the test asserts the real resolver accepts what the real menu
+emits. Breaking the `models` case fails it, naming the button. That was verified
+by breaking it on purpose, which the first version would not have survived.
+
+The existing suite was what finally proved the refactor: extracting the routing
+dropped Codex, and `TestProviderModelCallbackRoutes` failed on
+`provider:codex:model:*` with the message "the button is dead". Codex has a model
+list but its own activate and login callbacks, so the router keeps it for models
+and deliberately refuses `provider:codex` and `provider:codex:relogin`. A test
+written by someone who expected to catch this bug is the one that caught its
+regression.
