@@ -494,16 +494,18 @@ MINIMAX to OpenClaw"* and offered **"Authorize & Start 1-Day Free Trial"**. The
 token was structurally fine; the user was granting a stranger's registration a
 trial.
 
-Switching to MiniMax's own client and `coding_plan` scope fixed the authorization
-— it now reads *"authorized MiniMax CLI to access your account"* — but **still
-activates a Token Plan trial rather than an existing subscription**. So the
-provider works, is first-party, and is not a way to spend an existing plan. The
-credential will stop working when the trial lapses, and refreshing will not extend
-it. Keep it as a provider; do not present it as a paid subscription.
+Switching to MiniMax's *CLI* client and `coding_plan` scope fixed the stranger's
+name — the consent page stopped reading "Sign in with MINIMAX to OpenClaw" — but
+**still activated a Token Plan trial rather than an existing subscription**. That
+client authorizes as "MiniMax CLI", which is not a coding agent, and the account
+host answers an agent-less grant with a one-day trial. §14 is the correction. The
+general lesson stands and cost three attempts to learn:
 
-The general lesson: **a provider that works is not the same as a provider that is
-correct.** The client id decides whose registration the user authorizes and, on
-MiniMax, what they are offered.
+**a provider that works is not the same as a provider that is correct**, and
+neither is the same as **the provider's client for the product you actually are**.
+The client id decides whose registration the user authorizes, what they are
+offered, and which token comes back — and a vendor publishes a different client
+per product.
 
 ## 12. A tool block's seed and its fragments are alternatives, not halves
 
@@ -608,3 +610,73 @@ too.
 The general lesson: **a provider that agrees with you is not a provider that told
 you the truth.** Compare the echoed identity against what you asked for, or you
 are reading your own request back.
+
+## 14. MiniMax grants: one host, two protocols, and three client ids
+
+§11 fixed the wrong name on the consent page and got a one-day trial for it. The
+grant was still wrong, and the fix belongs to a different repository.
+
+### The two repositories are not the same project
+
+`MiniMax-AI/cli` and `MiniMax-AI/minimax-code` both exist, both are open source,
+and only one of them is a coding agent. `cli` is what Ceraa's OAuth details came
+from and remains the right reference for the portal paths. `minimax-code` is the
+product, and its `packages/oauth-core` is where the agent grant lives.
+
+### The grant itself
+
+| | CLI grant (was) | agent grant (now) |
+| --- | --- | --- |
+| `client_id` | `659cf4c1-…4bf15eb476e5` | `mcode-public` |
+| `scope` | `openid profile coding_plan` | `agent.default` |
+| `audience` | not sent | `agent-backend` |
+| consent reads | "MiniMax CLI" | the coding agent |
+| offered | one-day free trial | the account's Token Plan |
+
+`audience` is the parameter whose absence does not fail. The account host mints a
+token per audience, so omitting it does not refuse the request — it returns a
+token for no particular backend, and the mismatch surfaces much later somewhere
+else. `minimax-code` sends it on all three requests: the device code, the token
+exchange and the refresh. Ceraa sends it on the device code and the refresh; the
+token exchange carries the PKCE verifier instead, which is where
+`minimax-code` puts it too.
+
+### Two dialects from the same paths, and why the client id is not the only change
+
+This is the part that would have broken the login. Both grants are served by
+`/oauth2/device/code` and `/oauth2/token`, and the responses **disagree about
+their own units**:
+
+| field | CLI grant | agent grant |
+| --- | --- | --- |
+| expiry | `1790575373976` — absolute epoch **ms** | `300` — relative **seconds** |
+| interval | `3000` — **ms** | `3` — **seconds** |
+| failure envelope | `base_resp.status_code` | standard `error` |
+| verification URI | `platform.minimax.io/…?client=MiniMax+CLI` | `account.minimax.io/oauth-authorize` |
+| complete URI | absent | **present**, code pre-filled |
+
+Swapping the client id while keeping the CLI dialect would have produced a login
+that cannot complete and says nothing about why: `expires_in: 300` read as an
+absolute epoch is **1970**, so the flow is born expired, and `interval: 3` read as
+milliseconds is three nanoseconds between polls against the token endpoint.
+
+The expiry flags are therefore a property of **the grant**, not of MiniMax. This
+has now bitten twice in the same file — the absolute-expiry read was previously
+wrong in the other direction and produced the year 58709 — so
+`TestDialectNamesEveryDivergence` asserts the two flags are **absent** rather than
+leaving them unwritten, and `TestLiveGrantIsUnderstood` checks the live response
+yields a five-minute expiry and a tap-to-open link.
+
+### A credential from another grant is refused
+
+Nothing about a token from the wrong grant looks wrong. It is structurally valid
+and it works, and using it quietly keeps the trial the previous grant started. The
+stored record now carries `client_id`, `scope` and `audience`, and
+`checkGrant` refuses a mismatch on any of the three — including a record with none
+of them, which predates the field and was issued by a client id no longer named
+in the source. `ErrGrantMismatch` is distinct from `ErrNoCredential` so the menu
+can say "sign in again" rather than "never signed in".
+
+The general lesson: **a credential is not valid, it is valid for a grant.** When
+the grant you ask for changes, the credential you hold is a different thing and
+has to be re-earned, or the old one keeps granting what it was granted.
