@@ -990,12 +990,22 @@ The model holds a **name**. Values never enter context.
 
 | tool | for |
 | --- | --- |
-| `set_provider_key` | hand a stored credential to a provider; reports name and length |
+| `list_secrets` | list the names available, with lengths |
 | `run_command_with_secret` | run a command with the value in its environment |
 
 Neither has a "show me the value" mode, and a general `use_secret(secret, target)`
 was deliberately not written: a free-form target is an exfiltration primitive with
 one extra step.
+
+`set_provider_key` used to sit in this table, handing a stored credential to a
+provider profile. It is gone, and with it the `setProviderCredential` seam in the
+operation layer, the `attachSecretCredentialWriter` bridge helper, the
+`profileNames` helper that existed only to fill out its error message, the prompt
+line, and the registration. It was registered but unreachable: the writer was
+defined and never called, so every call would have failed with "no provider
+store is attached". Its test guarded a real property — that a value never enters
+a spec or a result — so that guarantee was moved onto
+`run_command_with_secret` instead of being deleted along with the tool.
 
 **The spec carries the name and nothing else.** That is not tidiness — an
 operation's `Spec.Args` is persisted as `SpecArgs`, so a value placed in a spec
@@ -1032,7 +1042,7 @@ Cost: **+307 tokens** on the standing tool definitions.
 ## 19. A secret you cannot name is a secret you cannot use
 
 Storing a secret from the Hub put the name in exactly one place: the Hub's own
-menu. The model had `run_command_with_secret` and `set_provider_key`, and no way
+menu. The model had `run_command_with_secret` and no way
 to learn that `GitHub_token` existed, so it could only be used by whoever typed
 the name into the conversation. The name was the safe half of the design and it
 was the half the agent could not reach.
