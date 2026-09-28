@@ -839,3 +839,51 @@ The general lesson: **"cheaper" and "free" are different, and only one of them i
 arranged for you.** A cache boundary is a cliff. Ordering within a cached region
 optimises; ordering across the boundary decides whether a fact is paid for every
 request or not at all, and the code read as though it were the former.
+
+## 16. Reading an image returned its bytes as text
+
+`read screenshot.png` did not fail. It returned the file's bytes, converted with
+`string(b)`, capped at 5 MB. A 400 KB JPEG is roughly a hundred thousand tokens
+of mojibake, spent silently before the model saw anything, and nothing in the
+result said the read had gone wrong. The model is multimodal the whole time.
+
+The fix attaches the picture. Four pieces were missing, and only the first is
+obvious:
+
+| layer | before |
+| --- | --- |
+| `operation` read | no image detection; `string(bytes)` |
+| `llm.Item` | text only — no way to carry an image at all |
+| Messages encoder | no image block, ever |
+| chat encoder | no image block |
+| `DescribeMedia` | no Anthropic path, so `view_image` fell through to chat-completions on a Messages host |
+
+`DescribeMedia` had Gemini, Codex and OpenAI paths and no Anthropic one, so on
+MiniMax `view_image` posted an OpenAI body to an `/anthropic` host. That was a
+separate bug from the same root cause: the Messages transport had no media story
+at all.
+
+**Paths, not bytes.** A prepared screenshot is a few hundred kilobytes and a
+session holds every past message, so the session stores `/tmp/shot.png` and the
+encoder loads, resizes and re-encodes at send time. That keeps the session file
+small and puts the format where the wire is. The resize is deterministic, so a
+repeated request still matches the cached prefix.
+
+A path that has since gone missing yields no block, so the turn degrades to the
+result text — which already says what was attached — rather than failing.
+
+**Live-verified, not assumed.** The probe image is an 8×8 generated PNG with
+known pixels: `R=255 if (x+y)%2`, `G=0 if (x+y)%3 else 255`, `B=200`. MiniMax
+answered:
+
+> a vivid, multicolored grid or pixelated pattern… **magenta/hot pink** in large
+> rectangular blocks, **bright cyan/turquoise** filling many of the square cells,
+> **deep blue/purple** scattered throughout as darker squares
+
+That is a description of the pixels, not of the filename. A filename-based
+guess would not produce that palette.
+
+The general lesson: **a tool that cannot do something must say so, not return
+something shaped like it worked.** A read of an image returned a string, the type
+the caller expected, containing nothing the caller wanted. The status was
+`completed` throughout.
