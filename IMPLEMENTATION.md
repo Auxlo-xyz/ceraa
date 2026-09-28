@@ -1162,3 +1162,49 @@ list but its own activate and login callbacks, so the router keeps it for models
 and deliberately refuses `provider:codex` and `provider:codex:relogin`. A test
 written by someone who expected to catch this bug is the one that caught its
 regression.
+
+## 21. The permission prompt that could not be displayed
+
+A task on xAI ran nineteen minutes and looked like a stalled model. It was not. The
+agent was asking for permission, and the prompt never reached the phone.
+
+Telegram rejects a message whose inline keyboard carries any `callback_data` longer
+than 64 bytes — and it rejects the **whole message**, not the offending button. The
+permission keyboard inlined the request id, the decision words and the tool name:
+
+```
+perm:allowOnce:<call id>:<tool>     76 bytes
+perm:allowAlways:<call id>:<tool>   78 bytes
+perm:deny:<call id>:<tool>          71 bytes
+```
+
+An xAI call id is 41 bytes, so most of the budget went to identifying the request.
+The question buttons were worse, because they inlined the answer text as well:
+`qans:<call id>:<option>` was 109 bytes for one ordinary sentence, leaving 17 bytes
+of budget for the option. Any question with real options in it could not be
+rendered at all.
+
+What made this expensive to diagnose is that a rejected menu is indistinguishable
+from a quiet one. `sendWithKeyboard` logged the 400 and carried on, the tool stayed
+blocked on its five minute timeout, the retry asked again, and the loop looked like
+a model that had stopped responding. The only trace was two `BUTTON_DATA_INVALID`
+lines buried in the API log, and the event bus publishes no text or turn events, so
+the UI had nothing to show during the silence either.
+
+Nothing unbounded goes in `callback_data` now. Each pending request gets a 16
+character random token, and the request id, tool name and answer text stay in
+`callbackTokens` on this side. The permission keyboard is `perm:<token>:a|s|d` at 22
+bytes; a question option is `qans:<token>` at 21 bytes whatever the answer says.
+Tokens are single use, so a second tap on a stale message cannot answer a request
+that has since been replaced, and they expire on a sweep so an unanswered prompt
+cannot leak.
+
+The permission path peeks rather than consumes, because its three buttons share one
+token and each is a separate arrival. The question path consumes, because one tap is
+one answer.
+
+The limit tests assert on `permissionKeyboard` and `questionKeyboard` themselves,
+not on a copy of them, since a test of a reimplementation is a test of nothing. They
+use a call id taken from a live session. Reinstating the old inline form makes them
+fail with the production byte counts, which is the only evidence a regression test
+is worth.
