@@ -1208,3 +1208,69 @@ not on a copy of them, since a test of a reimplementation is a test of nothing. 
 use a call id taken from a live session. Reinstating the old inline form makes them
 fail with the production byte counts, which is the only evidence a regression test
 is worth.
+
+## 22. The summary was the only witness
+
+Compaction replaces the head of a session with a summary the model wrote about
+itself. The discarded messages are then gone: `Compact` sets `sess.Messages` to
+`[system, checkpoint, recent]`, so the head never reaches the session file.
+
+That is correct behaviour and it has a cost nobody had measured. The summary is
+the only surviving account of what happened, and there is nothing left to check it
+against. "Did it keep the part that mattered" is not a hard question, it is
+unfalsifiable. Every judgement about summary quality is an impression.
+
+I tried to measure fidelity across all 51 sessions and could not. Five
+compactions, all landing at message index 1, `Seq` of 117/749/160/149/125 — and
+zero ground truth, because the messages that became the summaries had already been
+deleted. Not a measurement that came out badly; the evidence is destroyed by the
+thing being measured.
+
+The summaries themselves look healthy. Every one has a populated
+`## Relevant Files`, they compress about 13:1 (125 messages to 1,658 tokens), and
+five of them cost 5,753 output tokens in total. That is consistent with the
+summary working. It is just not evidence.
+
+So the head is now archived, structured rather than pre-digested, in
+`<session-file>/<session-id>.compacted.json`. Structured matters: storing the raw
+messages rather than a list of files this code decided mattered keeps the archive
+from baking in today's guess about what an audit will ask. The analysis can be
+written later against whatever the real question turns out to be.
+
+It is a diagnostic and never an input. `ArchiveDir` empty means no side effect,
+nothing reads it back, and `buildPrompt` has no path from it to a model request.
+That is the property that makes it safe to add next to something that currently
+works well: a sidecar file cannot change what the agent does. A corrupt or
+unreadable archive is ignored rather than fatal, because the compaction has
+already succeeded by the time it is written, and losing the diagnostic is a smaller
+problem than failing the turn.
+
+Stored credential values are scrubbed on the way in. The archive is a new plaintext
+file and should not become a place a secret outlives its store; what survives is
+the part an audit reads, which is which tool ran, on which path, in what order. A
+masked value still shows that a credential was in play.
+
+Keeps the newest 2 entries per session, and drops an entry whole rather than
+truncating it past 4 MB, because a partial head that looks whole is worse than
+none.
+
+### What was considered and rejected
+
+A deterministic file-operation record in the summary, as Pi does. The measurements
+said no. Across 51 sessions: 85 file-tool calls against 452 `bash` calls, a ratio
+of 0.19, so bash does five times the file work and any extraction keyed on tool
+names captures a fifth of it — and a `python3 - <<'PY'` heredoc rewriting a file
+is unparseable in principle. The exposure it would guard is 7 `write` calls in
+total, 0.14 per session, and those are the only unguarded mutations since
+`edit_line` and `batch_edit_file` both require an `old_text` match and so fail
+safely on a stale read. A path-aware permission gate was worse: 7 writes and 7
+edits would ever be gated, while the permission prompt volume comes from the 452
+`bash` calls, which have no path to gate.
+
+Appending the file list to the summary was rejected on evidence too. `buildPrompt`
+feeds the previous summary back inside `<prior-summary>`, so anything appended
+would return to the model on the next compaction, be echoed or restructured, and
+have a fresh set appended on top. It would also have replaced a `## Relevant
+Files` section that asks for files *and their purpose* with a bare path list, which
+is strictly less information. The summariser reasoning about the work is the part
+that makes the output good.
