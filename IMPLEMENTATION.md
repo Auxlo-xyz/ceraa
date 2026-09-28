@@ -887,3 +887,60 @@ The general lesson: **a tool that cannot do something must say so, not return
 something shaped like it worked.** A read of an image returned a string, the type
 the caller expected, containing nothing the caller wanted. The status was
 `completed` throughout.
+
+## 17. Two edit tools, named for scale, guided from the prompt
+
+`edit` replaced one exact occurrence. Five separate edits cost five round trips
+and five chances to leave a file half-changed, so a second tool applies a set as
+one write, all or nothing. Both are kept, because they are optimal at different
+sizes — and the names say which is which:
+
+| tool | for | cost |
+| --- | --- | --- |
+| `edit_line` | one change | 118 tok |
+| `batch_edit_file` | several changes, one file, one write | 178 tok |
+
+`edit` becomes `edit_line`, and the stored operation type `edit` still runs, so
+sessions written before the rename are unaffected. The model can also say `edit`
+or `file_edit` and land on `edit_line` through the canonical-name map.
+
+### Where the boundary is stated, and why it is not in the description
+
+The first attempt put "use this for changes spread through a file, use
+edit_line for a single one" into the two descriptions, and
+`TestDescriptionsCarryNoUsageGuidance` failed both. The convention is deliberate:
+
+> a description is the tool's **contract** — what it does, what it needs, how it
+> fails. *Which of two sibling tools to reach for* is **guidance**, and guidance
+> belongs in the prompt.
+
+The test matches the shape of the mistake across ten phrasings rather than one
+string, so it cannot be satisfied by rewording. What belongs in a description is
+the **failure mode**, and that earned its place in both: `edit_line` states that
+it fails without writing if `old_text` is absent or matches twice and names the
+count, because a tool that fails silently is worse than one that is missing — the
+model believes it edited a file that is unchanged.
+
+The scale boundary went into the prompt's `<toolrules>`, next to the line it
+replaced.
+
+### Live-verified, including the choice
+
+`TestLiveTheModelReachesForBatchEditFile` offers the model all 15 tools and asks
+for three changes to one file. It chose `batch_edit_file`, emitted all three in
+a single call, and the real `Translate` accepted them:
+
+```
+MODEL CHOSE: batch_edit_file
+{"edits": [{"new_text": "DEBUG = True", "old_text": "DEBUG = False"}, …], "path": "/srv/app/config.py"}
+TRANSLATED OK: type=batch_edit_file edits=3
+```
+
+Two details the live run corrected, both of which a stub would have hidden:
+`input_schema` is required rather than `parameters` (the chat shape is answered
+with *"function parameters is empty"*), and the credential has to be taken
+through `minimaxauth.Resolve` rather than read raw, because the stored access
+token is the pre-refresh one and the endpoint answers 401 for it.
+
+**Cost: +62 tokens** on the standing tool definitions, for two clearly-scoped
+edit tools that both fail loudly.
