@@ -778,3 +778,64 @@ for the subscription was narrowed to what the agent backend actually honours.
 The general lesson: **a successful authentication is not a reachable service.**
 The credential, the host, and the header are three separate agreements, and
 getting the first two right says nothing about the third.
+
+## 15. The cache seam is a wall, not a slope
+
+The system prompt is assembled from parts and split at a seam, with a cache
+breakpoint placed at the boundary. Everything before it is cached; everything
+after is not cached at all.
+
+The parts were ordered by this reasoning:
+
+> Prefix caching is positional, so a fact placed later costs less: when the date
+> rolls over, everything before it still hits and only the remainder is re-read.
+
+Which is true, and about the wrong thing. Within the cached prefix, later is
+cheaper. Past the seam, "later" does not mean cheaper — it means **never
+cached**. The two cases are not a gradient, they are a wall, and the comment was
+reasoning about the first while the code lived in the second.
+
+The order was identity, prompt, **date, workspace, skills, memory**, with the
+seam after the prompt. So:
+
+| part | changes | was |
+| --- | --- | --- |
+| `<workspace>` | when the user switches project | past the seam |
+| `<approved-skills>` | when a skill is approved | past the seam |
+| `<current-date>` | daily | past the seam |
+
+The two rarest parts were downstream of the most frequent one, and all three
+were downstream of the wall, paying full price on every request.
+
+Reordered by how rarely a part changes, least volatile first:
+
+| part | changes | now |
+| --- | --- | --- |
+| `<model-identity>` | on provider switch | cached |
+| `prompt/system.txt` | never | cached |
+| `<workspace>` | on project switch | **cached** |
+| `<approved-skills>` | on approval | **cached** |
+| `<current-date>` | daily | past the seam |
+| memory | whenever the agent writes | past the seam |
+
+Measured against the real prompt file with a workspace and two skills:
+
+```
+cached prefix (seam) : 4634 chars  1158 tok
+never cached         : 5754 chars  1438 tok
+```
+
+The move is worth **~96 tokens per request** (330 + 56 chars). Switching project
+now invalidates the 1,158-token prefix, which is a rare event against a saving
+on every request.
+
+**Memory is the real number and it is already correct.** 5,699 of the 5,754
+uncached characters — 99% of the tail, about 1,425 tokens. It changes whenever
+the agent writes to it, which is mid-session and often, so caching it would mean
+re-reading the whole prefix on every memory edit. If the standing cost ever needs
+attention, that block is where to look, not the seam.
+
+The general lesson: **"cheaper" and "free" are different, and only one of them is
+arranged for you.** A cache boundary is a cliff. Ordering within a cached region
+optimises; ordering across the boundary decides whether a fact is paid for every
+request or not at all, and the code read as though it were the former.
