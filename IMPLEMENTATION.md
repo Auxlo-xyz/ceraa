@@ -1028,3 +1028,56 @@ Four tests on the properties rather than the code:
 - a reserved name is refused with an error that says *reserved*
 
 Cost: **+307 tokens** on the standing tool definitions.
+
+## 19. A secret you cannot name is a secret you cannot use
+
+Storing a secret from the Hub put the name in exactly one place: the Hub's own
+menu. The model had `run_command_with_secret` and `set_provider_key`, and no way
+to learn that `GitHub_token` existed, so it could only be used by whoever typed
+the name into the conversation. The name was the safe half of the design and it
+was the half the agent could not reach.
+
+`list_secrets` closes that. It returns the user secret names and the length of
+each value, and it takes the same route as `get_goal` — a `Runner`, read
+directly rather than queued as an operation, since listing names mutates nothing
+and has no business occupying the operation queue.
+
+The filter is the security boundary, not the listing. `secret.ListUser` already
+excludes Ceraa's own provider credentials, and that exclusion has to hold here:
+a model that could enumerate `ceraa_*` and `codex_*` could aim
+`run_command_with_secret` at them, and "the model only sees names" would become
+a way to run the operator's provider keys through a command of the model's
+choosing. The test asserts the reserved name is absent, not merely unshown, and
+asserts no value appears in any form.
+
+Cost: 281 characters of tool definition, about 70 tokens on every request, plus
+one line in the prompt. The schema is empty because the tool takes no arguments;
+it is a question, not a command.
+
+### What a real bug looked like from the outside
+
+The capture flow dropped two values in a row while reporting success. The
+symptom from Telegram was identical both times: the value prompt appeared, the
+value was sent, and nothing came back.
+
+`handleSecretInput` took the armed entry out of the pending map, which removed
+it, then called `handleCapturedSecret`, which took the same entry again, found
+nothing, and returned without storing. The caller had already decided the
+message was handled, so the value was dropped, the user's message stayed in the
+chat, and no confirmation was sent. No error, anywhere, at any layer.
+
+Two things had to change to find it, and both are now permanent.
+
+Logging the transitions — by name and state, never by value — turned an
+inference into a reading. The log showed two takes on one chat inside one
+second, which is not a shape any correct code can produce. Silence had been the
+only available evidence before, and silence is compatible with every hypothesis
+at once.
+
+The test had to start at the end. It asserted the arms: armed, then consumed.
+That passed against the broken code, because the arms really did move correctly
+while nothing was stored. A test that only checks state transitions cannot
+distinguish a flow that hands the value to storage from one that hands it to
+nowhere, so the test now ends on `secret.Get` returning the value the user would
+otherwise have had to retype. Reintroducing the double take makes it fail with
+the live symptom, which is the only evidence a regression test is worth.
