@@ -944,3 +944,87 @@ token is the pre-refresh one and the endpoint answers 401 for it.
 
 **Cost: +62 tokens** on the standing tool definitions, for two clearly-scoped
 edit tools that both fail loudly.
+
+## 18. Secrets: capability, not value
+
+`/setsecret <name> <value>` already existed, and it had the problem it is meant to
+solve: the value is **typed into the chat**, so it stays in the chat.
+
+The replacement is a guided flow. The hub offers 🔑 Secrets, a keyboard of names,
+and the **next message** is the value.
+
+### Deletion is available, and is not a guarantee
+
+The Bot API reference, verbatim:
+
+> - A message can only be deleted if it was sent **less than 48 hours ago**.
+> - **Bots can delete incoming messages in private chats.**
+
+So it works for a 1:1 chat with the bot, with no admin right, and no test on a
+real user message was needed to establish it. The 48-hour window is why a failed
+delete is reported honestly rather than swallowed: a bot restarted after two days
+cannot clean up, and the user needs to know that.
+
+Telegram still holds a copy on its own servers and push notifications may already
+have fired. The honest framing is **"so it is not sitting in your chat"**, not
+"so it is gone".
+
+### Store, then delete
+
+Counter-intuitive, and deliberate. The value is already in Telegram's hands the
+moment it is sent, so deleting first buys a smaller window at the cost of the
+worst outcome: a failed store loses the secret outright, while a failed delete
+leaves a message a person can remove by hand. **Loss is not recoverable; exposure
+is.**
+
+### The pending state needed a timeout
+
+`handlePendingInput` consumes the **next** message unconditionally, with no
+expiry. That is already a live hazard — abandon the Gemini-key prompt and your next
+genuine request is swallowed and stored as a key. The capture carries a 5-minute
+TTL, and expiry is a no-op so an abandoned prompt costs nothing.
+
+### Use without reading
+
+The model holds a **name**. Values never enter context.
+
+| tool | for |
+| --- | --- |
+| `set_provider_key` | hand a stored credential to a provider; reports name and length |
+| `run_command_with_secret` | run a command with the value in its environment |
+
+Neither has a "show me the value" mode, and a general `use_secret(secret, target)`
+was deliberately not written: a free-form target is an exfiltration primitive with
+one extra step.
+
+**The spec carries the name and nothing else.** That is not tidiness — an
+operation's `Spec.Args` is persisted as `SpecArgs`, so a value placed in a spec
+would be written to disk in plain text and reloaded on every later request in that
+session. Resolution happens inside the operation and the local is cleared after.
+
+### Two controls that make the second tool safe at all
+
+**Exact-value redaction.** `redact` was pattern-based — `sk-…`, `key=value`, URL
+passwords. A user's own secret has no vendor prefix, so a random passphrase read
+back by `env` sailed straight through. The process already *holds* the value, so it
+is now matched literally: registered at startup, on every set, and again at
+resolution, then scrubbed from every result, error, log and session write. Values
+under 8 characters are not registered, because substring replacement would corrupt
+unrelated text everywhere the value appeared.
+
+**A deny-list.** The store holds Ceraa's own credentials beside user secrets —
+`ceraa_minimax_global`, `codex_access_token`, `provider_api_key_custom`. A naive
+"use any secret" tool would hand the model the account. Reserved prefixes are
+refused by name, and it is a deny-list rather than an allow-list so a credential
+added later is denied by default.
+
+### Verified, not asserted
+
+Four tests on the properties rather than the code:
+
+- the value never enters the spec that gets persisted, nor the result
+- `echo $VAR`, `env | grep` and `printenv` all come back redacted
+- the value is not on the command line, so `ps` cannot publish it
+- a reserved name is refused with an error that says *reserved*
+
+Cost: **+307 tokens** on the standing tool definitions.
