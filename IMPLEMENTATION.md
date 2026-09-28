@@ -997,6 +997,15 @@ Neither has a "show me the value" mode, and a general `use_secret(secret, target
 was deliberately not written: a free-form target is an exfiltration primitive with
 one extra step.
 
+The Hub's Secrets menu offers one row per stored secret, then "Add Secret", then
+"Close". It used to offer a curated grid of one-tap names between them —
+`openai_api_key`, `anthropic_api_key`, `xai_api_key`, `minimax_api_key`,
+`openrouter_api_key`, `github_token`, `custom_api_key` — on the argument that a
+mistyped free-form name creates a secret nothing ever reads. Seven guesses
+crowded out the two rows that matter, and the risk they mitigated is handled
+better elsewhere: `list_secrets` shows what is actually stored, so a name that
+was never read is visible instead of merely suspected. The names are gone.
+
 `set_provider_key` used to sit in this table, handing a stored credential to a
 provider profile. It is gone, and with it the `setProviderCredential` seam in the
 operation layer, the `attachSecretCredentialWriter` bridge helper, the
