@@ -722,3 +722,59 @@ falls back to `user_code`, which is what the reference client does
 returns both and the CLI grant returns only the second", and guessing wrong is
 not a parse failure: the poll is sent, the endpoint rejects it, and the login
 reports that the user did not finish.
+
+### The grant's token is not accepted by the platform API
+
+Sign-in succeeded — `minimax activate: provider=minimax model=MiniMax-M3` in the
+log — and then every inference request failed with
+
+```
+provider error 401: login fail: Please carry the API secret key in the
+'X-Api-Key' field of the request header
+```
+
+The login was never the problem. The token is real, and it is not an API secret
+key: it is an agent token, and only one host takes it. Probing the stored token
+against each host, in each header style, settles it:
+
+| endpoint | `x-api-key` | `Authorization: Bearer` |
+| --- | --- | --- |
+| `api.minimax.io/anthropic/v1/messages` | 401 | 401 |
+| `api.minimax.io/v1/messages` | 404 | 404 |
+| **`agent.minimax.io/mavis/api/v1/llm/v1/messages`** | 401 `token is required` | **200** |
+| `agent.minimax.io/mavis/api/v1/llm/messages` | 401 | 404 |
+
+So the two disagree on **both** the host and the header, and each 401 names the
+header the other one wants. The transport hardcoded `x-api-key`, which is correct
+for Anthropic and for the platform API, so a fully correct OAuth flow produced a
+provider that could not be called once.
+
+`ProviderConfig.MessagesAuthStyle` now carries the choice, and
+`minimaxauth.BaseURLFor` / `MessagesAuthFor` hand out the host and the header
+together. The host is taken from the **grant**, not from the stored profile,
+because it is a property of the grant: a profile left on the platform URL signs in
+correctly and then 401s on every request for a credential the login cannot have.
+
+### What the agent backend serves, and what it does not
+
+Its `/models` endpoint lists only `MiniMax-M2.5`, which is wrong — `MiniMax-M3`
+answers there. The echo check is the only usable signal again:
+
+| requested | agent backend |
+| --- | --- |
+| `MiniMax-M3` | real |
+| `MiniMax-M2.7` | real |
+| `MiniMax-M2.5` | real |
+| `MiniMax-M3.1` | phantom → served `MiniMax-M3` |
+| **`MiniMax-M3.1-Flash-Preview`** | **phantom → served `MiniMax-M3`** |
+
+`MiniMax-M3.1-Flash-Preview` is real on `api.minimax.io/anthropic` and a phantom
+on the agent backend. So the grant and the model are coupled: the agent grant
+buys the account's own plan and cannot reach the Flash preview, and the platform
+API reaches the Flash preview only with the CLI grant that started a one-day
+trial. That is a real trade-off, not something to paper over, and the model list
+for the subscription was narrowed to what the agent backend actually honours.
+
+The general lesson: **a successful authentication is not a reachable service.**
+The credential, the host, and the header are three separate agreements, and
+getting the first two right says nothing about the third.
