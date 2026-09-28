@@ -680,3 +680,45 @@ can say "sign in again" rather than "never signed in".
 The general lesson: **a credential is not valid, it is valid for a grant.** When
 the grant you ask for changes, the credential you hold is a different thing and
 has to be re-earned, or the old one keeps granting what it was granted.
+
+### A probe that deleted the field it was looking for
+
+The first attempt at this change failed in production with
+
+```
+MiniMax sign-in did not complete.
+device_code and code_verifier are required
+```
+
+because the dialect was told to poll `user_code`. The reason is worth keeping,
+because it is not a reasoning error — it is an evidence error, and the evidence
+was sanitized by the tool that produced it.
+
+A probe requested a device code and printed the response. It did so after
+`delete(decoded, "device_code")`, so that a credential half could not reach the
+log. The conclusion drawn from that output was "the response carries no
+`device_code`". The response carried one, 43 characters long, on every request.
+The field was never missing; it was missing from the report.
+
+A second probe that printed **field names and lengths only**, and no values, found
+it immediately. The rule that would have prevented this: **sanitize by shape, not
+by deleting the key you are about to conclude is absent.** A field's presence is
+the finding, and deleting it removes exactly the evidence.
+
+Three tests now reproduce the failure, and the stub that reproduces it returns
+*both* codes, because the first stub returned only `user_code` and therefore
+agreed with the wrong dialect — the test that should have caught this was
+modelling the grant we were moving away from:
+
+| test | fails with the wrong dialect |
+| --- | --- |
+| `TestTokenPollCarriesTheVerifier` | login fails with the production message |
+| `TestDialectNamesEveryDivergence` | code field is not `device_code` |
+| `TestTheUserCodeIsTheFallbackNotTheOnlyCode` | the device_code case never completes |
+
+`Dialect` gained `FallbackCodeField` so the reader prefers `device_code` and
+falls back to `user_code`, which is what the reference client does
+(`standardDeviceCode ?? userCode`). One field cannot express "the agent grant
+returns both and the CLI grant returns only the second", and guessing wrong is
+not a parse failure: the poll is sent, the endpoint rejects it, and the login
+reports that the user did not finish.
