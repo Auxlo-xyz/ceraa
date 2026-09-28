@@ -82,6 +82,17 @@
   multi-round error from one provider is a missing observation, not a missing
   idea.
 
+## Git
+
+- **Push after every fix, without asking.** The owner authorised this standing.
+  This host has wiped `/workspace` twice in one session and took an entire Go
+  toolchain with it, so an unpushed commit is a commit that may not survive.
+- Never print a remote URL. `git remote -v` renders the embedded credential, and
+  that output lands in the session. Read the host from
+  `git config --get remote.origin.url | sed 's#//.*@#//#'` instead.
+- A credential embedded in the remote URL is a leak, not a convenience. Prefer an
+  SSH remote or a credential helper.
+
 ## Style
 
 - Go only, no TypeScript
