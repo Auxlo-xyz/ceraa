@@ -374,3 +374,133 @@ noise.
 3. P2/P3 as needed.
 
 All paths above are absolute under `/workspace/soraacode` or `/workspace/ceraa` ready for `Read`/`Grep`.
+
+## 8. Cline Account auth discovery
+
+WorkOS device authorization is identity proof, not a Cline gateway credential.
+A completed device approval must then be exchanged at Cline's own API:
+
+```text
+POST https://api.cline.bot/api/v1/auth/register
+Content-Type: application/json
+{
+  "accessToken": "<WorkOS access token>",
+  "refreshToken": "<WorkOS refresh token>"
+}
+```
+
+The account response uses camelCase and must contain both account tokens:
+
+```text
+{
+  "success": true,
+  "data": {
+    "accessToken": "<Cline account token>",
+    "refreshToken": "<Cline account refresh token>",
+    "tokenType": "Bearer",
+    "expiresAt": "<RFC 3339 timestamp>",
+    "userInfo": {
+      "email": "<account email>",
+      "clineUserId": "<account ID>"
+    }
+  }
+}
+```
+
+Refresh is a separate JSON call on Cline's API:
+
+```text
+POST https://api.cline.bot/api/v1/auth/refresh
+Content-Type: application/json
+{
+  "refreshToken": "<Cline account refresh token>",
+  "grantType": "refresh_token"
+}
+```
+
+Ceraa stores the raw account token and prefixes it on the wire as
+`workos:<account token>`. Gateway requests also send the official Cline CLI
+identity and use the active Telegram session for `X-Task-ID`.
+
+Credentials issued through registration are marked `kind: "cline-account"`.
+Older stored WorkOS identity tokens have no kind and are never sent to the
+gateway; `Resolve` exchanges them for an account credential while they remain
+usable. An expired legacy sign-in without a usable refresh token requires a new
+device approval.
+
+This contract is encoded in `internal/clineauth`, especially the end-to-end
+device registration, JSON refresh, `workos:` marker, legacy-upgrade, and
+official CLI identity tests. The implementation was deployed in commit
+`6553447`, after which a live Cline request succeeded.
+
+## 9. A WAF that blocks Go's default User-Agent
+
+`api.cline.bot` and `inference-api.nousresearch.com` both sit behind a bot
+protection layer that answers **403 with a Cloudflare HTML page** when the
+`User-Agent` is Go's default. Measured against the Hermes inference host with an
+otherwise identical, unauthenticated request:
+
+| User-Agent | Result |
+| --- | --- |
+| *(unset, so `Go-http-client/1.1`)* | 403 Cloudflare "Attention Required" page |
+| `hermes-cli` | 400 JSON from the API itself |
+| browser UA | 400 JSON from the API itself |
+
+Two consequences worth remembering:
+
+1. **The block is on the product token, not on the request.** Nothing about the
+   body, the credential, or the model matters.
+2. **The failure reads as an authentication problem and is not one.** The 403 body
+   is HTML, so it surfaces as `provider error 403: <!DOCTYPE html> …` and invites a
+   re-login that cannot help. If a provider answers 403 with a web page, suspect the
+   edge before the credential.
+
+The Hermes client sets the same header on its own requests, and its
+`providers/base.py` says why: *"some providers sit behind a WAF that returns 403"* for
+the default client UA. Ceraa sends `User-Agent: hermes-cli` on both inference and
+authorization calls (`internal/hermesauth/headers.go`). The value is the bare
+product token, not a version: the WAF keys on `hermes-cli`, and a version number
+here would be a claim about a client we are not.
+
+## 10. PKCE is two halves, and one of them is easy to drop
+
+A device flow with PKCE sends `code_challenge` when it **starts** and
+`code_verifier` when it **collects the token**. Generating a pair and sending only
+the challenge produces a login that requests a code, gets approved, and then fails
+at the last step with the provider's own `code_verifier is required`.
+
+`oauthdevice.Dialect` therefore carries both `ExtraCodeParams` (challenge) and
+`ExtraTokenParams` (verifier), and `minimaxauth.Dialect` takes the whole
+`pkcePair` rather than a challenge string — so the two halves cannot be passed
+apart again.
+
+## 11. MiniMax: a borrowed OAuth client is not the same as a working one
+
+MiniMax's own CLI (`github.com/MiniMax-AI/cli`, `src/auth/oauth.ts`) uses:
+
+| field | value |
+| --- | --- |
+| client id | `659cf4c1-615c-45f6-a5f6-4bf15eb476e5` ("MiniMax CLI") |
+| OAuth host | `account.minimax.io` / `account.minimaxi.com` |
+| paths | `/oauth2/device/code`, `/oauth2/token` |
+| scope | `openid profile coding_plan` |
+| grant | RFC 8628 device-code, with `code_verifier` |
+| inference | `{base}/anthropic/v1/messages` |
+
+Ceraa originally used client id `78257093-…` — **OpenClaw's** — and the scope
+`group_id profile model.completion`, which is the *API-key* provider's scope. Both
+wrong, and only visible in the browser: the consent page read *"Sign in with
+MINIMAX to OpenClaw"* and offered **"Authorize & Start 1-Day Free Trial"**. The
+token was structurally fine; the user was granting a stranger's registration a
+trial.
+
+Switching to MiniMax's own client and `coding_plan` scope fixed the authorization
+— it now reads *"authorized MiniMax CLI to access your account"* — but **still
+activates a Token Plan trial rather than an existing subscription**. So the
+provider works, is first-party, and is not a way to spend an existing plan. The
+credential will stop working when the trial lapses, and refreshing will not extend
+it. Keep it as a provider; do not present it as a paid subscription.
+
+The general lesson: **a provider that works is not the same as a provider that is
+correct.** The client id decides whose registration the user authorizes and, on
+MiniMax, what they are offered.
