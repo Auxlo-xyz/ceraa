@@ -504,3 +504,107 @@ it. Keep it as a provider; do not present it as a paid subscription.
 The general lesson: **a provider that works is not the same as a provider that is
 correct.** The client id decides whose registration the user authorizes and, on
 MiniMax, what they are offered.
+
+## 12. A tool block's seed and its fragments are alternatives, not halves
+
+Symptom, from a real session: the model called `bash`, the tool result came back,
+and the **second** request died with
+
+```
+encode messages request: json: error calling MarshalJSON for type
+*jsontext.Value: invalid character '{' after top-level value
+```
+
+The first request encoded fine, which is what made it look impossible. The
+session showed the other half of it: a `bash` tool call with **empty arguments**
+and an empty result, recorded as a failed run.
+
+Cause, in `harness/llm/anthropic.go`. A streamed `tool_use` block arrives as
+
+| event | payload |
+| --- | --- |
+| `content_block_start` | `input: {}` — the seed, an empty object |
+| `content_block_delta` ×N | `input_json_delta` fragments that together form the **whole** object |
+| `content_block_stop` | — |
+
+Both were written into one buffer, so the arguments came out as
+`{}{"command":"ls"}`: two top-level values. That value went onto the wire as a
+`json.RawMessage` with no validation, and `encoding/json` rejects it. The empty
+arguments in the session are the same defect seen from the other end — the
+malformed value never reached the tool.
+
+Fixed by keeping the seed and the fragments apart, with the fragments
+authoritative when any arrive (`toolInputBuilder`). A block that streams no
+fragments at all falls back to the seed, or to `{}`.
+
+Two things kept this green, and both are worth naming:
+
+- The existing stream test fed **exactly** this event shape and passed, because
+  it asserted `strings.Contains(args, "/tmp/x")` — and `{}{"path":"/tmp/x"}`
+  contains `/tmp/x`. A substring assertion on a value that should be a single
+  JSON document cannot see a second document. It now asserts equality and
+  `json.Valid`.
+- A `tool_use` block with neither input nor fragments emitted **no tool call at
+  all**, because the buffer was only created when input was present. A call the
+  model made vanished silently, which is worse than a malformed one. The builder
+  is now registered at `content_block_start` regardless.
+
+This is not MiniMax-specific. Every Anthropic-shaped endpoint sends `input:{}` on
+start, so the same failure was latent on the Cline and Hermes transports.
+
+The general lesson: **partial JSON must be assembled from exactly one source.**
+A seed value and a stream of fragments look like halves of one document and are
+in fact alternatives, and appending alternatives produces a document that is
+syntactically valid enough to pass a substring check and not valid enough to
+encode.
+
+## 13. MiniMax: the model list is not the authority, and 200 means nothing
+
+Two findings, both from asking the live service rather than reading code.
+
+**The right repository is `MiniMax-AI/minimax-code`, not `MiniMax-AI/cli`.** The
+OAuth client details in §11 came from `cli`, which is what Ceraa is built on and
+which remains correct for client id, scope and endpoints. But `minimax-code` is
+the product the open-source announcement refers to, and it is the one that names
+the current models — at 0.5.6 it references `MiniMax-M3.1`, which `cli` does not.
+Both are worth having; they are not the same project and only one lists the models.
+
+**`MiniMax-M3.1-Flash-Preview` is served, and is not in `/v1/models`.** The
+account's own list is stale — it returns the M3/M2 series with `has_more: false`
+and no M3.1 at all. The Messages API serves the model, and
+`TestLiveEveryServedModelIDIsHonoured` confirms it.
+
+The dangerous part is how it says yes:
+
+| requested | HTTP | `model` in the response |
+| --- | --- | --- |
+| `MiniMax-M3` | 200 | `MiniMax-M3` |
+| `MiniMax-M3.1` | 200 | **`MiniMax-M3`** |
+| `MiniMax-M3.1-Flash-Preview` | 200 | **`MiniMax-M3.1-Flash-Preview`** |
+| `MiniMax-M3.1-Flash` | 200 | **`MiniMax-M3`** |
+| `MiniMax-M3-Flash-Preview` | 200 | **`MiniMax-M3`** |
+
+**The endpoint answers 200 to any model id at all and quietly serves M3.** So a
+typo, a renamed model, or a model that does not exist is indistinguishable from a
+working one by status code, by a completion, or by a plausible reply. The only
+reliable signal is the `model` field the response echoes back.
+
+The two failures run in opposite directions and both are expensive:
+
+- a real model missing from a list looks **unavailable**, so it is never tried;
+- an absent model looks **available**, so it is shipped as though it had been
+  used, and every run quietly costs the price of M3.
+
+`MiniMax-M3.1-Flash-Preview` also reports usage in a different shape from M3 —
+`input_tokens: 151` with `cache_read: 60` and no `service_tier`, against M3's
+`42`/`128` with `service_tier: standard` — which is independent evidence that two
+distinct models answered, not just a rewritten field.
+
+This also corrects a comment that had been sitting in `subscription.go` claiming
+`MiniMax-M2.7` was served only by the OpenAI-compatible host. The Messages API
+answers 200 with `model: "MiniMax-M2.7"`, so it is served on the subscription path
+too.
+
+The general lesson: **a provider that agrees with you is not a provider that told
+you the truth.** Compare the echoed identity against what you asked for, or you
+are reading your own request back.
