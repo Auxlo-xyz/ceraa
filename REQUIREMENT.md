@@ -155,9 +155,13 @@ Wants=network-online.target
 [Service]
 Type=simple
 Environment=CERAA_HOME=/var/lib/ceraa
+# Set the workspace explicitly. See "Where the workspace lands" below — the
+# default depends on where the binary is, and /usr/local/bin is a bad answer.
+Environment=CERAA_WORKSPACE_ROOT=/srv/ceraa/workspace
 ExecStart=/usr/local/bin/ceraa start
 Restart=always
 RestartSec=5
+User=ceraa
 
 [Install]
 WantedBy=multi-user.target
@@ -166,6 +170,36 @@ WantedBy=multi-user.target
 `CERAA_HOME` pins the data directory. Ceraa resolves `~/.config/ceraa` otherwise,
 which is why the launcher script sets it explicitly — a daemon's `HOME` is not
 something to rely on.
+
+### Where the workspace lands
+
+This is the one setting people get wrong, so set it explicitly rather than
+relying on the default.
+
+With no configuration, Ceraa derives the workspace from the location of its own
+binary, treating a `bin` directory as "inside an install tree":
+
+| binary at | workspace becomes |
+| --- | --- |
+| `/opt/ceraa/bin/ceraa` | `/opt/ceraa/workspace` |
+| `/home/dev/myagent/ceraa` | `/home/dev/myagent/workspace` |
+| `/usr/local/bin/ceraa` | **`/usr/local/workspace`** |
+| `/root/ceraa` | **`/root/workspace`** |
+
+The last two are traps, and `/usr/local/bin` is exactly where a systemd unit
+usually installs to. Both are awkward places for someone's project files, and
+neither is writable by a non-root user — Ceraa creates the workspace at startup,
+so the symptom is a bot that refuses to start.
+
+Two options, both fine:
+
+- **Set `CERAA_WORKSPACE_ROOT`** to somewhere sensible, as the unit above does.
+  This is the recommendation.
+- **Install into a directory of its own**, such as `/opt/ceraa/bin/ceraa`, and
+  accept the derived `/opt/ceraa/workspace`.
+
+Either way, run as a dedicated unprivileged user, and make sure the workspace is
+writable by it.
 
 ### Google Chrome, only if you want the browser tool
 
