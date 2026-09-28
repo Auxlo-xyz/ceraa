@@ -1037,6 +1037,24 @@ unrelated text everywhere the value appeared.
 refused by name, and it is a deny-list rather than an allow-list so a credential
 added later is denied by default.
 
+**The deny-list had a hole, and it was the provider key.** `list_secrets` was
+built to return user names only, and the filter behind it is a list of reserved
+*prefixes* — `ceraa_`, `codex_`, `hermes_`, `xai_`, `cline_`, `minimax_`. Provider
+onboarding writes `provider_api_key_<providerID>`, which matches none of them, so
+`IsInternal("provider_api_key_custom")` was `false`. The consequence was specific
+and bad: a credential the agent bridge authenticates every request with was
+visible to the model by name, and `run_command_with_secret` would inject it into a
+command of the model's choosing. The only reason it was not already exploited is
+that nothing had been pointed at it.
+
+The lesson is not that one prefix was missing. It is that the prefix list looks
+like a catalogue of the credentials that existed when it was written, and any
+future writer that lands outside it fails silently — the credential is created,
+stored, used, and treated as the user's, with nothing reporting the mismatch. A
+deny-list can only be as good as its negative space. `provider_api_key_` is now
+reserved, which fixes this one key, and the next name to be invented needs the
+same check rather than a reminder.
+
 ### Verified, not asserted
 
 Four tests on the properties rather than the code:
