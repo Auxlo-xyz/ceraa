@@ -1,0 +1,373 @@
+# TODO
+
+Standing plan. Ordered by measured value, not by how interesting the idea is.
+Every number here came out of the 51 sessions on disk, not from documentation.
+
+Status legend: **DONE** shipped · **NEXT** ready to build · **SPEC** designed, not
+started · **REJECTED** measured, not worth it
+
+---
+
+## 0. Shipped this session
+
+### Binary hardening — build flags · DONE
+
+`scripts/build.sh` is now the only build path. The supervisor never built the
+binary, so every deploy used a bare `go build` and shipped fully unstripped.
+
+Measured on the real binary, before → after:
+
+| Leak | Before | After |
+|---|---|---|
+| binary size | 30,760,928 | 21,827,847 |
+| symbols (`go tool nm`) | 28,344 | 0 (no symbol section) |
+| DWARF line entries | 30,743 | 0 |
+| `/workspace/ceraa` source paths | 107 | 0 |
+| `vcs.*` commit hash + timestamp | present | 0 |
+
+Flags: `-trimpath -buildvcs=false -ldflags="-s -w"`. Panic tracebacks and pprof
+keep working.
+
+**What this does not do, so it is not oversold:** `-s -w` does not hide function
+names. The Go runtime needs `.gopclntab` for panic tracebacks and GC stack walks,
+so the names survive in every build and no linker flag removes them. `strings |
+grep ceraa` still yields the package structure. And `go:embed` data is placed by
+the compiler, not as AST literals, so obfuscators do not touch it — the system
+prompt is byte-exact in the binary at a fixed offset right now.
+
+---
+
+## 1. Browser tool · NEXT
+
+### Status: it already works. Do not rewrite it.
+
+Probed live against real Chromium at `/opt/google/chrome/chrome`:
+
+```
+OK   open        47 chars
+OK   text      1301 chars
+OK   screenshot  83 chars -> browser-shots/shot-20260929-085618.png
+```
+
+The 19 historical failures were one real bug since fixed (`default:` in
+`operation.go` now dispatches unknown types to the runner; it used to be a
+hardcoded list) plus 18 cases of the model guessing argument names wrong.
+
+### The actual problem: argument discoverability
+
+The model writes `action: "script"` (the real name is `eval`) and passes
+`full_page` to `html` (which takes `selector, wait_ms`). Each guess costs a turn
+and produces an error the model has to read and correct. The error messages are
+already good — they enumerate valid actions — so the fix belongs in the schema,
+not the error text.
+
+**NEXT:** make the action/argument relationship unambiguous in
+`BrowserTool.Schema()` so the model cannot pick a valid action with an invalid
+argument. Cheap, no engine change, no new dependency.
+
+### Engine decision: keep Chromium
+
+Researched both candidates (cloned: `/tmp/opencode/lightpanda`,
+`/tmp/opencode/obscura-h4ckf0r0day`).
+
+**lightpanda — REJECTED as a drop-in.** AGPL-3.0 (legal review for a server
+deployment), 164 CDP methods but two disqualifiers: `Page.captureScreenshot`
+returns a **text-only placeholder** PNG, and there is **no layout engine**, so
+`getBoundingClientRect` is simulated from DOM depth and clicks land at wrong
+coordinates. Also one target per CDP connection and one browser context per
+process. Viable only as an optional fast path for text/markdown extraction.
+
+**obscura — VIABLE, but not yet worth switching.** Apache-2.0, real rasterised
+screenshots, a 69,794-line layout engine, multi-tab, many pages per connection —
+strictly better than lightpanda on every disqualifier, and a stock CDP client
+drives it. Against swapping: 5 months old, 56 open issues including
+`getBoundingClientRect` placeholders on non-`<html>` elements (#1102) and flexbox
+auto-sizing collapse (#1050), and a shipped SIGSEGV in v0.2.2 (#1012) with no
+fixed release. Long-tail CSS diverges from Chromium, so it is not a rendering
+reference.
+
+**SPEC:** if deployment weight becomes the constraint (operators without a Chrome
+install), add obscura as a *selectable* engine behind a capability check that
+refuses screenshot/layout/multi-tab requests and falls back to Chromium. Keep
+Chromium as the default. Never treat obscura as Chromium-equivalent.
+
+---
+
+## 2. Subagent tool · SPEC
+
+Target: at most **5 concurrent** subagents, depth 1, with context management that
+does not multiply the bill.
+
+### Why the design is what it is
+
+Ceraa's cost is 99.6% input, and 92% of that is tool output. Two consequences
+drive every decision below.
+
+- A subagent inherits a **cold cache**. In the largest live session the cache hit
+  rate was 96% on a hot turn but 38.1% across 562 billed turns. Parallel subagents
+  multiply cold-cache tokens, which are the expensive tier.
+- **Never fork the parent transcript.** A subagent that inherits 118k tokens pays
+  for all of them on turn one, for a subtask that needs three files. A written
+  brief is the single biggest lever, and it is free.
+
+### Mechanism, from opencode (cloned `/tmp/opencode/opencode`)
+
+- A subagent gets a **fresh context**: only the prompt is sent, the parent history
+  is not copied. `task.ts:201-212`, and its own task.txt says so.
+- `task_id` *is* the child session id and doubles as the **resume handle** —
+  resuming keeps the child's cache warm. This is a cost feature, not just UX.
+- Result is **the last text part of the child's final assistant message**
+  (`task.ts:224`), wrapped for the parent as
+  `<task id="..." state="completed"><task_result>…</task_result></task>`.
+- Depth limit default 1, enforced by walking the `parentID` chain (`task.ts:104-117`).
+- `deriveSubagentSessionPermission`: child inherits parent deny +
+  external_directory rules, and gets `task`/`todowrite` denied unless the
+  subagent declares them. This is what stops exponential blowup.
+- Note opencode has **no agent named `sub`** — `subagent_type` is a `task` tool
+  parameter, and what makes an agent invocable is `mode: "subagent"`.
+- Note opencode has **no concurrency cap**. That is the gap to close.
+
+### Mechanism, from omp (`/tmp/opencode/omp`)
+
+Take the graduated budget, not a hard cap (`packages/coding-agent/src/task/executor.ts:143`):
+
+- `SOFT_REQUEST_BUDGET`: `scout: 100, sonic: 100, default: 200` — **ceilings**.
+- Crossing it injects a steering notice telling the agent to wrap up.
+- At **1.5×** the free-running turn is stopped and the agent is driven to one
+  forced final `yield`, so partial findings come back as a real report.
+- Only if it refuses to yield within `BUDGET_STOP_GRACE_REQUESTS` (5) more
+  requests is it hard-aborted.
+- Config may only *lower* a budget, never raise it above the ceiling.
+
+A hard cap discards work. A forced yield returns partial results at bounded cost.
+This replaces the "hard step ceiling" idea from the earlier design discussion.
+
+### Spec
+
+| Control | Value | Why |
+|---|---|---|
+| max concurrent | **5** | user's cap; also `task.maxConcurrency`-style bound opencode lacks |
+| depth | 1 | no nested subagents; a subagent cannot spawn one |
+| child permissions | deny `task` unless declared | no exponential blowup |
+| soft request budget | graduated, forced yield at 1.5× | omp's design, above |
+| wall-clock cap on background | required | backgrounding makes cost *worse*: spend continues after the user stops watching |
+| context | **written brief, never a fork** | biggest single saving |
+| per-subagent usage | into `TypeTokens`/`TypeCost` with a subagent label | otherwise a cheap fan-out and an expensive one look identical |
+
+Reuse what already exists: `goal.TokenBudget`/`TokensUsed` is **already enforced**
+at `harness/coordinator/runner.go:640` (sets the goal blocked when exhausted).
+Do not build a parallel budget mechanism.
+
+Background mode: opencode gates it behind `OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS`
+and strips `background` from the exposed schema when off. Worth copying — a
+capability the model cannot see is a capability it cannot misuse.
+
+---
+
+## 3. opencode sub-use · SPEC
+
+**Mechanism, not API.** Explicitly not the opencode zen/gateway API — this is
+about how the opencode CLI structures delegation, so Ceraa can adopt the same
+shape.
+
+What adopting it means in Ceraa, with no coupling to opencode types:
+
+1. Declare named subagents, each with its own system prompt, model, and
+   permissions. Ceraa's analogue of `mode: "subagent"`.
+2. Expose one `task`-style tool whose parameter is the target subagent name.
+3. On call: create a child session keyed by parent id, hand it **only the
+   prompt**, return the child's final text in a tagged envelope carrying the
+   child id.
+4. Enforce nesting depth from config, default 1.
+5. Deny `task` in the child by default so recursion is opt-in.
+
+Verbatim reference config (from `packages/web/src/content/docs/agents.mdx:152-184`):
+
+```json
+{
+  "agent": {
+    "code-reviewer": {
+      "description": "Reviews code for best practices and potential issues",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "prompt": "You are a code reviewer. Focus on security, performance, and maintainability.",
+      "permission": { "edit": "deny" }
+    }
+  }
+}
+```
+
+Per-agent fields available: `model`, `variant`, `temperature`, `top_p`, `prompt`,
+`description`, `mode`, `hidden`, `steps`, `permission`. `steps` is the per-agent
+iteration cap (default Infinity in opencode — we should not copy that default).
+
+`hidden: true` removes an agent from the `@` menu but it stays callable by the
+model. Useful for keeping a tool surface small without removing capability.
+
+---
+
+## 4. Binary protection · SPEC (design, honest limits)
+
+**This is deterrence, not protection.** Anything that runs on an attacker's
+machine can be traced, emulated, or observed. For a self-hosted binary the
+operators already hold root on, "prevent extraction" is not available.
+
+### Tier 0 — DONE
+
+`-trimpath -buildvcs=false -ldflags="-s -w"`. Free, safe, verified above. The
+commit hash was the urgent one: it names the exact source state, so a leaked repo
+makes binary and source diff trivially.
+
+### Tier 1 — garble, only if it is worth the dependency
+
+`github.com/burrowers/garble` v0.18.0 (2026-09-19), supports Go 1.27. Installed
+via `mvdan.cc/garble`.
+
+Costs, all measured or documented:
+- `-literals` is **reversible by published tooling** (Mandiant GoStringUngarbler,
+  Binary Ninja Ungarble). Published versions cover garble ≤0.13 / Go ≤1.23;
+  assume current support lands within one release cycle. It raises cost from
+  minutes to hours, nothing more.
+- **Exported methods are never obfuscated** (`transformer.go:1389`). 291 of 1,097
+  `ceraa/*` functions keep readable names under any configuration. An
+  interface-heavy agent is close to the worst case.
+- pprof loses symbolization entirely (`Total samples = 0`).
+- A pinned supply-chain dependency in the release path, re-verified on every Go bump.
+- **Do not use `-tiny`**: a panic then prints *zero bytes* and exits 2. Verified.
+  Unacceptable for a server whose operators diagnose from logs.
+
+Must run a full `go test ./...` under garble before adopting — its reflection
+heuristics are a known breakage source. **Unverified.**
+
+**Tier 1 buys much less than it appears to, because the prompt is `go:embed`
+data and stays plaintext regardless of any flag.**
+
+### Tier 2 — the only change that actually protects the prompt
+
+`//go:embed prompt/system.txt` is the real exposure. In order of effectiveness:
+
+1. **Load the prompt from a config file at runtime.** Removes it from the binary
+   entirely. Operators already edit config, so this is a small change with a large
+   payoff. **This is the one worth doing.**
+2. Fetch it from a server, expanded from a compact seed.
+3. Accept it as public and say so.
+
+### Tier 3 — the only layer that produces consequences
+
+A real EULA/licence with copyright and DMCA notice. Its value is in the takedown
+path against a redistributor, not against an operator who is merely reading it.
+
+**Theatre — do not bother:** `GOEXPERIMENT`, build-constraint tricks,
+debuginfod/symbol server (helps you, and helps them if they get the key),
+post-build binutils `strip` (worse than `-s -w`; can corrupt pclntab and
+hard-crash the runtime).
+
+---
+
+## 5. Cost work, measured · NEXT
+
+### `fts_search` is built, indexed by nobody, and pointed away from · NEXT (with a correction)
+
+A purpose-built full-text search tool returning **ranked paths only** — no
+content, no snippets, ~40 chars per result.
+
+**The correction: this is not a token win. Measured, it is probably a token loss.**
+
+`fts_search` returns paths only, so a search becomes `fts_search` (~200 tokens)
+plus a `read` of the chosen file (mean 3,463 chars ≈ 866 tokens) ≈ **1,066
+tokens per search**. The 384 search-shaped `bash` calls cost:
+
+```
+p25       425 chars ≈  106 tokens
+median   2005 chars ≈  501 tokens
+p75      2970 chars ≈  742 tokens
+p90      8261 chars ≈ 2065 tokens
+max      8284 chars ≈ 2071 tokens
+total               256,492 tokens
+```
+
+Against a median of 501 tokens, the `fts_search`+`read` path at 1,066 is about
+**2× worse**. Run all 384 through it: ~409,000 tokens versus 256,492 today —
+roughly **60% more**. It only wins on the p90 tail, and only by about 1.9×.
+(The ceiling at ~8,265 chars suggests bash output is already capped near 8k, so
+the tail is bounded.)
+
+So the justification is **not** input tokens, and this entry was written before
+the distribution was measured. The real reasons to do it:
+
+1. **The prompt is lying about the tool surface.** `system.txt:43` says *"There
+   are no grep, glob or ls tools"* and line 56 names `rg` — **which is not
+   installed on this machine.** The model is told to use a binary that does not
+   exist. Fixing that is correct regardless of token maths.
+2. **Ranked candidates beat a wall of grep output.** For a wide search, 20 ranked
+   paths plus one targeted read is a better-shaped result than 8,000 chars of
+   first-match noise. That is a quality argument and it is the real one.
+3. **Speed.** No full-tree scan per query.
+
+Decision: build the index and fix the prompt (both are correct on their own
+merits), and expect **token-neutral to slightly negative**, accepted for quality
+and honesty. Re-measure after a few sessions. If it does come out negative, the
+fix is to teach the model to use `fts_search` for *discovery* and `read` with a
+line range for *narrowing*, so the follow-up read is a slice rather than a whole
+file.
+
+Implementation notes: build the index at the tool boundary (`write`,
+`edit_line`, `batch_edit_file` → `IndexFile` after the operation; debounced
+`IndexDir` after `bash`); add `&_busy_timeout=5000` to the SQLite DSN so a
+background writer cannot hard-fail a search with `SQLITE_BUSY`. Verify the index
+covers the tree the agent actually runs in before pointing the prompt at it —
+`os.Getwd()` at first use is not necessarily the project root.
+
+### Cap tool output in the live context · SPEC
+
+`buildLLMMessages` (`harness/coordinator/coordinator.go:51`) passes
+`m.ToolResult` through untruncated. The `ToolOutputMaxChars = 2000` cap exists
+only in `serializeMessage`, which builds the text fed to the *summarizer*.
+
+**91.9% of a live context is tool result** (436,174 of 474,397 chars in the
+largest session). 277 of 666 results (42%) exceed 2,000 chars, max 11,279.
+
+Do it as **spill-and-slice, never truncate-and-lose**: head + tail + an explicit
+"N lines omitted, full output at `<path>`", with the full output written
+somewhere the model can `read` a range of. Nothing destroyed, retrieval deferred.
+A hard cap converts a bounded money problem into an unbounded correctness one.
+
+### Diagnose the 38.1% cache hit rate · SPEC
+
+25,549,579 fresh input vs 15,749,132 cached across 562 billed turns. §15 moved
+date and memory outside the cache so the prefix would stay byte-identical, and it
+works on hot turns (96%). So something in the cached prefix still moves, and it
+is not known what. Moving 25.5M tokens from fresh to cached is worth more than
+the tool-output cap and is pure margin. **No product decision needed — diagnose
+this first.**
+
+### Rejected, with numbers
+
+- **Hashline / content-anchored edits** (omp claims ~61% fewer output tokens):
+  output is **0.4%** of Ceraa's total spend (171,806 of 41,470,517). Edit payload
+  is 3,118 tokens across 9 edits in all recorded history. Not worth it.
+- **Prompt slimming** (Pi does 595 chars vs Ceraa's 4,660): 1,165 tokens/turn ×
+  562 turns ≈ 654,000 = **1.6%** of spend, and the descriptions carry behavioural
+  discipline. Real but small and risky. If ever done, use omp's shape: one-liner
+  visible, full guidance behind a discoverable surface.
+- **Deterministic file-operation record in the compaction summary** (Pi's
+  approach): 85 file-tool calls against 452 `bash` calls is a 0.19 ratio, so
+  tool-name-keyed extraction sees a fifth of the file work and a
+  `python3 - <<'PY'` heredoc is unparseable in principle. Exposure is 7 `write`
+  calls total. Also `buildPrompt` feeds the previous summary back inside
+  `<prior-summary>`, so anything appended would return to the model and duplicate.
+- **Path-aware permission**: 7 writes and 7 edits would ever be gated; prompt
+  volume comes from the 452 `bash` calls, which have no path to gate.
+
+---
+
+## 6. Do not touch
+
+**Compaction.** Five compactions across 51 sessions, all landing at message index
+1, summaries 339–1658 tokens, all with a populated `## Relevant Files`,
+compressing ~13:1 for 5,753 output tokens total. It is working.
+
+The only gap is that fidelity was unmeasurable — the head is deleted, so the
+summary is the only witness. Fixed in `7b715a8`: the discarded head is archived
+structured to `sessions/<id>.compacted.json`, as a diagnostic that never reaches
+the model. Do not redesign the summary. Judge future changes against the archive.

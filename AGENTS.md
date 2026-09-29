@@ -12,7 +12,7 @@
 ## Build
 
 - `go build -o bin/ceraa .`
-- Go 1.27.0 (`go 1.27`), single binary, no Node/Bun
+- Go 1.27 (`go 1.27`), single binary, no Node/Bun. **Ship with `./scripts/build.sh`** — it adds `-trimpath -buildvcs=false -ldflags="-s -w"`. A bare `go build` ships 28k symbols, every source path, the commit hash and the whole system prompt.
 - System prompt only from `prompt/system.txt`, and there is exactly one copy of
   it. Never embed it in the binary or keep a second copy under `internal/`:
   a previous version embedded one and silently overrode it from disk, so an edit
@@ -76,8 +76,12 @@
   on the same incident.
 - The bot's `HOME` is `/home/assistant`, so its data directory is
   `~/.config/ceraa` **there**. `/workspace/.config/ceraa` belongs to the CLI.
-- Check that a toolchain still exists before relying on it. The Go install was
-  deleted from this host mid-session, which silently blocked every build.
+- Check that a toolchain still exists before relying on it. The Go install has
+  now been deleted from this host **twice** in one session, each time silently
+  blocking every build. If `/usr/local/go/bin/go` is gone, look for a copy before
+  reinstalling: a subagent had left go1.27.1 at `/tmp/opencode/go`, and
+  `cp -a /tmp/opencode/go /usr/local/go` restored it. `scripts/build.sh` now
+  fails loudly when no Go is found rather than building something unexpected.
 - One wrong diagnosis is a signal to instrument, not to guess again. A
   multi-round error from one provider is a missing observation, not a missing
   idea.
