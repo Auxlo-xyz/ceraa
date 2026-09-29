@@ -293,10 +293,67 @@ The remaining Tier 2 idea, fetching it from a server expanded from a compact see
 is a licence/metering feature rather than a protection one, and is not worth doing
 for its own sake.
 
-### Tier 3 — the only layer that produces consequences
+### Tier 3 — DONE: proprietary licence, notice, and an in-binary terms line
 
-A real EULA/licence with copyright and DMCA notice. Its value is in the takedown
-path against a redistributor, not against an operator who is merely reading it.
+There was **no licence, no notice and no copyright anywhere in the tree**. This
+tier existed only as a paragraph of intent.
+
+- `LICENSE` — proprietary, all rights reserved. It says plainly that the point is
+  evidential rather than technical, and points at the measured numbers below, so
+  nobody reads it as a claim that the software is unreadable.
+- `NOTICE` — short form, shipped beside the binary.
+- `internal/build` — version, owner, notice and licence line, compiled in and
+  printed by `ceraa version`.
+- `scripts/build.sh` copies LICENSE and NOTICE next to the binary.
+
+**Both channels, because they fail differently.** A file beside the executable is
+lost the moment someone copies the single binary, which is the thing that actually
+gets redistributed. The compiled-in notice travels with it and can only be removed
+by someone who has the source. Neither is meant to be unremovable: the string is
+evidential, fixing what the terms were in the artifact someone is holding, which is
+what a takedown or a dispute turns on.
+
+---
+
+## What an attacker actually recovers from the shipped binary
+
+Measured by attacking it, not by reading the build flags. `strings` and
+`debug/gosym` on `bin/ceraa` built by `scripts/build.sh`.
+
+**Not recoverable:** the system prompt (absent — it is read from disk, and there is
+no `go:embed` in the tree), DWARF debug info, `.symtab`, the build info and VCS
+commit, absolute source paths.
+
+**Recoverable with no tooling at all** — a plain `strings` sweep:
+
+| Recovered | Count | Why it matters |
+|---|---|---|
+| `ceraa/` package and function names | 1,912 strings | the whole package structure |
+| Provider endpoints | 20 | `auth.openai.com/api/accounts/deviceauth/token`, `api.workos.com/user_management/*`, `api.x.ai/v1`, `api.cline.bot/api/v1/auth/*`, `api.minimax.io/anthropic`, `agent.minimax.io/mavis/api/v1/llm/v1`, `api.telegram.org/bot` |
+| Internal secret names | many | `ceraa_xai_xai`, `ceraa_cline_account`, `ceraa_minimax_code_challenge`, `codex_access_token` |
+| Environment variable names | — | `CERAA_SYSTEM_PROMPT`, `CERAA_RUN_TIMEOUT`, `PROMPT_CACHE_TTL`, `MODEL_CATALOG_URL` |
+| Internal command and callback vocabulary | — | `subagent_type`, `provider:minimax`, `compaction_level`, `provider_profiles`, `search:prompt`, `worktree:list` |
+| Error-message fragments | — | `read pid file`, `write config`, `encode config`, `session store`, `memory/AGENTS.md`, `git reset --hard` |
+| CDP method names and Chrome flags | — | from go-rod: `Page.navigate`, `Browser.close`, `--disable-gpu`, `google-chrome`, `user-data-dir` |
+| Config file names | — | `evaluations.json`, `bridge-state.json`, `result.tmp-*` |
+
+**Recoverable with `debug/gosym`:** 23,652 functions, **1,456 named `ceraa/*`**.
+
+**Recoverable and least removable:** 219 reflect type names such as
+`ceraa/harness/coordinator.New` and `ceraa/harness/compaction.EstimateTokens`.
+`-s -w` does not touch these, and the runtime needs them for type assertions.
+
+So the honest position is that the binary is **structurally very legible** and the
+prompt is the one thing genuinely absent from it. An earlier claim in this file
+that obfuscation buys little because the prompt is plaintext was wrong on the
+premise and right on the conclusion: garble would help here for the *identifiers,
+literals and endpoints*, which is most of what is recoverable.
+
+**If the next tier is wanted:** `garble -literals` (not `-tiny`, which silences
+panics) against 1,456 named functions and 20 endpoints is the highest-value
+remaining change. It is reversible by published tooling, so it raises cost from
+minutes to hours. It needs a full `go test ./...` under garble first, which has not
+been run, and it costs pprof symbolization.
 
 **Theatre — do not bother:** `GOEXPERIMENT`, build-constraint tricks,
 debuginfod/symbol server (helps you, and helps them if they get the key),
