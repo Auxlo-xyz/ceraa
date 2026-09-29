@@ -29,15 +29,21 @@ Flags: `-trimpath -buildvcs=false -ldflags="-s -w"`. Panic tracebacks and pprof
 keep working.
 
 **What this does not do, so it is not oversold:** `-s -w` does not hide function
-names. The Go runtime needs `.gopclntab` for panic tracebacks and GC stack walks,
-so the names survive in every build and no linker flag removes them. `strings |
-grep ceraa` still yields the package structure. And `go:embed` data is placed by
-the compiler, not as AST literals, so obfuscators do not touch it — the system
-prompt is byte-exact in the binary at a fixed offset right now.
+names. The Go runtime needs `.gopclntab` for panic tracebacks and GC stack walks, so
+the names survive in every build and no linker flag removes them. Measured on the
+shipped binary: **23,652 functions remain recoverable, 1,456 of them named
+`ceraa/*`**. That is the real residual exposure.
+
+**The system prompt is not in the binary, and never was.** `internal/prompt` reads
+`prompt/system.txt` from disk at runtime and there is no `go:embed` anywhere in the
+tree. Checked against both a plain and a stripped build: the full prompt, and a
+single 90-character passage of it, is absent from both. A research report claimed
+it was embedded verbatim at a fixed offset; that was wrong, and the correction is
+recorded here rather than quietly dropped.
 
 ---
 
-## 1. Browser tool · NEXT
+## 1. Browser tool · DONE (aliases) / obscura deferred
 
 ### Status: it already works. Do not rewrite it.
 
@@ -272,18 +278,20 @@ Costs, all measured or documented:
 Must run a full `go test ./...` under garble before adopting — its reflection
 heuristics are a known breakage source. **Unverified.**
 
-**Tier 1 buys much less than it appears to, because the prompt is `go:embed`
-data and stays plaintext regardless of any flag.**
+**Tier 1 buys less than it appears to.** 1,456 of 23,652 recoverable names carry
+the `ceraa/` prefix, and the exported methods among them keep readable names under
+any configuration.
 
-### Tier 2 — the only change that actually protects the prompt
+### Tier 2 — the prompt · ALREADY DONE
 
-`//go:embed prompt/system.txt` is the real exposure. In order of effectiveness:
+There is nothing to do. The prompt was never embedded: `internal/prompt/prompt.go`
+reads it from disk, with candidates in the working directory, the executable's
+directory, and `$CERAA_SYSTEM_PROMPT`, and falls back to a one-line identity rather
+than a second copy so the two cannot drift.
 
-1. **Load the prompt from a config file at runtime.** Removes it from the binary
-   entirely. Operators already edit config, so this is a small change with a large
-   payoff. **This is the one worth doing.**
-2. Fetch it from a server, expanded from a compact seed.
-3. Accept it as public and say so.
+The remaining Tier 2 idea, fetching it from a server expanded from a compact seed,
+is a licence/metering feature rather than a protection one, and is not worth doing
+for its own sake.
 
 ### Tier 3 — the only layer that produces consequences
 
