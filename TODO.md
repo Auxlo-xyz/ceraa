@@ -122,9 +122,9 @@ does not multiply the bill.
 Ceraa's cost is 99.6% input, and 92% of that is tool output. Two consequences
 drive every decision below.
 
-- A subagent inherits a **cold cache**. In the largest live session the cache hit
-  rate was 96% on a hot turn but 38.1% across 562 billed turns. Parallel subagents
-  multiply cold-cache tokens, which are the expensive tier.
+- A subagent inherits a **cold cache**. The steady-state hit rate on xAI is 93.9%
+  overall and 99.8% on the most recent run, so a new session pays the full prompt
+  once. Parallel subagents multiply that cold turn, which is the expensive tier.
 - **Never fork the parent transcript.** A subagent that inherits 118k tokens pays
   for all of them on turn one, for a subtask that needs three files. A written
   brief is the single biggest lever, and it is free.
@@ -493,14 +493,58 @@ for tokens and is a judgement call, not a missing feature:
 **Recommendation: leave the mechanism alone, consider lowering to ~4,000 as a
 tuning experiment, and re-measure. No code is required.**
 
-### Diagnose the 38.1% cache hit rate · SPEC
+### Cache hit rate — RESOLVED, and the diagnosis was wrong
 
-25,549,579 fresh input vs 15,749,132 cached across 562 billed turns. §15 moved
-date and memory outside the cache so the prefix would stay byte-identical, and it
-works on hot turns (96%). So something in the cached prefix still moves, and it
-is not known what. Moving 25.5M tokens from fresh to cached is worth more than
-the tool-output cap and is pure margin. **No product decision needed — diagnose
-this first.**
+Earlier this said the cache hit rate was 38.1% and that 25.5M tokens were being
+billed at the fresh rate. **Both numbers were artifacts of reading the wrong
+level.** There are two usage records and they use opposite conventions:
+
+- `Message.Usage.InputTokens` — **fresh only**, excludes cached
+- `Run.Usage.InputTokens` — **total**, includes cached
+
+Dividing cached by the message-level figure gives a flat 50.0% on every turn, which
+is not a cache failing; a cache does not miss at exactly half. That was the tell
+and it was missed.
+
+**The real figure, from `Run.Usage` over trusted runs:**
+
+| Endpoint | Model | Runs | Rate |
+|---|---|---|---|
+| `api.x.ai/v1` | grok-4.6 | 11 | **93.9%** |
+| `api.x.ai/v1` | grok-4.7 | 2 | 76.4% |
+| `agent.minimax.io` | MiniMax-M3 | 3 | 203.1% (impossible — see below) |
+| **overall** | | 16 | **92.8%** |
+
+The most recent run is **99.8%** — 3,041,792 of 3,047,190 input tokens cached.
+Prompt caching is working essentially perfectly on xAI. **There is no cache
+problem, and nothing to fix here.**
+
+**A real bug found on the way.** The MiniMax row reports 203.1%, with cached
+exceeding input, which is arithmetically impossible. Cause: some endpoints report
+usage as a running total rather than per request, and 9 of 25 runs are flagged
+untrusted for exactly that reason. `aggregateCache` is supposed to skip untrusted
+runs before summing, and three still got through. `UsageInfo.CacheReadRatio` also
+clamps anything above 1 to 1, so this fails silently as a healthy-looking 100%
+rather than as an error. **Worth fixing, and it is the only thing left in this
+section.**
+
+**The cost is real; it is just not a cache cost.** The token breakdown of the most
+recent 3M-token request, from the provider's own accounting:
+
+```
+tool_output    2,051,196   75.3%
+reasoning        297,716   10.9%
+conversation     282,141   10.4%
+tools             37,800    1.4%
+compaction        25,530    0.9%
+system            23,265    0.9%
+user               7,380    0.3%
+```
+
+Three quarters of every request is tool output, re-billed at ~6% of the fresh
+price. This is the same finding as the tool-output cap below, now measured on a
+live xAI request rather than inferred from session files, and it is the reason
+`max_tool_result_chars` is the lever that matters.
 
 ### Rejected, with numbers
 
