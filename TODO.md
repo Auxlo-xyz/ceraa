@@ -307,7 +307,7 @@ hard-crash the runtime).
 
 ## 5. Cost work, measured · NEXT
 
-### `fts_search` is built, indexed by nobody, and pointed away from · NEXT (with a correction)
+### `fts_search` · DONE
 
 A purpose-built full-text search tool returning **ranked paths only** — no
 content, no snippets, ~40 chars per result.
@@ -336,21 +336,27 @@ the tail is bounded.)
 So the justification is **not** input tokens, and this entry was written before
 the distribution was measured. The real reasons to do it:
 
-1. **The prompt is lying about the tool surface.** `system.txt:43` says *"There
-   are no grep, glob or ls tools"* and line 56 names `rg` — **which is not
-   installed on this machine.** The model is told to use a binary that does not
-   exist. Fixing that is correct regardless of token maths.
+1. **The prompt was lying about the tool surface.** `system.txt:43` said *"There
+   are no grep, glob or ls tools"* and line 56 named `rg` — **which is not
+   installed on this machine.** The model was told to use a binary that does not
+   exist. Fixed.
 2. **Ranked candidates beat a wall of grep output.** For a wide search, 20 ranked
    paths plus one targeted read is a better-shaped result than 8,000 chars of
    first-match noise. That is a quality argument and it is the real one.
 3. **Speed.** No full-tree scan per query.
 
-Decision: build the index and fix the prompt (both are correct on their own
-merits), and expect **token-neutral to slightly negative**, accepted for quality
-and honesty. Re-measure after a few sessions. If it does come out negative, the
-fix is to teach the model to use `fts_search` for *discovery* and `read` with a
-line range for *narrowing*, so the follow-up read is a slice rather than a whole
-file.
+**Done.** `search.Follower` keeps the index current from the write, wired through
+a new `RunnerConfig.OnFileMutated` that fires once per *successfully completed*
+file mutation. Debounced per project, so a turn that rewrites one file three times
+costs one index update and indexes the final content. The SQLite DSN gained
+`_busy_timeout=5000`, so a background writer waits instead of failing a search with
+`SQLITE_BUSY`. The prompt's two wrong lines are corrected: it no longer says there
+are no search tools, and it no longer names `rg`, which is not installed here.
+
+Verified end to end: three files written and followed, then searched — each query
+returns the right ranked path.
+
+Expect **token-neutral to slightly negative**, accepted for quality and honesty.
 
 Implementation notes: build the index at the tool boundary (`write`,
 `edit_line`, `batch_edit_file` → `IndexFile` after the operation; debounced
