@@ -336,8 +336,11 @@ Each was verified by a test that fails without it.
    which is exactly what the first implementation did: it returned 200 and cached
    nothing, and two tests pinned that behaviour in place.
 2. **The marked block must clear the provider's minimum cacheable size**, 1024
-   tokens here. `prompt/system.txt` is ~768 tokens, so a breakpoint on the system
-   prompt alone is discarded. The breakpoint that matters is on the **last stable
+   tokens here. `prompt/system.txt` is 5,557 bytes, about 1,390 tokens by this
+   codebase's own `len(s)/4` estimator, so the system block **does** clear the
+   floor and is marked. This was written when the file was around 768 tokens and
+   genuinely did fall below it; the figure went stale without the conclusion
+   moving with it. The breakpoint that matters is still on the **last stable
    message** — the conversation, which in a long session is the overwhelming
    majority of the prompt.
 3. **Blocks must reconcatenate to the original bytes.** The seam lands *after* the
