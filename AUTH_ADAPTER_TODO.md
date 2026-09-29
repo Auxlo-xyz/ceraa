@@ -10,8 +10,8 @@
 - [x] Add a Telegram onboarding option for Hermes-backed chat providers.
 - [x] Add Ceraa-native Nous Portal device login with encrypted credential storage.
 - [x] Keep credentials in memory only.
-- [ ] Add native Responses API transport for `openai-codex`.
-- [ ] Add native Anthropic Messages transport for `minimax-oauth`.
+- [x] Add native Responses API transport for `openai-codex`.
+- [x] Add native Anthropic Messages transport for `minimax-oauth`.
 - [ ] Add Hermes profile selection when multiple Hermes providers are configured.
 - [ ] Add explicit Hermes credential status and rotation commands in Ceraa.
 
