@@ -61,9 +61,22 @@ and produces an error the model has to read and correct. The error messages are
 already good — they enumerate valid actions — so the fix belongs in the schema,
 not the error text.
 
-**NEXT:** make the action/argument relationship unambiguous in
-`BrowserTool.Schema()` so the model cannot pick a valid action with an invalid
-argument. Cheap, no engine change, no new dependency.
+**DONE:** the dominant failure was a name collision, not a comprehension problem.
+The JavaScript action is `eval` but its argument is `script`, so a model wrote
+`action=script` and was told the action did not exist. `browserActionAlias` now
+accepts `script` and `js` for `eval`, removing the collision at its source.
+Verified live against real Chromium: `action=script` -> `eval` -> "Example Domain".
+
+Misspelling an action is still rejected on purpose — a rejected name tells the
+model it guessed wrong, a silently accepted one hides it — and the alias does not
+loosen the per-action argument check.
+
+**Not done: `oneOf` in the schema.** Expressing the action/argument mapping as
+JSON Schema structure rather than prose is the untried approach, and the earlier
+prose attempt failed 14 times in a row. It is not shipped because provider support
+for `oneOf` could not be verified without credentials, and a schema a provider
+rejects would take out a tool that has a 19/19 broken history. Deliberately
+unverified rather than assumed.
 
 ### Engine decision: keep Chromium
 
@@ -146,7 +159,7 @@ This replaces the "hard step ceiling" idea from the earlier design discussion.
 
 | Control | Value | Why |
 |---|---|---|
-| max concurrent | **5** | user's cap; also `task.maxConcurrency`-style bound opencode lacks |
+| max concurrent | **5** | user's cap. Note `max_concurrent_tools` (default 8) already exists and is applied via `opMgr.SetConcurrencyLimit` (`runner.go:231`), so build on that rather than inventing a limit |
 | depth | 1 | no nested subagents; a subagent cannot spawn one |
 | child permissions | deny `task` unless declared | no exponential blowup |
 | soft request budget | graduated, forced yield at 1.5× | omp's design, above |
@@ -318,19 +331,40 @@ background writer cannot hard-fail a search with `SQLITE_BUSY`. Verify the index
 covers the tree the agent actually runs in before pointing the prompt at it —
 `os.Getwd()` at first use is not necessarily the project root.
 
-### Cap tool output in the live context · SPEC
+### Tool-output cap · ALREADY SHIPPED (this entry was wrong)
 
-`buildLLMMessages` (`harness/coordinator/coordinator.go:51`) passes
-`m.ToolResult` through untruncated. The `ToolOutputMaxChars = 2000` cap exists
-only in `serializeMessage`, which builds the text fed to the *summarizer*.
+**Correction: the spill-and-slice design described here already exists.**
+`Runner.formatOutput` (`harness/coordinator/runner.go:1529`) does exactly the
+proposed thing:
 
-**91.9% of a live context is tool result** (436,174 of 474,397 chars in the
-largest session). 277 of 666 results (42%) exceed 2,000 chars, max 11,279.
+```go
+limit := r.cfg.MaxToolResultChars        // 12,000
+if limit <= 0 || len(output) <= limit { return output }
+// writes the full output to ToolOutputDir/<runID>/<opID>.txt at 0600 (dir 0700)
+// returns: "Large tool output saved to <path> (N bytes).\nTail:\n<limit/3 chars>"
+```
 
-Do it as **spill-and-slice, never truncate-and-lose**: head + tail + an explicit
-"N lines omitted, full output at `<path>`", with the full output written
-somewhere the model can `read` a range of. Nothing destroyed, retrieval deferred.
-A hard cap converts a bounded money problem into an unbounded correctness one.
+Full output preserved, tail returned, path given, graceful fallback if storage
+fails. Called from `runner.go:1519`, covered by `coordinator_test.go:430`.
+
+The claim that "there is no cap in the live path" came from reading
+`buildLLMMessages` and compaction's `ToolOutputMaxChars = 2000` and never looking
+at the coordinator. The compaction constant is a *different* thing: it bounds the
+text fed to the summarizer.
+
+So the only open question is the threshold. `max_tool_result_chars` is 12,000,
+i.e. ~3,000 tokens per result, against a measured median of 1,246 chars and mean
+of 2,157. **The cap is barely binding** — it fires on almost nothing, which is why
+the 12,000 ceiling in the data looks surprising. Lowering it trades information
+for tokens and is a judgement call, not a missing feature:
+
+- Lower to ~4,000 and the tail grows relative to the cap (limit/3), so each
+  oversized result costs less while small ones are unaffected.
+- Do **not** simply lower it to 2,000 to match compaction: that is a different
+  purpose, and matching it would start discarding information the model may need.
+
+**Recommendation: leave the mechanism alone, consider lowering to ~4,000 as a
+tuning experiment, and re-measure. No code is required.**
 
 ### Diagnose the 38.1% cache hit rate · SPEC
 
