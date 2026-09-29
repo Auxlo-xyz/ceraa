@@ -77,6 +77,19 @@ Misspelling an action is still rejected on purpose — a rejected name tells the
 model it guessed wrong, a silently accepted one hides it — and the alias does not
 loosen the per-action argument check.
 
+**Second bug, found in production later and fixed.** Screenshot, text, html, click
+and type all failed with `context canceled` against a browser that `open` and
+`eval` handled fine, so the agent concluded screenshots were unsupported and routed
+around it to headless Chrome over bash. Cause: `Navigate` rebinds `d.page` to its
+own context and stores the result, and the operation layer then cancels that
+context with `defer tcancel()` when the call returns. `d.page` was left bound to
+a dead context, so every action that used it directly failed for the rest of the
+browser's life. `eval` survived only because it rebinds too, which is exactly why
+the failure looked selective. Every action now goes through one `actionPage(ctx)`
+helper. The test reproduces the operation layer's own sequence, because a test
+using `context.Background()` for the open does not poison anything and passes
+against broken code.
+
 **Not done: `oneOf` in the schema.** Expressing the action/argument mapping as
 JSON Schema structure rather than prose is the untried approach, and the earlier
 prose attempt failed 14 times in a row. It is not shipped because provider support
