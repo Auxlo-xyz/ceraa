@@ -245,7 +245,7 @@ model. Useful for keeping a tool surface small without removing capability.
 
 ---
 
-## 4. Binary protection · SPEC (design, honest limits)
+## 4. Binary protection · Tier 0 + Tier 3 DONE, garble declined
 
 **This is deterrence, not protection.** Anything that runs on an attacker's
 machine can be traced, emulated, or observed. For a self-hosted binary the
@@ -257,30 +257,27 @@ operators already hold root on, "prevent extraction" is not available.
 commit hash was the urgent one: it names the exact source state, so a leaked repo
 makes binary and source diff trivially.
 
-### Tier 1 — garble, only if it is worth the dependency
+### Stamp a real version in buildinfo · NEXT
 
-`github.com/burrowers/garble` v0.18.0 (2026-09-19), supports Go 1.27. Installed
-via `mvdan.cc/garble`.
+Measured on `bin/ceraa` (21,893,383 bytes, `go version -m`): `mod ceraa (devel)`,
+no `vcs.*`. `ceraa version` already prints `0.1.0` from `internal/build.Version`,
+but that const never appears in buildinfo. Provenance of a found copy is weaker
+than the notice claims: `go version -m` cannot name the release.
 
-Costs, all measured or documented:
-- `-literals` is **reversible by published tooling** (Mandiant GoStringUngarbler,
-  Binary Ninja Ungarble). Published versions cover garble ≤0.13 / Go ≤1.23;
-  assume current support lands within one release cycle. It raises cost from
-  minutes to hours, nothing more.
-- **Exported methods are never obfuscated** (`transformer.go:1389`). 291 of 1,097
-  `ceraa/*` functions keep readable names under any configuration. An
-  interface-heavy agent is close to the worst case.
-- pprof loses symbolization entirely (`Total samples = 0`).
-- A pinned supply-chain dependency in the release path, re-verified on every Go bump.
-- **Do not use `-tiny`**: a panic then prints *zero bytes* and exits 2. Verified.
-  Unacceptable for a server whose operators diagnose from logs.
+Do both, they are different surfaces:
 
-Must run a full `go test ./...` under garble before adopting — its reflection
-heuristics are a known breakage source. **Unverified.**
+- **`ceraa version` / `internal/build.Version`:** `-ldflags="-X ceraa/internal/build.Version=${VERSION}"`.
+  `-X` cannot assign to a const, so `Version` has to become a `var` defaulting to
+  `"0.1.0"`. `scripts/build.sh` injects the release version. Owner/Notice stay const.
+- **`go version -m` module line:** a local `go build` always reports `(devel)`.
+  That is the toolchain, not a missing flag. Do **not** turn `-buildvcs` back on
+  to fill it — that reintroduces `vcs.revision`, which Tier 0 removed on purpose.
+  A real `mod ceraa v0.1.0` only appears if the release is built with
+  `go install <modulepath>@v0.1.0` from a tagged clone, not `go build` in the
+  working tree.
 
-**Tier 1 buys less than it appears to.** 1,456 of 23,652 recoverable names carry
-the `ceraa/` prefix, and the exported methods among them keep readable names under
-any configuration.
+Verify with `go version -m bin/ceraa` and `ceraa version` on the same artifact.
+The two must agree.
 
 ### Tier 2 — the prompt · ALREADY DONE
 
@@ -349,11 +346,50 @@ that obfuscation buys little because the prompt is plaintext was wrong on the
 premise and right on the conclusion: garble would help here for the *identifiers,
 literals and endpoints*, which is most of what is recoverable.
 
-**If the next tier is wanted:** `garble -literals` (not `-tiny`, which silences
-panics) against 1,456 named functions and 20 endpoints is the highest-value
-remaining change. It is reversible by published tooling, so it raises cost from
-minutes to hours. It needs a full `go test ./...` under garble first, which has not
-been run, and it costs pprof symbolization.
+### Tier 1 — garble: EVALUATED, NOT ADOPTED
+
+Decided against. Recorded here with the numbers so the question is settled rather
+than re-asked.
+
+What garble would have done, read from its own README and source: wrap the
+compiler and linker to replace identifiers and package paths with base64 hashes,
+replace source positions with hashed filenames, remove build/module/debug info,
+and with `-literals` rewrite string literals into computed expressions.
+
+**Its measured ceiling on this binary:**
+
+| Class | Count | garble |
+|---|---|---|
+| unexported `ceraa/` identifiers | 754 | would hash |
+| **exported identifiers** | **219** | **cannot touch** — "exported methods are never obfuscated, since they could be required by interfaces" |
+| endpoints, secret names, env vars | 59 | would rewrite with `-literals` |
+
+So it hides roughly 78% of identifiers and all the literals, and leaves 219
+exported names — which for an interface-heavy codebase like this one is the part
+that actually describes the architecture.
+
+**The costs that decided it:**
+- `runtime.GOROOT` and `debug.ReadBuildInfo` stop working. Ceraa uses neither (0
+  references), but the README names `time.LoadLocation` as a casualty and
+  `harness/scheduler/scheduler.go` calls it twice.
+- Go initialises packages in lexical import order, and garble changes import
+  paths, so that order "may change arbitrarily". Ceraa has `init()` functions and
+  package-level state — the pending-secret maps, the deny-list prefixes,
+  `prompt.System` — which would then initialise in a different order.
+- Exported methods stay readable anyway, which is most of the architectural
+  detail.
+- A pinned supply-chain dependency in the release path, re-verified on every Go
+  bump, for a partial win.
+- The project states the process "can be reversed given enough effort", and
+  published tooling (Mandiant GoStringUngarbler) targets `-literals` specifically.
+
+**The honest position:** the binary is already stripped of the high-value material
+— no symbols, no DWARF, no source paths, no commit hash, and no system prompt. What
+remains is names, and names are not secrets. The enforcement layer that actually
+produces consequences is Tier 3, which ships.
+
+**Revisit only if** the binary is ever distributed to someone who would use it
+commercially. It is not, in its current form.
 
 **Theatre — do not bother:** `GOEXPERIMENT`, build-constraint tricks,
 debuginfod/symbol server (helps you, and helps them if they get the key),
