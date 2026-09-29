@@ -36,6 +36,19 @@ healthy forever. The supervisor rejects `Z` state explicitly. Equally, do not us
 grep, which reports a healthy bot as a duplicate and invites killing the wrong
 process. Use the PID file.
 
+A rebuild does not reach the bot. There is no reload, and the supervisor only
+notices a process that has died, so a running bot keeps serving the binary it
+started with while `bin/ceraa` is rewritten underneath it. The check is the two
+timestamps against each other: `ps -o lstart= -p <pid>` for when the process
+started, and the mtime on `bin/ceraa`. A binary newer than the process means
+every fix since is unshipped and the only evidence of that is a fix appearing to
+do nothing. This happened once: a correctly tested and committed fix was live in
+`bin/ceraa` and absent from the bot, and the only reason it was caught is that
+the start time was read before assuming the restart had happened.
+
+`HOME` is `/workspace` and `CERAA_HOME` is `/workspace/.config/ceraa`, both
+inherited from the launcher. `/home/assistant` does not exist on this host.
+
 ### 2.2 Sync Bridge <-> Server
 
 Flow:
@@ -1274,3 +1287,199 @@ have a fresh set appended on top. It would also have replaced a `## Relevant
 Files` section that asks for files *and their purpose* with a bare path list, which
 is strictly less information. The summariser reasoning about the work is the part
 that makes the output good.
+
+## 23. A sign-in that finished late chose the provider
+
+Telegram reported the hub reading `🎬 MiniMax · active` immediately after
+switching to xAI, with a `✅ xAI/Grok provider activated with model grok-4.7`
+sitting directly above it in the same chat. Both messages were true. The switch
+happened, and something switched it back.
+
+The log line that named it was a single contradiction:
+
+```
+minimax activate: provider=xai model=MiniMax-M3
+```
+
+MiniMax activating while xAI was active is not possible if the decision was made
+at activation time, because activation reads the current provider. It is only
+possible if the decision was taken *before* the xAI switch and applied *after*
+it. So the decision was not a decision at all — it was a flag set when the
+MiniMax device login was approved, and the provider is whatever that flag names
+whenever the approval happens to be processed.
+
+All five OAuth providers carry the same shape. Each records an owner for a
+device flow, and on completion activates its provider when the sign-in asked to
+switch. The flow is asynchronous by design — the person approves a code in a
+browser and gets on with their task — so activation can land minutes later,
+after they have switched providers on purpose. Every one of them could overwrite
+a choice that had already been made and already been confirmed on screen.
+
+### The fix
+
+Each flow owner records `activeAtStart`, the provider selected when the sign-in
+began. On completion, `flowActivationStillWanted` activates only if that is still
+the selected provider:
+
+```go
+func flowActivationStillWanted(providerName string, activate bool, activeAtStart string) bool {
+	if !activate {
+		return false
+	}
+	if activeAtStart == "" {
+		return true
+	}
+	current := defaultState.provider()
+	if current == activeAtStart {
+		return true
+	}
+	logger.Info("provider sign-in completed but not switching: " + providerName +
+		" sign-in started while " + activeAtStart + " was active, and " + current +
+		" has been chosen since. Sign-in stored; leaving the active provider alone.")
+	return false
+}
+```
+
+An empty `activeAtStart` activates, deliberately. It means the flow was not
+tracked closely enough to know what was selected, and a sign-in that asked to
+switch should not be silently dropped. Making that case refuse would be a
+regression in the opposite direction, trading a rare wrong switch for a rare
+failure to switch, and the second is worse: the credential is stored and nobody
+is told.
+
+Comparing provider ids rather than a selection counter is deliberate and
+sufficient. A person who starts a sign-in, switches away, and switches back has
+the provider they were going to have, so activating is the right answer, and an
+epoch would suppress it.
+
+The credential is stored either way. A superseded sign-in signs in and stops
+there, and the chat is told so in wording that distinguishes the two reasons,
+because they are not the same complaint:
+
+- a sign-in that never asked to switch — a status report;
+- a sign-in whose switch was superseded — which, if reported as the first, reads
+  as a tap being ignored.
+
+### Where the provider is read
+
+`activeAtStart` is read by the caller *before* the flow starts and passed into
+`track*Flow`, which does one map write and nothing else. Reading it inside
+`track*Flow` was the first attempt and it was wrong in a way worth recording.
+
+`Start` returns an id and immediately spawns the poller. The window between the
+flow existing and its owner being registered is real, and it is where this
+initial version put a file read, because `defaultState.provider()` goes through
+`providers.active()` and `config.Store.Load()` re-reads the file on every call.
+Registration went from one map write to a file read plus a map write, and
+`TestFailureIsReportedWithRecovery` went from 6/6 to 2/3 failing. Capturing the
+value first is both faster and more accurate, since it records the selection as
+it was when the sign-in started rather than some moment after.
+
+Codex also moved its registration to before the login menu is even built, for
+the same reason, and its completion body was lifted out of the manager callback
+into `deliverCodexTerminal` so the path is reachable from a test — matching the
+reason the Hermes watcher was already split that way.
+
+### The race that was not there
+
+The completion can still arrive before its owner is registered. When it does,
+`deliverCodexTerminal` finds nothing, logs `finished as succeeded with no owning
+chat`, and returns. The credential is stored and the chat is told nothing: the
+person watches "Waiting for you to approve the code" indefinitely, with no
+failure and no confirmation.
+
+This is not fixed, and that is a considered position rather than an oversight.
+
+It requires the poller's first HTTP round trip to complete before the caller
+performs a map write. Against the real Codex endpoint that is milliseconds of
+network against microseconds of memory, and the owner's view is that sign-ins
+have been completing normally, so the ordering does not invert in practice. The
+narrowing above removed the only thing inside that window that could plausibly
+lose it, which is the file read.
+
+The alternative is holding a completion that arrives with no owner until one
+registers. It is not a small patch. It needs held closures, a TTL, and some way
+to tell "an owner is coming" from "nobody will ever claims this" — which is not
+knowable at that point, because the entry point cannot register until `Start`
+returns the id it is waiting for. It also needs protection against a stale
+delivery firing into the wrong chat, since the held value carries the token and
+the snapshot. That is a new mechanism with its own failure modes, introduced to
+close a race nobody has observed.
+
+The log line above is the trigger. If a login succeeds and a chat goes silent,
+that line is the evidence, and the holding mechanism earns its keep at that
+point. It is recorded here as a decision, not as a backlog item.
+
+### A test that manufactured the race
+
+The reason this was investigated at all is that `TestFailureIsReportedWithRecovery`
+became flaky, and the first reading of that was a production race. It was not.
+
+The test set the stub to `denied` *before* `authMgr.Start()`. `watch` polls
+before it sleeps, so the first poll was already terminal, the completion fired
+immediately, and it raced the `trackCodexFlow` that follows `Start` — arriving to
+find no owner. Its three sibling tests all set the stub state after tracking, so
+their first poll returns `pending` and they are deterministic. Only this one did
+not.
+
+That ordering is not one a person can produce. The code is not shown to anyone
+until the entry point has registered an owner and posted it, so nobody can deny
+a code before the registration that owns it. A local `httptest` server answers in
+microseconds and won the race often enough to fail the suite; the real endpoint
+is milliseconds of network and never behaves that way.
+
+The lesson is the part worth keeping. A stub is faster than the thing it stands
+in for, and the gap is not neutral — it inverts ordering assumptions. A test that
+loses a race against an in-memory server is very often reporting the stub's
+speed, not a defect, and the way to tell is whether the ordering it depends on is
+one the real system can produce. Here it could not: you cannot deny a code you
+have not been shown.
+
+Moving the `denied.Store(true)` after the registration leaves the test at about
+0.25s and 10/10, against a 15s timeout when it lost.
+
+### What was considered and rejected
+
+Buffering a completion until an owner registers, as above. Rejected on the
+grounds that the race is unobserved, the fix introduces a stale-delivery failure
+mode that is worse than the one it removes, and the evidence for the race came
+from a stub that is faster than production by design.
+
+Comparing against a monotonically increasing selection counter instead of the
+provider id. It reads as more precise and is not: switching away and back is a
+person returning to the provider they wanted, and a counter would suppress a
+switch that is wanted.
+
+Suppressing the activation entirely when a flow is unowned, so the chat is never
+left silent. Rejected because it does not address this case at all — an unowned
+completion has no chat to be silent *to* — and it would break the documented
+behaviour that a login started outside any chat stays quiet.
+
+### Verifying it
+
+The regression is driven end to end through the real completion path, not
+through the guard alone, and asserts the surviving provider rather than a
+boolean: a MiniMax sign-in is tracked while MiniMax is selected, xAI is selected
+while it is pending, and the completion must leave xAI active. The same sequence
+is run for all five providers, and the guard's four cases are pinned separately.
+
+Each was confirmed to fail with the guard neutered and pass with it restored, so
+the tests are known to be testing the fix rather than passing beside it. The
+"still switches" cases are kept for the same reason: without them, a fix that
+simply refused every activation would satisfy the regression test and be wrong.
+
+Live confirmation is a single line from the running bot, after the restart:
+`ceraa: xai model=grok-4.7 host=api.x.ai` — an xAI task served on xAI.
+
+### The box cannot afford the race detector
+
+`go test -race` compiles a second, instrumented copy of everything. On this host
+it exhausted available memory and pinned both cores, and the tool call was
+killed. The host runs the live bot, so the working set is not ours to spend; a
+build that competes with the bot for memory is a way to lose the bot, not just
+the build.
+
+It was not run. The concurrency under test is `sync.Map` for owner storage and a
+plain read outside the registration window, and the ordering that mattered is now
+covered by a deterministic test rather than by instrumentation. If it is wanted,
+it belongs on a quiet host, not alongside the thing it is meant to protect.
