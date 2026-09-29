@@ -106,7 +106,7 @@ Chromium as the default. Never treat obscura as Chromium-equivalent.
 
 ---
 
-## 2. Subagent tool · SPEC
+## 2. Subagent tool · DONE
 
 Target: at most **5 concurrent** subagents, depth 1, with context management that
 does not multiply the bill.
@@ -154,6 +154,26 @@ Take the graduated budget, not a hard cap (`packages/coding-agent/src/task/execu
 
 A hard cap discards work. A forced yield returns partial results at bounded cost.
 This replaces the "hard step ceiling" idea from the earlier design discussion.
+
+### Built
+
+`harness/tool/task.go` (the tool, its guards and the budget), `internal/telegram/
+subagent.go` (the factory that builds children), `Registry.Remove`, and
+`RunnerConfig.MaxRequests` with graduated enforcement in the run loop.
+
+Two bugs the tests caught, both of which would have been invisible in use:
+
+- The concurrency ceiling **did not work at all**. `acquire()` wrote to
+  `t.live[""]` — a constant key — so every child overwrote the previous one and
+  `len(live)` was always 1. The limit of five was never enforced.
+- Slots **leaked forever**. `slot, slotErr := t.acquire()` inside an `else` block
+  declared a new `slot`, shadowing the outer one, so the release at the end of
+  `run` was handed `""`. Every finished child leaked its slot, and the ceiling
+  would ratchet down for the rest of the session.
+
+Budget enforcement is in the coordinator's loop rather than the tool, because that
+is the only place that sees turns taken after compaction and goal continuations —
+the same reason `goalContinuations < 100` lives there.
 
 ### Spec
 
