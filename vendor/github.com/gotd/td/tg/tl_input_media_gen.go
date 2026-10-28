@@ -1230,10 +1230,6 @@ type InputMediaUploadedDocument struct {
 	//
 	// Use SetStickers and GetStickers helpers.
 	Stickers []InputDocumentClass
-	// Caption field of InputMediaUploadedDocument.
-	//
-	// Use SetCaption and GetCaption helpers.
-	Caption string
 	// VideoCover field of InputMediaUploadedDocument.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
@@ -1295,9 +1291,6 @@ func (i *InputMediaUploadedDocument) Zero() bool {
 	if !(i.Stickers == nil) {
 		return false
 	}
-	if !(i.Caption == "") {
-		return false
-	}
 	if !(i.VideoCover == nil) {
 		return false
 	}
@@ -1330,7 +1323,6 @@ func (i *InputMediaUploadedDocument) FillFrom(from interface {
 	GetMimeType() (value string)
 	GetAttributes() (value []DocumentAttributeClass)
 	GetStickers() (value []InputDocumentClass, ok bool)
-	GetCaption() (value string, ok bool)
 	GetVideoCover() (value InputPhotoClass, ok bool)
 	GetVideoTimestamp() (value int, ok bool)
 	GetTTLSeconds() (value int, ok bool)
@@ -1347,10 +1339,6 @@ func (i *InputMediaUploadedDocument) FillFrom(from interface {
 	i.Attributes = from.GetAttributes()
 	if val, ok := from.GetStickers(); ok {
 		i.Stickers = val
-	}
-
-	if val, ok := from.GetCaption(); ok {
-		i.Caption = val
 	}
 
 	if val, ok := from.GetVideoCover(); ok {
@@ -1428,11 +1416,6 @@ func (i *InputMediaUploadedDocument) TypeInfo() tdp.Type {
 			Null:       !i.Flags.Has(0),
 		},
 		{
-			Name:       "Caption",
-			SchemaName: "caption",
-			Null:       !i.Flags.Has(1),
-		},
-		{
 			Name:       "VideoCover",
 			SchemaName: "video_cover",
 			Null:       !i.Flags.Has(6),
@@ -1467,9 +1450,6 @@ func (i *InputMediaUploadedDocument) SetFlags() {
 	}
 	if !(i.Stickers == nil) {
 		i.Flags.Set(0)
-	}
-	if !(i.Caption == "") {
-		i.Flags.Set(1)
 	}
 	if !(i.VideoCover == nil) {
 		i.Flags.Set(6)
@@ -1534,9 +1514,6 @@ func (i *InputMediaUploadedDocument) EncodeBare(b *bin.Buffer) error {
 				return fmt.Errorf("unable to encode inputMediaUploadedDocument#37c9330: field stickers element with index %d: %w", idx, err)
 			}
 		}
-	}
-	if i.Flags.Has(1) {
-		b.PutString(i.Caption)
 	}
 	if i.Flags.Has(6) {
 		if i.VideoCover == nil {
@@ -1633,13 +1610,6 @@ func (i *InputMediaUploadedDocument) DecodeBare(b *bin.Buffer) error {
 			}
 			i.Stickers = append(i.Stickers, value)
 		}
-	}
-	if i.Flags.Has(1) {
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaUploadedDocument#37c9330: field caption: %w", err)
-		}
-		i.Caption = value
 	}
 	if i.Flags.Has(6) {
 		value, err := DecodeInputPhoto(b)
@@ -1780,24 +1750,6 @@ func (i *InputMediaUploadedDocument) GetStickers() (value []InputDocumentClass, 
 		return value, false
 	}
 	return i.Stickers, true
-}
-
-// SetCaption sets value of Caption conditional field.
-func (i *InputMediaUploadedDocument) SetCaption(value string) {
-	i.Flags.Set(1)
-	i.Caption = value
-}
-
-// GetCaption returns value of Caption conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaUploadedDocument) GetCaption() (value string, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(1) {
-		return value, false
-	}
-	return i.Caption, true
 }
 
 // SetVideoCover sets value of VideoCover conditional field.
