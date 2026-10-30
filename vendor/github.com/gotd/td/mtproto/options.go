@@ -4,7 +4,7 @@ import (
 	"io"
 	"time"
 
-	"go.opentelemetry.io/otel/trace"
+	trace "github.com/gotd/td/internal/nopotel"
 
 	"github.com/gotd/log"
 
