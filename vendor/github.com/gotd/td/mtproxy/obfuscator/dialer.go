@@ -25,7 +25,7 @@ func Obfuscated2(rand io.Reader, conn net.Conn) *Conn {
 func FakeTLS(rand io.Reader, conn net.Conn) *Conn {
 	return &Conn{
 		Conn:       conn,
-		Obfuscator: newTLS(rand, conn),
+		Obfuscator: tlsStub{},
 	}
 }
 

@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/cenkalti/backoff/v4"
-	"go.opentelemetry.io/otel/trace"
+	trace "github.com/gotd/td/internal/nopotel"
 	"go.uber.org/atomic"
 	"golang.org/x/sync/singleflight"
 
@@ -16,7 +16,7 @@ import (
 	"github.com/gotd/td/bin"
 	"github.com/gotd/td/clock"
 	"github.com/gotd/td/mtproto"
-	"github.com/gotd/td/oteltg"
+	oteltg "github.com/gotd/td/internal/nopotel"
 	"github.com/gotd/td/pool"
 	"github.com/gotd/td/session"
 	"github.com/gotd/td/tdsync"
