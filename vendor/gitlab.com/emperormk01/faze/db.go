@@ -564,8 +564,3 @@ func (s Stats) String() string {
 	return b.String()
 }
 
-// fcntlLock takes or releases a whole-file POSIX record lock (non-blocking).
-func fcntlLock(f *os.File, typ int16) error {
-	ft := syscall.Flock_t{Type: typ, Whence: 0, Start: 0, Len: 0}
-	return syscall.FcntlFlock(f.Fd(), syscall.F_SETLK, &ft)
-}
