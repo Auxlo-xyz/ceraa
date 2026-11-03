@@ -1,0 +1,566 @@
+// Package faze implements Faze, a small LSM-tree key/value engine with
+// WAL-backed crash recovery, MVCC transactions and leveled compaction.
+package faze
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"time"
+
+	"gitlab.com/emperormk01/faze/internal/core"
+	"gitlab.com/emperormk01/faze/internal/encrypt"
+	"gitlab.com/emperormk01/faze/internal/memtable"
+	"gitlab.com/emperormk01/faze/internal/sst"
+	"gitlab.com/emperormk01/faze/internal/wal"
+)
+
+// Options configures a database.
+type Options struct {
+	Dir          string // data directory (created if missing)
+	MemTableSize int64  // flush threshold in bytes (default 4 MiB)
+	// NoSync keeps commits in the async write queue instead of waiting
+	// write+fdatasync, shared across concurrent writers (group commit).
+	// for a write+fdatasync per commit: bytes are written every 50ms or
+	// flushed continuously but a process kill can lose the last few
+	// milliseconds of them. Pair it with WALBufferKB to trade a larger
+	// loss window for far fewer write syscalls.
+	// when the buffer fills, and a crash can lose the last few commits.
+	// The default (false) is durable: every commit returns only after
+	// its write+fdatasync.
+	NoSync bool // skip the per-commit fdatasync (default false = durable)
+	// GroupCommitDelay holds a durable commit's fdatasync this long when
+	// other writers are already waiting, so they share one fsync instead
+	// of each paying its own. Costs latency, buys concurrent throughput.
+	GroupCommitDelay time.Duration
+	// Logger receives operational notices (recovery events, compaction
+	// runs); nil means quiet.
+	Logger      Logger
+	WALBufferKB int   // buffered WAL (sync off): flush at N KB or 50ms; 0 = write every commit
+	BlockSize   int   // SST data block size (default 4 KiB)
+	L0Trigger   int   // L0 files before L0->L1 compaction (default 4)
+	LevelRatio  int   // files per level before it compacts down (default 4)
+	MaxLevel    int   // number of levels; bottom = L(MaxLevel-1) (default 5)
+	SSTMaxSize  int64 // target size for non-L0 SSTs (default 16 MiB)
+	// Encryption enables at-rest encryption: every WAL, SST and the
+	// manifest is sealed with AES-256-GCM under a per-file data key
+	// wrapped by this master key (README, Encryption at rest). The key
+	// never touches disk. Existing plaintext files stay plaintext until
+	// rewritten (new files honor this setting); a database written
+	// encrypted refuses to open without the same key (ErrEncrypted,
+	// ErrWrongKey). nil means plaintext.
+	Encryption *encrypt.Config
+}
+
+func (o *Options) fill() {
+	if o.MemTableSize <= 0 {
+		o.MemTableSize = 4 << 20
+	}
+	if o.BlockSize <= 0 {
+		o.BlockSize = 4096
+	}
+	if o.L0Trigger <= 0 {
+		o.L0Trigger = 4
+	}
+	if o.LevelRatio <= 0 {
+		o.LevelRatio = 4
+	}
+	if o.MaxLevel <= 0 {
+		o.MaxLevel = 5
+	}
+	if o.SSTMaxSize <= 0 {
+		o.SSTMaxSize = 16 << 20
+	}
+}
+
+// Logger receives operational notices such as recovery events and
+// compaction runs. A nil Logger means quiet.
+type Logger interface {
+	Printf(format string, args ...any)
+}
+
+// logf emits an operational notice when a Logger is configured.
+func (d *DB) logf(format string, args ...any) {
+	if d.opts.Logger != nil {
+		d.opts.Logger.Printf("faze: "+format, args...)
+	}
+}
+
+// DB is the engine handle.
+type DB struct {
+	opts     Options
+	mu       sync.RWMutex // guards mem, imms, levels, readers
+	mem      *memtable.Memtable
+	imms     []*memtable.Memtable // rotated, waiting to flush (newest first)
+	levels   [][]string           // file names per level (levels[0] = L0)
+	readers  map[string]*sst.Reader
+	enc      *encrypt.Config // at-rest encryption; nil = plaintext
+	readerMu sync.RWMutex
+	lockFile *os.File // flock on the data dir: one writer process at a time
+	manifest *manifest
+	wal      *wal.WAL
+
+	seq         atomic.Uint64     // next seq to assign
+	visibleSeq  atomic.Uint64     // highest applied seq; reads see this
+	commitMu    sync.Mutex        // serializes commits and conflict checks
+	compactLock sync.Mutex        // serializes compaction runs
+	fileID      atomic.Uint64     // last SST file id issued
+	conflicts   map[string]uint64 // key -> last commit seq
+	snapMu      sync.Mutex
+	snaps       []uint64 // active snapshot read seqs
+	flushMu     sync.Mutex
+	compactCh   chan struct{}
+	compactStop chan struct{}
+	compactWG   sync.WaitGroup
+	closed      atomic.Bool
+}
+
+// Open opens or recovers the database at opts.Dir.
+func Open(opts Options) (*DB, error) {
+	opts.fill()
+	if err := os.MkdirAll(opts.Dir, 0o755); err != nil {
+		return nil, err
+	}
+	m, err := readManifest(opts.Dir, opts.Encryption)
+	if err != nil {
+		return nil, fmt.Errorf("faze: manifest: %w", err)
+	}
+	if len(m.Levels) < opts.MaxLevel {
+		levels := make([][]string, opts.MaxLevel)
+		copy(levels, m.Levels)
+		m.Levels = levels
+	}
+	d := &DB{
+		opts:        opts,
+		enc:         opts.Encryption,
+		manifest:    m,
+		levels:      m.Levels,
+		readers:     make(map[string]*sst.Reader),
+		conflicts:   make(map[string]uint64),
+		compactCh:   make(chan struct{}, 1),
+		compactStop: make(chan struct{}),
+	}
+	// Exclusive lock on the data directory: a second process opening the
+	// same dir is refused instead of corrupting it (boltdb discipline).
+	lf, err := os.OpenFile(filepath.Join(opts.Dir, "LOCK"), os.O_CREATE|os.O_RDWR, 0o644)
+	if err != nil {
+		return nil, fmt.Errorf("faze: lock: %w", err)
+	}
+	// POSIX record locks: another PROCESS is refused, but a second open
+	// inside this process succeeds (crash-recovery reopens work), and the
+	// OS drops the lock if the process dies.
+	if err := fcntlLock(lf, syscall.F_WRLCK); err != nil {
+		lf.Close()
+		return nil, fmt.Errorf("faze: %s: %w", opts.Dir, ErrLocked)
+	}
+	d.lockFile = lf
+
+	// Verify every listed SST exists (missing file = corrupted manifest).
+	for lv, files := range d.levels {
+		for _, f := range files {
+			if _, err := os.Stat(filepath.Join(opts.Dir, f)); err != nil {
+				return nil, fmt.Errorf("faze: level %d file %s: %w", lv, f, err)
+			}
+		}
+	}
+
+	// Recovery: replay the WAL into a fresh memtable.
+	walPath := wal.SegmentPath(opts.Dir)
+	recs, good, err := wal.Replay(walPath, opts.Encryption)
+	if err != nil {
+		return nil, fmt.Errorf("faze: wal replay: %w", err)
+	}
+	d.mem = memtable.New()
+	maxSeq := m.MaxSeq
+	for _, r := range recs {
+		for _, e := range r.Entries {
+			d.mem.Put(e)
+		}
+		if r.Seq > maxSeq {
+			maxSeq = r.Seq
+		}
+	}
+	if good < walSize(walPath) {
+		if err := wal.TruncateTo(walPath, good); err != nil {
+			return nil, fmt.Errorf("faze: wal truncate: %w", err)
+		}
+	}
+	d.logf("recovery: wal corrupt tail truncated to %d bytes", good)
+	w, err := wal.Open(walPath, !opts.NoSync, opts.Encryption)
+	if opts.GroupCommitDelay > 0 {
+		w.SetGroupCommitDelay(opts.GroupCommitDelay)
+	}
+	if err == nil && opts.WALBufferKB > 0 {
+		w.SetFlushThreshold(int64(opts.WALBufferKB) << 10)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := syncDir(opts.Dir); err != nil {
+		return nil, err
+	}
+	d.wal = w
+	d.seq.Store(maxSeq + 1)
+	d.visibleSeq.Store(maxSeq)
+	d.manifest.MaxSeq = maxSeq
+	d.manifest.Levels = d.levels
+	d.fileID.Store(m.NextFileID)
+
+	d.compactWG.Add(1)
+	go d.compactionLoop()
+	return d, nil
+}
+
+func walSize(path string) int64 {
+	st, err := os.Stat(path)
+	if err != nil {
+		return 0
+	}
+	return st.Size()
+}
+
+// Close flushes, stops the compaction worker and closes files.
+func (d *DB) Close() error {
+	if !d.closed.CompareAndSwap(false, true) {
+		return nil
+	}
+	close(d.compactStop)
+	d.compactWG.Wait()
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	var firstErr error
+	d.readerMu.RLock()
+	for _, r := range d.readers {
+		if err := r.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	d.readerMu.RUnlock()
+	d.readerMu.Lock()
+	d.readers = make(map[string]*sst.Reader)
+	d.readerMu.Unlock()
+	if d.lockFile != nil {
+		_ = fcntlLock(d.lockFile, syscall.F_UNLCK)
+		d.lockFile.Close()
+		d.lockFile = nil
+	}
+	if err := d.wal.Close(); err != nil && firstErr == nil {
+		firstErr = err
+	}
+	return firstErr
+}
+
+// nextFileID returns a fresh SST file name (atomic; callable without
+// holding d.mu).
+func (d *DB) nextFileID() string {
+	id := d.fileID.Add(1)
+	return fmt.Sprintf("%08d.sst", id-1)
+}
+
+// Put stores a value (auto-committed transaction).
+func (d *DB) Put(key, value []byte) error {
+	if d.closed.Load() {
+		return ErrClosed
+	}
+	// Fast path: a single-key, write-only auto-commit skips the
+	// transaction machinery (write-set sort, read-set collection,
+	// registration) but keeps the exact commit semantics: conflict
+	// validation, sequence assignment, the conflicts-map claim, WAL
+	// append before memtable apply, and monotonic publication.
+	readSeq := d.visibleSeq.Load()
+	d.commitMu.Lock()
+	if s, ok := d.conflicts[string(key)]; ok && s > readSeq {
+		d.commitMu.Unlock()
+		return ErrConflict
+	}
+	seq := d.seq.Add(1)
+	d.conflicts[string(key)] = seq
+	d.pruneConflicts()
+	d.commitMu.Unlock()
+	e := core.Entry{Key: append([]byte(nil), key...), Value: append([]byte(nil), value...), Seq: seq}
+	if len(value) == 0 {
+		e.Kind = core.KindTomb
+	} else {
+		e.Kind = core.KindPut
+	}
+	if err := d.commit([]core.Entry{e}, seq); err != nil {
+		d.commitMu.Lock()
+		if d.conflicts[string(key)] == seq {
+			delete(d.conflicts, string(key))
+		}
+		d.commitMu.Unlock()
+		return err
+	}
+	return nil
+}
+
+// Delete writes a tombstone.
+func (d *DB) Delete(key []byte) error {
+	if d.closed.Load() {
+		return ErrClosed
+	}
+	t := d.NewTxn()
+	t.buffer(key, nil)
+	return t.Commit()
+}
+
+// Get returns the live value for key at the current visible sequence.
+func (d *DB) Get(key []byte) ([]byte, error) {
+	if d.closed.Load() {
+		return nil, ErrClosed
+	}
+	e, found, err := d.getEntry(key, d.visibleSeq.Load())
+	if err != nil {
+		return nil, err
+	}
+	if !found || e.IsTomb() {
+		return nil, ErrNotFound
+	}
+	return e.Value, nil
+}
+
+// getEntry resolves key at snapshot seq across memtable, immutable
+// memtables and levels (newest source wins). Read errors from storage
+// (a corrupt table, an unopenable file) are returned, never silently
+// skipped: a miss on unreadable data would lie to the caller.
+func (d *DB) getEntry(key []byte, at uint64) (core.Entry, bool, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	// A version in a newer source decides, tombstone included: a delete
+	// here shadows every older copy on lower levels.
+	if e, ok := d.mem.Get(key, at); ok {
+		if e.IsTomb() {
+			return core.Entry{}, false, nil
+		}
+		return e, true, nil
+	}
+	for _, m := range d.imms {
+		if e, ok := m.Get(key, at); ok {
+			if e.IsTomb() {
+				return core.Entry{}, false, nil
+			}
+			return e, true, nil
+		}
+	}
+	// L0: d.levels[0] is kept newest-first (flushes prepend; compaction
+	// preserves order), so it can be walked directly.
+	for _, f := range d.levels[0] {
+		r, err := d.reader(f)
+		if err != nil {
+			return core.Entry{}, false, err
+		}
+		if e, ok, err := r.Get(key, at); err != nil {
+			return core.Entry{}, false, err
+		} else if ok {
+			return e, true, nil
+		}
+	}
+	// Deeper levels: files do not overlap; range + bloom filters skip
+	// files that cannot hold the key.
+	for lv := 1; lv < len(d.levels); lv++ {
+		for _, f := range d.levels[lv] {
+			r, err := d.reader(f)
+			if err != nil {
+				return core.Entry{}, false, err
+			}
+			first := r.FirstKey()
+			if first != nil && (core.Entry{Key: key}).CompareKey(first) < 0 {
+				continue
+			}
+			last := r.LastKey()
+			if last != nil && (core.Entry{Key: key}).CompareKey(last) > 0 {
+				continue
+			}
+			if !r.MayContain(key) {
+				continue
+			}
+			if e, ok, err := r.Get(key, at); err != nil {
+				return core.Entry{}, false, err
+			} else if ok {
+				return e, true, nil
+			}
+		}
+	}
+	return core.Entry{}, false, nil
+}
+
+// reader opens (and caches) an SST reader for a file in the DB dir.
+// Safe for concurrent use; it does not require d.mu.
+func (d *DB) reader(name string) (*sst.Reader, error) {
+	d.readerMu.RLock()
+	r, ok := d.readers[name]
+	d.readerMu.RUnlock()
+	if ok {
+		return r, nil
+	}
+	r, err := sst.Open(filepath.Join(d.opts.Dir, name), d.enc)
+	if err != nil {
+		return nil, err
+	}
+	d.readerMu.Lock()
+	d.readers[name] = r
+	d.readerMu.Unlock()
+	return r, nil
+}
+
+// Scan returns all live key/value pairs with key in [start, end] at the
+// current visible sequence. end == nil means unbounded.
+func (d *DB) Scan(start, end []byte) ([]core.Entry, error) {
+	return d.ScanContext(context.Background(), start, end)
+}
+
+// ScanContext is Scan with cancellation: the merge loop checks ctx as
+// it walks and returns its error when done. Scans are the only
+// long-lived read; Put/Get are bounded microsecond operations and take
+// no context.
+func (d *DB) ScanContext(ctx context.Context, start, end []byte) ([]core.Entry, error) {
+	if d.closed.Load() {
+		return nil, ErrClosed
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	at := d.visibleSeq.Load()
+	return d.scanRange(ctx, start, end, at)
+}
+
+func (d *DB) scanRange(ctx context.Context, start, end []byte, at uint64) ([]core.Entry, error) {
+	d.mu.RLock()
+	var rank int
+	var srcs []*src
+	addMem := func(m *memtable.Memtable) {
+		srcs = append(srcs, &src{it: m.IterAt(start, at), rank: rank})
+		rank++
+	}
+	addMem(d.mem)
+	for i := len(d.imms) - 1; i >= 0; i-- {
+		addMem(d.imms[i])
+	}
+	l0 := append([]string(nil), d.levels[0]...)
+	sort.Slice(l0, func(i, j int) bool { return l0[i] > l0[j] })
+	for _, f := range l0 {
+		r, err := d.reader(f)
+		if err != nil {
+			d.mu.RUnlock()
+			return nil, err
+		}
+		it, err := r.SeekGE(start, at)
+		if err != nil {
+			d.mu.RUnlock()
+			return nil, err
+		}
+		srcs = append(srcs, &src{it: it, rank: rank})
+		rank++
+	}
+	for lv := 1; lv < len(d.levels); lv++ {
+		for _, f := range d.levels[lv] {
+			r, err := d.reader(f)
+			if err != nil {
+				d.mu.RUnlock()
+				return nil, err
+			}
+			it, err := r.SeekGE(start, at)
+			if err != nil {
+				d.mu.RUnlock()
+				return nil, err
+			}
+			if os.Getenv("FAZE_TRACE") != "" {
+				minS, maxS := r.SeqRange()
+				fmt.Fprintf(os.Stderr, "TRACE scan src %s count=%d seq=[%d,%d] nblocks=%d\n", f, r.Count(), minS, maxS, r.NumBlocks())
+			}
+			srcs = append(srcs, &src{it: it, rank: rank})
+			rank++
+		}
+	}
+	d.mu.RUnlock()
+
+	m := newMergeIter(srcs)
+	defer m.Close()
+	var out []core.Entry
+	var lastKey []byte
+	haveLast := false
+	for i := 0; ; i++ {
+		if i%256 == 0 {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		e, ok := m.Next()
+		if !ok {
+			break
+		}
+		if m.err != nil {
+			return nil, m.err
+		}
+		if e.Seq > at {
+			continue // too new for this snapshot; key not yet resolved
+		}
+		if haveLast && e.CompareKey(lastKey) == 0 {
+			continue // older version of an already-resolved key
+		}
+		if end != nil && e.CompareKey(end) > 0 {
+			break
+		}
+		lastKey = append(lastKey[:0], e.Key...)
+		haveLast = true
+		if e.IsTomb() {
+			continue
+		}
+		// Iterator buffers are reused; copy what we keep.
+		out = append(out, core.Entry{
+			Key:   append([]byte(nil), e.Key...),
+			Value: append([]byte(nil), e.Value...),
+			Seq:   e.Seq, Kind: e.Kind,
+		})
+	}
+	return out, nil
+}
+
+// Stats returns human-readable engine statistics.
+type Stats struct {
+	Levels        []LevelStat
+	WALBytes      int64
+	MemtableBytes int64
+	VisibleSeq    uint64
+}
+
+// LevelStat describes one level.
+type LevelStat struct {
+	Level int
+	Files int
+	Bytes int64
+}
+
+// Stats snapshots current engine statistics.
+func (d *DB) Stats() Stats {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	s := Stats{WALBytes: d.wal.Size(), MemtableBytes: d.mem.SizeBytes(),
+		VisibleSeq: d.visibleSeq.Load()}
+	for lv, files := range d.levels {
+		ls := LevelStat{Level: lv, Files: len(files)}
+		for _, f := range files {
+			if st, err := os.Stat(filepath.Join(d.opts.Dir, f)); err == nil {
+				ls.Bytes += st.Size()
+			}
+		}
+		s.Levels = append(s.Levels, ls)
+	}
+	return s
+}
+
+func (s Stats) String() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "visible_seq=%d memtable=%dB wal=%dB\n", s.VisibleSeq, s.MemtableBytes, s.WALBytes)
+	for _, l := range s.Levels {
+		fmt.Fprintf(&b, "  L%d: %d files, %d bytes\n", l.Level, l.Files, l.Bytes)
+	}
+	return b.String()
+}
+
