@@ -1,12 +1,8 @@
-//go:build !linux
+//go:build !linux && !darwin
 
-// Local patch in the ceraa vendor tree, see sync_linux.go. darwin has no
-// syscall.Fdatasync, so fall back to a full fsync; the extra metadata
-// flush only costs a little latency.
 package wal
 
-import "os"
-
-func fdatasync(f *os.File) error {
+// fdatasync falls back to the portable fsync.
+func fdatasync(f fileHandle) error {
 	return f.Sync()
 }
