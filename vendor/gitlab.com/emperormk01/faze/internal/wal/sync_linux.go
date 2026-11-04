@@ -1,15 +1,11 @@
 //go:build linux
 
-// Local patch in the ceraa vendor tree: upstream faze v0.5.0 defines
-// fdatasync in wal.go directly on syscall.Fdatasync, which is linux-only.
-// Split out here so darwin builds; drop when upstream carries the fix.
 package wal
 
-import (
-	"os"
-	"syscall"
-)
+import "syscall"
 
-func fdatasync(f *os.File) error {
+// fdatasync flushes file data without the inode metadata, the cheaper
+// durability barrier Linux provides.
+func fdatasync(f fileHandle) error {
 	return syscall.Fdatasync(int(f.Fd()))
 }
