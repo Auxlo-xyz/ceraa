@@ -32,18 +32,24 @@ var (
 )
 
 // InputStickerSetItem represents TL type `inputStickerSetItem#32da9e9c`.
+// Sticker in a stickerset
+//
+// See https://core.telegram.org/constructor/inputStickerSetItem for reference.
 type InputStickerSetItem struct {
-	// Flags field of InputStickerSetItem.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Document field of InputStickerSetItem.
+	// The sticker
 	Document InputDocumentClass
-	// Emoji field of InputStickerSetItem.
+	// Associated emoji
 	Emoji string
-	// MaskCoords field of InputStickerSetItem.
+	// Coordinates for mask sticker
 	//
 	// Use SetMaskCoords and GetMaskCoords helpers.
 	MaskCoords MaskCoords
-	// Keywords field of InputStickerSetItem.
+	// Set of keywords, separated by commas (can't be provided for mask stickers)
 	//
 	// Use SetKeywords and GetKeywords helpers.
 	Keywords string

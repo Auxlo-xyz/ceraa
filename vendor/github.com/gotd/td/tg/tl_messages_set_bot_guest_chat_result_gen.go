@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesSetBotGuestChatResultRequest represents TL type `messages.setBotGuestChatResult#b8f106e3`.
+//
+// See https://core.telegram.org/method/messages.setBotGuestChatResult for reference.
 type MessagesSetBotGuestChatResultRequest struct {
 	// QueryID field of MessagesSetBotGuestChatResultRequest.
 	QueryID int64
@@ -191,6 +193,8 @@ func (s *MessagesSetBotGuestChatResultRequest) GetResult() (value InputBotInline
 }
 
 // MessagesSetBotGuestChatResult invokes method messages.setBotGuestChatResult#b8f106e3 returning error if any.
+//
+// See https://core.telegram.org/method/messages.setBotGuestChatResult for reference.
 func (c *Client) MessagesSetBotGuestChatResult(ctx context.Context, request *MessagesSetBotGuestChatResultRequest) (InputBotInlineMessageIDClass, error) {
 	var result InputBotInlineMessageIDBox
 

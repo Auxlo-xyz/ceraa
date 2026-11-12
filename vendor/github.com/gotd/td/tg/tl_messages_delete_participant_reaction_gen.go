@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesDeleteParticipantReactionRequest represents TL type `messages.deleteParticipantReaction#e3b7f82c`.
+//
+// See https://core.telegram.org/method/messages.deleteParticipantReaction for reference.
 type MessagesDeleteParticipantReactionRequest struct {
 	// Peer field of MessagesDeleteParticipantReactionRequest.
 	Peer InputPeerClass
@@ -223,6 +225,8 @@ func (d *MessagesDeleteParticipantReactionRequest) GetParticipant() (value Input
 }
 
 // MessagesDeleteParticipantReaction invokes method messages.deleteParticipantReaction#e3b7f82c returning error if any.
+//
+// See https://core.telegram.org/method/messages.deleteParticipantReaction for reference.
 func (c *Client) MessagesDeleteParticipantReaction(ctx context.Context, request *MessagesDeleteParticipantReactionRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

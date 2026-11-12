@@ -32,8 +32,17 @@ var (
 )
 
 // MessagesUpdateDialogFiltersOrderRequest represents TL type `messages.updateDialogFiltersOrder#c563c1e4`.
+// Reorder folders¹
+//
+// Links:
+//  1. https://core.telegram.org/api/folders
+//
+// See https://core.telegram.org/method/messages.updateDialogFiltersOrder for reference.
 type MessagesUpdateDialogFiltersOrderRequest struct {
-	// Order field of MessagesUpdateDialogFiltersOrderRequest.
+	// New folder¹ order
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders
 	Order []int
 }
 
@@ -172,6 +181,12 @@ func (u *MessagesUpdateDialogFiltersOrderRequest) GetOrder() (value []int) {
 }
 
 // MessagesUpdateDialogFiltersOrder invokes method messages.updateDialogFiltersOrder#c563c1e4 returning error if any.
+// Reorder folders¹
+//
+// Links:
+//  1. https://core.telegram.org/api/folders
+//
+// See https://core.telegram.org/method/messages.updateDialogFiltersOrder for reference.
 func (c *Client) MessagesUpdateDialogFiltersOrder(ctx context.Context, order []int) (bool, error) {
 	var result BoolBox
 

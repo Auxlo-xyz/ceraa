@@ -32,6 +32,8 @@ var (
 )
 
 // AicomposeSaveToneRequest represents TL type `aicompose.saveTone#1782cbb1`.
+//
+// See https://core.telegram.org/method/aicompose.saveTone for reference.
 type AicomposeSaveToneRequest struct {
 	// Tone field of AicomposeSaveToneRequest.
 	Tone InputAiComposeToneClass
@@ -191,6 +193,8 @@ func (s *AicomposeSaveToneRequest) GetUnsave() (value bool) {
 }
 
 // AicomposeSaveTone invokes method aicompose.saveTone#1782cbb1 returning error if any.
+//
+// See https://core.telegram.org/method/aicompose.saveTone for reference.
 func (c *Client) AicomposeSaveTone(ctx context.Context, request *AicomposeSaveToneRequest) (bool, error) {
 	var result BoolBox
 

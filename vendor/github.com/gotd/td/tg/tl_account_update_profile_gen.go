@@ -32,18 +32,24 @@ var (
 )
 
 // AccountUpdateProfileRequest represents TL type `account.updateProfile#78515775`.
+// Updates user profile.
+//
+// See https://core.telegram.org/method/account.updateProfile for reference.
 type AccountUpdateProfileRequest struct {
-	// Flags field of AccountUpdateProfileRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// FirstName field of AccountUpdateProfileRequest.
+	// New user first name
 	//
 	// Use SetFirstName and GetFirstName helpers.
 	FirstName string
-	// LastName field of AccountUpdateProfileRequest.
+	// New user last name
 	//
 	// Use SetLastName and GetLastName helpers.
 	LastName string
-	// About field of AccountUpdateProfileRequest.
+	// New bio
 	//
 	// Use SetAbout and GetAbout helpers.
 	About string
@@ -294,6 +300,15 @@ func (u *AccountUpdateProfileRequest) GetAbout() (value string, ok bool) {
 }
 
 // AccountUpdateProfile invokes method account.updateProfile#78515775 returning error if any.
+// Updates user profile.
+//
+// Possible errors:
+//
+//	400 ABOUT_TOO_LONG: About string too long.
+//	400 BUSINESS_CONNECTION_INVALID: The connection_id passed to the wrapping invokeWithBusinessConnection call is invalid.
+//	400 FIRSTNAME_INVALID: The first name is invalid.
+//
+// See https://core.telegram.org/method/account.updateProfile for reference.
 func (c *Client) AccountUpdateProfile(ctx context.Context, request *AccountUpdateProfileRequest) (UserClass, error) {
 	var result UserBox
 

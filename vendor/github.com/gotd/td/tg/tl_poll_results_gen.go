@@ -32,32 +32,47 @@ var (
 )
 
 // PollResults represents TL type `pollResults#ba7bb15e`.
+// Results of poll
+//
+// See https://core.telegram.org/constructor/pollResults for reference.
 type PollResults struct {
-	// Flags field of PollResults.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Min field of PollResults.
+	// Similar to min¹ objects, used for poll constructors that are the same for all users
+	// so they don't have the option chosen by the current user (you can use messages
+	// getPollResults² to get the full poll results).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/min
+	//  2) https://core.telegram.org/method/messages.getPollResults
 	Min bool
 	// HasUnreadVotes field of PollResults.
 	HasUnreadVotes bool
 	// CanViewStats field of PollResults.
 	CanViewStats bool
-	// Results field of PollResults.
+	// Poll results
 	//
 	// Use SetResults and GetResults helpers.
 	Results []PollAnswerVoters
-	// TotalVoters field of PollResults.
+	// Total number of people that voted in the poll
 	//
 	// Use SetTotalVoters and GetTotalVoters helpers.
 	TotalVoters int
-	// RecentVoters field of PollResults.
+	// IDs of the last users that recently voted in the poll
 	//
 	// Use SetRecentVoters and GetRecentVoters helpers.
 	RecentVoters []PeerClass
-	// Solution field of PollResults.
+	// Explanation of quiz solution
 	//
 	// Use SetSolution and GetSolution helpers.
 	Solution string
-	// SolutionEntities field of PollResults.
+	// Message entities for styled text in quiz solution¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetSolutionEntities and GetSolutionEntities helpers.
 	SolutionEntities []MessageEntityClass

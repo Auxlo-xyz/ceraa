@@ -32,20 +32,27 @@ var (
 )
 
 // MediaAreaVenue represents TL type `mediaAreaVenue#be82db9c`.
+// Represents a location tag attached to a story¹, with additional venue information.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories
+//
+// See https://core.telegram.org/constructor/mediaAreaVenue for reference.
 type MediaAreaVenue struct {
-	// Coordinates field of MediaAreaVenue.
+	// The size and location of the media area corresponding to the location sticker on top
+	// of the story media.
 	Coordinates MediaAreaCoordinates
-	// Geo field of MediaAreaVenue.
+	// Coordinates of the venue
 	Geo GeoPointClass
-	// Title field of MediaAreaVenue.
+	// Venue name
 	Title string
-	// Address field of MediaAreaVenue.
+	// Address
 	Address string
-	// Provider field of MediaAreaVenue.
+	// Venue provider: currently only "foursquare" needs to be supported.
 	Provider string
-	// VenueID field of MediaAreaVenue.
+	// Venue ID in the provider's database
 	VenueID string
-	// VenueType field of MediaAreaVenue.
+	// Venue type in the provider's database
 	VenueType string
 }
 
@@ -331,12 +338,27 @@ func (m *MediaAreaVenue) GetVenueType() (value string) {
 }
 
 // InputMediaAreaVenue represents TL type `inputMediaAreaVenue#b282217f`.
+// Represents a location tag¹ attached to a story², with additional venue information.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories#media-areas
+//  2. https://core.telegram.org/api/stories
+//
+// See https://core.telegram.org/constructor/inputMediaAreaVenue for reference.
 type InputMediaAreaVenue struct {
-	// Coordinates field of InputMediaAreaVenue.
+	// The size and location of the media area corresponding to the location sticker on top
+	// of the story media.
 	Coordinates MediaAreaCoordinates
-	// QueryID field of InputMediaAreaVenue.
+	// The query_id from messages.botResults¹, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/messages.botResults
+	//  2) https://core.telegram.org/api/stories#media-areas
 	QueryID int64
-	// ResultID field of InputMediaAreaVenue.
+	// The id of the chosen result, see here »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories#media-areas
 	ResultID string
 }
 
@@ -517,14 +539,24 @@ func (i *InputMediaAreaVenue) GetResultID() (value string) {
 }
 
 // MediaAreaGeoPoint represents TL type `mediaAreaGeoPoint#cad5452d`.
+// Represents a geolocation tag attached to a story¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories
+//
+// See https://core.telegram.org/constructor/mediaAreaGeoPoint for reference.
 type MediaAreaGeoPoint struct {
-	// Flags field of MediaAreaGeoPoint.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Coordinates field of MediaAreaGeoPoint.
+	// The size and position of the media area corresponding to the location sticker on top
+	// of the story media.
 	Coordinates MediaAreaCoordinates
-	// Geo field of MediaAreaGeoPoint.
+	// Coordinates of the geolocation tag.
 	Geo GeoPointClass
-	// Address field of MediaAreaGeoPoint.
+	// Optional textual representation of the address.
 	//
 	// Use SetAddress and GetAddress helpers.
 	Address GeoPointAddress
@@ -747,16 +779,25 @@ func (m *MediaAreaGeoPoint) GetAddress() (value GeoPointAddress, ok bool) {
 }
 
 // MediaAreaSuggestedReaction represents TL type `mediaAreaSuggestedReaction#14455871`.
+// Represents a reaction bubble.
+//
+// See https://core.telegram.org/constructor/mediaAreaSuggestedReaction for reference.
 type MediaAreaSuggestedReaction struct {
-	// Flags field of MediaAreaSuggestedReaction.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Dark field of MediaAreaSuggestedReaction.
+	// Whether the reaction bubble has a dark background.
 	Dark bool
-	// Flipped field of MediaAreaSuggestedReaction.
+	// Whether the reaction bubble is mirrored (see here »¹ for more info).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories#reactions
 	Flipped bool
-	// Coordinates field of MediaAreaSuggestedReaction.
+	// The coordinates of the media area corresponding to the reaction button.
 	Coordinates MediaAreaCoordinates
-	// Reaction field of MediaAreaSuggestedReaction.
+	// The reaction that should be sent when this area is clicked.
 	Reaction ReactionClass
 }
 
@@ -999,12 +1040,16 @@ func (m *MediaAreaSuggestedReaction) GetReaction() (value ReactionClass) {
 }
 
 // MediaAreaChannelPost represents TL type `mediaAreaChannelPost#770416af`.
+// Represents a channel post.
+//
+// See https://core.telegram.org/constructor/mediaAreaChannelPost for reference.
 type MediaAreaChannelPost struct {
-	// Coordinates field of MediaAreaChannelPost.
+	// The size and location of the media area corresponding to the location sticker on top
+	// of the story media.
 	Coordinates MediaAreaCoordinates
-	// ChannelID field of MediaAreaChannelPost.
+	// The channel that posted the message
 	ChannelID int64
-	// MsgID field of MediaAreaChannelPost.
+	// ID of the channel message
 	MsgID int
 }
 
@@ -1185,12 +1230,16 @@ func (m *MediaAreaChannelPost) GetMsgID() (value int) {
 }
 
 // InputMediaAreaChannelPost represents TL type `inputMediaAreaChannelPost#2271f2bf`.
+// Represents a channel post
+//
+// See https://core.telegram.org/constructor/inputMediaAreaChannelPost for reference.
 type InputMediaAreaChannelPost struct {
-	// Coordinates field of InputMediaAreaChannelPost.
+	// The size and location of the media area corresponding to the location sticker on top
+	// of the story media.
 	Coordinates MediaAreaCoordinates
-	// Channel field of InputMediaAreaChannelPost.
+	// The channel that posted the message
 	Channel InputChannelClass
-	// MsgID field of InputMediaAreaChannelPost.
+	// ID of the channel message
 	MsgID int
 }
 
@@ -1376,10 +1425,17 @@ func (i *InputMediaAreaChannelPost) GetMsgID() (value int) {
 }
 
 // MediaAreaURL represents TL type `mediaAreaUrl#37381085`.
+// Represents a URL media area¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories#urls
+//
+// See https://core.telegram.org/constructor/mediaAreaUrl for reference.
 type MediaAreaURL struct {
-	// Coordinates field of MediaAreaURL.
+	// The size and location of the media area corresponding to the URL button on top of the
+	// story media.
 	Coordinates MediaAreaCoordinates
-	// URL field of MediaAreaURL.
+	// URL to open when clicked.
 	URL string
 }
 
@@ -1535,14 +1591,24 @@ func (m *MediaAreaURL) GetURL() (value string) {
 }
 
 // MediaAreaWeather represents TL type `mediaAreaWeather#49a6549c`.
+// Represents a weather widget »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories#weather
+//
+// See https://core.telegram.org/constructor/mediaAreaWeather for reference.
 type MediaAreaWeather struct {
-	// Coordinates field of MediaAreaWeather.
+	// The size and location of the media area corresponding to the widget on top of the
+	// story media.
 	Coordinates MediaAreaCoordinates
-	// Emoji field of MediaAreaWeather.
+	// Weather emoji, should be rendered as an animated emoji¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/animated-emojis
 	Emoji string
-	// TemperatureC field of MediaAreaWeather.
+	// Temperature in degrees Celsius.
 	TemperatureC float64
-	// Color field of MediaAreaWeather.
+	// ARGB background color.
 	Color int
 }
 
@@ -1748,10 +1814,20 @@ func (m *MediaAreaWeather) GetColor() (value int) {
 }
 
 // MediaAreaStarGift represents TL type `mediaAreaStarGift#5787686d`.
+// Represents a collectible gift »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/gifts#collectible-gifts
+//
+// See https://core.telegram.org/constructor/mediaAreaStarGift for reference.
 type MediaAreaStarGift struct {
-	// Coordinates field of MediaAreaStarGift.
+	// Coordinates of the media area.
 	Coordinates MediaAreaCoordinates
-	// Slug field of MediaAreaStarGift.
+	// slug from starGiftUnique¹.slug, that can be resolved as specified here »².
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/starGiftUnique
+	//  2) https://core.telegram.org/api/gifts#sharing-and-getting-info-about-a-collectible-gift
 	Slug string
 }
 
@@ -1911,6 +1987,8 @@ const MediaAreaClassName = "MediaArea"
 
 // MediaAreaClass represents MediaArea generic type.
 //
+// See https://core.telegram.org/type/MediaArea for reference.
+//
 // Constructors:
 //   - [MediaAreaVenue]
 //   - [InputMediaAreaVenue]
@@ -1958,7 +2036,8 @@ type MediaAreaClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Coordinates field of MediaAreaVenue.
+	// The size and location of the media area corresponding to the location sticker on top
+	// of the story media.
 	GetCoordinates() (value MediaAreaCoordinates)
 }
 

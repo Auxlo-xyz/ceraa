@@ -32,6 +32,8 @@ var (
 )
 
 // WalletGetStateRequest represents TL type `wallet.getState#ab83b33a`.
+//
+// See https://core.telegram.org/method/wallet.getState for reference.
 type WalletGetStateRequest struct {
 }
 
@@ -126,6 +128,8 @@ func (g *WalletGetStateRequest) DecodeBare(b *bin.Buffer) error {
 }
 
 // WalletGetState invokes method wallet.getState#ab83b33a returning error if any.
+//
+// See https://core.telegram.org/method/wallet.getState for reference.
 func (c *Client) WalletGetState(ctx context.Context) (WalletStateClass, error) {
 	var result WalletStateBox
 

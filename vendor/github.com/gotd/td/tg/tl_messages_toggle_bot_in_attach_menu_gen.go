@@ -32,14 +32,27 @@ var (
 )
 
 // MessagesToggleBotInAttachMenuRequest represents TL type `messages.toggleBotInAttachMenu#69f59d69`.
+// Enable or disable web bot attachment menu »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/attach
+//
+// See https://core.telegram.org/method/messages.toggleBotInAttachMenu for reference.
 type MessagesToggleBotInAttachMenuRequest struct {
-	// Flags field of MessagesToggleBotInAttachMenuRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// WriteAllowed field of MessagesToggleBotInAttachMenuRequest.
+	// Whether the user authorizes the bot to write messages to them, if requested by
+	// attachMenuBot¹.request_write_access
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/attachMenuBot
 	WriteAllowed bool
-	// Bot field of MessagesToggleBotInAttachMenuRequest.
+	// Bot ID
 	Bot InputUserClass
-	// Enabled field of MessagesToggleBotInAttachMenuRequest.
+	// Toggle
 	Enabled bool
 }
 
@@ -244,6 +257,16 @@ func (t *MessagesToggleBotInAttachMenuRequest) GetEnabled() (value bool) {
 }
 
 // MessagesToggleBotInAttachMenu invokes method messages.toggleBotInAttachMenu#69f59d69 returning error if any.
+// Enable or disable web bot attachment menu »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/attach
+//
+// Possible errors:
+//
+//	400 BOT_INVALID: This is not a valid bot.
+//
+// See https://core.telegram.org/method/messages.toggleBotInAttachMenu for reference.
 func (c *Client) MessagesToggleBotInAttachMenu(ctx context.Context, request *MessagesToggleBotInAttachMenuRequest) (bool, error) {
 	var result BoolBox
 

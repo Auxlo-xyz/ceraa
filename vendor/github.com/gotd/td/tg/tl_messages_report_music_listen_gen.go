@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesReportMusicListenRequest represents TL type `messages.reportMusicListen#ddbcd819`.
+//
+// See https://core.telegram.org/method/messages.reportMusicListen for reference.
 type MessagesReportMusicListenRequest struct {
 	// ID field of MessagesReportMusicListenRequest.
 	ID InputDocumentClass
@@ -196,6 +198,8 @@ func (r *MessagesReportMusicListenRequest) GetIDAsNotEmpty() (*InputDocument, bo
 }
 
 // MessagesReportMusicListen invokes method messages.reportMusicListen#ddbcd819 returning error if any.
+//
+// See https://core.telegram.org/method/messages.reportMusicListen for reference.
 func (c *Client) MessagesReportMusicListen(ctx context.Context, request *MessagesReportMusicListenRequest) (bool, error) {
 	var result BoolBox
 

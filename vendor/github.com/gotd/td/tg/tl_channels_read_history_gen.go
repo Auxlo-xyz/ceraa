@@ -32,10 +32,19 @@ var (
 )
 
 // ChannelsReadHistoryRequest represents TL type `channels.readHistory#cc104937`.
+// Mark channel/supergroup¹ history as read
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/method/channels.readHistory for reference.
 type ChannelsReadHistoryRequest struct {
-	// Channel field of ChannelsReadHistoryRequest.
+	// Channel/supergroup¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Channel InputChannelClass
-	// MaxID field of ChannelsReadHistoryRequest.
+	// ID of message up to which messages should be marked as read
 	MaxID int
 }
 
@@ -196,6 +205,18 @@ func (r *ChannelsReadHistoryRequest) GetChannelAsNotEmpty() (NotEmptyInputChanne
 }
 
 // ChannelsReadHistory invokes method channels.readHistory#cc104937 returning error if any.
+// Mark channel/supergroup¹ history as read
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	406 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//
+// See https://core.telegram.org/method/channels.readHistory for reference.
 func (c *Client) ChannelsReadHistory(ctx context.Context, request *ChannelsReadHistoryRequest) (bool, error) {
 	var result BoolBox
 

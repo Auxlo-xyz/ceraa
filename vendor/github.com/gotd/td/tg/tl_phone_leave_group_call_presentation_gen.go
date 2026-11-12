@@ -32,8 +32,14 @@ var (
 )
 
 // PhoneLeaveGroupCallPresentationRequest represents TL type `phone.leaveGroupCallPresentation#1c50d144`.
+// Stop screen sharing in a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/method/phone.leaveGroupCallPresentation for reference.
 type PhoneLeaveGroupCallPresentationRequest struct {
-	// Call field of PhoneLeaveGroupCallPresentationRequest.
+	// The group call
 	Call InputGroupCallClass
 }
 
@@ -164,6 +170,16 @@ func (l *PhoneLeaveGroupCallPresentationRequest) GetCall() (value InputGroupCall
 }
 
 // PhoneLeaveGroupCallPresentation invokes method phone.leaveGroupCallPresentation#1c50d144 returning error if any.
+// Stop screen sharing in a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// Possible errors:
+//
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//
+// See https://core.telegram.org/method/phone.leaveGroupCallPresentation for reference.
 func (c *Client) PhoneLeaveGroupCallPresentation(ctx context.Context, call InputGroupCallClass) (UpdatesClass, error) {
 	var result UpdatesBox
 

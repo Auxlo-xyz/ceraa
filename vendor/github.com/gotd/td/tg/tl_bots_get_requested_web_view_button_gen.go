@@ -32,6 +32,8 @@ var (
 )
 
 // BotsGetRequestedWebViewButtonRequest represents TL type `bots.getRequestedWebViewButton#bf25b7f3`.
+//
+// See https://core.telegram.org/method/bots.getRequestedWebViewButton for reference.
 type BotsGetRequestedWebViewButtonRequest struct {
 	// Bot field of BotsGetRequestedWebViewButtonRequest.
 	Bot InputUserClass
@@ -191,6 +193,8 @@ func (g *BotsGetRequestedWebViewButtonRequest) GetWebappReqID() (value string) {
 }
 
 // BotsGetRequestedWebViewButton invokes method bots.getRequestedWebViewButton#bf25b7f3 returning error if any.
+//
+// See https://core.telegram.org/method/bots.getRequestedWebViewButton for reference.
 func (c *Client) BotsGetRequestedWebViewButton(ctx context.Context, request *BotsGetRequestedWebViewButtonRequest) (*KeyboardButton, error) {
 	var result KeyboardButton
 

@@ -32,16 +32,19 @@ var (
 )
 
 // WebDocument represents TL type `webDocument#1c570ed1`.
+// Remote document
+//
+// See https://core.telegram.org/constructor/webDocument for reference.
 type WebDocument struct {
-	// URL field of WebDocument.
+	// Document URL
 	URL string
-	// AccessHash field of WebDocument.
+	// Access hash
 	AccessHash int64
-	// Size field of WebDocument.
+	// File size
 	Size int
-	// MimeType field of WebDocument.
+	// MIME type
 	MimeType string
-	// Attributes field of WebDocument.
+	// Attributes for media types
 	Attributes []DocumentAttributeClass
 }
 
@@ -295,14 +298,20 @@ func (w *WebDocument) MapAttributes() (value DocumentAttributeClassArray) {
 }
 
 // WebDocumentNoProxy represents TL type `webDocumentNoProxy#f9c8bcc6`.
+// Remote document that can be downloaded without proxying through telegram¹
+//
+// Links:
+//  1. https://core.telegram.org/api/files
+//
+// See https://core.telegram.org/constructor/webDocumentNoProxy for reference.
 type WebDocumentNoProxy struct {
-	// URL field of WebDocumentNoProxy.
+	// Document URL
 	URL string
-	// Size field of WebDocumentNoProxy.
+	// File size
 	Size int
-	// MimeType field of WebDocumentNoProxy.
+	// MIME type
 	MimeType string
-	// Attributes field of WebDocumentNoProxy.
+	// Attributes for media types
 	Attributes []DocumentAttributeClass
 }
 
@@ -535,6 +544,8 @@ const WebDocumentClassName = "WebDocument"
 
 // WebDocumentClass represents WebDocument generic type.
 //
+// See https://core.telegram.org/type/WebDocument for reference.
+//
 // Constructors:
 //   - [WebDocument]
 //   - [WebDocumentNoProxy]
@@ -568,18 +579,18 @@ type WebDocumentClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// URL field of WebDocument.
+	// Document URL
 	GetURL() (value string)
 
-	// Size field of WebDocument.
+	// File size
 	GetSize() (value int)
 
-	// MimeType field of WebDocument.
+	// MIME type
 	GetMimeType() (value string)
 
-	// Attributes field of WebDocument.
+	// Attributes for media types
 	GetAttributes() (value []DocumentAttributeClass)
-	// Attributes field of WebDocument.
+	// Attributes for media types
 	MapAttributes() (value DocumentAttributeClassArray)
 }
 

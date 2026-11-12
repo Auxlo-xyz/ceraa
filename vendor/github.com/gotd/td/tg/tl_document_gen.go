@@ -32,8 +32,11 @@ var (
 )
 
 // DocumentEmpty represents TL type `documentEmpty#36f8c871`.
+// Empty constructor, document doesn't exist.
+//
+// See https://core.telegram.org/constructor/documentEmpty for reference.
 type DocumentEmpty struct {
-	// ID field of DocumentEmpty.
+	// Document ID or 0
 	ID int64
 }
 
@@ -164,32 +167,41 @@ func (d *DocumentEmpty) GetID() (value int64) {
 }
 
 // Document represents TL type `document#8fd4c4d8`.
+// Document
+//
+// See https://core.telegram.org/constructor/document for reference.
 type Document struct {
-	// Flags field of Document.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ID field of Document.
+	// Document ID
 	ID int64
-	// AccessHash field of Document.
+	// Check sum, dependent on document ID
 	AccessHash int64
-	// FileReference field of Document.
+	// File reference¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/file-references
 	FileReference []byte
-	// Date field of Document.
+	// Creation date
 	Date int
-	// MimeType field of Document.
+	// MIME type
 	MimeType string
-	// Size field of Document.
+	// Size
 	Size int64
-	// Thumbs field of Document.
+	// Thumbnails
 	//
 	// Use SetThumbs and GetThumbs helpers.
 	Thumbs []PhotoSizeClass
-	// VideoThumbs field of Document.
+	// Video thumbnails
 	//
 	// Use SetVideoThumbs and GetVideoThumbs helpers.
 	VideoThumbs []VideoSizeClass
-	// DCID field of Document.
+	// DC ID
 	DCID int
-	// Attributes field of Document.
+	// Attributes
 	Attributes []DocumentAttributeClass
 }
 
@@ -678,6 +690,8 @@ const DocumentClassName = "Document"
 
 // DocumentClass represents Document generic type.
 //
+// See https://core.telegram.org/type/Document for reference.
+//
 // Constructors:
 //   - [DocumentEmpty]
 //   - [Document]
@@ -711,7 +725,7 @@ type DocumentClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of DocumentEmpty.
+	// Document ID or 0
 	GetID() (value int64)
 
 	// AsNotEmpty tries to map DocumentClass to Document.

@@ -32,6 +32,8 @@ var (
 )
 
 // IPPort represents TL type `ipPort#d433ad73`.
+//
+// See https://core.telegram.org/constructor/ipPort for reference.
 type IPPort struct {
 	// Ipv4 field of IPPort.
 	Ipv4 int
@@ -191,6 +193,8 @@ func (i *IPPort) GetPort() (value int) {
 }
 
 // IPPortSecret represents TL type `ipPortSecret#37982646`.
+//
+// See https://core.telegram.org/constructor/ipPortSecret for reference.
 type IPPortSecret struct {
 	// Ipv4 field of IPPortSecret.
 	Ipv4 int
@@ -380,6 +384,8 @@ func (i *IPPortSecret) GetSecret() (value []byte) {
 const IPPortClassName = "IpPort"
 
 // IPPortClass represents IpPort generic type.
+//
+// See https://core.telegram.org/type/IpPort for reference.
 //
 // Constructors:
 //   - [IPPort]

@@ -32,6 +32,8 @@ var (
 )
 
 // EphemeralDeleteMessageRequest represents TL type `ephemeral.deleteMessage#92f6e797`.
+//
+// See https://core.telegram.org/method/ephemeral.deleteMessage for reference.
 type EphemeralDeleteMessageRequest struct {
 	// Flags field of EphemeralDeleteMessageRequest.
 	Flags bin.Fields
@@ -262,6 +264,8 @@ func (d *EphemeralDeleteMessageRequest) GetID() (value int) {
 }
 
 // EphemeralDeleteMessage invokes method ephemeral.deleteMessage#92f6e797 returning error if any.
+//
+// See https://core.telegram.org/method/ephemeral.deleteMessage for reference.
 func (c *Client) EphemeralDeleteMessage(ctx context.Context, request *EphemeralDeleteMessageRequest) (bool, error) {
 	var result BoolBox
 

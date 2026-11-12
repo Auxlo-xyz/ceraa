@@ -32,6 +32,9 @@ var (
 )
 
 // SecureFileEmpty represents TL type `secureFileEmpty#64199744`.
+// Empty constructor
+//
+// See https://core.telegram.org/constructor/secureFileEmpty for reference.
 type SecureFileEmpty struct {
 }
 
@@ -131,20 +134,27 @@ func (s *SecureFileEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // SecureFile represents TL type `secureFile#7d09c27e`.
+// Secure passport¹ file, for more info see the passport docs »²
+//
+// Links:
+//  1. https://core.telegram.org/passport
+//  2. https://core.telegram.org/passport/encryption#inputsecurefile
+//
+// See https://core.telegram.org/constructor/secureFile for reference.
 type SecureFile struct {
-	// ID field of SecureFile.
+	// ID
 	ID int64
-	// AccessHash field of SecureFile.
+	// Access hash
 	AccessHash int64
-	// Size field of SecureFile.
+	// File size
 	Size int64
-	// DCID field of SecureFile.
+	// DC ID
 	DCID int
-	// Date field of SecureFile.
+	// Date of upload
 	Date int
-	// FileHash field of SecureFile.
+	// File hash
 	FileHash []byte
-	// Secret field of SecureFile.
+	// Secret
 	Secret []byte
 }
 
@@ -428,6 +438,8 @@ func (s *SecureFile) GetSecret() (value []byte) {
 const SecureFileClassName = "SecureFile"
 
 // SecureFileClass represents SecureFile generic type.
+//
+// See https://core.telegram.org/type/SecureFile for reference.
 //
 // Constructors:
 //   - [SecureFileEmpty]

@@ -32,6 +32,8 @@ var (
 )
 
 // BotsCheckUsernameRequest represents TL type `bots.checkUsername#e3ac4c61`.
+//
+// See https://core.telegram.org/method/bots.checkUsername for reference.
 type BotsCheckUsernameRequest struct {
 	// Flags field of BotsCheckUsernameRequest.
 	Flags bin.Fields
@@ -212,6 +214,8 @@ func (c *BotsCheckUsernameRequest) GetUsername() (value string) {
 }
 
 // BotsCheckUsername invokes method bots.checkUsername#e3ac4c61 returning error if any.
+//
+// See https://core.telegram.org/method/bots.checkUsername for reference.
 func (c *Client) BotsCheckUsername(ctx context.Context, request *BotsCheckUsernameRequest) (bool, error) {
 	var result BoolBox
 

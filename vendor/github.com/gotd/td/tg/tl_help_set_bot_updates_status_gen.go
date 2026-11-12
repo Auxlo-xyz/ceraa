@@ -32,10 +32,14 @@ var (
 )
 
 // HelpSetBotUpdatesStatusRequest represents TL type `help.setBotUpdatesStatus#ec22cfcd`.
+// Informs the server about the number of pending bot updates if they haven't been
+// processed for a long time; for bots only
+//
+// See https://core.telegram.org/method/help.setBotUpdatesStatus for reference.
 type HelpSetBotUpdatesStatusRequest struct {
-	// PendingUpdatesCount field of HelpSetBotUpdatesStatusRequest.
+	// Number of pending updates
 	PendingUpdatesCount int
-	// Message field of HelpSetBotUpdatesStatusRequest.
+	// Error message, if present
 	Message string
 }
 
@@ -186,6 +190,14 @@ func (s *HelpSetBotUpdatesStatusRequest) GetMessage() (value string) {
 }
 
 // HelpSetBotUpdatesStatus invokes method help.setBotUpdatesStatus#ec22cfcd returning error if any.
+// Informs the server about the number of pending bot updates if they haven't been
+// processed for a long time; for bots only
+//
+// Possible errors:
+//
+//	400 USER_BOT_REQUIRED: This method can only be called by a bot.
+//
+// See https://core.telegram.org/method/help.setBotUpdatesStatus for reference.
 func (c *Client) HelpSetBotUpdatesStatus(ctx context.Context, request *HelpSetBotUpdatesStatusRequest) (bool, error) {
 	var result BoolBox
 

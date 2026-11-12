@@ -32,6 +32,9 @@ var (
 )
 
 // MessageMediaEmpty represents TL type `messageMediaEmpty#3ded6320`.
+// Empty constructor.
+//
+// See https://core.telegram.org/constructor/messageMediaEmpty for reference.
 type MessageMediaEmpty struct {
 }
 
@@ -131,18 +134,24 @@ func (m *MessageMediaEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessageMediaPhoto represents TL type `messageMediaPhoto#e216eb63`.
+// Attached photo.
+//
+// See https://core.telegram.org/constructor/messageMediaPhoto for reference.
 type MessageMediaPhoto struct {
-	// Flags field of MessageMediaPhoto.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Spoiler field of MessageMediaPhoto.
+	// Whether this media should be hidden behind a spoiler warning
 	Spoiler bool
 	// LivePhoto field of MessageMediaPhoto.
 	LivePhoto bool
-	// Photo field of MessageMediaPhoto.
+	// Photo
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo PhotoClass
-	// TTLSeconds field of MessageMediaPhoto.
+	// Time to live in seconds of self-destructing photo
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -478,8 +487,11 @@ func (m *MessageMediaPhoto) GetVideo() (value DocumentClass, ok bool) {
 }
 
 // MessageMediaGeo represents TL type `messageMediaGeo#56e0d474`.
+// Attached map.
+//
+// See https://core.telegram.org/constructor/messageMediaGeo for reference.
 type MessageMediaGeo struct {
-	// Geo field of MessageMediaGeo.
+	// GeoPoint
 	Geo GeoPointClass
 }
 
@@ -615,16 +627,19 @@ func (m *MessageMediaGeo) GetGeo() (value GeoPointClass) {
 }
 
 // MessageMediaContact represents TL type `messageMediaContact#70322949`.
+// Attached contact.
+//
+// See https://core.telegram.org/constructor/messageMediaContact for reference.
 type MessageMediaContact struct {
-	// PhoneNumber field of MessageMediaContact.
+	// Phone number
 	PhoneNumber string
-	// FirstName field of MessageMediaContact.
+	// Contact's first name
 	FirstName string
-	// LastName field of MessageMediaContact.
+	// Contact's last name
 	LastName string
-	// Vcard field of MessageMediaContact.
+	// VCARD of contact
 	Vcard string
-	// UserID field of MessageMediaContact.
+	// User identifier or 0, if the user with the given phone number is not registered
 	UserID int64
 }
 
@@ -855,6 +870,9 @@ func (m *MessageMediaContact) GetUserID() (value int64) {
 }
 
 // MessageMediaUnsupported represents TL type `messageMediaUnsupported#9f84f49e`.
+// Current version of the client does not support this media type.
+//
+// See https://core.telegram.org/constructor/messageMediaUnsupported for reference.
 type MessageMediaUnsupported struct {
 }
 
@@ -954,36 +972,43 @@ func (m *MessageMediaUnsupported) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessageMediaDocument represents TL type `messageMediaDocument#52d8ccd9`.
+// Document (video, audio, voice, sticker, any media type except photo)
+//
+// See https://core.telegram.org/constructor/messageMediaDocument for reference.
 type MessageMediaDocument struct {
-	// Flags field of MessageMediaDocument.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Nopremium field of MessageMediaDocument.
+	// Whether this is a normal sticker, if not set this is a premium sticker and a premium
+	// sticker animation must be played.
 	Nopremium bool
-	// Spoiler field of MessageMediaDocument.
+	// Whether this media should be hidden behind a spoiler warning
 	Spoiler bool
-	// Video field of MessageMediaDocument.
+	// Whether this is a video.
 	Video bool
-	// Round field of MessageMediaDocument.
+	// Whether this is a round video.
 	Round bool
-	// Voice field of MessageMediaDocument.
+	// Whether this is a voice message.
 	Voice bool
-	// Document field of MessageMediaDocument.
+	// Attached document
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass
-	// AltDocuments field of MessageMediaDocument.
+	// Videos only, contains alternative qualities of the video.
 	//
 	// Use SetAltDocuments and GetAltDocuments helpers.
 	AltDocuments []DocumentClass
-	// VideoCover field of MessageMediaDocument.
+	// Custom video cover.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover PhotoClass
-	// VideoTimestamp field of MessageMediaDocument.
+	// Start playing the video at the specified timestamp (seconds).
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
-	// TTLSeconds field of MessageMediaDocument.
+	// Time to live of self-destructing document
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -1528,18 +1553,30 @@ func (m *MessageMediaDocument) MapAltDocuments() (value DocumentClassArray, ok b
 }
 
 // MessageMediaWebPage represents TL type `messageMediaWebPage#ddf10c3b`.
+// Preview of webpage
+//
+// See https://core.telegram.org/constructor/messageMediaWebPage for reference.
 type MessageMediaWebPage struct {
-	// Flags field of MessageMediaWebPage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ForceLargeMedia field of MessageMediaWebPage.
+	// If set, specifies that a large media preview should be used.
 	ForceLargeMedia bool
-	// ForceSmallMedia field of MessageMediaWebPage.
+	// If set, specifies that a small media preview should be used.
 	ForceSmallMedia bool
-	// Manual field of MessageMediaWebPage.
+	// If set, indicates that the URL used for the webpage preview was specified manually
+	// using inputMediaWebPage¹, and may not be related to any of the URLs specified in the
+	// message.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/inputMediaWebPage
 	Manual bool
-	// Safe field of MessageMediaWebPage.
+	// If set, the webpage can be opened directly without user confirmation; otherwise, user
+	// confirmation is required, showing the exact URL that will be opened.
 	Safe bool
-	// Webpage field of MessageMediaWebPage.
+	// Webpage preview
 	Webpage WebPageClass
 }
 
@@ -1823,18 +1860,22 @@ func (m *MessageMediaWebPage) GetWebpage() (value WebPageClass) {
 }
 
 // MessageMediaVenue represents TL type `messageMediaVenue#2ec0533f`.
+// Venue
+//
+// See https://core.telegram.org/constructor/messageMediaVenue for reference.
 type MessageMediaVenue struct {
-	// Geo field of MessageMediaVenue.
+	// Geolocation of venue
 	Geo GeoPointClass
-	// Title field of MessageMediaVenue.
+	// Venue name
 	Title string
-	// Address field of MessageMediaVenue.
+	// Address
 	Address string
-	// Provider field of MessageMediaVenue.
+	// Venue provider: currently only "foursquare" and "gplaces" (Google Places) need to be
+	// supported
 	Provider string
-	// VenueID field of MessageMediaVenue.
+	// Venue ID in the provider's database
 	VenueID string
-	// VenueType field of MessageMediaVenue.
+	// Venue type in the provider's database
 	VenueType string
 }
 
@@ -2095,8 +2136,11 @@ func (m *MessageMediaVenue) GetVenueType() (value string) {
 }
 
 // MessageMediaGame represents TL type `messageMediaGame#fdb19008`.
+// Telegram game
+//
+// See https://core.telegram.org/constructor/messageMediaGame for reference.
 type MessageMediaGame struct {
-	// Game field of MessageMediaGame.
+	// Game
 	Game Game
 }
 
@@ -2227,32 +2271,55 @@ func (m *MessageMediaGame) GetGame() (value Game) {
 }
 
 // MessageMediaInvoice represents TL type `messageMediaInvoice#f6a548d3`.
+// Invoice
+//
+// See https://core.telegram.org/constructor/messageMediaInvoice for reference.
 type MessageMediaInvoice struct {
-	// Flags field of MessageMediaInvoice.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ShippingAddressRequested field of MessageMediaInvoice.
+	// Whether the shipping address was requested
 	ShippingAddressRequested bool
-	// Test field of MessageMediaInvoice.
+	// Whether this is an example invoice
 	Test bool
-	// Title field of MessageMediaInvoice.
+	// Product name, 1-32 characters
 	Title string
-	// Description field of MessageMediaInvoice.
+	// Product description, 1-255 characters
 	Description string
-	// Photo field of MessageMediaInvoice.
+	// URL of the product photo for the invoice. Can be a photo of the goods or a marketing
+	// image for a service. People like it better when they see what they are paying for.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo WebDocumentClass
-	// ReceiptMsgID field of MessageMediaInvoice.
+	// Message ID of receipt: if set, clients should change the text of the first
+	// keyboardButtonBuy¹ button always attached to the message² to a localized version of
+	// the word Receipt
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/keyboardButtonBuy
+	//  2) https://core.telegram.org/constructor/message
 	//
 	// Use SetReceiptMsgID and GetReceiptMsgID helpers.
 	ReceiptMsgID int
-	// Currency field of MessageMediaInvoice.
+	// Three-letter ISO 4217 currency¹ code, or XTR for Telegram Stars².
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
+	//  2) https://core.telegram.org/api/stars
 	Currency string
-	// TotalAmount field of MessageMediaInvoice.
+	// Total price in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	TotalAmount int64
-	// StartParam field of MessageMediaInvoice.
+	// Unique bot deep-linking parameter that can be used to generate this invoice
 	StartParam string
-	// ExtendedMedia field of MessageMediaInvoice.
+	// Deprecated
 	//
 	// Use SetExtendedMedia and GetExtendedMedia helpers.
 	ExtendedMedia MessageExtendedMediaClass
@@ -2709,18 +2776,34 @@ func (m *MessageMediaInvoice) GetExtendedMedia() (value MessageExtendedMediaClas
 }
 
 // MessageMediaGeoLive represents TL type `messageMediaGeoLive#b940c666`.
+// Indicates a live geolocation¹
+//
+// Links:
+//  1. https://core.telegram.org/api/live-location
+//
+// See https://core.telegram.org/constructor/messageMediaGeoLive for reference.
 type MessageMediaGeoLive struct {
-	// Flags field of MessageMediaGeoLive.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Geo field of MessageMediaGeoLive.
+	// Geolocation
 	Geo GeoPointClass
-	// Heading field of MessageMediaGeoLive.
+	// For live locations¹, a direction in which the location moves, in degrees; 1-360
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/live-location
 	//
 	// Use SetHeading and GetHeading helpers.
 	Heading int
-	// Period field of MessageMediaGeoLive.
+	// Validity period of provided geolocation
 	Period int
-	// ProximityNotificationRadius field of MessageMediaGeoLive.
+	// For live locations¹, a maximum distance to another chat member for proximity alerts,
+	// in meters (0-100000).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/live-location
 	//
 	// Use SetProximityNotificationRadius and GetProximityNotificationRadius helpers.
 	ProximityNotificationRadius int
@@ -2987,12 +3070,18 @@ func (m *MessageMediaGeoLive) GetProximityNotificationRadius() (value int, ok bo
 }
 
 // MessageMediaPoll represents TL type `messageMediaPoll#773f4e66`.
+// Poll
+//
+// See https://core.telegram.org/constructor/messageMediaPoll for reference.
 type MessageMediaPoll struct {
-	// Flags field of MessageMediaPoll.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Poll field of MessageMediaPoll.
+	// The poll
 	Poll Poll
-	// Results field of MessageMediaPoll.
+	// The results of the poll
 	Results PollResults
 	// AttachedMedia field of MessageMediaPoll.
 	//
@@ -3217,12 +3306,24 @@ func (m *MessageMediaPoll) GetAttachedMedia() (value MessageMediaClass, ok bool)
 }
 
 // MessageMediaDice represents TL type `messageMediaDice#8cbec07`.
+// Dice-based animated sticker¹
+//
+// Links:
+//  1. https://core.telegram.org/api/dice
+//
+// See https://core.telegram.org/constructor/messageMediaDice for reference.
 type MessageMediaDice struct {
-	// Flags field of MessageMediaDice.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Value field of MessageMediaDice.
+	// Dice value¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/dice
 	Value int
-	// Emoticon field of MessageMediaDice.
+	// The emoji, for now ,  and  are supported
 	Emoticon string
 	// GameOutcome field of MessageMediaDice.
 	//
@@ -3442,16 +3543,31 @@ func (m *MessageMediaDice) GetGameOutcome() (value MessagesEmojiGameOutcome, ok 
 }
 
 // MessageMediaStory represents TL type `messageMediaStory#68cb6283`.
+// Represents a forwarded story¹ or a story mention.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories
+//
+// See https://core.telegram.org/constructor/messageMediaStory for reference.
 type MessageMediaStory struct {
-	// Flags field of MessageMediaStory.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ViaMention field of MessageMediaStory.
+	// If set, indicates that this someone has mentioned us in this story (i.e. by tagging us
+	// in the description) or vice versa, we have mentioned the other peer (if the message is
+	// outgoing).
 	ViaMention bool
-	// Peer field of MessageMediaStory.
+	// Peer that posted the story.
 	Peer PeerClass
-	// ID field of MessageMediaStory.
+	// Story ID
 	ID int
-	// Story field of MessageMediaStory.
+	// The story itself, if absent fetch it using stories.getStoriesByID¹ and the peer/id
+	// parameters specified above.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/stories.getStoriesByID
 	//
 	// Use SetStory and GetStory helpers.
 	Story StoryItemClass
@@ -3712,34 +3828,60 @@ func (m *MessageMediaStory) GetStory() (value StoryItemClass, ok bool) {
 }
 
 // MessageMediaGiveaway represents TL type `messageMediaGiveaway#aa073beb`.
+// Contains info about a giveaway, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/giveaways
+//
+// See https://core.telegram.org/constructor/messageMediaGiveaway for reference.
 type MessageMediaGiveaway struct {
-	// Flags field of MessageMediaGiveaway.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// OnlyNewSubscribers field of MessageMediaGiveaway.
+	// If set, only new subscribers starting from the giveaway creation date will be able to
+	// participate to the giveaway.
 	OnlyNewSubscribers bool
-	// WinnersAreVisible field of MessageMediaGiveaway.
+	// If set, giveaway winners are public and will be listed in a
+	// messageMediaGiveawayResults¹ message that will be automatically sent to the channel
+	// once the giveaway ends.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/messageMediaGiveawayResults
 	WinnersAreVisible bool
-	// Channels field of MessageMediaGiveaway.
+	// The channels that the user must join to participate in the giveaway.
 	Channels []int64
-	// CountriesISO2 field of MessageMediaGiveaway.
+	// If set, only users residing in these countries can participate in the giveaway,
+	// (specified as a list of two-letter ISO 3166-1 alpha-2 country codes); otherwise there
+	// are no country-based limitations.
 	//
 	// Use SetCountriesISO2 and GetCountriesISO2 helpers.
 	CountriesISO2 []string
-	// PrizeDescription field of MessageMediaGiveaway.
+	// Can contain a textual description of additional giveaway prizes.
 	//
 	// Use SetPrizeDescription and GetPrizeDescription helpers.
 	PrizeDescription string
-	// Quantity field of MessageMediaGiveaway.
+	// Number of Telegram Premium¹ subscriptions given away.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/premium
 	Quantity int
-	// Months field of MessageMediaGiveaway.
+	// Duration in months of each Telegram Premium¹ subscription in the giveaway.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/premium
 	//
 	// Use SetMonths and GetMonths helpers.
 	Months int
-	// Stars field of MessageMediaGiveaway.
+	// For Telegram Star giveaways¹, the total number of Telegram Stars being given away.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars#star-giveaways
 	//
 	// Use SetStars and GetStars helpers.
 	Stars int64
-	// UntilDate field of MessageMediaGiveaway.
+	// The end date of the giveaway.
 	UntilDate int
 }
 
@@ -4204,40 +4346,62 @@ func (m *MessageMediaGiveaway) GetUntilDate() (value int) {
 }
 
 // MessageMediaGiveawayResults represents TL type `messageMediaGiveawayResults#ceaa3ea1`.
+// A giveaway¹ with public winners has finished, this constructor contains info about
+// the winners.
+//
+// Links:
+//  1. https://core.telegram.org/api/giveaways
+//
+// See https://core.telegram.org/constructor/messageMediaGiveawayResults for reference.
 type MessageMediaGiveawayResults struct {
-	// Flags field of MessageMediaGiveawayResults.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// OnlyNewSubscribers field of MessageMediaGiveawayResults.
+	// If set, only new subscribers starting from the giveaway creation date participated in
+	// the giveaway.
 	OnlyNewSubscribers bool
-	// Refunded field of MessageMediaGiveawayResults.
+	// If set, the giveaway was canceled and was fully refunded.
 	Refunded bool
-	// ChannelID field of MessageMediaGiveawayResults.
+	// ID of the channel/supergroup that was automatically boosted¹ by the winners of the
+	// giveaway for duration of the Premium subscription.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/boost
 	ChannelID int64
-	// AdditionalPeersCount field of MessageMediaGiveawayResults.
+	// Number of other channels that participated in the giveaway.
 	//
 	// Use SetAdditionalPeersCount and GetAdditionalPeersCount helpers.
 	AdditionalPeersCount int
-	// LaunchMsgID field of MessageMediaGiveawayResults.
+	// Identifier of the message with the giveaway in channel_id.
 	LaunchMsgID int
-	// WinnersCount field of MessageMediaGiveawayResults.
+	// Total number of winners in the giveaway.
 	WinnersCount int
-	// UnclaimedCount field of MessageMediaGiveawayResults.
+	// Number of not-yet-claimed prizes.
 	UnclaimedCount int
-	// Winners field of MessageMediaGiveawayResults.
+	// Up to 100 user identifiers of the winners of the giveaway.
 	Winners []int64
-	// Months field of MessageMediaGiveawayResults.
+	// Duration in months of each Telegram Premium¹ subscription in the giveaway.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/premium
 	//
 	// Use SetMonths and GetMonths helpers.
 	Months int
-	// Stars field of MessageMediaGiveawayResults.
+	// For Telegram Star giveaways¹, the total number of Telegram Stars being given away.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars#star-giveaways
 	//
 	// Use SetStars and GetStars helpers.
 	Stars int64
-	// PrizeDescription field of MessageMediaGiveawayResults.
+	// Can contain a textual description of additional giveaway prizes.
 	//
 	// Use SetPrizeDescription and GetPrizeDescription helpers.
 	PrizeDescription string
-	// UntilDate field of MessageMediaGiveawayResults.
+	// Point in time (Unix timestamp) when the winners were selected. May be bigger than
+	// winners selection date specified in initial parameters of the giveaway.
 	UntilDate int
 }
 
@@ -4764,10 +4928,23 @@ func (m *MessageMediaGiveawayResults) GetUntilDate() (value int) {
 }
 
 // MessageMediaPaidMedia represents TL type `messageMediaPaidMedia#a8852491`.
+// Paid media, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/paid-media
+//
+// See https://core.telegram.org/constructor/messageMediaPaidMedia for reference.
 type MessageMediaPaidMedia struct {
-	// StarsAmount field of MessageMediaPaidMedia.
+	// The price of the media in Telegram Stars¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars
 	StarsAmount int64
-	// ExtendedMedia field of MessageMediaPaidMedia.
+	// Either the paid-for media, or super low resolution media previews if the media wasn't
+	// purchased yet, see here »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/paid-media#viewing-paid-media
 	ExtendedMedia []MessageExtendedMediaClass
 }
 
@@ -4946,12 +5123,21 @@ func (m *MessageMediaPaidMedia) MapExtendedMedia() (value MessageExtendedMediaCl
 }
 
 // MessageMediaToDo represents TL type `messageMediaToDo#8a53b014`.
+// Represents a todo list »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/todo
+//
+// See https://core.telegram.org/constructor/messageMediaToDo for reference.
 type MessageMediaToDo struct {
-	// Flags field of MessageMediaToDo.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Todo field of MessageMediaToDo.
+	// The todo list.
 	Todo TodoList
-	// Completions field of MessageMediaToDo.
+	// Completed items.
 	//
 	// Use SetCompletions and GetCompletions helpers.
 	Completions []TodoCompletion
@@ -5159,8 +5345,13 @@ func (m *MessageMediaToDo) GetCompletions() (value []TodoCompletion, ok bool) {
 }
 
 // MessageMediaVideoStream represents TL type `messageMediaVideoStream#ca5cab89`.
+//
+// See https://core.telegram.org/constructor/messageMediaVideoStream for reference.
 type MessageMediaVideoStream struct {
-	// Flags field of MessageMediaVideoStream.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
 	// RtmpStream field of MessageMediaVideoStream.
 	RtmpStream bool
@@ -5352,6 +5543,8 @@ func (m *MessageMediaVideoStream) GetCall() (value InputGroupCallClass) {
 const MessageMediaClassName = "MessageMedia"
 
 // MessageMediaClass represents MessageMedia generic type.
+//
+// See https://core.telegram.org/type/MessageMedia for reference.
 //
 // Constructors:
 //   - [MessageMediaEmpty]

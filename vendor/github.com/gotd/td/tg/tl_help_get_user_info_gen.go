@@ -32,8 +32,11 @@ var (
 )
 
 // HelpGetUserInfoRequest represents TL type `help.getUserInfo#38a08d3`.
+// Can only be used by TSF members to obtain internal information.
+//
+// See https://core.telegram.org/method/help.getUserInfo for reference.
 type HelpGetUserInfoRequest struct {
-	// UserID field of HelpGetUserInfoRequest.
+	// User ID
 	UserID InputUserClass
 }
 
@@ -164,6 +167,13 @@ func (g *HelpGetUserInfoRequest) GetUserID() (value InputUserClass) {
 }
 
 // HelpGetUserInfo invokes method help.getUserInfo#38a08d3 returning error if any.
+// Can only be used by TSF members to obtain internal information.
+//
+// Possible errors:
+//
+//	403 USER_INVALID: Invalid user provided.
+//
+// See https://core.telegram.org/method/help.getUserInfo for reference.
 func (c *Client) HelpGetUserInfo(ctx context.Context, userid InputUserClass) (HelpUserInfoClass, error) {
 	var result HelpUserInfoBox
 

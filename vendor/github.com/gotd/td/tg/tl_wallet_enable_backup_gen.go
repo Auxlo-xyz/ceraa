@@ -32,6 +32,8 @@ var (
 )
 
 // WalletEnableBackupRequest represents TL type `wallet.enableBackup#4500c525`.
+//
+// See https://core.telegram.org/method/wallet.enableBackup for reference.
 type WalletEnableBackupRequest struct {
 	// Flags field of WalletEnableBackupRequest.
 	Flags bin.Fields
@@ -286,6 +288,8 @@ func (e *WalletEnableBackupRequest) GetProof() (value WalletOwnershipProof, ok b
 }
 
 // WalletEnableBackup invokes method wallet.enableBackup#4500c525 returning error if any.
+//
+// See https://core.telegram.org/method/wallet.enableBackup for reference.
 func (c *Client) WalletEnableBackup(ctx context.Context, request *WalletEnableBackupRequest) (WalletStateClass, error) {
 	var result WalletStateBox
 

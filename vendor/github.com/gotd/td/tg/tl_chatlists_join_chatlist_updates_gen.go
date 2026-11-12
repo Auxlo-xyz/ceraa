@@ -32,10 +32,21 @@ var (
 )
 
 // ChatlistsJoinChatlistUpdatesRequest represents TL type `chatlists.joinChatlistUpdates#e089f8f5`.
+// Join channels and supergroups recently added to a chat folder deep link »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/links#chat-folder-links
+//
+// See https://core.telegram.org/method/chatlists.joinChatlistUpdates for reference.
 type ChatlistsJoinChatlistUpdatesRequest struct {
-	// Chatlist field of ChatlistsJoinChatlistUpdatesRequest.
+	// The folder
 	Chatlist InputChatlistDialogFilter
-	// Peers field of ChatlistsJoinChatlistUpdatesRequest.
+	// List of new chats to join, fetched using chatlists.getChatlistUpdates¹ and filtered
+	// as specified in the documentation »².
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/chatlists.getChatlistUpdates
+	//  2) https://core.telegram.org/api/folders#shared-folders
 	Peers []InputPeerClass
 }
 
@@ -209,6 +220,17 @@ func (j *ChatlistsJoinChatlistUpdatesRequest) MapPeers() (value InputPeerClassAr
 }
 
 // ChatlistsJoinChatlistUpdates invokes method chatlists.joinChatlistUpdates#e089f8f5 returning error if any.
+// Join channels and supergroups recently added to a chat folder deep link »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/links#chat-folder-links
+//
+// Possible errors:
+//
+//	400 FILTER_ID_INVALID: The specified filter ID is invalid.
+//	400 FILTER_INCLUDE_EMPTY: The include_peers vector of the filter is empty.
+//
+// See https://core.telegram.org/method/chatlists.joinChatlistUpdates for reference.
 func (c *Client) ChatlistsJoinChatlistUpdates(ctx context.Context, request *ChatlistsJoinChatlistUpdatesRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

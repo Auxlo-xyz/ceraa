@@ -32,12 +32,15 @@ var (
 )
 
 // PeerLocated represents TL type `peerLocated#ca461b5d`.
+// Peer geolocated nearby
+//
+// See https://core.telegram.org/constructor/peerLocated for reference.
 type PeerLocated struct {
-	// Peer field of PeerLocated.
+	// Peer
 	Peer PeerClass
-	// Expires field of PeerLocated.
+	// Validity period of current data
 	Expires int
-	// Distance field of PeerLocated.
+	// Distance from the peer in meters
 	Distance int
 }
 
@@ -223,8 +226,11 @@ func (p *PeerLocated) GetDistance() (value int) {
 }
 
 // PeerSelfLocated represents TL type `peerSelfLocated#f8ec284b`.
+// Current peer
+//
+// See https://core.telegram.org/constructor/peerSelfLocated for reference.
 type PeerSelfLocated struct {
-	// Expires field of PeerSelfLocated.
+	// Expiry of geolocation info for current peer
 	Expires int
 }
 
@@ -359,6 +365,8 @@ const PeerLocatedClassName = "PeerLocated"
 
 // PeerLocatedClass represents PeerLocated generic type.
 //
+// See https://core.telegram.org/type/PeerLocated for reference.
+//
 // Constructors:
 //   - [PeerLocated]
 //   - [PeerSelfLocated]
@@ -392,7 +400,7 @@ type PeerLocatedClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Expires field of PeerLocated.
+	// Validity period of current data
 	GetExpires() (value int)
 }
 

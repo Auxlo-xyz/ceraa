@@ -32,6 +32,8 @@ var (
 )
 
 // PaymentsDisplayStarGiftRequest represents TL type `payments.displayStarGift#4aa5f0fe`.
+//
+// See https://core.telegram.org/method/payments.displayStarGift for reference.
 type PaymentsDisplayStarGiftRequest struct {
 	// Flags field of PaymentsDisplayStarGiftRequest.
 	Flags bin.Fields
@@ -230,6 +232,8 @@ func (d *PaymentsDisplayStarGiftRequest) GetSlug() (value string) {
 }
 
 // PaymentsDisplayStarGift invokes method payments.displayStarGift#4aa5f0fe returning error if any.
+//
+// See https://core.telegram.org/method/payments.displayStarGift for reference.
 func (c *Client) PaymentsDisplayStarGift(ctx context.Context, request *PaymentsDisplayStarGiftRequest) (bool, error) {
 	var result BoolBox
 

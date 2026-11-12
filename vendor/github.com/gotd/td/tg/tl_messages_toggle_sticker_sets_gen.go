@@ -32,16 +32,22 @@ var (
 )
 
 // MessagesToggleStickerSetsRequest represents TL type `messages.toggleStickerSets#b5052fea`.
+// Apply changes to multiple stickersets
+//
+// See https://core.telegram.org/method/messages.toggleStickerSets for reference.
 type MessagesToggleStickerSetsRequest struct {
-	// Flags field of MessagesToggleStickerSetsRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Uninstall field of MessagesToggleStickerSetsRequest.
+	// Uninstall the specified stickersets
 	Uninstall bool
-	// Archive field of MessagesToggleStickerSetsRequest.
+	// Archive the specified stickersets
 	Archive bool
-	// Unarchive field of MessagesToggleStickerSetsRequest.
+	// Unarchive the specified stickersets
 	Unarchive bool
-	// Stickersets field of MessagesToggleStickerSetsRequest.
+	// Stickersets to act upon
 	Stickersets []InputStickerSetClass
 }
 
@@ -305,6 +311,9 @@ func (t *MessagesToggleStickerSetsRequest) MapStickersets() (value InputStickerS
 }
 
 // MessagesToggleStickerSets invokes method messages.toggleStickerSets#b5052fea returning error if any.
+// Apply changes to multiple stickersets
+//
+// See https://core.telegram.org/method/messages.toggleStickerSets for reference.
 func (c *Client) MessagesToggleStickerSets(ctx context.Context, request *MessagesToggleStickerSetsRequest) (bool, error) {
 	var result BoolBox
 

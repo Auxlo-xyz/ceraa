@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesDeletePollAnswerRequest represents TL type `messages.deletePollAnswer#ac8505a5`.
+//
+// See https://core.telegram.org/method/messages.deletePollAnswer for reference.
 type MessagesDeletePollAnswerRequest struct {
 	// Peer field of MessagesDeletePollAnswerRequest.
 	Peer InputPeerClass
@@ -218,6 +220,8 @@ func (d *MessagesDeletePollAnswerRequest) GetOption() (value []byte) {
 }
 
 // MessagesDeletePollAnswer invokes method messages.deletePollAnswer#ac8505a5 returning error if any.
+//
+// See https://core.telegram.org/method/messages.deletePollAnswer for reference.
 func (c *Client) MessagesDeletePollAnswer(ctx context.Context, request *MessagesDeletePollAnswerRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

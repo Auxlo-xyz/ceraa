@@ -32,14 +32,24 @@ var (
 )
 
 // InputFile represents TL type `inputFile#f52ff27f`.
+// Defines a file saved in parts using the method upload.saveFilePart¹.
+//
+// Links:
+//  1. https://core.telegram.org/method/upload.saveFilePart
+//
+// See https://core.telegram.org/constructor/inputFile for reference.
 type InputFile struct {
-	// ID field of InputFile.
+	// Random file identifier created by the client
 	ID int64
-	// Parts field of InputFile.
+	// Number of parts saved
 	Parts int
-	// Name field of InputFile.
+	// Full name of the file
 	Name string
-	// MD5Checksum field of InputFile.
+	// In case the file's md5-hash¹ was passed, contents of the file will be checked prior
+	// to use
+	//
+	// Links:
+	//  1) https://en.wikipedia.org/wiki/MD5#MD5_hashes
 	MD5Checksum string
 }
 
@@ -245,12 +255,19 @@ func (i *InputFile) GetMD5Checksum() (value string) {
 }
 
 // InputFileBig represents TL type `inputFileBig#fa4f0bb5`.
+// Assigns a big file (over 10 MB in size), saved in part using the method upload
+// saveBigFilePart¹.
+//
+// Links:
+//  1. https://core.telegram.org/method/upload.saveBigFilePart
+//
+// See https://core.telegram.org/constructor/inputFileBig for reference.
 type InputFileBig struct {
-	// ID field of InputFileBig.
+	// Random file id, created by the client
 	ID int64
-	// Parts field of InputFileBig.
+	// Number of parts saved
 	Parts int
-	// Name field of InputFileBig.
+	// Full file name
 	Name string
 }
 
@@ -431,8 +448,15 @@ func (i *InputFileBig) GetName() (value string) {
 }
 
 // InputFileStoryDocument represents TL type `inputFileStoryDocument#62dc8b48`.
+// Used to edit the thumbnail/static preview of a story, see here »¹ for more info on
+// the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories#editing-stories
+//
+// See https://core.telegram.org/constructor/inputFileStoryDocument for reference.
 type InputFileStoryDocument struct {
-	// ID field of InputFileStoryDocument.
+	// The old story video.
 	ID InputDocumentClass
 }
 
@@ -571,6 +595,8 @@ func (i *InputFileStoryDocument) GetID() (value InputDocumentClass) {
 const InputFileClassName = "InputFile"
 
 // InputFileClass represents InputFile generic type.
+//
+// See https://core.telegram.org/type/InputFile for reference.
 //
 // Constructors:
 //   - [InputFile]

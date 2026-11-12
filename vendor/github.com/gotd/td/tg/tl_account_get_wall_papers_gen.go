@@ -32,8 +32,17 @@ var (
 )
 
 // AccountGetWallPapersRequest represents TL type `account.getWallPapers#7967d36`.
+// Returns a list of available wallpapers¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/method/account.getWallPapers for reference.
 type AccountGetWallPapersRequest struct {
-	// Hash field of AccountGetWallPapersRequest.
+	// Hash used for caching, for more info click here¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/offsets#hash-generation
 	Hash int64
 }
 
@@ -159,6 +168,12 @@ func (g *AccountGetWallPapersRequest) GetHash() (value int64) {
 }
 
 // AccountGetWallPapers invokes method account.getWallPapers#7967d36 returning error if any.
+// Returns a list of available wallpapers¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/method/account.getWallPapers for reference.
 func (c *Client) AccountGetWallPapers(ctx context.Context, hash int64) (AccountWallPapersClass, error) {
 	var result AccountWallPapersBox
 

@@ -32,16 +32,28 @@ var (
 )
 
 // AccountUploadWallPaperRequest represents TL type `account.uploadWallPaper#e39a8f03`.
+// Create and upload a new wallpaper¹
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/method/account.uploadWallPaper for reference.
 type AccountUploadWallPaperRequest struct {
-	// Flags field of AccountUploadWallPaperRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ForChat field of AccountUploadWallPaperRequest.
+	// Set this flag when uploading wallpapers to be passed to messages.setChatWallPaper¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.setChatWallPaper
 	ForChat bool
-	// File field of AccountUploadWallPaperRequest.
+	// The JPG/PNG wallpaper
 	File InputFileClass
-	// MimeType field of AccountUploadWallPaperRequest.
+	// MIME type of uploaded wallpaper
 	MimeType string
-	// Settings field of AccountUploadWallPaperRequest.
+	// Wallpaper settings
 	Settings WallPaperSettings
 }
 
@@ -271,6 +283,17 @@ func (u *AccountUploadWallPaperRequest) GetSettings() (value WallPaperSettings) 
 }
 
 // AccountUploadWallPaper invokes method account.uploadWallPaper#e39a8f03 returning error if any.
+// Create and upload a new wallpaper¹
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// Possible errors:
+//
+//	400 WALLPAPER_FILE_INVALID: The specified wallpaper file is invalid.
+//	400 WALLPAPER_MIME_INVALID: The specified wallpaper MIME type is invalid.
+//
+// See https://core.telegram.org/method/account.uploadWallPaper for reference.
 func (c *Client) AccountUploadWallPaper(ctx context.Context, request *AccountUploadWallPaperRequest) (WallPaperClass, error) {
 	var result WallPaperBox
 

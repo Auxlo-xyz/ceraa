@@ -32,34 +32,46 @@ var (
 )
 
 // PhoneEditGroupCallParticipantRequest represents TL type `phone.editGroupCallParticipant#a5273abf`.
+// Edit information about a given group call¹ participant.
+// Note: flags¹.N?Bool² parameters can have three possible values:
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//  2. https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+//  3. https://core.telegram.org/type/Bool
+//
+// See https://core.telegram.org/method/phone.editGroupCallParticipant for reference.
 type PhoneEditGroupCallParticipantRequest struct {
-	// Flags field of PhoneEditGroupCallParticipantRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Call field of PhoneEditGroupCallParticipantRequest.
+	// The group call
 	Call InputGroupCallClass
-	// Participant field of PhoneEditGroupCallParticipantRequest.
+	// The group call participant (can also be the user itself)
 	Participant InputPeerClass
-	// Muted field of PhoneEditGroupCallParticipantRequest.
+	// Whether to mute or unmute the specified participant
 	//
 	// Use SetMuted and GetMuted helpers.
 	Muted bool
-	// Volume field of PhoneEditGroupCallParticipantRequest.
+	// New volume
 	//
 	// Use SetVolume and GetVolume helpers.
 	Volume int
-	// RaiseHand field of PhoneEditGroupCallParticipantRequest.
+	// Raise or lower hand
 	//
 	// Use SetRaiseHand and GetRaiseHand helpers.
 	RaiseHand bool
-	// VideoStopped field of PhoneEditGroupCallParticipantRequest.
+	// Start or stop the video stream
 	//
 	// Use SetVideoStopped and GetVideoStopped helpers.
 	VideoStopped bool
-	// VideoPaused field of PhoneEditGroupCallParticipantRequest.
+	// Pause or resume the video stream
 	//
 	// Use SetVideoPaused and GetVideoPaused helpers.
 	VideoPaused bool
-	// PresentationPaused field of PhoneEditGroupCallParticipantRequest.
+	// Pause or resume the screen sharing stream
 	//
 	// Use SetPresentationPaused and GetPresentationPaused helpers.
 	PresentationPaused bool
@@ -502,6 +514,25 @@ func (e *PhoneEditGroupCallParticipantRequest) GetPresentationPaused() (value bo
 }
 
 // PhoneEditGroupCallParticipant invokes method phone.editGroupCallParticipant#a5273abf returning error if any.
+// Edit information about a given group call¹ participant.
+// Note: flags¹.N?Bool² parameters can have three possible values:
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//  2. https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+//  3. https://core.telegram.org/type/Bool
+//
+// Possible errors:
+//
+//	403 GROUPCALL_FORBIDDEN: The group call has already ended.
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//	400 PARTICIPANT_JOIN_MISSING: Trying to enable a presentation, when the user hasn't joined the Video Chat with phone.joinGroupCall.
+//	400 RAISE_HAND_FORBIDDEN: You cannot raise your hand.
+//	400 USER_VOLUME_INVALID: The specified user volume is invalid.
+//	400 VIDEO_PAUSE_FORBIDDEN: You cannot pause the video stream.
+//	400 VIDEO_STOP_FORBIDDEN: You cannot stop the video stream.
+//
+// See https://core.telegram.org/method/phone.editGroupCallParticipant for reference.
 func (c *Client) PhoneEditGroupCallParticipant(ctx context.Context, request *PhoneEditGroupCallParticipantRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

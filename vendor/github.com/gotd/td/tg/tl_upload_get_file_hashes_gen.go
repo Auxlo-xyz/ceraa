@@ -32,10 +32,13 @@ var (
 )
 
 // UploadGetFileHashesRequest represents TL type `upload.getFileHashes#9156982a`.
+// Get SHA256 hashes for verifying downloaded files
+//
+// See https://core.telegram.org/method/upload.getFileHashes for reference.
 type UploadGetFileHashesRequest struct {
-	// Location field of UploadGetFileHashesRequest.
+	// File
 	Location InputFileLocationClass
-	// Offset field of UploadGetFileHashesRequest.
+	// Offset from which to get file hashes
 	Offset int64
 }
 
@@ -191,6 +194,13 @@ func (g *UploadGetFileHashesRequest) GetOffset() (value int64) {
 }
 
 // UploadGetFileHashes invokes method upload.getFileHashes#9156982a returning error if any.
+// Get SHA256 hashes for verifying downloaded files
+//
+// Possible errors:
+//
+//	400 LOCATION_INVALID: The provided location is invalid.
+//
+// See https://core.telegram.org/method/upload.getFileHashes for reference.
 func (c *Client) UploadGetFileHashes(ctx context.Context, request *UploadGetFileHashesRequest) ([]FileHash, error) {
 	var result FileHashVector
 

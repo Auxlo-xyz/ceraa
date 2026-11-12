@@ -32,24 +32,31 @@ var (
 )
 
 // BotsSetBotInfoRequest represents TL type `bots.setBotInfo#10cf3123`.
+// Set localized name, about text and description of a bot (or of the current account, if
+// called by a bot).
+//
+// See https://core.telegram.org/method/bots.setBotInfo for reference.
 type BotsSetBotInfoRequest struct {
-	// Flags field of BotsSetBotInfoRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Bot field of BotsSetBotInfoRequest.
+	// If called by a user, must contain the peer of a bot we own.
 	//
 	// Use SetBot and GetBot helpers.
 	Bot InputUserClass
-	// LangCode field of BotsSetBotInfoRequest.
+	// Language code, if left empty update the fallback about text and description
 	LangCode string
-	// Name field of BotsSetBotInfoRequest.
+	// New bot name
 	//
 	// Use SetName and GetName helpers.
 	Name string
-	// About field of BotsSetBotInfoRequest.
+	// New about text
 	//
 	// Use SetAbout and GetAbout helpers.
 	About string
-	// Description field of BotsSetBotInfoRequest.
+	// New description
 	//
 	// Use SetDescription and GetDescription helpers.
 	Description string
@@ -374,6 +381,15 @@ func (s *BotsSetBotInfoRequest) GetDescription() (value string, ok bool) {
 }
 
 // BotsSetBotInfo invokes method bots.setBotInfo#10cf3123 returning error if any.
+// Set localized name, about text and description of a bot (or of the current account, if
+// called by a bot).
+//
+// Possible errors:
+//
+//	400 BOT_INVALID: This is not a valid bot.
+//	400 USER_BOT_INVALID: User accounts must provide the bot method parameter when calling this method. If there is no such method parameter, this method can only be invoked by bot accounts.
+//
+// See https://core.telegram.org/method/bots.setBotInfo for reference.
 func (c *Client) BotsSetBotInfo(ctx context.Context, request *BotsSetBotInfoRequest) (bool, error) {
 	var result BoolBox
 

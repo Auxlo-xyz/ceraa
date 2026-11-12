@@ -32,6 +32,8 @@ var (
 )
 
 // AicomposeDeleteToneRequest represents TL type `aicompose.deleteTone#dd39316a`.
+//
+// See https://core.telegram.org/method/aicompose.deleteTone for reference.
 type AicomposeDeleteToneRequest struct {
 	// Tone field of AicomposeDeleteToneRequest.
 	Tone InputAiComposeToneClass
@@ -164,6 +166,8 @@ func (d *AicomposeDeleteToneRequest) GetTone() (value InputAiComposeToneClass) {
 }
 
 // AicomposeDeleteTone invokes method aicompose.deleteTone#dd39316a returning error if any.
+//
+// See https://core.telegram.org/method/aicompose.deleteTone for reference.
 func (c *Client) AicomposeDeleteTone(ctx context.Context, tone InputAiComposeToneClass) (bool, error) {
 	var result BoolBox
 

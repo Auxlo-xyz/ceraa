@@ -32,6 +32,8 @@ var (
 )
 
 // InputRichMessage represents TL type `inputRichMessage#e4c449fc`.
+//
+// See https://core.telegram.org/constructor/inputRichMessage for reference.
 type InputRichMessage struct {
 	// Flags field of InputRichMessage.
 	Flags bin.Fields
@@ -497,6 +499,8 @@ func (i *InputRichMessage) MapUsers() (value InputUserClassArray, ok bool) {
 }
 
 // InputRichMessageHTML represents TL type `inputRichMessageHTML#dacb836a`.
+//
+// See https://core.telegram.org/constructor/inputRichMessageHTML for reference.
 type InputRichMessageHTML struct {
 	// Flags field of InputRichMessageHTML.
 	Flags bin.Fields
@@ -791,6 +795,8 @@ func (i *InputRichMessageHTML) MapFiles() (value InputRichFileClassArray, ok boo
 }
 
 // InputRichMessageMarkdown represents TL type `inputRichMessageMarkdown#4b572c`.
+//
+// See https://core.telegram.org/constructor/inputRichMessageMarkdown for reference.
 type InputRichMessageMarkdown struct {
 	// Flags field of InputRichMessageMarkdown.
 	Flags bin.Fields
@@ -1088,6 +1094,8 @@ func (i *InputRichMessageMarkdown) MapFiles() (value InputRichFileClassArray, ok
 const InputRichMessageClassName = "InputRichMessage"
 
 // InputRichMessageClass represents InputRichMessage generic type.
+//
+// See https://core.telegram.org/type/InputRichMessage for reference.
 //
 // Constructors:
 //   - [InputRichMessage]

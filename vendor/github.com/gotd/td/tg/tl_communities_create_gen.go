@@ -32,6 +32,8 @@ var (
 )
 
 // CommunitiesCreateRequest represents TL type `communities.create#a63859ec`.
+//
+// See https://core.telegram.org/method/communities.create for reference.
 type CommunitiesCreateRequest struct {
 	// Flags field of CommunitiesCreateRequest.
 	Flags bin.Fields
@@ -292,6 +294,8 @@ func (c *CommunitiesCreateRequest) GetPeer() (value InputPeerClass) {
 }
 
 // CommunitiesCreate invokes method communities.create#a63859ec returning error if any.
+//
+// See https://core.telegram.org/method/communities.create for reference.
 func (c *Client) CommunitiesCreate(ctx context.Context, request *CommunitiesCreateRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

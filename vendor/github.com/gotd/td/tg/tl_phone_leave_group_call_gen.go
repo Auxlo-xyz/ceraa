@@ -32,10 +32,16 @@ var (
 )
 
 // PhoneLeaveGroupCallRequest represents TL type `phone.leaveGroupCall#500377f9`.
+// Leave a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/method/phone.leaveGroupCall for reference.
 type PhoneLeaveGroupCallRequest struct {
-	// Call field of PhoneLeaveGroupCallRequest.
+	// The group call
 	Call InputGroupCallClass
-	// Source field of PhoneLeaveGroupCallRequest.
+	// Your source ID
 	Source int
 }
 
@@ -191,6 +197,16 @@ func (l *PhoneLeaveGroupCallRequest) GetSource() (value int) {
 }
 
 // PhoneLeaveGroupCall invokes method phone.leaveGroupCall#500377f9 returning error if any.
+// Leave a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// Possible errors:
+//
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//
+// See https://core.telegram.org/method/phone.leaveGroupCall for reference.
 func (c *Client) PhoneLeaveGroupCall(ctx context.Context, request *PhoneLeaveGroupCallRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

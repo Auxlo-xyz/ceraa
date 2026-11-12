@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesReportReadMetricsRequest represents TL type `messages.reportReadMetrics#4067c5e6`.
+//
+// See https://core.telegram.org/method/messages.reportReadMetrics for reference.
 type MessagesReportReadMetricsRequest struct {
 	// Peer field of MessagesReportReadMetricsRequest.
 	Peer InputPeerClass
@@ -206,6 +208,8 @@ func (r *MessagesReportReadMetricsRequest) GetMetrics() (value []InputMessageRea
 }
 
 // MessagesReportReadMetrics invokes method messages.reportReadMetrics#4067c5e6 returning error if any.
+//
+// See https://core.telegram.org/method/messages.reportReadMetrics for reference.
 func (c *Client) MessagesReportReadMetrics(ctx context.Context, request *MessagesReportReadMetricsRequest) (bool, error) {
 	var result BoolBox
 

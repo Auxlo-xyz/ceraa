@@ -32,12 +32,21 @@ var (
 )
 
 // AccountChangePhoneRequest represents TL type `account.changePhone#70c32edb`.
+// Change the phone number of the current account
+//
+// See https://core.telegram.org/method/account.changePhone for reference.
 type AccountChangePhoneRequest struct {
-	// PhoneNumber field of AccountChangePhoneRequest.
+	// New phone number
 	PhoneNumber string
-	// PhoneCodeHash field of AccountChangePhoneRequest.
+	// Phone code hash received when calling account.sendChangePhoneCode¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/account.sendChangePhoneCode
 	PhoneCodeHash string
-	// PhoneCode field of AccountChangePhoneRequest.
+	// Phone code received when calling account.sendChangePhoneCode¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/account.sendChangePhoneCode
 	PhoneCode string
 }
 
@@ -213,6 +222,17 @@ func (c *AccountChangePhoneRequest) GetPhoneCode() (value string) {
 }
 
 // AccountChangePhone invokes method account.changePhone#70c32edb returning error if any.
+// Change the phone number of the current account
+//
+// Possible errors:
+//
+//	400 PHONE_CODE_EMPTY: phone_code is missing.
+//	400 PHONE_CODE_EXPIRED: The phone code you provided has expired.
+//	400 PHONE_CODE_INVALID: The provided phone code is invalid.
+//	406 PHONE_NUMBER_INVALID: The phone number is invalid.
+//	400 PHONE_NUMBER_OCCUPIED: The phone number is already in use.
+//
+// See https://core.telegram.org/method/account.changePhone for reference.
 func (c *Client) AccountChangePhone(ctx context.Context, request *AccountChangePhoneRequest) (UserClass, error) {
 	var result UserBox
 

@@ -32,6 +32,8 @@ var (
 )
 
 // WalletReplaceWalletRequest represents TL type `wallet.replaceWallet#d8c72eec`.
+//
+// See https://core.telegram.org/method/wallet.replaceWallet for reference.
 type WalletReplaceWalletRequest struct {
 	// Flags field of WalletReplaceWalletRequest.
 	Flags bin.Fields
@@ -244,6 +246,8 @@ func (r *WalletReplaceWalletRequest) GetPasswordAsNotEmpty() (*InputCheckPasswor
 }
 
 // WalletReplaceWallet invokes method wallet.replaceWallet#d8c72eec returning error if any.
+//
+// See https://core.telegram.org/method/wallet.replaceWallet for reference.
 func (c *Client) WalletReplaceWallet(ctx context.Context, request *WalletReplaceWalletRequest) (WalletStateClass, error) {
 	var result WalletStateBox
 

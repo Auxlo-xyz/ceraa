@@ -32,8 +32,18 @@ var (
 )
 
 // AccountGetPasswordSettingsRequest represents TL type `account.getPasswordSettings#9cd4eaf9`.
+// Get private info associated to the password info (recovery email, telegram passport¹
+// info & so on)
+//
+// Links:
+//  1. https://core.telegram.org/passport
+//
+// See https://core.telegram.org/method/account.getPasswordSettings for reference.
 type AccountGetPasswordSettingsRequest struct {
-	// Password field of AccountGetPasswordSettingsRequest.
+	// The password (see SRP¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/srp
 	Password InputCheckPasswordSRPClass
 }
 
@@ -169,6 +179,17 @@ func (g *AccountGetPasswordSettingsRequest) GetPasswordAsNotEmpty() (*InputCheck
 }
 
 // AccountGetPasswordSettings invokes method account.getPasswordSettings#9cd4eaf9 returning error if any.
+// Get private info associated to the password info (recovery email, telegram passport¹
+// info & so on)
+//
+// Links:
+//  1. https://core.telegram.org/passport
+//
+// Possible errors:
+//
+//	400 PASSWORD_HASH_INVALID: The provided password hash is invalid.
+//
+// See https://core.telegram.org/method/account.getPasswordSettings for reference.
 func (c *Client) AccountGetPasswordSettings(ctx context.Context, password InputCheckPasswordSRPClass) (*AccountPasswordSettings, error) {
 	var result AccountPasswordSettings
 

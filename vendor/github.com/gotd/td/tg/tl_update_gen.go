@@ -32,12 +32,18 @@ var (
 )
 
 // UpdateNewMessage represents TL type `updateNewMessage#1f2b0afd`.
+// New message in a private chat or in a basic group¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateNewMessage for reference.
 type UpdateNewMessage struct {
-	// Message field of UpdateNewMessage.
+	// Message
 	Message MessageClass
-	// Pts field of UpdateNewMessage.
+	// New quantity of actions in a message box
 	Pts int
-	// PtsCount field of UpdateNewMessage.
+	// Number of generated events
 	PtsCount int
 }
 
@@ -223,10 +229,16 @@ func (u *UpdateNewMessage) GetPtsCount() (value int) {
 }
 
 // UpdateMessageID represents TL type `updateMessageID#4e90bfd6`.
+// Sent message with random_id client identifier was assigned an identifier.
+//
+// See https://core.telegram.org/constructor/updateMessageID for reference.
 type UpdateMessageID struct {
-	// ID field of UpdateMessageID.
+	// id identifier of a respective Message¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/type/Message
 	ID int
-	// RandomID field of UpdateMessageID.
+	// Previously transferred client random_id identifier
 	RandomID int64
 }
 
@@ -382,12 +394,18 @@ func (u *UpdateMessageID) GetRandomID() (value int64) {
 }
 
 // UpdateDeleteMessages represents TL type `updateDeleteMessages#a20db0e5`.
+// Messages were deleted.
+//
+// See https://core.telegram.org/constructor/updateDeleteMessages for reference.
 type UpdateDeleteMessages struct {
-	// Messages field of UpdateDeleteMessages.
+	// List of identifiers of deleted messages
 	Messages []int
-	// Pts field of UpdateDeleteMessages.
+	// New quality of actions in a message box
 	Pts int
-	// PtsCount field of UpdateDeleteMessages.
+	// Number of generated events¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -581,16 +599,27 @@ func (u *UpdateDeleteMessages) GetPtsCount() (value int) {
 }
 
 // UpdateUserTyping represents TL type `updateUserTyping#2a17bf5c`.
+// The user is preparing a message; typing, recording, uploading, etc. This update is
+// valid for 6 seconds. If no further updates of this kind are received after 6 seconds,
+// it should be considered that the user stopped doing whatever they were doing
+//
+// See https://core.telegram.org/constructor/updateUserTyping for reference.
 type UpdateUserTyping struct {
-	// Flags field of UpdateUserTyping.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// UserID field of UpdateUserTyping.
+	// User id
 	UserID int64
-	// TopMsgID field of UpdateUserTyping.
+	// If set, this notification was sent within a bot forum topic »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#bot-forums
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// Action field of UpdateUserTyping.
+	// Action type
 	Action SendMessageActionClass
 }
 
@@ -811,12 +840,17 @@ func (u *UpdateUserTyping) GetAction() (value SendMessageActionClass) {
 }
 
 // UpdateChatUserTyping represents TL type `updateChatUserTyping#83487af0`.
+// The user is preparing a message in a group; typing, recording, uploading, etc. This
+// update is valid for 6 seconds. If no further updates of this kind are received after 6
+// seconds, it should be considered that the user stopped doing whatever they were doing
+//
+// See https://core.telegram.org/constructor/updateChatUserTyping for reference.
 type UpdateChatUserTyping struct {
-	// ChatID field of UpdateChatUserTyping.
+	// Group id
 	ChatID int64
-	// FromID field of UpdateChatUserTyping.
+	// Peer that started typing (can be the chat itself, in case of anonymous admins).
 	FromID PeerClass
-	// Action field of UpdateChatUserTyping.
+	// Type of action
 	Action SendMessageActionClass
 }
 
@@ -1007,8 +1041,18 @@ func (u *UpdateChatUserTyping) GetAction() (value SendMessageActionClass) {
 }
 
 // UpdateChatParticipants represents TL type `updateChatParticipants#7761198`.
+// The participants of a basic group »¹ changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateChatParticipants for reference.
 type UpdateChatParticipants struct {
-	// Participants field of UpdateChatParticipants.
+	// Updated chat participants (also contains the version used to deduplicate/update
+	// outdated chat information as specified here »¹).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#basic-group-updates
 	Participants ChatParticipantsClass
 }
 
@@ -1144,10 +1188,13 @@ func (u *UpdateChatParticipants) GetParticipants() (value ChatParticipantsClass)
 }
 
 // UpdateUserStatus represents TL type `updateUserStatus#e5bdf8de`.
+// Contact status update.
+//
+// See https://core.telegram.org/constructor/updateUserStatus for reference.
 type UpdateUserStatus struct {
-	// UserID field of UpdateUserStatus.
+	// User identifier
 	UserID int64
-	// Status field of UpdateUserStatus.
+	// New status
 	Status UserStatusClass
 }
 
@@ -1308,14 +1355,25 @@ func (u *UpdateUserStatus) GetStatus() (value UserStatusClass) {
 }
 
 // UpdateUserName represents TL type `updateUserName#a7848924`.
+// Changes the user's first name, last name and username.
+//
+// See https://core.telegram.org/constructor/updateUserName for reference.
 type UpdateUserName struct {
-	// UserID field of UpdateUserName.
+	// User identifier
 	UserID int64
-	// FirstName field of UpdateUserName.
+	// New first name. Corresponds to the new value of real_first_name field of the
+	// userFull¹ constructor.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/userFull
 	FirstName string
-	// LastName field of UpdateUserName.
+	// New last name. Corresponds to the new value of real_last_name field of the userFull¹
+	// constructor.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/userFull
 	LastName string
-	// Usernames field of UpdateUserName.
+	// Usernames.
 	Usernames []Username
 }
 
@@ -1536,22 +1594,34 @@ func (u *UpdateUserName) GetUsernames() (value []Username) {
 }
 
 // UpdateNewAuthorization represents TL type `updateNewAuthorization#8951abef`.
+// A new session logged into the current user's account through an unknown device.
+//
+// See https://core.telegram.org/constructor/updateNewAuthorization for reference.
 type UpdateNewAuthorization struct {
-	// Flags field of UpdateNewAuthorization.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Unconfirmed field of UpdateNewAuthorization.
+	// Whether the session is unconfirmed, see here »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/auth#confirming-login
 	Unconfirmed bool
-	// Hash field of UpdateNewAuthorization.
+	// Hash used for caching, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/offsets#hash-generation
 	Hash int64
-	// Date field of UpdateNewAuthorization.
+	// Authorization date
 	//
 	// Use SetDate and GetDate helpers.
 	Date int
-	// Device field of UpdateNewAuthorization.
+	// Name of device, for example Android
 	//
 	// Use SetDevice and GetDevice helpers.
 	Device string
-	// Location field of UpdateNewAuthorization.
+	// Location, for example USA, NY (IP=1.2.3.4)
 	//
 	// Use SetLocation and GetLocation helpers.
 	Location string
@@ -1865,10 +1935,16 @@ func (u *UpdateNewAuthorization) GetLocation() (value string, ok bool) {
 }
 
 // UpdateNewEncryptedMessage represents TL type `updateNewEncryptedMessage#12bcbd9a`.
+// New encrypted message.
+//
+// See https://core.telegram.org/constructor/updateNewEncryptedMessage for reference.
 type UpdateNewEncryptedMessage struct {
-	// Message field of UpdateNewEncryptedMessage.
+	// Message
 	Message EncryptedMessageClass
-	// Qts field of UpdateNewEncryptedMessage.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -2029,8 +2105,13 @@ func (u *UpdateNewEncryptedMessage) GetQts() (value int) {
 }
 
 // UpdateEncryptedChatTyping represents TL type `updateEncryptedChatTyping#1710f156`.
+// Interlocutor is typing a message in an encrypted chat. Update period is 6 second. If
+// upon this time there is no repeated update, it shall be considered that the
+// interlocutor stopped typing.
+//
+// See https://core.telegram.org/constructor/updateEncryptedChatTyping for reference.
 type UpdateEncryptedChatTyping struct {
-	// ChatID field of UpdateEncryptedChatTyping.
+	// Chat ID
 	ChatID int
 }
 
@@ -2161,10 +2242,13 @@ func (u *UpdateEncryptedChatTyping) GetChatID() (value int) {
 }
 
 // UpdateEncryption represents TL type `updateEncryption#b4a2e88d`.
+// Change of state in an encrypted chat.
+//
+// See https://core.telegram.org/constructor/updateEncryption for reference.
 type UpdateEncryption struct {
-	// Chat field of UpdateEncryption.
+	// Encrypted chat
 	Chat EncryptedChatClass
-	// Date field of UpdateEncryption.
+	// Date of change
 	Date int
 }
 
@@ -2325,12 +2409,15 @@ func (u *UpdateEncryption) GetDate() (value int) {
 }
 
 // UpdateEncryptedMessagesRead represents TL type `updateEncryptedMessagesRead#38fe25b7`.
+// Communication history in an encrypted chat was marked as read.
+//
+// See https://core.telegram.org/constructor/updateEncryptedMessagesRead for reference.
 type UpdateEncryptedMessagesRead struct {
-	// ChatID field of UpdateEncryptedMessagesRead.
+	// Chat ID
 	ChatID int
-	// MaxDate field of UpdateEncryptedMessagesRead.
+	// Maximum value of data for read messages
 	MaxDate int
-	// Date field of UpdateEncryptedMessagesRead.
+	// Time when messages were read
 	Date int
 }
 
@@ -2511,16 +2598,23 @@ func (u *UpdateEncryptedMessagesRead) GetDate() (value int) {
 }
 
 // UpdateChatParticipantAdd represents TL type `updateChatParticipantAdd#3dda5451`.
+// New group member.
+//
+// See https://core.telegram.org/constructor/updateChatParticipantAdd for reference.
 type UpdateChatParticipantAdd struct {
-	// ChatID field of UpdateChatParticipantAdd.
+	// Group ID
 	ChatID int64
-	// UserID field of UpdateChatParticipantAdd.
+	// ID of the new member
 	UserID int64
-	// InviterID field of UpdateChatParticipantAdd.
+	// ID of the user, who added member to the group
 	InviterID int64
-	// Date field of UpdateChatParticipantAdd.
+	// When was the participant added
 	Date int
-	// Version field of UpdateChatParticipantAdd.
+	// Used similarly to pts values to deduplicate/update outdated chat information as
+	// specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#basic-group-updates
 	Version int
 }
 
@@ -2751,12 +2845,22 @@ func (u *UpdateChatParticipantAdd) GetVersion() (value int) {
 }
 
 // UpdateChatParticipantDelete represents TL type `updateChatParticipantDelete#e32f3d77`.
+// A member has left the basic group¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateChatParticipantDelete for reference.
 type UpdateChatParticipantDelete struct {
-	// ChatID field of UpdateChatParticipantDelete.
+	// Group ID
 	ChatID int64
-	// UserID field of UpdateChatParticipantDelete.
+	// ID of the user
 	UserID int64
-	// Version field of UpdateChatParticipantDelete.
+	// Used similarly to pts values to deduplicate/update outdated chat information as
+	// specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#basic-group-updates
 	Version int
 }
 
@@ -2937,8 +3041,11 @@ func (u *UpdateChatParticipantDelete) GetVersion() (value int) {
 }
 
 // UpdateDCOptions represents TL type `updateDcOptions#8e5e9873`.
+// Changes in the data center configuration options.
+//
+// See https://core.telegram.org/constructor/updateDcOptions for reference.
 type UpdateDCOptions struct {
-	// DCOptions field of UpdateDCOptions.
+	// New connection options
 	DCOptions []DCOption
 }
 
@@ -3084,10 +3191,13 @@ func (u *UpdateDCOptions) GetDCOptions() (value []DCOption) {
 }
 
 // UpdateNotifySettings represents TL type `updateNotifySettings#bec268ef`.
+// Changes in notification settings.
+//
+// See https://core.telegram.org/constructor/updateNotifySettings for reference.
 type UpdateNotifySettings struct {
-	// Peer field of UpdateNotifySettings.
+	// Notification source
 	Peer NotifyPeerClass
-	// NotifySettings field of UpdateNotifySettings.
+	// New notification settings
 	NotifySettings PeerNotifySettings
 }
 
@@ -3248,24 +3358,46 @@ func (u *UpdateNotifySettings) GetNotifySettings() (value PeerNotifySettings) {
 }
 
 // UpdateServiceNotification represents TL type `updateServiceNotification#ebe46819`.
+// A service message for the user.
+// The app must show the message to the user upon receiving this update. In case the
+// popup parameter was passed, the text message must be displayed in a popup alert
+// immediately upon receipt. It is recommended to handle the text as you would an
+// ordinary message in terms of highlighting links, etc. The message must also be stored
+// locally as part of the message history with the user id 777000 (Telegram
+// Notifications).
+//
+// See https://core.telegram.org/constructor/updateServiceNotification for reference.
 type UpdateServiceNotification struct {
-	// Flags field of UpdateServiceNotification.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Popup field of UpdateServiceNotification.
+	// If set, the message must be displayed in a popup.
 	Popup bool
-	// InvertMedia field of UpdateServiceNotification.
+	// If set, any eventual webpage preview will be shown on top of the message instead of at
+	// the bottom.
 	InvertMedia bool
-	// InboxDate field of UpdateServiceNotification.
+	// When was the notification receivedThe message must also be stored locally as part of
+	// the message history with the user id 777000 (Telegram Notifications).
 	//
 	// Use SetInboxDate and GetInboxDate helpers.
 	InboxDate int
-	// Type field of UpdateServiceNotification.
+	// String, identical in format and contents to the type¹ field in API errors. Describes
+	// type of service message. It is acceptable to ignore repeated messages of the same type
+	// within a short period of time (15 minutes).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/errors#error-type
 	Type string
-	// Message field of UpdateServiceNotification.
+	// Message text
 	Message string
-	// Media field of UpdateServiceNotification.
+	// Media content (optional)
 	Media MessageMediaClass
-	// Entities field of UpdateServiceNotification.
+	// Message entities for styled text¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	Entities []MessageEntityClass
 }
 
@@ -3625,10 +3757,13 @@ func (u *UpdateServiceNotification) MapEntities() (value MessageEntityClassArray
 }
 
 // UpdatePrivacy represents TL type `updatePrivacy#ee3b272a`.
+// Privacy rules were changed
+//
+// See https://core.telegram.org/constructor/updatePrivacy for reference.
 type UpdatePrivacy struct {
-	// Key field of UpdatePrivacy.
+	// Peers to which the privacy rules apply
 	Key PrivacyKeyClass
-	// Rules field of UpdatePrivacy.
+	// New privacy rules
 	Rules []PrivacyRuleClass
 }
 
@@ -3812,10 +3947,13 @@ func (u *UpdatePrivacy) MapRules() (value PrivacyRuleClassArray) {
 }
 
 // UpdateUserPhone represents TL type `updateUserPhone#5492a13`.
+// A user's phone number was changed
+//
+// See https://core.telegram.org/constructor/updateUserPhone for reference.
 type UpdateUserPhone struct {
-	// UserID field of UpdateUserPhone.
+	// User ID
 	UserID int64
-	// Phone field of UpdateUserPhone.
+	// New phone number
 	Phone string
 }
 
@@ -3971,26 +4109,44 @@ func (u *UpdateUserPhone) GetPhone() (value string) {
 }
 
 // UpdateReadHistoryInbox represents TL type `updateReadHistoryInbox#9e84bc99`.
+// Incoming messages were read
+//
+// See https://core.telegram.org/constructor/updateReadHistoryInbox for reference.
 type UpdateReadHistoryInbox struct {
-	// Flags field of UpdateReadHistoryInbox.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// FolderID field of UpdateReadHistoryInbox.
+	// Peer folder ID, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders#peer-folders
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Peer field of UpdateReadHistoryInbox.
+	// Peer
 	Peer PeerClass
-	// TopMsgID field of UpdateReadHistoryInbox.
+	// If set, the messages were read only within the specified bot forum topic »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#bot-forums
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// MaxID field of UpdateReadHistoryInbox.
+	// Maximum ID of messages read
 	MaxID int
-	// StillUnreadCount field of UpdateReadHistoryInbox.
+	// Number of messages that are still unread
 	StillUnreadCount int
-	// Pts field of UpdateReadHistoryInbox.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateReadHistoryInbox.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -4330,14 +4486,23 @@ func (u *UpdateReadHistoryInbox) GetPtsCount() (value int) {
 }
 
 // UpdateReadHistoryOutbox represents TL type `updateReadHistoryOutbox#2f2f21bf`.
+// Outgoing messages were read
+//
+// See https://core.telegram.org/constructor/updateReadHistoryOutbox for reference.
 type UpdateReadHistoryOutbox struct {
-	// Peer field of UpdateReadHistoryOutbox.
+	// Peer
 	Peer PeerClass
-	// MaxID field of UpdateReadHistoryOutbox.
+	// Maximum ID of read outgoing messages
 	MaxID int
-	// Pts field of UpdateReadHistoryOutbox.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateReadHistoryOutbox.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -4548,12 +4713,24 @@ func (u *UpdateReadHistoryOutbox) GetPtsCount() (value int) {
 }
 
 // UpdateWebPage represents TL type `updateWebPage#7f891213`.
+// An instant view¹ webpage preview was generated
+//
+// Links:
+//  1. https://instantview.telegram.org
+//
+// See https://core.telegram.org/constructor/updateWebPage for reference.
 type UpdateWebPage struct {
-	// Webpage field of UpdateWebPage.
+	// Webpage preview
 	Webpage WebPageClass
-	// Pts field of UpdateWebPage.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateWebPage.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -4739,16 +4916,34 @@ func (u *UpdateWebPage) GetPtsCount() (value int) {
 }
 
 // UpdateReadMessagesContents represents TL type `updateReadMessagesContents#f8227181`.
+// Contents of messages in the common message box¹ were read (emitted specifically for
+// messages like voice messages or video, only once the media is watched and marked as
+// read using messages.readMessageContents²).
+//
+// Links:
+//  1. https://core.telegram.org/api/updates
+//  2. https://core.telegram.org/method/messages.readMessageContents
+//
+// See https://core.telegram.org/constructor/updateReadMessagesContents for reference.
 type UpdateReadMessagesContents struct {
-	// Flags field of UpdateReadMessagesContents.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Messages field of UpdateReadMessagesContents.
+	// IDs of read messages
 	Messages []int
-	// Pts field of UpdateReadMessagesContents.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateReadMessagesContents.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
-	// Date field of UpdateReadMessagesContents.
+	// When was the last message in messages marked as read.
 	//
 	// Use SetDate and GetDate helpers.
 	Date int
@@ -5004,12 +5199,33 @@ func (u *UpdateReadMessagesContents) GetDate() (value int, ok bool) {
 }
 
 // UpdateChannelTooLong represents TL type `updateChannelTooLong#108d941f`.
+// There are new updates in the specified channel, the client must fetch them manually by
+// invoking updates.getChannelDifference¹ as specified in the documentation »².
+// If the channel's PTS isn't currently stored in the database (i.e. we joined this
+// channel on another client while the current client was offline), start fetching from
+// the specified pts.
+// Does not necessarily indicate the channel message box size limit was reached¹, it
+// simply indicates that the number of queued updates in a message box is too large to be
+// delivered passively through the socket.
+//
+// Links:
+//  1. https://core.telegram.org/method/updates.getChannelDifference
+//  2. https://core.telegram.org/api/updates
+//  3. https://core.telegram.org/api/updates#recovering-gaps-for-very-old-messages
+//
+// See https://core.telegram.org/constructor/updateChannelTooLong for reference.
 type UpdateChannelTooLong struct {
-	// Flags field of UpdateChannelTooLong.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ChannelID field of UpdateChannelTooLong.
+	// The channel
 	ChannelID int64
-	// Pts field of UpdateChannelTooLong.
+	// The PTS¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	//
 	// Use SetPts and GetPts helpers.
 	Pts int
@@ -5202,8 +5418,26 @@ func (u *UpdateChannelTooLong) GetPts() (value int, ok bool) {
 }
 
 // UpdateChannel represents TL type `updateChannel#635b4c09`.
+// Channel/supergroup (channel¹ and/or channelFull²) information was updated.
+// This update can only be received through getDifference or in
+// updates¹/updatesCombined² constructors, so it will always come bundled with the
+// updated channel³, that should be applied as usual »⁴, without re-fetching the info
+// manually.
+// However, full peer information will not come bundled in updates, so the full peer
+// cache (channelFull¹) must be invalidated for channel_id when receiving this update.
+//
+// Links:
+//  1. https://core.telegram.org/constructor/channel
+//  2. https://core.telegram.org/constructor/channelFull
+//  3. https://core.telegram.org/constructor/updates
+//  4. https://core.telegram.org/constructor/updatesCombined
+//  5. https://core.telegram.org/constructor/channel
+//  6. https://core.telegram.org/api/peers
+//  7. https://core.telegram.org/constructor/channelFull
+//
+// See https://core.telegram.org/constructor/updateChannel for reference.
 type UpdateChannel struct {
-	// ChannelID field of UpdateChannel.
+	// Channel ID
 	ChannelID int64
 }
 
@@ -5334,12 +5568,24 @@ func (u *UpdateChannel) GetChannelID() (value int64) {
 }
 
 // UpdateNewChannelMessage represents TL type `updateNewChannelMessage#62ba04d9`.
+// A new message was sent in a channel/supergroup¹
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateNewChannelMessage for reference.
 type UpdateNewChannelMessage struct {
-	// Message field of UpdateNewChannelMessage.
+	// New message
 	Message MessageClass
-	// Pts field of UpdateNewChannelMessage.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateNewChannelMessage.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -5525,20 +5771,35 @@ func (u *UpdateNewChannelMessage) GetPtsCount() (value int) {
 }
 
 // UpdateReadChannelInbox represents TL type `updateReadChannelInbox#922e6e10`.
+// Incoming messages in a channel/supergroup¹ were read
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateReadChannelInbox for reference.
 type UpdateReadChannelInbox struct {
-	// Flags field of UpdateReadChannelInbox.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// FolderID field of UpdateReadChannelInbox.
+	// Peer folder ID, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders#peer-folders
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// ChannelID field of UpdateReadChannelInbox.
+	// Channel/supergroup ID
 	ChannelID int64
-	// MaxID field of UpdateReadChannelInbox.
+	// Position up to which all incoming messages are read.
 	MaxID int
-	// StillUnreadCount field of UpdateReadChannelInbox.
+	// Count of messages weren't read yet
 	StillUnreadCount int
-	// Pts field of UpdateReadChannelInbox.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
 }
 
@@ -5804,14 +6065,26 @@ func (u *UpdateReadChannelInbox) GetPts() (value int) {
 }
 
 // UpdateDeleteChannelMessages represents TL type `updateDeleteChannelMessages#c32d5b12`.
+// Some messages in a supergroup/channel¹ were deleted
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateDeleteChannelMessages for reference.
 type UpdateDeleteChannelMessages struct {
-	// ChannelID field of UpdateDeleteChannelMessages.
+	// Channel ID
 	ChannelID int64
-	// Messages field of UpdateDeleteChannelMessages.
+	// IDs of messages that were deleted
 	Messages []int
-	// Pts field of UpdateDeleteChannelMessages.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateDeleteChannelMessages.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -6030,12 +6303,15 @@ func (u *UpdateDeleteChannelMessages) GetPtsCount() (value int) {
 }
 
 // UpdateChannelMessageViews represents TL type `updateChannelMessageViews#f226ac08`.
+// The view counter of a message in a channel has changed
+//
+// See https://core.telegram.org/constructor/updateChannelMessageViews for reference.
 type UpdateChannelMessageViews struct {
-	// ChannelID field of UpdateChannelMessageViews.
+	// Channel ID
 	ChannelID int64
-	// ID field of UpdateChannelMessageViews.
+	// ID of the message
 	ID int
-	// Views field of UpdateChannelMessageViews.
+	// New view counter
 	Views int
 }
 
@@ -6216,14 +6492,24 @@ func (u *UpdateChannelMessageViews) GetViews() (value int) {
 }
 
 // UpdateChatParticipantAdmin represents TL type `updateChatParticipantAdmin#d7ca61a2`.
+// Admin permissions of a user in a basic group¹ were changed
+//
+// Links:
+//  1. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateChatParticipantAdmin for reference.
 type UpdateChatParticipantAdmin struct {
-	// ChatID field of UpdateChatParticipantAdmin.
+	// Chat ID
 	ChatID int64
-	// UserID field of UpdateChatParticipantAdmin.
+	// ID of the (de)admined user
 	UserID int64
-	// IsAdmin field of UpdateChatParticipantAdmin.
+	// Whether the user was rendered admin
 	IsAdmin bool
-	// Version field of UpdateChatParticipantAdmin.
+	// Used similarly to pts values to deduplicate/update outdated chat information as
+	// specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#basic-group-updates
 	Version int
 }
 
@@ -6429,8 +6715,11 @@ func (u *UpdateChatParticipantAdmin) GetVersion() (value int) {
 }
 
 // UpdateNewStickerSet represents TL type `updateNewStickerSet#688a30aa`.
+// A new stickerset was installed
+//
+// See https://core.telegram.org/constructor/updateNewStickerSet for reference.
 type UpdateNewStickerSet struct {
-	// Stickerset field of UpdateNewStickerSet.
+	// The installed stickerset
 	Stickerset MessagesStickerSetClass
 }
 
@@ -6566,14 +6855,20 @@ func (u *UpdateNewStickerSet) GetStickerset() (value MessagesStickerSetClass) {
 }
 
 // UpdateStickerSetsOrder represents TL type `updateStickerSetsOrder#bb2d201`.
+// The order of stickersets was changed
+//
+// See https://core.telegram.org/constructor/updateStickerSetsOrder for reference.
 type UpdateStickerSetsOrder struct {
-	// Flags field of UpdateStickerSetsOrder.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Masks field of UpdateStickerSetsOrder.
+	// Whether the updated stickers are mask stickers
 	Masks bool
-	// Emojis field of UpdateStickerSetsOrder.
+	// Whether the updated stickers are custom emoji stickers
 	Emojis bool
-	// Order field of UpdateStickerSetsOrder.
+	// New sticker order by sticker ID
 	Order []int64
 }
 
@@ -6799,12 +7094,25 @@ func (u *UpdateStickerSetsOrder) GetOrder() (value []int64) {
 }
 
 // UpdateStickerSets represents TL type `updateStickerSets#31c24808`.
+// Installed stickersets have changed, the client should refetch them as described in the
+// docs¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/stickers#installing-stickersets
+//
+// See https://core.telegram.org/constructor/updateStickerSets for reference.
 type UpdateStickerSets struct {
-	// Flags field of UpdateStickerSets.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Masks field of UpdateStickerSets.
+	// Whether mask stickersets have changed
 	Masks bool
-	// Emojis field of UpdateStickerSets.
+	// Whether the list of installed custom emoji stickersets¹ has changed
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/custom-emoji
 	Emojis bool
 }
 
@@ -6992,6 +7300,13 @@ func (u *UpdateStickerSets) GetEmojis() (value bool) {
 }
 
 // UpdateSavedGifs represents TL type `updateSavedGifs#9375341e`.
+// The saved gif list has changed, the client should refetch it using messages
+// getSavedGifs¹
+//
+// Links:
+//  1. https://core.telegram.org/method/messages.getSavedGifs
+//
+// See https://core.telegram.org/constructor/updateSavedGifs for reference.
 type UpdateSavedGifs struct {
 }
 
@@ -7091,24 +7406,30 @@ func (u *UpdateSavedGifs) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateBotInlineQuery represents TL type `updateBotInlineQuery#496f379c`.
+// An incoming inline query
+//
+// See https://core.telegram.org/constructor/updateBotInlineQuery for reference.
 type UpdateBotInlineQuery struct {
-	// Flags field of UpdateBotInlineQuery.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// QueryID field of UpdateBotInlineQuery.
+	// Query ID
 	QueryID int64
-	// UserID field of UpdateBotInlineQuery.
+	// User that sent the query
 	UserID int64
-	// Query field of UpdateBotInlineQuery.
+	// Text of query
 	Query string
-	// Geo field of UpdateBotInlineQuery.
+	// Attached geolocation
 	//
 	// Use SetGeo and GetGeo helpers.
 	Geo GeoPointClass
-	// PeerType field of UpdateBotInlineQuery.
+	// Type of the chat from which the inline query was sent.
 	//
 	// Use SetPeerType and GetPeerType helpers.
 	PeerType InlineQueryPeerTypeClass
-	// Offset field of UpdateBotInlineQuery.
+	// Offset to navigate through results
 	Offset string
 }
 
@@ -7428,20 +7749,33 @@ func (u *UpdateBotInlineQuery) GetOffset() (value string) {
 }
 
 // UpdateBotInlineSend represents TL type `updateBotInlineSend#12f12a07`.
+// The result of an inline query that was chosen by a user and sent to their chat partner
+// Please see our documentation on the feedback collecting¹ for details on how to
+// enable these updates for your bot.
+//
+// Links:
+//  1. https://core.telegram.org/bots/inline#collecting-feedback
+//
+// See https://core.telegram.org/constructor/updateBotInlineSend for reference.
 type UpdateBotInlineSend struct {
-	// Flags field of UpdateBotInlineSend.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// UserID field of UpdateBotInlineSend.
+	// The user that chose the result
 	UserID int64
-	// Query field of UpdateBotInlineSend.
+	// The query that was used to obtain the result
 	Query string
-	// Geo field of UpdateBotInlineSend.
+	// Optional. Sender location, only for bots that require user location
 	//
 	// Use SetGeo and GetGeo helpers.
 	Geo GeoPointClass
-	// ID field of UpdateBotInlineSend.
+	// The unique identifier for the result that was chosen
 	ID string
-	// MsgID field of UpdateBotInlineSend.
+	// Identifier of the sent inline message. Available only if there is an inline keyboard
+	// attached to the message. Will be also received in callback queries and can be used to
+	// edit the message.
 	//
 	// Use SetMsgID and GetMsgID helpers.
 	MsgID InputBotInlineMessageIDClass
@@ -7738,12 +8072,24 @@ func (u *UpdateBotInlineSend) GetMsgID() (value InputBotInlineMessageIDClass, ok
 }
 
 // UpdateEditChannelMessage represents TL type `updateEditChannelMessage#1b3f4df7`.
+// A message was edited in a channel/supergroup¹
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateEditChannelMessage for reference.
 type UpdateEditChannelMessage struct {
-	// Message field of UpdateEditChannelMessage.
+	// The new message
 	Message MessageClass
-	// Pts field of UpdateEditChannelMessage.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateEditChannelMessage.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -7929,24 +8275,32 @@ func (u *UpdateEditChannelMessage) GetPtsCount() (value int) {
 }
 
 // UpdateBotCallbackQuery represents TL type `updateBotCallbackQuery#b9cfc48d`.
+// A callback button was pressed, and the button data was sent to the bot that created
+// the button
+//
+// See https://core.telegram.org/constructor/updateBotCallbackQuery for reference.
 type UpdateBotCallbackQuery struct {
-	// Flags field of UpdateBotCallbackQuery.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// QueryID field of UpdateBotCallbackQuery.
+	// Query ID
 	QueryID int64
-	// UserID field of UpdateBotCallbackQuery.
+	// ID of the user that pressed the button
 	UserID int64
-	// Peer field of UpdateBotCallbackQuery.
+	// Chat where the inline keyboard was sent
 	Peer PeerClass
-	// MsgID field of UpdateBotCallbackQuery.
+	// Message ID
 	MsgID int
-	// ChatInstance field of UpdateBotCallbackQuery.
+	// Global identifier, uniquely corresponding to the chat to which the message with the
+	// callback button was sent. Useful for high scores in games.
 	ChatInstance int64
-	// Data field of UpdateBotCallbackQuery.
+	// Callback data
 	//
 	// Use SetData and GetData helpers.
 	Data []byte
-	// GameShortName field of UpdateBotCallbackQuery.
+	// Short name of a Game to be returned, serves as the unique identifier for the game
 	//
 	// Use SetGameShortName and GetGameShortName helpers.
 	GameShortName string
@@ -8288,12 +8642,21 @@ func (u *UpdateBotCallbackQuery) GetGameShortName() (value string, ok bool) {
 }
 
 // UpdateEditMessage represents TL type `updateEditMessage#e40370a3`.
+// A message was edited
+//
+// See https://core.telegram.org/constructor/updateEditMessage for reference.
 type UpdateEditMessage struct {
-	// Message field of UpdateEditMessage.
+	// The new edited message
 	Message MessageClass
-	// Pts field of UpdateEditMessage.
+	// PTS¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateEditMessage.
+	// PTS count¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -8479,22 +8842,30 @@ func (u *UpdateEditMessage) GetPtsCount() (value int) {
 }
 
 // UpdateInlineBotCallbackQuery represents TL type `updateInlineBotCallbackQuery#691e9052`.
+// This notification is received by bots when a button is pressed
+//
+// See https://core.telegram.org/constructor/updateInlineBotCallbackQuery for reference.
 type UpdateInlineBotCallbackQuery struct {
-	// Flags field of UpdateInlineBotCallbackQuery.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// QueryID field of UpdateInlineBotCallbackQuery.
+	// Query ID
 	QueryID int64
-	// UserID field of UpdateInlineBotCallbackQuery.
+	// ID of the user that pressed the button
 	UserID int64
-	// MsgID field of UpdateInlineBotCallbackQuery.
+	// ID of the inline message with the button
 	MsgID InputBotInlineMessageIDClass
-	// ChatInstance field of UpdateInlineBotCallbackQuery.
+	// Global identifier, uniquely corresponding to the chat to which the message with the
+	// callback button was sent. Useful for high scores in games.
 	ChatInstance int64
-	// Data field of UpdateInlineBotCallbackQuery.
+	// Data associated with the callback button. Be aware that a bad client can send
+	// arbitrary data in this field.
 	//
 	// Use SetData and GetData helpers.
 	Data []byte
-	// GameShortName field of UpdateInlineBotCallbackQuery.
+	// Short name of a Game to be returned, serves as the unique identifier for the game
 	//
 	// Use SetGameShortName and GetGameShortName helpers.
 	GameShortName string
@@ -8811,10 +9182,16 @@ func (u *UpdateInlineBotCallbackQuery) GetGameShortName() (value string, ok bool
 }
 
 // UpdateReadChannelOutbox represents TL type `updateReadChannelOutbox#b75f99a9`.
+// Outgoing messages in a channel/supergroup¹ were read
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateReadChannelOutbox for reference.
 type UpdateReadChannelOutbox struct {
-	// ChannelID field of UpdateReadChannelOutbox.
+	// Channel/supergroup ID
 	ChannelID int64
-	// MaxID field of UpdateReadChannelOutbox.
+	// Position up to which all outgoing messages are read.
 	MaxID int
 }
 
@@ -8970,20 +9347,35 @@ func (u *UpdateReadChannelOutbox) GetMaxID() (value int) {
 }
 
 // UpdateDraftMessage represents TL type `updateDraftMessage#edfc111e`.
+// Notifies a change of a message draft¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/drafts
+//
+// See https://core.telegram.org/constructor/updateDraftMessage for reference.
 type UpdateDraftMessage struct {
-	// Flags field of UpdateDraftMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of UpdateDraftMessage.
+	// The peer to which the draft is associated
 	Peer PeerClass
-	// TopMsgID field of UpdateDraftMessage.
+	// ID of the forum topic¹ to which the draft is associated
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#forum-topics
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// SavedPeerID field of UpdateDraftMessage.
+	// If set, the draft is related to the specified monoforum topic ID »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	//
 	// Use SetSavedPeerID and GetSavedPeerID helpers.
 	SavedPeerID PeerClass
-	// Draft field of UpdateDraftMessage.
+	// The draft
 	Draft DraftMessageClass
 }
 
@@ -9258,6 +9650,9 @@ func (u *UpdateDraftMessage) GetDraft() (value DraftMessageClass) {
 }
 
 // UpdateReadFeaturedStickers represents TL type `updateReadFeaturedStickers#571d2742`.
+// Some featured stickers were marked as read
+//
+// See https://core.telegram.org/constructor/updateReadFeaturedStickers for reference.
 type UpdateReadFeaturedStickers struct {
 }
 
@@ -9357,6 +9752,9 @@ func (u *UpdateReadFeaturedStickers) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateRecentStickers represents TL type `updateRecentStickers#9a422c20`.
+// The recent sticker list was updated
+//
+// See https://core.telegram.org/constructor/updateRecentStickers for reference.
 type UpdateRecentStickers struct {
 }
 
@@ -9456,6 +9854,14 @@ func (u *UpdateRecentStickers) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateConfig represents TL type `updateConfig#a229dd06`.
+// The server-side configuration has changed; the client should re-fetch the config using
+// help.getConfig¹ and help.getAppConfig².
+//
+// Links:
+//  1. https://core.telegram.org/method/help.getConfig
+//  2. https://core.telegram.org/method/help.getAppConfig
+//
+// See https://core.telegram.org/constructor/updateConfig for reference.
 type UpdateConfig struct {
 }
 
@@ -9555,6 +9961,14 @@ func (u *UpdateConfig) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdatePtsChanged represents TL type `updatePtsChanged#3354678f`.
+// Common message box sequence PTS¹ has changed, state has to be refetched using updates
+// getState²
+//
+// Links:
+//  1. https://core.telegram.org/api/updates
+//  2. https://core.telegram.org/api/updates#fetching-state
+//
+// See https://core.telegram.org/constructor/updatePtsChanged for reference.
 type UpdatePtsChanged struct {
 }
 
@@ -9654,14 +10068,29 @@ func (u *UpdatePtsChanged) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateChannelWebPage represents TL type `updateChannelWebPage#2f2ba99f`.
+// A webpage preview of a link in a channel/supergroup¹ message was generated
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateChannelWebPage for reference.
 type UpdateChannelWebPage struct {
-	// ChannelID field of UpdateChannelWebPage.
+	// Channel/supergroup¹ ID
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	ChannelID int64
-	// Webpage field of UpdateChannelWebPage.
+	// Generated webpage preview
 	Webpage WebPageClass
-	// Pts field of UpdateChannelWebPage.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateChannelWebPage.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -9872,16 +10301,25 @@ func (u *UpdateChannelWebPage) GetPtsCount() (value int) {
 }
 
 // UpdateDialogPinned represents TL type `updateDialogPinned#6e6fe51c`.
+// A dialog was pinned/unpinned
+//
+// See https://core.telegram.org/constructor/updateDialogPinned for reference.
 type UpdateDialogPinned struct {
-	// Flags field of UpdateDialogPinned.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Pinned field of UpdateDialogPinned.
+	// Whether the dialog was pinned
 	Pinned bool
-	// FolderID field of UpdateDialogPinned.
+	// Peer folder ID, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders#peer-folders
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Peer field of UpdateDialogPinned.
+	// The dialog
 	Peer DialogPeerClass
 }
 
@@ -10110,14 +10548,23 @@ func (u *UpdateDialogPinned) GetPeer() (value DialogPeerClass) {
 }
 
 // UpdatePinnedDialogs represents TL type `updatePinnedDialogs#fa0f3ca2`.
+// Pinned dialogs were updated
+//
+// See https://core.telegram.org/constructor/updatePinnedDialogs for reference.
 type UpdatePinnedDialogs struct {
-	// Flags field of UpdatePinnedDialogs.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// FolderID field of UpdatePinnedDialogs.
+	// Peer folder ID, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders#peer-folders
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Order field of UpdatePinnedDialogs.
+	// New order of pinned dialogs
 	//
 	// Use SetOrder and GetOrder helpers.
 	Order []DialogPeerClass
@@ -10355,8 +10802,11 @@ func (u *UpdatePinnedDialogs) MapOrder() (value DialogPeerClassArray, ok bool) {
 }
 
 // UpdateBotWebhookJSON represents TL type `updateBotWebhookJSON#8317c0c3`.
+// A new incoming event; for bots only
+//
+// See https://core.telegram.org/constructor/updateBotWebhookJSON for reference.
 type UpdateBotWebhookJSON struct {
-	// Data field of UpdateBotWebhookJSON.
+	// The event
 	Data DataJSON
 }
 
@@ -10487,12 +10937,15 @@ func (u *UpdateBotWebhookJSON) GetData() (value DataJSON) {
 }
 
 // UpdateBotWebhookJSONQuery represents TL type `updateBotWebhookJSONQuery#9b9240a6`.
+// A new incoming query; for bots only
+//
+// See https://core.telegram.org/constructor/updateBotWebhookJSONQuery for reference.
 type UpdateBotWebhookJSONQuery struct {
-	// QueryID field of UpdateBotWebhookJSONQuery.
+	// Query identifier
 	QueryID int64
-	// Data field of UpdateBotWebhookJSONQuery.
+	// Query data
 	Data DataJSON
-	// Timeout field of UpdateBotWebhookJSONQuery.
+	// Query timeout
 	Timeout int
 }
 
@@ -10673,14 +11126,17 @@ func (u *UpdateBotWebhookJSONQuery) GetTimeout() (value int) {
 }
 
 // UpdateBotShippingQuery represents TL type `updateBotShippingQuery#b5aefd7d`.
+// This object contains information about an incoming shipping query.
+//
+// See https://core.telegram.org/constructor/updateBotShippingQuery for reference.
 type UpdateBotShippingQuery struct {
-	// QueryID field of UpdateBotShippingQuery.
+	// Unique query identifier
 	QueryID int64
-	// UserID field of UpdateBotShippingQuery.
+	// User who sent the query
 	UserID int64
-	// Payload field of UpdateBotShippingQuery.
+	// Bot specified invoice payload
 	Payload []byte
-	// ShippingAddress field of UpdateBotShippingQuery.
+	// User specified shipping address
 	ShippingAddress PostAddress
 }
 
@@ -10886,26 +11342,42 @@ func (u *UpdateBotShippingQuery) GetShippingAddress() (value PostAddress) {
 }
 
 // UpdateBotPrecheckoutQuery represents TL type `updateBotPrecheckoutQuery#8caa9a96`.
+// This object contains information about an incoming pre-checkout query.
+//
+// See https://core.telegram.org/constructor/updateBotPrecheckoutQuery for reference.
 type UpdateBotPrecheckoutQuery struct {
-	// Flags field of UpdateBotPrecheckoutQuery.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// QueryID field of UpdateBotPrecheckoutQuery.
+	// Unique query identifier
 	QueryID int64
-	// UserID field of UpdateBotPrecheckoutQuery.
+	// User who sent the query
 	UserID int64
-	// Payload field of UpdateBotPrecheckoutQuery.
+	// Bot specified invoice payload
 	Payload []byte
-	// Info field of UpdateBotPrecheckoutQuery.
+	// Order info provided by the user
 	//
 	// Use SetInfo and GetInfo helpers.
 	Info PaymentRequestedInfo
-	// ShippingOptionID field of UpdateBotPrecheckoutQuery.
+	// Identifier of the shipping option chosen by the user
 	//
 	// Use SetShippingOptionID and GetShippingOptionID helpers.
 	ShippingOptionID string
-	// Currency field of UpdateBotPrecheckoutQuery.
+	// Three-letter ISO 4217 currency¹ code, or XTR for Telegram Stars².
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
+	//  2) https://core.telegram.org/api/stars
 	Currency string
-	// TotalAmount field of UpdateBotPrecheckoutQuery.
+	// Total amount in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	TotalAmount int64
 }
 
@@ -11240,8 +11712,11 @@ func (u *UpdateBotPrecheckoutQuery) GetTotalAmount() (value int64) {
 }
 
 // UpdatePhoneCall represents TL type `updatePhoneCall#ab0f6b1e`.
+// An incoming phone call
+//
+// See https://core.telegram.org/constructor/updatePhoneCall for reference.
 type UpdatePhoneCall struct {
-	// PhoneCall field of UpdatePhoneCall.
+	// Phone call
 	PhoneCall PhoneCallClass
 }
 
@@ -11377,8 +11852,15 @@ func (u *UpdatePhoneCall) GetPhoneCall() (value PhoneCallClass) {
 }
 
 // UpdateLangPackTooLong represents TL type `updateLangPackTooLong#46560264`.
+// A language pack has changed, the client should manually fetch the changed strings
+// using langpack.getDifference¹
+//
+// Links:
+//  1. https://core.telegram.org/method/langpack.getDifference
+//
+// See https://core.telegram.org/constructor/updateLangPackTooLong for reference.
 type UpdateLangPackTooLong struct {
-	// LangCode field of UpdateLangPackTooLong.
+	// Language code
 	LangCode string
 }
 
@@ -11509,8 +11991,11 @@ func (u *UpdateLangPackTooLong) GetLangCode() (value string) {
 }
 
 // UpdateLangPack represents TL type `updateLangPack#56022f4d`.
+// Language pack updated
+//
+// See https://core.telegram.org/constructor/updateLangPack for reference.
 type UpdateLangPack struct {
-	// Difference field of UpdateLangPack.
+	// Changed strings
 	Difference LangPackDifference
 }
 
@@ -11641,6 +12126,13 @@ func (u *UpdateLangPack) GetDifference() (value LangPackDifference) {
 }
 
 // UpdateFavedStickers represents TL type `updateFavedStickers#e511996d`.
+// The list of favorited stickers was changed, the client should call messages
+// getFavedStickers¹ to refetch the new list
+//
+// Links:
+//  1. https://core.telegram.org/method/messages.getFavedStickers
+//
+// See https://core.telegram.org/constructor/updateFavedStickers for reference.
 type UpdateFavedStickers struct {
 }
 
@@ -11740,20 +12232,41 @@ func (u *UpdateFavedStickers) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateChannelReadMessagesContents represents TL type `updateChannelReadMessagesContents#25f324f7`.
+// The specified channel/supergroup¹ messages were read (emitted specifically for
+// messages like voice messages or video, only once the media is watched and marked as
+// read using channels.readMessageContents²)
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//  2. https://core.telegram.org/method/channels.readMessageContents
+//
+// See https://core.telegram.org/constructor/updateChannelReadMessagesContents for reference.
 type UpdateChannelReadMessagesContents struct {
-	// Flags field of UpdateChannelReadMessagesContents.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ChannelID field of UpdateChannelReadMessagesContents.
+	// Channel/supergroup¹ ID
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	ChannelID int64
-	// TopMsgID field of UpdateChannelReadMessagesContents.
+	// Forum topic ID¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#forum-topics
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// SavedPeerID field of UpdateChannelReadMessagesContents.
+	// If set, the messages were read within the specified monoforum topic »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	//
 	// Use SetSavedPeerID and GetSavedPeerID helpers.
 	SavedPeerID PeerClass
-	// Messages field of UpdateChannelReadMessagesContents.
+	// IDs of messages that were read
 	Messages []int
 }
 
@@ -12031,6 +12544,9 @@ func (u *UpdateChannelReadMessagesContents) GetMessages() (value []int) {
 }
 
 // UpdateContactsReset represents TL type `updateContactsReset#7084a7be`.
+// All contacts were deleted
+//
+// See https://core.telegram.org/constructor/updateContactsReset for reference.
 type UpdateContactsReset struct {
 }
 
@@ -12130,10 +12646,16 @@ func (u *UpdateContactsReset) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateChannelAvailableMessages represents TL type `updateChannelAvailableMessages#b23fc698`.
+// The history of a channel/supergroup¹ was hidden.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateChannelAvailableMessages for reference.
 type UpdateChannelAvailableMessages struct {
-	// ChannelID field of UpdateChannelAvailableMessages.
+	// Channel/supergroup ID
 	ChannelID int64
-	// AvailableMinID field of UpdateChannelAvailableMessages.
+	// Identifier of a maximum unavailable message in a channel due to hidden history.
 	AvailableMinID int
 }
 
@@ -12289,14 +12811,23 @@ func (u *UpdateChannelAvailableMessages) GetAvailableMinID() (value int) {
 }
 
 // UpdateDialogUnreadMark represents TL type `updateDialogUnreadMark#b658f23e`.
+// The manual unread mark of a chat was changed
+//
+// See https://core.telegram.org/constructor/updateDialogUnreadMark for reference.
 type UpdateDialogUnreadMark struct {
-	// Flags field of UpdateDialogUnreadMark.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Unread field of UpdateDialogUnreadMark.
+	// Was the chat marked or unmarked as read
 	Unread bool
-	// Peer field of UpdateDialogUnreadMark.
+	// The dialog
 	Peer DialogPeerClass
-	// SavedPeerID field of UpdateDialogUnreadMark.
+	// If set, the mark is related to the specified monoforum topic ID »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	//
 	// Use SetSavedPeerID and GetSavedPeerID helpers.
 	SavedPeerID PeerClass
@@ -12532,8 +13063,14 @@ func (u *UpdateDialogUnreadMark) GetSavedPeerID() (value PeerClass, ok bool) {
 }
 
 // UpdateMessagePoll represents TL type `updateMessagePoll#d64c522b`.
+// The results of a poll have changed
+//
+// See https://core.telegram.org/constructor/updateMessagePoll for reference.
 type UpdateMessagePoll struct {
-	// Flags field of UpdateMessagePoll.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
 	// Peer field of UpdateMessagePoll.
 	//
@@ -12547,13 +13084,13 @@ type UpdateMessagePoll struct {
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// PollID field of UpdateMessagePoll.
+	// Poll ID
 	PollID int64
-	// Poll field of UpdateMessagePoll.
+	// If the server knows the client hasn't cached this poll yet, the poll itself
 	//
 	// Use SetPoll and GetPoll helpers.
 	Poll Poll
-	// Results field of UpdateMessagePoll.
+	// New poll results
 	Results PollResults
 }
 
@@ -12906,12 +13443,22 @@ func (u *UpdateMessagePoll) GetResults() (value PollResults) {
 }
 
 // UpdateChatDefaultBannedRights represents TL type `updateChatDefaultBannedRights#54c01850`.
+// Default banned rights in a basic group¹ were updated
+//
+// Links:
+//  1. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateChatDefaultBannedRights for reference.
 type UpdateChatDefaultBannedRights struct {
-	// Peer field of UpdateChatDefaultBannedRights.
+	// The chat
 	Peer PeerClass
-	// DefaultBannedRights field of UpdateChatDefaultBannedRights.
+	// New default banned rights
 	DefaultBannedRights ChatBannedRights
-	// Version field of UpdateChatDefaultBannedRights.
+	// Used similarly to pts values to deduplicate/update outdated chat information as
+	// specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#basic-group-updates
 	Version int
 }
 
@@ -13097,12 +13644,24 @@ func (u *UpdateChatDefaultBannedRights) GetVersion() (value int) {
 }
 
 // UpdateFolderPeers represents TL type `updateFolderPeers#19360dc0`.
+// The peer list of a peer folder¹ was updated
+//
+// Links:
+//  1. https://core.telegram.org/api/folders#peer-folders
+//
+// See https://core.telegram.org/constructor/updateFolderPeers for reference.
 type UpdateFolderPeers struct {
-	// FolderPeers field of UpdateFolderPeers.
+	// New peer list
 	FolderPeers []FolderPeer
-	// Pts field of UpdateFolderPeers.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateFolderPeers.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -13298,10 +13857,13 @@ func (u *UpdateFolderPeers) GetPtsCount() (value int) {
 }
 
 // UpdatePeerSettings represents TL type `updatePeerSettings#6a7e7366`.
+// Settings of a certain peer have changed
+//
+// See https://core.telegram.org/constructor/updatePeerSettings for reference.
 type UpdatePeerSettings struct {
-	// Peer field of UpdatePeerSettings.
+	// The peer
 	Peer PeerClass
-	// Settings field of UpdatePeerSettings.
+	// Associated peer settings
 	Settings PeerSettings
 }
 
@@ -13462,8 +14024,11 @@ func (u *UpdatePeerSettings) GetSettings() (value PeerSettings) {
 }
 
 // UpdatePeerLocated represents TL type `updatePeerLocated#b4afcfb0`.
+// List of peers near you was updated
+//
+// See https://core.telegram.org/constructor/updatePeerLocated for reference.
 type UpdatePeerLocated struct {
-	// Peers field of UpdatePeerLocated.
+	// Geolocated peer list update
 	Peers []PeerLocatedClass
 }
 
@@ -13617,8 +14182,14 @@ func (u *UpdatePeerLocated) MapPeers() (value PeerLocatedClassArray) {
 }
 
 // UpdateNewScheduledMessage represents TL type `updateNewScheduledMessage#39a51dfb`.
+// A message was added to the schedule queue of a chat¹
+//
+// Links:
+//  1. https://core.telegram.org/api/scheduled-messages
+//
+// See https://core.telegram.org/constructor/updateNewScheduledMessage for reference.
 type UpdateNewScheduledMessage struct {
-	// Message field of UpdateNewScheduledMessage.
+	// Message
 	Message MessageClass
 }
 
@@ -13754,14 +14325,30 @@ func (u *UpdateNewScheduledMessage) GetMessage() (value MessageClass) {
 }
 
 // UpdateDeleteScheduledMessages represents TL type `updateDeleteScheduledMessages#f2a71983`.
+// Some scheduled messages¹ were deleted (or sent) from the schedule queue of a chat
+//
+// Links:
+//  1. https://core.telegram.org/api/scheduled-messages
+//
+// See https://core.telegram.org/constructor/updateDeleteScheduledMessages for reference.
 type UpdateDeleteScheduledMessages struct {
-	// Flags field of UpdateDeleteScheduledMessages.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of UpdateDeleteScheduledMessages.
+	// Peer
 	Peer PeerClass
-	// Messages field of UpdateDeleteScheduledMessages.
+	// Deleted scheduled messages
 	Messages []int
-	// SentMessages field of UpdateDeleteScheduledMessages.
+	// If set, this update indicates that some scheduled messages were sent (not simply
+	// deleted from the schedule queue).  In this case, the messages field will contain the
+	// scheduled message IDs for the sent messages (initially returned in
+	// updateNewScheduledMessage¹), and sent_messages will contain the real message IDs for
+	// the sent messages.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/updateNewScheduledMessage
 	//
 	// Use SetSentMessages and GetSentMessages helpers.
 	SentMessages []int
@@ -14010,8 +14597,11 @@ func (u *UpdateDeleteScheduledMessages) GetSentMessages() (value []int, ok bool)
 }
 
 // UpdateTheme represents TL type `updateTheme#8216fba3`.
+// A cloud theme was updated
+//
+// See https://core.telegram.org/constructor/updateTheme for reference.
 type UpdateTheme struct {
-	// Theme field of UpdateTheme.
+	// Theme
 	Theme Theme
 }
 
@@ -14142,10 +14732,13 @@ func (u *UpdateTheme) GetTheme() (value Theme) {
 }
 
 // UpdateGeoLiveViewed represents TL type `updateGeoLiveViewed#871fb939`.
+// Live geoposition message was viewed
+//
+// See https://core.telegram.org/constructor/updateGeoLiveViewed for reference.
 type UpdateGeoLiveViewed struct {
-	// Peer field of UpdateGeoLiveViewed.
+	// The user that viewed the live geoposition
 	Peer PeerClass
-	// MsgID field of UpdateGeoLiveViewed.
+	// Message ID of geoposition message
 	MsgID int
 }
 
@@ -14306,6 +14899,9 @@ func (u *UpdateGeoLiveViewed) GetMsgID() (value int) {
 }
 
 // UpdateLoginToken represents TL type `updateLoginToken#564fe691`.
+// A login token (for login via QR code) was accepted.
+//
+// See https://core.telegram.org/constructor/updateLoginToken for reference.
 type UpdateLoginToken struct {
 }
 
@@ -14405,16 +15001,22 @@ func (u *UpdateLoginToken) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateMessagePollVote represents TL type `updateMessagePollVote#7699f014`.
+// A specific peer has voted in a poll
+//
+// See https://core.telegram.org/constructor/updateMessagePollVote for reference.
 type UpdateMessagePollVote struct {
-	// PollID field of UpdateMessagePollVote.
+	// Poll ID
 	PollID int64
-	// Peer field of UpdateMessagePollVote.
+	// The peer that voted in the poll
 	Peer PeerClass
-	// Options field of UpdateMessagePollVote.
+	// Chosen option(s)
 	Options [][]byte
 	// Positions field of UpdateMessagePollVote.
 	Positions []int
-	// Qts field of UpdateMessagePollVote.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -14676,12 +15278,27 @@ func (u *UpdateMessagePollVote) GetQts() (value int) {
 }
 
 // UpdateDialogFilter represents TL type `updateDialogFilter#26ffde7d`.
+// A new folder¹ was added
+//
+// Links:
+//  1. https://core.telegram.org/api/folders
+//
+// See https://core.telegram.org/constructor/updateDialogFilter for reference.
 type UpdateDialogFilter struct {
-	// Flags field of UpdateDialogFilter.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ID field of UpdateDialogFilter.
+	// Folder¹ ID
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders
 	ID int
-	// Filter field of UpdateDialogFilter.
+	// Folder¹ info
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders
 	//
 	// Use SetFilter and GetFilter helpers.
 	Filter DialogFilterClass
@@ -14879,8 +15496,17 @@ func (u *UpdateDialogFilter) GetFilter() (value DialogFilterClass, ok bool) {
 }
 
 // UpdateDialogFilterOrder represents TL type `updateDialogFilterOrder#a5d72105`.
+// New folder¹ order
+//
+// Links:
+//  1. https://core.telegram.org/api/folders
+//
+// See https://core.telegram.org/constructor/updateDialogFilterOrder for reference.
 type UpdateDialogFilterOrder struct {
-	// Order field of UpdateDialogFilterOrder.
+	// Ordered folder IDs¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders
 	Order []int
 }
 
@@ -15024,6 +15650,12 @@ func (u *UpdateDialogFilterOrder) GetOrder() (value []int) {
 }
 
 // UpdateDialogFilters represents TL type `updateDialogFilters#3504914f`.
+// Clients should update folder¹ info
+//
+// Links:
+//  1. https://core.telegram.org/api/folders
+//
+// See https://core.telegram.org/constructor/updateDialogFilters for reference.
 type UpdateDialogFilters struct {
 }
 
@@ -15123,10 +15755,13 @@ func (u *UpdateDialogFilters) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdatePhoneCallSignalingData represents TL type `updatePhoneCallSignalingData#2661bf09`.
+// Incoming phone call signaling payload
+//
+// See https://core.telegram.org/constructor/updatePhoneCallSignalingData for reference.
 type UpdatePhoneCallSignalingData struct {
-	// PhoneCallID field of UpdatePhoneCallSignalingData.
+	// Phone call ID
 	PhoneCallID int64
-	// Data field of UpdatePhoneCallSignalingData.
+	// Signaling payload
 	Data []byte
 }
 
@@ -15282,12 +15917,15 @@ func (u *UpdatePhoneCallSignalingData) GetData() (value []byte) {
 }
 
 // UpdateChannelMessageForwards represents TL type `updateChannelMessageForwards#d29a27f4`.
+// The forward counter of a message in a channel has changed
+//
+// See https://core.telegram.org/constructor/updateChannelMessageForwards for reference.
 type UpdateChannelMessageForwards struct {
-	// ChannelID field of UpdateChannelMessageForwards.
+	// Channel ID
 	ChannelID int64
-	// ID field of UpdateChannelMessageForwards.
+	// ID of the message
 	ID int
-	// Forwards field of UpdateChannelMessageForwards.
+	// New forward counter
 	Forwards int
 }
 
@@ -15468,20 +16106,46 @@ func (u *UpdateChannelMessageForwards) GetForwards() (value int) {
 }
 
 // UpdateReadChannelDiscussionInbox represents TL type `updateReadChannelDiscussionInbox#d6b19546`.
+// Incoming comments in a discussion thread¹ were marked as read
+//
+// Links:
+//  1. https://core.telegram.org/api/threads
+//
+// See https://core.telegram.org/constructor/updateReadChannelDiscussionInbox for reference.
 type UpdateReadChannelDiscussionInbox struct {
-	// Flags field of UpdateReadChannelDiscussionInbox.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ChannelID field of UpdateReadChannelDiscussionInbox.
+	// Discussion group ID¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	ChannelID int64
-	// TopMsgID field of UpdateReadChannelDiscussionInbox.
+	// ID of the group message that started the thread¹ (message in linked discussion group)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	TopMsgID int
-	// ReadMaxID field of UpdateReadChannelDiscussionInbox.
+	// Message ID of latest read incoming message for this thread¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	ReadMaxID int
-	// BroadcastID field of UpdateReadChannelDiscussionInbox.
+	// If set, contains the ID of the channel¹ that contains the post that started the
+	// comment thread² in the discussion group (channel_id)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
+	//  2) https://core.telegram.org/api/threads
 	//
 	// Use SetBroadcastID and GetBroadcastID helpers.
 	BroadcastID int64
-	// BroadcastPost field of UpdateReadChannelDiscussionInbox.
+	// If set, contains the ID of the channel post that started the comment thread¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	//
 	// Use SetBroadcastPost and GetBroadcastPost helpers.
 	BroadcastPost int
@@ -15768,12 +16432,27 @@ func (u *UpdateReadChannelDiscussionInbox) GetBroadcastPost() (value int, ok boo
 }
 
 // UpdateReadChannelDiscussionOutbox represents TL type `updateReadChannelDiscussionOutbox#695c9e7c`.
+// Outgoing comments in a discussion thread¹ were marked as read
+//
+// Links:
+//  1. https://core.telegram.org/api/threads
+//
+// See https://core.telegram.org/constructor/updateReadChannelDiscussionOutbox for reference.
 type UpdateReadChannelDiscussionOutbox struct {
-	// ChannelID field of UpdateReadChannelDiscussionOutbox.
+	// Supergroup ID¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	ChannelID int64
-	// TopMsgID field of UpdateReadChannelDiscussionOutbox.
+	// ID of the group message that started the thread¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	TopMsgID int
-	// ReadMaxID field of UpdateReadChannelDiscussionOutbox.
+	// Message ID of latest read outgoing message for this thread¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	ReadMaxID int
 }
 
@@ -15954,14 +16633,27 @@ func (u *UpdateReadChannelDiscussionOutbox) GetReadMaxID() (value int) {
 }
 
 // UpdatePeerBlocked represents TL type `updatePeerBlocked#ebe07752`.
+// We blocked a peer, see here »¹ for more info on blocklists.
+//
+// Links:
+//  1. https://core.telegram.org/api/block
+//
+// See https://core.telegram.org/constructor/updatePeerBlocked for reference.
 type UpdatePeerBlocked struct {
-	// Flags field of UpdatePeerBlocked.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Blocked field of UpdatePeerBlocked.
+	// Whether the peer was blocked or unblocked
 	Blocked bool
-	// BlockedMyStoriesFrom field of UpdatePeerBlocked.
+	// Whether the peer was added/removed to/from the story blocklist; if not set, this
+	// update affects the main blocklist, see here »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/block
 	BlockedMyStoriesFrom bool
-	// PeerID field of UpdatePeerBlocked.
+	// The (un)blocked peer
 	PeerID PeerClass
 }
 
@@ -16179,18 +16871,31 @@ func (u *UpdatePeerBlocked) GetPeerID() (value PeerClass) {
 }
 
 // UpdateChannelUserTyping represents TL type `updateChannelUserTyping#8c88c923`.
+// A user is typing in a supergroup, channel¹ or message thread²
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//  2. https://core.telegram.org/api/threads
+//
+// See https://core.telegram.org/constructor/updateChannelUserTyping for reference.
 type UpdateChannelUserTyping struct {
-	// Flags field of UpdateChannelUserTyping.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ChannelID field of UpdateChannelUserTyping.
+	// Channel ID
 	ChannelID int64
-	// TopMsgID field of UpdateChannelUserTyping.
+	// Thread ID¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// FromID field of UpdateChannelUserTyping.
+	// The peer that is typing
 	FromID PeerClass
-	// Action field of UpdateChannelUserTyping.
+	// Whether the user is typing, sending a media or doing something else
 	Action SendMessageActionClass
 }
 
@@ -16441,18 +17146,30 @@ func (u *UpdateChannelUserTyping) GetAction() (value SendMessageActionClass) {
 }
 
 // UpdatePinnedMessages represents TL type `updatePinnedMessages#ed85eab5`.
+// Some messages were pinned in a chat
+//
+// See https://core.telegram.org/constructor/updatePinnedMessages for reference.
 type UpdatePinnedMessages struct {
-	// Flags field of UpdatePinnedMessages.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Pinned field of UpdatePinnedMessages.
+	// Whether the messages were pinned or unpinned
 	Pinned bool
-	// Peer field of UpdatePinnedMessages.
+	// Peer
 	Peer PeerClass
-	// Messages field of UpdatePinnedMessages.
+	// Message IDs
 	Messages []int
-	// Pts field of UpdatePinnedMessages.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdatePinnedMessages.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -16725,18 +17442,33 @@ func (u *UpdatePinnedMessages) GetPtsCount() (value int) {
 }
 
 // UpdatePinnedChannelMessages represents TL type `updatePinnedChannelMessages#5bb98608`.
+// Messages were pinned/unpinned in a channel/supergroup¹
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updatePinnedChannelMessages for reference.
 type UpdatePinnedChannelMessages struct {
-	// Flags field of UpdatePinnedChannelMessages.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Pinned field of UpdatePinnedChannelMessages.
+	// Whether the messages were pinned or unpinned
 	Pinned bool
-	// ChannelID field of UpdatePinnedChannelMessages.
+	// Channel ID
 	ChannelID int64
-	// Messages field of UpdatePinnedChannelMessages.
+	// Messages
 	Messages []int
-	// Pts field of UpdatePinnedChannelMessages.
+	// Event count after generation¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdatePinnedChannelMessages.
+	// Number of events that were generated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
 }
 
@@ -17004,8 +17736,26 @@ func (u *UpdatePinnedChannelMessages) GetPtsCount() (value int) {
 }
 
 // UpdateChat represents TL type `updateChat#f89a6a4e`.
+// Chat (chat¹ and/or chatFull²) information was updated.
+// This update can only be received through getDifference or in
+// updates¹/updatesCombined² constructors, so it will always come bundled with the
+// updated chat³, that should be applied as usual »⁴, without re-fetching the info
+// manually.
+// However, full peer information will not come bundled in updates, so the full peer
+// cache (chatFull¹) must be invalidated for chat_id when receiving this update.
+//
+// Links:
+//  1. https://core.telegram.org/constructor/chat
+//  2. https://core.telegram.org/constructor/chatFull
+//  3. https://core.telegram.org/constructor/updates
+//  4. https://core.telegram.org/constructor/updatesCombined
+//  5. https://core.telegram.org/constructor/chat
+//  6. https://core.telegram.org/api/peers
+//  7. https://core.telegram.org/constructor/chatFull
+//
+// See https://core.telegram.org/constructor/updateChat for reference.
 type UpdateChat struct {
-	// ChatID field of UpdateChat.
+	// Chat ID
 	ChatID int64
 }
 
@@ -17136,12 +17886,18 @@ func (u *UpdateChat) GetChatID() (value int64) {
 }
 
 // UpdateGroupCallParticipants represents TL type `updateGroupCallParticipants#f2ebdb4e`.
+// The participant list of a group call¹ has changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#applying-group-call-updates
+//
+// See https://core.telegram.org/constructor/updateGroupCallParticipants for reference.
 type UpdateGroupCallParticipants struct {
-	// Call field of UpdateGroupCallParticipants.
+	// Group call
 	Call InputGroupCallClass
-	// Participants field of UpdateGroupCallParticipants.
+	// New participant list
 	Participants []GroupCallParticipant
-	// Version field of UpdateGroupCallParticipants.
+	// Version
 	Version int
 }
 
@@ -17342,8 +18098,17 @@ func (u *UpdateGroupCallParticipants) GetVersion() (value int) {
 }
 
 // UpdateGroupCall represents TL type `updateGroupCall#9d2216e0`.
+// Info about a group call¹ was updated.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/constructor/updateGroupCall for reference.
 type UpdateGroupCall struct {
-	// Flags field of UpdateGroupCall.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
 	// LiveStory field of UpdateGroupCall.
 	LiveStory bool
@@ -17351,7 +18116,7 @@ type UpdateGroupCall struct {
 	//
 	// Use SetPeer and GetPeer helpers.
 	Peer PeerClass
-	// Call field of UpdateGroupCall.
+	// Info about the group call or livestream
 	Call GroupCallClass
 }
 
@@ -17585,12 +18350,18 @@ func (u *UpdateGroupCall) GetCall() (value GroupCallClass) {
 }
 
 // UpdatePeerHistoryTTL represents TL type `updatePeerHistoryTTL#bb9bb9a5`.
+// The Time-To-Live for messages sent by the current user in a specific chat has changed
+//
+// See https://core.telegram.org/constructor/updatePeerHistoryTTL for reference.
 type UpdatePeerHistoryTTL struct {
-	// Flags field of UpdatePeerHistoryTTL.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of UpdatePeerHistoryTTL.
+	// The chat
 	Peer PeerClass
-	// TTLPeriod field of UpdatePeerHistoryTTL.
+	// The new Time-To-Live
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -17788,30 +18559,46 @@ func (u *UpdatePeerHistoryTTL) GetTTLPeriod() (value int, ok bool) {
 }
 
 // UpdateChatParticipant represents TL type `updateChatParticipant#d087663a`.
+// A user has joined or left a specific basic group »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateChatParticipant for reference.
 type UpdateChatParticipant struct {
-	// Flags field of UpdateChatParticipant.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ChatID field of UpdateChatParticipant.
+	// Chat¹ ID
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	ChatID int64
-	// Date field of UpdateChatParticipant.
+	// When did this event occur
 	Date int
-	// ActorID field of UpdateChatParticipant.
+	// User that triggered the change (inviter, admin that kicked the user, or the even the
+	// user_id itself)
 	ActorID int64
-	// UserID field of UpdateChatParticipant.
+	// User that was affected by the change
 	UserID int64
-	// PrevParticipant field of UpdateChatParticipant.
+	// Previous participant info (empty if this participant just joined)
 	//
 	// Use SetPrevParticipant and GetPrevParticipant helpers.
 	PrevParticipant ChatParticipantClass
-	// NewParticipant field of UpdateChatParticipant.
+	// New participant info (empty if this participant just left)
 	//
 	// Use SetNewParticipant and GetNewParticipant helpers.
 	NewParticipant ChatParticipantClass
-	// Invite field of UpdateChatParticipant.
+	// The invite that was used to join the group
 	//
 	// Use SetInvite and GetInvite helpers.
 	Invite ExportedChatInviteClass
-	// Qts field of UpdateChatParticipant.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -18205,32 +18992,51 @@ func (u *UpdateChatParticipant) GetQts() (value int) {
 }
 
 // UpdateChannelParticipant represents TL type `updateChannelParticipant#985d3abb`.
+// A participant has left, joined, was banned or admined in a channel or supergroup¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/constructor/updateChannelParticipant for reference.
 type UpdateChannelParticipant struct {
-	// Flags field of UpdateChannelParticipant.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ViaChatlist field of UpdateChannelParticipant.
+	// Whether the participant joined using a chat folder deep link »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#chat-folder-links
 	ViaChatlist bool
-	// ChannelID field of UpdateChannelParticipant.
+	// Channel ID
 	ChannelID int64
-	// Date field of UpdateChannelParticipant.
+	// Date of the event
 	Date int
-	// ActorID field of UpdateChannelParticipant.
+	// User that triggered the change (inviter, admin that kicked the user, or the even the
+	// user_id itself)
 	ActorID int64
-	// UserID field of UpdateChannelParticipant.
+	// User that was affected by the change
 	UserID int64
-	// PrevParticipant field of UpdateChannelParticipant.
+	// Previous participant status
 	//
 	// Use SetPrevParticipant and GetPrevParticipant helpers.
 	PrevParticipant ChannelParticipantClass
-	// NewParticipant field of UpdateChannelParticipant.
+	// New participant status
 	//
 	// Use SetNewParticipant and GetNewParticipant helpers.
 	NewParticipant ChannelParticipantClass
-	// Invite field of UpdateChannelParticipant.
+	// Chat invite used to join the channel/supergroup¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	//
 	// Use SetInvite and GetInvite helpers.
 	Invite ExportedChatInviteClass
-	// Qts field of UpdateChannelParticipant.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -18657,14 +19463,20 @@ func (u *UpdateChannelParticipant) GetQts() (value int) {
 }
 
 // UpdateBotStopped represents TL type `updateBotStopped#c4870a49`.
+// A bot was stopped or re-started.
+//
+// See https://core.telegram.org/constructor/updateBotStopped for reference.
 type UpdateBotStopped struct {
-	// UserID field of UpdateBotStopped.
+	// The user ID
 	UserID int64
-	// Date field of UpdateBotStopped.
+	// When did this action occur
 	Date int
-	// Stopped field of UpdateBotStopped.
+	// Whether the bot was stopped or started
 	Stopped bool
-	// Qts field of UpdateBotStopped.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -18870,12 +19682,21 @@ func (u *UpdateBotStopped) GetQts() (value int) {
 }
 
 // UpdateGroupCallConnection represents TL type `updateGroupCallConnection#b783982`.
+// New WebRTC connection parameters for the currently joined group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/constructor/updateGroupCallConnection for reference.
 type UpdateGroupCallConnection struct {
-	// Flags field of UpdateGroupCallConnection.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Presentation field of UpdateGroupCallConnection.
+	// Are these parameters related to the screen capture session currently in progress?
 	Presentation bool
-	// Params field of UpdateGroupCallConnection.
+	// WebRTC parameters
 	Params DataJSON
 }
 
@@ -19055,12 +19876,18 @@ func (u *UpdateGroupCallConnection) GetParams() (value DataJSON) {
 }
 
 // UpdateBotCommands represents TL type `updateBotCommands#4d712f2e`.
+// The command set¹ of a certain bot in a certain chat has changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/commands
+//
+// See https://core.telegram.org/constructor/updateBotCommands for reference.
 type UpdateBotCommands struct {
-	// Peer field of UpdateBotCommands.
+	// The affected chat
 	Peer PeerClass
-	// BotID field of UpdateBotCommands.
+	// ID of the bot that changed its command set
 	BotID int64
-	// Commands field of UpdateBotCommands.
+	// New bot commands
 	Commands []BotCommand
 }
 
@@ -19261,12 +20088,18 @@ func (u *UpdateBotCommands) GetCommands() (value []BotCommand) {
 }
 
 // UpdatePendingJoinRequests represents TL type `updatePendingJoinRequests#7063c3db`.
+// Someone has requested to join a chat or channel
+//
+// See https://core.telegram.org/constructor/updatePendingJoinRequests for reference.
 type UpdatePendingJoinRequests struct {
-	// Peer field of UpdatePendingJoinRequests.
+	// Chat or channel
 	Peer PeerClass
-	// RequestsPending field of UpdatePendingJoinRequests.
+	// Number of pending join requests »¹ for the chat or channel
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/invites#join-requests
 	RequestsPending int
-	// RecentRequesters field of UpdatePendingJoinRequests.
+	// IDs of users that have recently requested to join
 	RecentRequesters []int64
 }
 
@@ -19465,20 +20298,36 @@ func (u *UpdatePendingJoinRequests) GetRecentRequesters() (value []int64) {
 }
 
 // UpdateBotChatInviteRequester represents TL type `updateBotChatInviteRequester#7cb34d79`.
+// Someone has requested to join a chat or channel (bots only, users will receive an
+// updatePendingJoinRequests¹, instead)
+//
+// Links:
+//  1. https://core.telegram.org/constructor/updatePendingJoinRequests
+//
+// See https://core.telegram.org/constructor/updateBotChatInviteRequester for reference.
 type UpdateBotChatInviteRequester struct {
 	// Flags field of UpdateBotChatInviteRequester.
 	Flags bin.Fields
-	// Peer field of UpdateBotChatInviteRequester.
+	// The chat or channel in question
 	Peer PeerClass
-	// Date field of UpdateBotChatInviteRequester.
+	// When was the join request »¹ made
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/invites#join-requests
 	Date int
-	// UserID field of UpdateBotChatInviteRequester.
+	// The user ID that is asking to join the chat or channel
 	UserID int64
-	// About field of UpdateBotChatInviteRequester.
+	// Bio of the user
 	About string
-	// Invite field of UpdateBotChatInviteRequester.
+	// Chat invite link that was used by the user to send the join request »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/invites#join-requests
 	Invite ExportedChatInviteClass
-	// Qts field of UpdateBotChatInviteRequester.
+	// QTS¹ event sequence identifier
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 	// QueryID field of UpdateBotChatInviteRequester.
 	//
@@ -19808,22 +20657,37 @@ func (u *UpdateBotChatInviteRequester) GetQueryID() (value int64, ok bool) {
 }
 
 // UpdateMessageReactions represents TL type `updateMessageReactions#1e297bfa`.
+// New message reactions »¹ are available
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions
+//
+// See https://core.telegram.org/constructor/updateMessageReactions for reference.
 type UpdateMessageReactions struct {
-	// Flags field of UpdateMessageReactions.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of UpdateMessageReactions.
+	// Peer
 	Peer PeerClass
-	// MsgID field of UpdateMessageReactions.
+	// Message ID
 	MsgID int
-	// TopMsgID field of UpdateMessageReactions.
+	// Forum topic ID¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#forum-topics
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// SavedPeerID field of UpdateMessageReactions.
+	// If set, the reactions are in the specified monoforum topic »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	//
 	// Use SetSavedPeerID and GetSavedPeerID helpers.
 	SavedPeerID PeerClass
-	// Reactions field of UpdateMessageReactions.
+	// Reactions
 	Reactions MessageReactions
 }
 
@@ -20118,6 +20982,14 @@ func (u *UpdateMessageReactions) GetReactions() (value MessageReactions) {
 }
 
 // UpdateAttachMenuBots represents TL type `updateAttachMenuBots#17b7a20b`.
+// The list of installed attachment menu entries »¹ has changed, use messages
+// getAttachMenuBots² to fetch the updated list.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/attach
+//  2. https://core.telegram.org/method/messages.getAttachMenuBots
+//
+// See https://core.telegram.org/constructor/updateAttachMenuBots for reference.
 type UpdateAttachMenuBots struct {
 }
 
@@ -20217,8 +21089,15 @@ func (u *UpdateAttachMenuBots) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateWebViewResultSent represents TL type `updateWebViewResultSent#1592b79d`.
+// Indicates to a bot that a webview was closed and an inline message was sent on behalf
+// of the user using messages.sendWebViewResultMessage¹
+//
+// Links:
+//  1. https://core.telegram.org/method/messages.sendWebViewResultMessage
+//
+// See https://core.telegram.org/constructor/updateWebViewResultSent for reference.
 type UpdateWebViewResultSent struct {
-	// QueryID field of UpdateWebViewResultSent.
+	// Web app interaction ID
 	QueryID int64
 }
 
@@ -20349,10 +21228,13 @@ func (u *UpdateWebViewResultSent) GetQueryID() (value int64) {
 }
 
 // UpdateBotMenuButton represents TL type `updateBotMenuButton#14b85813`.
+// The menu button behavior for the specified bot has changed
+//
+// See https://core.telegram.org/constructor/updateBotMenuButton for reference.
 type UpdateBotMenuButton struct {
-	// BotID field of UpdateBotMenuButton.
+	// Bot ID
 	BotID int64
-	// Button field of UpdateBotMenuButton.
+	// New menu button
 	Button BotMenuButtonClass
 }
 
@@ -20513,6 +21395,13 @@ func (u *UpdateBotMenuButton) GetButton() (value BotMenuButtonClass) {
 }
 
 // UpdateSavedRingtones represents TL type `updateSavedRingtones#74d8be99`.
+// The list of saved notification sounds has changed, use account.getSavedRingtones¹ to
+// fetch the new list.
+//
+// Links:
+//  1. https://core.telegram.org/method/account.getSavedRingtones
+//
+// See https://core.telegram.org/constructor/updateSavedRingtones for reference.
 type UpdateSavedRingtones struct {
 }
 
@@ -20612,18 +21501,33 @@ func (u *UpdateSavedRingtones) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateTranscribedAudio represents TL type `updateTranscribedAudio#84cd5a`.
+// A pending voice message transcription »¹ initiated with messages.transcribeAudio²
+// was updated.
+//
+// Links:
+//  1. https://core.telegram.org/api/transcribe
+//  2. https://core.telegram.org/method/messages.transcribeAudio
+//
+// See https://core.telegram.org/constructor/updateTranscribedAudio for reference.
 type UpdateTranscribedAudio struct {
-	// Flags field of UpdateTranscribedAudio.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Pending field of UpdateTranscribedAudio.
+	// Whether this transcription is still pending and further updateTranscribedAudio¹ about
+	// it will be sent in the future.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/updateTranscribedAudio
 	Pending bool
-	// Peer field of UpdateTranscribedAudio.
+	// Peer of the transcribed message
 	Peer PeerClass
-	// MsgID field of UpdateTranscribedAudio.
+	// Transcribed message ID
 	MsgID int
-	// TranscriptionID field of UpdateTranscribedAudio.
+	// Transcription ID
 	TranscriptionID int64
-	// Text field of UpdateTranscribedAudio.
+	// Transcribed text
 	Text string
 }
 
@@ -20883,6 +21787,12 @@ func (u *UpdateTranscribedAudio) GetText() (value string) {
 }
 
 // UpdateReadFeaturedEmojiStickers represents TL type `updateReadFeaturedEmojiStickers#fb4c496c`.
+// Some featured custom emoji stickers¹ were marked as read
+//
+// Links:
+//  1. https://core.telegram.org/api/custom-emoji
+//
+// See https://core.telegram.org/constructor/updateReadFeaturedEmojiStickers for reference.
 type UpdateReadFeaturedEmojiStickers struct {
 }
 
@@ -20982,10 +21892,19 @@ func (u *UpdateReadFeaturedEmojiStickers) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateUserEmojiStatus represents TL type `updateUserEmojiStatus#28373599`.
+// The emoji status¹ of a certain user has changed
+//
+// Links:
+//  1. https://core.telegram.org/api/emoji-status
+//
+// See https://core.telegram.org/constructor/updateUserEmojiStatus for reference.
 type UpdateUserEmojiStatus struct {
-	// UserID field of UpdateUserEmojiStatus.
+	// User ID
 	UserID int64
-	// EmojiStatus field of UpdateUserEmojiStatus.
+	// New emoji status¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/emoji-status
 	EmojiStatus EmojiStatusClass
 }
 
@@ -21146,6 +22065,12 @@ func (u *UpdateUserEmojiStatus) GetEmojiStatus() (value EmojiStatusClass) {
 }
 
 // UpdateRecentEmojiStatuses represents TL type `updateRecentEmojiStatuses#30f443db`.
+// The list of recent emoji statuses¹ has changed
+//
+// Links:
+//  1. https://core.telegram.org/api/emoji-status
+//
+// See https://core.telegram.org/constructor/updateRecentEmojiStatuses for reference.
 type UpdateRecentEmojiStatuses struct {
 }
 
@@ -21245,6 +22170,12 @@ func (u *UpdateRecentEmojiStatuses) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateRecentReactions represents TL type `updateRecentReactions#6f7863f4`.
+// The list of recent message reactions¹ has changed
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions
+//
+// See https://core.telegram.org/constructor/updateRecentReactions for reference.
 type UpdateRecentReactions struct {
 }
 
@@ -21344,14 +22275,32 @@ func (u *UpdateRecentReactions) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateMoveStickerSetToTop represents TL type `updateMoveStickerSetToTop#86fccf85`.
+// A stickerset was just moved to top, see here for more info »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/stickers#recent-stickersets
+//
+// See https://core.telegram.org/constructor/updateMoveStickerSetToTop for reference.
 type UpdateMoveStickerSetToTop struct {
-	// Flags field of UpdateMoveStickerSetToTop.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Masks field of UpdateMoveStickerSetToTop.
+	// This update is referring to a mask stickerset¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stickers#mask-stickers
 	Masks bool
-	// Emojis field of UpdateMoveStickerSetToTop.
+	// This update is referring to a custom emoji stickerset¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/custom-emoji
 	Emojis bool
-	// Stickerset field of UpdateMoveStickerSetToTop.
+	// Stickerset¹ ID
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stickers
 	Stickerset int64
 }
 
@@ -21564,12 +22513,21 @@ func (u *UpdateMoveStickerSetToTop) GetStickerset() (value int64) {
 }
 
 // UpdateMessageExtendedMedia represents TL type `updateMessageExtendedMedia#d5a41724`.
+// You bought a paid media »¹: this update contains the revealed media.
+//
+// Links:
+//  1. https://core.telegram.org/api/paid-media
+//
+// See https://core.telegram.org/constructor/updateMessageExtendedMedia for reference.
 type UpdateMessageExtendedMedia struct {
-	// Peer field of UpdateMessageExtendedMedia.
+	// Peer where the paid media was posted
 	Peer PeerClass
-	// MsgID field of UpdateMessageExtendedMedia.
+	// ID of the message containing the paid media
 	MsgID int
-	// ExtendedMedia field of UpdateMessageExtendedMedia.
+	// Revealed media, contains only messageExtendedMedia¹ constructors.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/messageExtendedMedia
 	ExtendedMedia []MessageExtendedMediaClass
 }
 
@@ -21778,8 +22736,26 @@ func (u *UpdateMessageExtendedMedia) MapExtendedMedia() (value MessageExtendedMe
 }
 
 // UpdateUser represents TL type `updateUser#20529438`.
+// User (user¹ and/or userFull²) information was updated.
+// This update can only be received through getDifference or in
+// updates¹/updatesCombined² constructors, so it will always come bundled with the
+// updated user³, that should be applied as usual »⁴, without re-fetching the info
+// manually.
+// However, full peer information will not come bundled in updates, so the full peer
+// cache (userFull¹) must be invalidated for user_id when receiving this update.
+//
+// Links:
+//  1. https://core.telegram.org/constructor/user
+//  2. https://core.telegram.org/constructor/userFull
+//  3. https://core.telegram.org/constructor/updates
+//  4. https://core.telegram.org/constructor/updatesCombined
+//  5. https://core.telegram.org/constructor/user
+//  6. https://core.telegram.org/api/peers
+//  7. https://core.telegram.org/constructor/userFull
+//
+// See https://core.telegram.org/constructor/updateUser for reference.
 type UpdateUser struct {
-	// UserID field of UpdateUser.
+	// User ID
 	UserID int64
 }
 
@@ -21910,6 +22886,13 @@ func (u *UpdateUser) GetUserID() (value int64) {
 }
 
 // UpdateAutoSaveSettings represents TL type `updateAutoSaveSettings#ec05b097`.
+// Media autosave settings have changed and must be refetched using account
+// getAutoSaveSettings¹.
+//
+// Links:
+//  1. https://core.telegram.org/method/account.getAutoSaveSettings
+//
+// See https://core.telegram.org/constructor/updateAutoSaveSettings for reference.
 type UpdateAutoSaveSettings struct {
 }
 
@@ -22009,10 +22992,13 @@ func (u *UpdateAutoSaveSettings) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateStory represents TL type `updateStory#75b3b798`.
+// A new story was posted.
+//
+// See https://core.telegram.org/constructor/updateStory for reference.
 type UpdateStory struct {
-	// Peer field of UpdateStory.
+	// ID of the poster.
 	Peer PeerClass
-	// Story field of UpdateStory.
+	// The story that was posted.
 	Story StoryItemClass
 }
 
@@ -22178,10 +23164,13 @@ func (u *UpdateStory) GetStory() (value StoryItemClass) {
 }
 
 // UpdateReadStories represents TL type `updateReadStories#f74e932b`.
+// Stories of a specific peer were marked as read.
+//
+// See https://core.telegram.org/constructor/updateReadStories for reference.
 type UpdateReadStories struct {
-	// Peer field of UpdateReadStories.
+	// The peer
 	Peer PeerClass
-	// MaxID field of UpdateReadStories.
+	// ID of the last story that was marked as read
 	MaxID int
 }
 
@@ -22342,10 +23331,26 @@ func (u *UpdateReadStories) GetMaxID() (value int) {
 }
 
 // UpdateStoryID represents TL type `updateStoryID#1bf335b9`.
+// A story was successfully uploaded.
+// Once a story is successfully uploaded, an updateStoryID¹ will be returned, indicating
+// the story ID (id) that was attributed to the story (like for messages, random_id
+// indicates the random_id that was passed to stories.sendStory²: this way, you can tell
+// which story was assigned a specific id by checking which stories.sendStory³ call has
+// the returned random_id).
+//
+// Links:
+//  1. https://core.telegram.org/constructor/updateStoryID
+//  2. https://core.telegram.org/method/stories.sendStory
+//  3. https://core.telegram.org/method/stories.sendStory
+//
+// See https://core.telegram.org/constructor/updateStoryID for reference.
 type UpdateStoryID struct {
-	// ID field of UpdateStoryID.
+	// The id that was attributed to the story.
 	ID int
-	// RandomID field of UpdateStoryID.
+	// The random_id that was passed to stories.sendStory¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/stories.sendStory
 	RandomID int64
 }
 
@@ -22501,8 +23506,17 @@ func (u *UpdateStoryID) GetRandomID() (value int64) {
 }
 
 // UpdateStoriesStealthMode represents TL type `updateStoriesStealthMode#2c084dc1`.
+// Indicates that stories stealth mode¹ was activated.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories#stealth-mode
+//
+// See https://core.telegram.org/constructor/updateStoriesStealthMode for reference.
 type UpdateStoriesStealthMode struct {
-	// StealthMode field of UpdateStoriesStealthMode.
+	// Information about the current stealth mode¹ session.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories#stealth-mode
 	StealthMode StoriesStealthMode
 }
 
@@ -22633,12 +23647,18 @@ func (u *UpdateStoriesStealthMode) GetStealthMode() (value StoriesStealthMode) {
 }
 
 // UpdateSentStoryReaction represents TL type `updateSentStoryReaction#7d627683`.
+// Indicates we reacted to a story »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories#reactions
+//
+// See https://core.telegram.org/constructor/updateSentStoryReaction for reference.
 type UpdateSentStoryReaction struct {
-	// Peer field of UpdateSentStoryReaction.
+	// The peer that sent the story
 	Peer PeerClass
-	// StoryID field of UpdateSentStoryReaction.
+	// ID of the story we reacted to
 	StoryID int
-	// Reaction field of UpdateSentStoryReaction.
+	// The reaction that was sent
 	Reaction ReactionClass
 }
 
@@ -22829,12 +23849,21 @@ func (u *UpdateSentStoryReaction) GetReaction() (value ReactionClass) {
 }
 
 // UpdateBotChatBoost represents TL type `updateBotChatBoost#904dd49c`.
+// A channel/supergroup boost¹ has changed (bots only)
+//
+// Links:
+//  1. https://core.telegram.org/api/boost
+//
+// See https://core.telegram.org/constructor/updateBotChatBoost for reference.
 type UpdateBotChatBoost struct {
-	// Peer field of UpdateBotChatBoost.
+	// Channel
 	Peer PeerClass
-	// Boost field of UpdateBotChatBoost.
+	// New boost information
 	Boost Boost
-	// Qts field of UpdateBotChatBoost.
+	// QTS¹ event sequence identifier
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -23020,10 +24049,24 @@ func (u *UpdateBotChatBoost) GetQts() (value int) {
 }
 
 // UpdateChannelViewForumAsMessages represents TL type `updateChannelViewForumAsMessages#7b68920`.
+// Users may also choose to display messages from all topics as if they were sent to a
+// normal group, using a "View as messages" setting in the local client.
+// This setting only affects the current account, and is synced to other logged in
+// sessions using the channels.toggleViewForumAsMessages¹ method; invoking this method
+// will update the value of the view_forum_as_messages flag of channelFull² or dialog³
+// and emit an updateChannelViewForumAsMessages⁴.
+//
+// Links:
+//  1. https://core.telegram.org/method/channels.toggleViewForumAsMessages
+//  2. https://core.telegram.org/constructor/channelFull
+//  3. https://core.telegram.org/constructor/dialog
+//  4. https://core.telegram.org/constructor/updateChannelViewForumAsMessages
+//
+// See https://core.telegram.org/constructor/updateChannelViewForumAsMessages for reference.
 type UpdateChannelViewForumAsMessages struct {
-	// ChannelID field of UpdateChannelViewForumAsMessages.
+	// The forum ID
 	ChannelID int64
-	// Enabled field of UpdateChannelViewForumAsMessages.
+	// The new value of the toggle.
 	Enabled bool
 }
 
@@ -23179,14 +24222,29 @@ func (u *UpdateChannelViewForumAsMessages) GetEnabled() (value bool) {
 }
 
 // UpdatePeerWallpaper represents TL type `updatePeerWallpaper#ae3f101d`.
+// The wallpaper »¹ of a given peer has changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/constructor/updatePeerWallpaper for reference.
 type UpdatePeerWallpaper struct {
-	// Flags field of UpdatePeerWallpaper.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// WallpaperOverridden field of UpdatePeerWallpaper.
+	// Whether the other user has chosen a custom wallpaper for us using messages
+	// setChatWallPaper¹ and the for_both flag, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.setChatWallPaper
+	//  2) https://core.telegram.org/api/wallpapers#installing-wallpapers-in-a-specific-chat-or-channel
 	WallpaperOverridden bool
-	// Peer field of UpdatePeerWallpaper.
+	// The peer where the wallpaper has changed.
 	Peer PeerClass
-	// Wallpaper field of UpdatePeerWallpaper.
+	// The new wallpaper, if none the wallpaper was removed and the default wallpaper should
+	// be used.
 	//
 	// Use SetWallpaper and GetWallpaper helpers.
 	Wallpaper WallPaperClass
@@ -23422,20 +24480,26 @@ func (u *UpdatePeerWallpaper) GetWallpaper() (value WallPaperClass, ok bool) {
 }
 
 // UpdateBotMessageReaction represents TL type `updateBotMessageReaction#ac21d3ce`.
+// Bots only: a user has changed their reactions on a message with public reactions.
+//
+// See https://core.telegram.org/constructor/updateBotMessageReaction for reference.
 type UpdateBotMessageReaction struct {
-	// Peer field of UpdateBotMessageReaction.
+	// Peer of the reacted-to message.
 	Peer PeerClass
-	// MsgID field of UpdateBotMessageReaction.
+	// ID of the reacted-to message.
 	MsgID int
-	// Date field of UpdateBotMessageReaction.
+	// Date of the change.
 	Date int
-	// Actor field of UpdateBotMessageReaction.
+	// The user that (un)reacted to the message.
 	Actor PeerClass
-	// OldReactions field of UpdateBotMessageReaction.
+	// Old reactions
 	OldReactions []ReactionClass
-	// NewReactions field of UpdateBotMessageReaction.
+	// New reactions
 	NewReactions []ReactionClass
-	// Qts field of UpdateBotMessageReaction.
+	// QTS¹ event sequence identifier
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -23772,16 +24836,22 @@ func (u *UpdateBotMessageReaction) MapNewReactions() (value ReactionClassArray) 
 }
 
 // UpdateBotMessageReactions represents TL type `updateBotMessageReactions#9cb7759`.
+// Bots only: the number of reactions on a message with anonymous reactions has changed.
+//
+// See https://core.telegram.org/constructor/updateBotMessageReactions for reference.
 type UpdateBotMessageReactions struct {
-	// Peer field of UpdateBotMessageReactions.
+	// Peer of the reacted-to message.
 	Peer PeerClass
-	// MsgID field of UpdateBotMessageReactions.
+	// ID of the reacted-to message.
 	MsgID int
-	// Date field of UpdateBotMessageReactions.
+	// Date of the change.
 	Date int
-	// Reactions field of UpdateBotMessageReactions.
+	// New reaction counters.
 	Reactions []ReactionCount
-	// Qts field of UpdateBotMessageReactions.
+	// QTS¹ event sequence identifier
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -24032,12 +25102,21 @@ func (u *UpdateBotMessageReactions) GetQts() (value int) {
 }
 
 // UpdateSavedDialogPinned represents TL type `updateSavedDialogPinned#aeaf9e74`.
+// A saved message dialog¹ was pinned/unpinned
+//
+// Links:
+//  1. https://core.telegram.org/api/saved-messages
+//
+// See https://core.telegram.org/constructor/updateSavedDialogPinned for reference.
 type UpdateSavedDialogPinned struct {
-	// Flags field of UpdateSavedDialogPinned.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Pinned field of UpdateSavedDialogPinned.
+	// Whether the dialog was pinned
 	Pinned bool
-	// Peer field of UpdateSavedDialogPinned.
+	// The dialog
 	Peer DialogPeerClass
 }
 
@@ -24222,10 +25301,19 @@ func (u *UpdateSavedDialogPinned) GetPeer() (value DialogPeerClass) {
 }
 
 // UpdatePinnedSavedDialogs represents TL type `updatePinnedSavedDialogs#686c85a6`.
+// Pinned saved dialogs »¹ were updated
+//
+// Links:
+//  1. https://core.telegram.org/api/saved-messages
+//
+// See https://core.telegram.org/constructor/updatePinnedSavedDialogs for reference.
 type UpdatePinnedSavedDialogs struct {
-	// Flags field of UpdatePinnedSavedDialogs.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Order field of UpdatePinnedSavedDialogs.
+	// New order of pinned saved dialogs
 	//
 	// Use SetOrder and GetOrder helpers.
 	Order []DialogPeerClass
@@ -24419,6 +25507,14 @@ func (u *UpdatePinnedSavedDialogs) MapOrder() (value DialogPeerClassArray, ok bo
 }
 
 // UpdateSavedReactionTags represents TL type `updateSavedReactionTags#39c67432`.
+// The list of reaction tag »¹ names assigned by the user has changed and should be
+// refetched using messages.getSavedReactionTags »².
+//
+// Links:
+//  1. https://core.telegram.org/api/saved-messages#tags
+//  2. https://core.telegram.org/method/messages.getSavedReactionTags
+//
+// See https://core.telegram.org/constructor/updateSavedReactionTags for reference.
 type UpdateSavedReactionTags struct {
 }
 
@@ -24518,8 +25614,11 @@ func (u *UpdateSavedReactionTags) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateSMSJob represents TL type `updateSmsJob#f16269d4`.
+// A new SMS job was received
+//
+// See https://core.telegram.org/constructor/updateSmsJob for reference.
 type UpdateSMSJob struct {
-	// JobID field of UpdateSMSJob.
+	// SMS job ID
 	JobID string
 }
 
@@ -24650,8 +25749,14 @@ func (u *UpdateSMSJob) GetJobID() (value string) {
 }
 
 // UpdateQuickReplies represents TL type `updateQuickReplies#f9470ab2`.
+// Info about or the order of quick reply shortcuts »¹ was changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
+//
+// See https://core.telegram.org/constructor/updateQuickReplies for reference.
 type UpdateQuickReplies struct {
-	// QuickReplies field of UpdateQuickReplies.
+	// New quick reply shortcut order and information.
 	QuickReplies []QuickReply
 }
 
@@ -24797,8 +25902,14 @@ func (u *UpdateQuickReplies) GetQuickReplies() (value []QuickReply) {
 }
 
 // UpdateNewQuickReply represents TL type `updateNewQuickReply#f53da717`.
+// A new quick reply shortcut »¹ was created.
+//
+// Links:
+//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
+//
+// See https://core.telegram.org/constructor/updateNewQuickReply for reference.
 type UpdateNewQuickReply struct {
-	// QuickReply field of UpdateNewQuickReply.
+	// Quick reply shortcut.
 	QuickReply QuickReply
 }
 
@@ -24929,8 +26040,17 @@ func (u *UpdateNewQuickReply) GetQuickReply() (value QuickReply) {
 }
 
 // UpdateDeleteQuickReply represents TL type `updateDeleteQuickReply#53e6f1ec`.
+// A quick reply shortcut »¹ was deleted. This will not emit
+// updateDeleteQuickReplyMessages² updates, even if all the messages in the shortcut are
+// also deleted by this update.
+//
+// Links:
+//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
+//  2. https://core.telegram.org/constructor/updateDeleteQuickReplyMessages
+//
+// See https://core.telegram.org/constructor/updateDeleteQuickReply for reference.
 type UpdateDeleteQuickReply struct {
-	// ShortcutID field of UpdateDeleteQuickReply.
+	// ID of the quick reply shortcut that was deleted.
 	ShortcutID int
 }
 
@@ -25061,8 +26181,18 @@ func (u *UpdateDeleteQuickReply) GetShortcutID() (value int) {
 }
 
 // UpdateQuickReplyMessage represents TL type `updateQuickReplyMessage#3e050d0f`.
+// A new message was added to a quick reply shortcut »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
+//
+// See https://core.telegram.org/constructor/updateQuickReplyMessage for reference.
 type UpdateQuickReplyMessage struct {
-	// Message field of UpdateQuickReplyMessage.
+	// The message that was added (the message¹.quick_reply_shortcut_id field will contain
+	// the shortcut ID).
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/message
 	Message MessageClass
 }
 
@@ -25198,10 +26328,16 @@ func (u *UpdateQuickReplyMessage) GetMessage() (value MessageClass) {
 }
 
 // UpdateDeleteQuickReplyMessages represents TL type `updateDeleteQuickReplyMessages#566fe7cd`.
+// One or more messages in a quick reply shortcut »¹ were deleted.
+//
+// Links:
+//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
+//
+// See https://core.telegram.org/constructor/updateDeleteQuickReplyMessages for reference.
 type UpdateDeleteQuickReplyMessages struct {
-	// ShortcutID field of UpdateDeleteQuickReplyMessages.
+	// Quick reply shortcut ID.
 	ShortcutID int
-	// Messages field of UpdateDeleteQuickReplyMessages.
+	// IDs of the deleted messages.
 	Messages []int
 }
 
@@ -25370,10 +26506,23 @@ func (u *UpdateDeleteQuickReplyMessages) GetMessages() (value []int) {
 }
 
 // UpdateBotBusinessConnect represents TL type `updateBotBusinessConnect#8ae5c97a`.
+// Connecting or disconnecting a business bot¹ or changing the connection settings will
+// emit an updateBotBusinessConnect² update to the bot, with the new settings and a
+// connection_id that will be used by the bot to handle updates from and send messages as
+// the user.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/connected-business-bots
+//  2. https://core.telegram.org/constructor/updateBotBusinessConnect
+//
+// See https://core.telegram.org/constructor/updateBotBusinessConnect for reference.
 type UpdateBotBusinessConnect struct {
-	// Connection field of UpdateBotBusinessConnect.
+	// Business connection settings
 	Connection BotBusinessConnection
-	// Qts field of UpdateBotBusinessConnect.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -25529,18 +26678,30 @@ func (u *UpdateBotBusinessConnect) GetQts() (value int) {
 }
 
 // UpdateBotNewBusinessMessage represents TL type `updateBotNewBusinessMessage#9ddb347c`.
+// A message was received via a connected business chat »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/connected-business-bots
+//
+// See https://core.telegram.org/constructor/updateBotNewBusinessMessage for reference.
 type UpdateBotNewBusinessMessage struct {
-	// Flags field of UpdateBotNewBusinessMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ConnectionID field of UpdateBotNewBusinessMessage.
+	// Connection ID.
 	ConnectionID string
-	// Message field of UpdateBotNewBusinessMessage.
+	// New message.
 	Message MessageClass
-	// ReplyToMessage field of UpdateBotNewBusinessMessage.
+	// The message that message is replying to.
 	//
 	// Use SetReplyToMessage and GetReplyToMessage helpers.
 	ReplyToMessage MessageClass
-	// Qts field of UpdateBotNewBusinessMessage.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -25791,18 +26952,30 @@ func (u *UpdateBotNewBusinessMessage) GetQts() (value int) {
 }
 
 // UpdateBotEditBusinessMessage represents TL type `updateBotEditBusinessMessage#7df587c`.
+// A message was edited in a connected business chat »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/connected-business-bots
+//
+// See https://core.telegram.org/constructor/updateBotEditBusinessMessage for reference.
 type UpdateBotEditBusinessMessage struct {
-	// Flags field of UpdateBotEditBusinessMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ConnectionID field of UpdateBotEditBusinessMessage.
+	// Business connection ID
 	ConnectionID string
-	// Message field of UpdateBotEditBusinessMessage.
+	// New message.
 	Message MessageClass
-	// ReplyToMessage field of UpdateBotEditBusinessMessage.
+	// The message that message is replying to.
 	//
 	// Use SetReplyToMessage and GetReplyToMessage helpers.
 	ReplyToMessage MessageClass
-	// Qts field of UpdateBotEditBusinessMessage.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -26053,14 +27226,26 @@ func (u *UpdateBotEditBusinessMessage) GetQts() (value int) {
 }
 
 // UpdateBotDeleteBusinessMessage represents TL type `updateBotDeleteBusinessMessage#a02a982e`.
+// A message was deleted in a connected business chat »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/connected-business-bots
+//
+// See https://core.telegram.org/constructor/updateBotDeleteBusinessMessage for reference.
 type UpdateBotDeleteBusinessMessage struct {
-	// ConnectionID field of UpdateBotDeleteBusinessMessage.
+	// Business connection ID.
 	ConnectionID string
-	// Peer field of UpdateBotDeleteBusinessMessage.
+	// Peer¹ where the messages were deleted.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	Peer PeerClass
-	// Messages field of UpdateBotDeleteBusinessMessage.
+	// IDs of the messages that were deleted.
 	Messages []int
-	// Qts field of UpdateBotDeleteBusinessMessage.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -26284,12 +27469,24 @@ func (u *UpdateBotDeleteBusinessMessage) GetQts() (value int) {
 }
 
 // UpdateNewStoryReaction represents TL type `updateNewStoryReaction#1824e40b`.
+// Represents a new reaction to a story¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions#notifications-about-reactions
+//
+// See https://core.telegram.org/constructor/updateNewStoryReaction for reference.
 type UpdateNewStoryReaction struct {
-	// StoryID field of UpdateNewStoryReaction.
+	// Story ID¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories
 	StoryID int
-	// Peer field of UpdateNewStoryReaction.
+	// The peer where the story was posted.
 	Peer PeerClass
-	// Reaction field of UpdateNewStoryReaction.
+	// The reaction¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/reactions
 	Reaction ReactionClass
 }
 
@@ -26480,8 +27677,14 @@ func (u *UpdateNewStoryReaction) GetReaction() (value ReactionClass) {
 }
 
 // UpdateStarsBalance represents TL type `updateStarsBalance#4e80a379`.
+// The current account's Telegram Stars balance »¹ has changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/stars
+//
+// See https://core.telegram.org/constructor/updateStarsBalance for reference.
 type UpdateStarsBalance struct {
-	// Balance field of UpdateStarsBalance.
+	// New balance.
 	Balance StarsAmountClass
 }
 
@@ -26617,24 +27820,39 @@ func (u *UpdateStarsBalance) GetBalance() (value StarsAmountClass) {
 }
 
 // UpdateBusinessBotCallbackQuery represents TL type `updateBusinessBotCallbackQuery#1ea2fda7`.
+// A callback button sent via a business connection¹ was pressed, and the button data
+// was sent to the bot that created the button.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/connected-business-bots
+//
+// See https://core.telegram.org/constructor/updateBusinessBotCallbackQuery for reference.
 type UpdateBusinessBotCallbackQuery struct {
-	// Flags field of UpdateBusinessBotCallbackQuery.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// QueryID field of UpdateBusinessBotCallbackQuery.
+	// Query ID
 	QueryID int64
-	// UserID field of UpdateBusinessBotCallbackQuery.
+	// ID of the user that pressed the button
 	UserID int64
-	// ConnectionID field of UpdateBusinessBotCallbackQuery.
+	// Business connection ID¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/connected-business-bots
 	ConnectionID string
-	// Message field of UpdateBusinessBotCallbackQuery.
+	// Message that contains the keyboard (also contains info about the chat where the
+	// message was sent).
 	Message MessageClass
-	// ReplyToMessage field of UpdateBusinessBotCallbackQuery.
+	// The message that message is replying to.
 	//
 	// Use SetReplyToMessage and GetReplyToMessage helpers.
 	ReplyToMessage MessageClass
-	// ChatInstance field of UpdateBusinessBotCallbackQuery.
+	// Global identifier, uniquely corresponding to the chat to which the message with the
+	// callback button was sent. Useful for high scores in games.
 	ChatInstance int64
-	// Data field of UpdateBusinessBotCallbackQuery.
+	// Callback data
 	//
 	// Use SetData and GetData helpers.
 	Data []byte
@@ -26981,10 +28199,16 @@ func (u *UpdateBusinessBotCallbackQuery) GetData() (value []byte, ok bool) {
 }
 
 // UpdateStarsRevenueStatus represents TL type `updateStarsRevenueStatus#a584b019`.
+// The Telegram Star balance of a channel/bot we own has changed »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/stars#revenue-statistics
+//
+// See https://core.telegram.org/constructor/updateStarsRevenueStatus for reference.
 type UpdateStarsRevenueStatus struct {
-	// Peer field of UpdateStarsRevenueStatus.
+	// Channel/bot
 	Peer PeerClass
-	// Status field of UpdateStarsRevenueStatus.
+	// New Telegram Star balance.
 	Status StarsRevenueStatus
 }
 
@@ -27145,12 +28369,24 @@ func (u *UpdateStarsRevenueStatus) GetStatus() (value StarsRevenueStatus) {
 }
 
 // UpdateBotPurchasedPaidMedia represents TL type `updateBotPurchasedPaidMedia#283bd312`.
+// Bots only: a user has purchased a paid media¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/paid-media
+//
+// See https://core.telegram.org/constructor/updateBotPurchasedPaidMedia for reference.
 type UpdateBotPurchasedPaidMedia struct {
-	// UserID field of UpdateBotPurchasedPaidMedia.
+	// The user that bought the media
 	UserID int64
-	// Payload field of UpdateBotPurchasedPaidMedia.
+	// Payload passed by the bot in inputMediaPaidMedia¹.payload
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/inputMediaPaidMedia
 	Payload string
-	// Qts field of UpdateBotPurchasedPaidMedia.
+	// New qts value, see updates »¹ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Qts int
 }
 
@@ -27331,8 +28567,18 @@ func (u *UpdateBotPurchasedPaidMedia) GetQts() (value int) {
 }
 
 // UpdatePaidReactionPrivacy represents TL type `updatePaidReactionPrivacy#8b725fce`.
+// Contains the current default paid reaction privacy, see here »¹ for more info.
+// Clients should invoke messages.getPaidReactionPrivacy¹ on startup to fetch the
+// current default reaction privacy because this update is only sent to currently online
+// sessions and cannot be fetched using getDifference on client startup.
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions#paid-reactions
+//  2. https://core.telegram.org/method/messages.getPaidReactionPrivacy
+//
+// See https://core.telegram.org/constructor/updatePaidReactionPrivacy for reference.
 type UpdatePaidReactionPrivacy struct {
-	// Private field of UpdatePaidReactionPrivacy.
+	// Paid reaction privacy settings.
 	Private PaidReactionPrivacyClass
 }
 
@@ -27468,8 +28714,11 @@ func (u *UpdatePaidReactionPrivacy) GetPrivate() (value PaidReactionPrivacyClass
 }
 
 // UpdateSentPhoneCode represents TL type `updateSentPhoneCode#504aa18f`.
+// A paid login SMS code was successfully sent.
+//
+// See https://core.telegram.org/constructor/updateSentPhoneCode for reference.
 type UpdateSentPhoneCode struct {
-	// SentCode field of UpdateSentPhoneCode.
+	// Info about the sent code.
 	SentCode AuthSentCodeClass
 }
 
@@ -27605,14 +28854,20 @@ func (u *UpdateSentPhoneCode) GetSentCode() (value AuthSentCodeClass) {
 }
 
 // UpdateGroupCallChainBlocks represents TL type `updateGroupCallChainBlocks#a477288f`.
+// Contains updates to the blockchain of a conference call, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/end-to-end/group-calls
+//
+// See https://core.telegram.org/constructor/updateGroupCallChainBlocks for reference.
 type UpdateGroupCallChainBlocks struct {
-	// Call field of UpdateGroupCallChainBlocks.
+	// The conference call.
 	Call InputGroupCallClass
-	// SubChainID field of UpdateGroupCallChainBlocks.
+	// Subchain ID.
 	SubChainID int
-	// Blocks field of UpdateGroupCallChainBlocks.
+	// Blocks.
 	Blocks [][]byte
-	// NextOffset field of UpdateGroupCallChainBlocks.
+	// Offset of the next block.
 	NextOffset int
 }
 
@@ -27836,12 +29091,18 @@ func (u *UpdateGroupCallChainBlocks) GetNextOffset() (value int) {
 }
 
 // UpdateReadMonoForumInbox represents TL type `updateReadMonoForumInbox#77b0e372`.
+// Incoming messages in a monoforum topic¹ were read
+//
+// Links:
+//  1. https://core.telegram.org/api/monoforum
+//
+// See https://core.telegram.org/constructor/updateReadMonoForumInbox for reference.
 type UpdateReadMonoForumInbox struct {
-	// ChannelID field of UpdateReadMonoForumInbox.
+	// ID of the monoforum.
 	ChannelID int64
-	// SavedPeerID field of UpdateReadMonoForumInbox.
+	// Topic ID.
 	SavedPeerID PeerClass
-	// ReadMaxID field of UpdateReadMonoForumInbox.
+	// Position up to which all incoming messages are read.
 	ReadMaxID int
 }
 
@@ -28027,12 +29288,18 @@ func (u *UpdateReadMonoForumInbox) GetReadMaxID() (value int) {
 }
 
 // UpdateReadMonoForumOutbox represents TL type `updateReadMonoForumOutbox#a4a79376`.
+// Outgoing messages in a monoforum¹ were read.
+//
+// Links:
+//  1. https://core.telegram.org/api/monoforum
+//
+// See https://core.telegram.org/constructor/updateReadMonoForumOutbox for reference.
 type UpdateReadMonoForumOutbox struct {
-	// ChannelID field of UpdateReadMonoForumOutbox.
+	// ID of the monoforum.
 	ChannelID int64
-	// SavedPeerID field of UpdateReadMonoForumOutbox.
+	// Topic ID.
 	SavedPeerID PeerClass
-	// ReadMaxID field of UpdateReadMonoForumOutbox.
+	// Position up to which all outgoing messages are read.
 	ReadMaxID int
 }
 
@@ -28218,14 +29485,25 @@ func (u *UpdateReadMonoForumOutbox) GetReadMaxID() (value int) {
 }
 
 // UpdateMonoForumNoPaidException represents TL type `updateMonoForumNoPaidException#9f812b08`.
+// An admin has (un)exempted this monoforum topic »¹ from payment to send messages
+// using account.toggleNoPaidMessagesException².
+//
+// Links:
+//  1. https://core.telegram.org/api/monoforum
+//  2. https://core.telegram.org/method/account.toggleNoPaidMessagesException
+//
+// See https://core.telegram.org/constructor/updateMonoForumNoPaidException for reference.
 type UpdateMonoForumNoPaidException struct {
-	// Flags field of UpdateMonoForumNoPaidException.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Exception field of UpdateMonoForumNoPaidException.
+	// If set, an admin has exempted this peer, otherwise the peer was unexempted.
 	Exception bool
-	// ChannelID field of UpdateMonoForumNoPaidException.
+	// The monoforum ID.
 	ChannelID int64
-	// SavedPeerID field of UpdateMonoForumNoPaidException.
+	// The peer/topic ID.
 	SavedPeerID PeerClass
 }
 
@@ -28435,6 +29713,14 @@ func (u *UpdateMonoForumNoPaidException) GetSavedPeerID() (value PeerClass) {
 }
 
 // UpdateGroupCallMessage represents TL type `updateGroupCallMessage#d8326f0d`.
+// A new in-call message was received in a group call or livestream¹, sent using phone
+// sendGroupCallMessage².
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//  2. https://core.telegram.org/method/phone.sendGroupCallMessage
+//
+// See https://core.telegram.org/constructor/updateGroupCallMessage for reference.
 type UpdateGroupCallMessage struct {
 	// Call field of UpdateGroupCallMessage.
 	Call InputGroupCallClass
@@ -28599,6 +29885,14 @@ func (u *UpdateGroupCallMessage) GetMessage() (value GroupCallMessage) {
 }
 
 // UpdateGroupCallEncryptedMessage represents TL type `updateGroupCallEncryptedMessage#c957a766`.
+// A new E2E-encrypted message was received in a conference call¹, sent using phone
+// sendGroupCallEncryptedMessage².
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#conference-calls
+//  2. https://core.telegram.org/method/phone.sendGroupCallEncryptedMessage
+//
+// See https://core.telegram.org/constructor/updateGroupCallEncryptedMessage for reference.
 type UpdateGroupCallEncryptedMessage struct {
 	// Call field of UpdateGroupCallEncryptedMessage.
 	Call InputGroupCallClass
@@ -28795,14 +30089,24 @@ func (u *UpdateGroupCallEncryptedMessage) GetEncryptedMessage() (value []byte) {
 }
 
 // UpdatePinnedForumTopic represents TL type `updatePinnedForumTopic#683b2c52`.
+// A forum topic »¹ was pinned or unpinned.
+//
+// Links:
+//  1. https://core.telegram.org/api/forum#forum-topics
+//
+// See https://core.telegram.org/constructor/updatePinnedForumTopic for reference.
 type UpdatePinnedForumTopic struct {
-	// Flags field of UpdatePinnedForumTopic.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Pinned field of UpdatePinnedForumTopic.
+	// Whether the topic was pinned or unpinned
 	Pinned bool
-	// Peer field of UpdatePinnedForumTopic.
+	// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users)
+	// where the topic is located.
 	Peer PeerClass
-	// TopicID field of UpdatePinnedForumTopic.
+	// The topic ID
 	TopicID int
 }
 
@@ -29012,12 +30316,22 @@ func (u *UpdatePinnedForumTopic) GetTopicID() (value int) {
 }
 
 // UpdatePinnedForumTopics represents TL type `updatePinnedForumTopics#def143d0`.
+// The pinned topics¹ of a forum have changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/forum#forum-topics
+//
+// See https://core.telegram.org/constructor/updatePinnedForumTopics for reference.
 type UpdatePinnedForumTopics struct {
-	// Flags field of UpdatePinnedForumTopics.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of UpdatePinnedForumTopics.
+	// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users)
+	// where the topic is located.
 	Peer PeerClass
-	// Order field of UpdatePinnedForumTopics.
+	// Ordered list containing the IDs of all pinned topics.
 	//
 	// Use SetOrder and GetOrder helpers.
 	Order []int
@@ -29228,6 +30542,8 @@ func (u *UpdatePinnedForumTopics) GetOrder() (value []int, ok bool) {
 }
 
 // UpdateDeleteGroupCallMessages represents TL type `updateDeleteGroupCallMessages#3e85e92c`.
+//
+// See https://core.telegram.org/constructor/updateDeleteGroupCallMessages for reference.
 type UpdateDeleteGroupCallMessages struct {
 	// Call field of UpdateDeleteGroupCallMessages.
 	Call InputGroupCallClass
@@ -29405,10 +30721,20 @@ func (u *UpdateDeleteGroupCallMessages) GetMessages() (value []int) {
 }
 
 // UpdateStarGiftAuctionState represents TL type `updateStarGiftAuctionState#48e246c2`.
+// Contains updates to auction state, see here »¹ for more info on how to enable these
+// updates.
+//
+// Links:
+//  1. https://core.telegram.org/api/auctions
+//
+// See https://core.telegram.org/constructor/updateStarGiftAuctionState for reference.
 type UpdateStarGiftAuctionState struct {
-	// GiftID field of UpdateStarGiftAuctionState.
+	// ID of the collectible gift »¹ currently being distributed in the auction.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/gifts#collectible-gifts
 	GiftID int64
-	// State field of UpdateStarGiftAuctionState.
+	// Auction state.
 	State StarGiftAuctionStateClass
 }
 
@@ -29569,10 +30895,21 @@ func (u *UpdateStarGiftAuctionState) GetState() (value StarGiftAuctionStateClass
 }
 
 // UpdateStarGiftAuctionUserState represents TL type `updateStarGiftAuctionUserState#dc58f31e`.
+// Contains updates to auction state related to the current user, see here »¹ for more
+// info on how to enable these updates.
+//
+// Links:
+//  1. https://core.telegram.org/api/auctions
+//
+// See https://core.telegram.org/constructor/updateStarGiftAuctionUserState for reference.
 type UpdateStarGiftAuctionUserState struct {
-	// GiftID field of UpdateStarGiftAuctionUserState.
+	// ID of the collectible gift »¹ currently being distributed in the auction.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/gifts#collectible-gifts
 	GiftID int64
-	// UserState field of UpdateStarGiftAuctionUserState.
+	// Auction state related to the current user (i.e. info about placed bids, won gifts and
+	// so on).
 	UserState StarGiftAuctionUserState
 }
 
@@ -29728,6 +31065,8 @@ func (u *UpdateStarGiftAuctionUserState) GetUserState() (value StarGiftAuctionUs
 }
 
 // UpdateEmojiGameInfo represents TL type `updateEmojiGameInfo#fb9c547a`.
+//
+// See https://core.telegram.org/constructor/updateEmojiGameInfo for reference.
 type UpdateEmojiGameInfo struct {
 	// Info field of UpdateEmojiGameInfo.
 	Info MessagesEmojiGameInfoClass
@@ -29865,6 +31204,12 @@ func (u *UpdateEmojiGameInfo) GetInfo() (value MessagesEmojiGameInfoClass) {
 }
 
 // UpdateStarGiftCraftFail represents TL type `updateStarGiftCraftFail#ac072444`.
+// Indicates that a crafting »¹ attempt did not produce a new collectible gift.
+//
+// Links:
+//  1. https://core.telegram.org/api/gifts#crafting-collectible-gifts
+//
+// See https://core.telegram.org/constructor/updateStarGiftCraftFail for reference.
 type UpdateStarGiftCraftFail struct {
 }
 
@@ -29964,14 +31309,25 @@ func (u *UpdateStarGiftCraftFail) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateChatParticipantRank represents TL type `updateChatParticipantRank#bd8367b9`.
+// The tag »¹ of a participant of a basic group »² has changed.
+//
+// Links:
+//  1. https://core.telegram.org/api/rank
+//  2. https://core.telegram.org/api/channel#basic-groups
+//
+// See https://core.telegram.org/constructor/updateChatParticipantRank for reference.
 type UpdateChatParticipantRank struct {
-	// ChatID field of UpdateChatParticipantRank.
+	// Basic group ID.
 	ChatID int64
-	// UserID field of UpdateChatParticipantRank.
+	// User ID.
 	UserID int64
-	// Rank field of UpdateChatParticipantRank.
+	// The new tag.
 	Rank string
-	// Version field of UpdateChatParticipantRank.
+	// Used similarly to pts values to deduplicate/update outdated chat information as
+	// specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#basic-group-updates
 	Version int
 }
 
@@ -30177,6 +31533,8 @@ func (u *UpdateChatParticipantRank) GetVersion() (value int) {
 }
 
 // UpdateManagedBot represents TL type `updateManagedBot#4880ed9a`.
+//
+// See https://core.telegram.org/constructor/updateManagedBot for reference.
 type UpdateManagedBot struct {
 	// UserID field of UpdateManagedBot.
 	UserID int64
@@ -30363,6 +31721,8 @@ func (u *UpdateManagedBot) GetQts() (value int) {
 }
 
 // UpdateBotGuestChatQuery represents TL type `updateBotGuestChatQuery#cdd4093d`.
+//
+// See https://core.telegram.org/constructor/updateBotGuestChatQuery for reference.
 type UpdateBotGuestChatQuery struct {
 	// Flags field of UpdateBotGuestChatQuery.
 	Flags bin.Fields
@@ -30646,6 +32006,8 @@ func (u *UpdateBotGuestChatQuery) MapReferenceMessages() (value MessageClassArra
 }
 
 // UpdateAiComposeTones represents TL type `updateAiComposeTones#8c0f91fb`.
+//
+// See https://core.telegram.org/constructor/updateAiComposeTones for reference.
 type UpdateAiComposeTones struct {
 }
 
@@ -30745,6 +32107,8 @@ func (u *UpdateAiComposeTones) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateJoinChatWebViewDecision represents TL type `updateJoinChatWebViewDecision#bdac7e70`.
+//
+// See https://core.telegram.org/constructor/updateJoinChatWebViewDecision for reference.
 type UpdateJoinChatWebViewDecision struct {
 	// Peer field of UpdateJoinChatWebViewDecision.
 	Peer PeerClass
@@ -30941,6 +32305,8 @@ func (u *UpdateJoinChatWebViewDecision) GetResult() (value JoinChatBotResultClas
 }
 
 // UpdateNewBotConnection represents TL type `updateNewBotConnection#b22083a6`.
+//
+// See https://core.telegram.org/constructor/updateNewBotConnection for reference.
 type UpdateNewBotConnection struct {
 	// Flags field of UpdateNewBotConnection.
 	Flags bin.Fields
@@ -31270,6 +32636,8 @@ func (u *UpdateNewBotConnection) GetLocation() (value string, ok bool) {
 }
 
 // UpdateWebBrowserSettings represents TL type `updateWebBrowserSettings#c39a2ade`.
+//
+// See https://core.telegram.org/constructor/updateWebBrowserSettings for reference.
 type UpdateWebBrowserSettings struct {
 	// Flags field of UpdateWebBrowserSettings.
 	Flags bin.Fields
@@ -31463,6 +32831,8 @@ func (u *UpdateWebBrowserSettings) GetDisplayCloseButton() (value bool) {
 }
 
 // UpdateWebBrowserException represents TL type `updateWebBrowserException#140502d1`.
+//
+// See https://core.telegram.org/constructor/updateWebBrowserException for reference.
 type UpdateWebBrowserException struct {
 	// Flags field of UpdateWebBrowserException.
 	Flags bin.Fields
@@ -31696,6 +33066,8 @@ func (u *UpdateWebBrowserException) GetException() (value WebDomainException) {
 }
 
 // UpdateNewEphemeralMessage represents TL type `updateNewEphemeralMessage#20bcbba1`.
+//
+// See https://core.telegram.org/constructor/updateNewEphemeralMessage for reference.
 type UpdateNewEphemeralMessage struct {
 	// Message field of UpdateNewEphemeralMessage.
 	Message EphemeralMessage
@@ -31828,6 +33200,8 @@ func (u *UpdateNewEphemeralMessage) GetMessage() (value EphemeralMessage) {
 }
 
 // UpdateDeleteEphemeralMessages represents TL type `updateDeleteEphemeralMessages#56dbfcf8`.
+//
+// See https://core.telegram.org/constructor/updateDeleteEphemeralMessages for reference.
 type UpdateDeleteEphemeralMessages struct {
 	// Peer field of UpdateDeleteEphemeralMessages.
 	Peer PeerClass
@@ -32005,6 +33379,8 @@ func (u *UpdateDeleteEphemeralMessages) GetIDs() (value []int) {
 }
 
 // UpdateEditEphemeralMessage represents TL type `updateEditEphemeralMessage#4bbb8f01`.
+//
+// See https://core.telegram.org/constructor/updateEditEphemeralMessage for reference.
 type UpdateEditEphemeralMessage struct {
 	// Message field of UpdateEditEphemeralMessage.
 	Message EphemeralMessage
@@ -32137,6 +33513,8 @@ func (u *UpdateEditEphemeralMessage) GetMessage() (value EphemeralMessage) {
 }
 
 // UpdateEphemeralBotCallbackQuery represents TL type `updateEphemeralBotCallbackQuery#7c1079d6`.
+//
+// See https://core.telegram.org/constructor/updateEphemeralBotCallbackQuery for reference.
 type UpdateEphemeralBotCallbackQuery struct {
 	// Flags field of UpdateEphemeralBotCallbackQuery.
 	Flags bin.Fields
@@ -32496,6 +33874,8 @@ func (u *UpdateEphemeralBotCallbackQuery) GetMessage() (value EphemeralMessage) 
 }
 
 // UpdateBotStarsSubscription represents TL type `updateBotStarsSubscription#6c0d8e23`.
+//
+// See https://core.telegram.org/constructor/updateBotStarsSubscription for reference.
 type UpdateBotStarsSubscription struct {
 	// Flags field of UpdateBotStarsSubscription.
 	Flags bin.Fields
@@ -32805,6 +34185,8 @@ func (u *UpdateBotStarsSubscription) GetQts() (value int) {
 }
 
 // UpdateWalletState represents TL type `updateWalletState#6ac3f2aa`.
+//
+// See https://core.telegram.org/constructor/updateWalletState for reference.
 type UpdateWalletState struct {
 	// State field of UpdateWalletState.
 	State WalletStateClass
@@ -32942,6 +34324,8 @@ func (u *UpdateWalletState) GetState() (value WalletStateClass) {
 }
 
 // UpdateSentWalletTransaction represents TL type `updateSentWalletTransaction#b1434d4a`.
+//
+// See https://core.telegram.org/constructor/updateSentWalletTransaction for reference.
 type UpdateSentWalletTransaction struct {
 	// Flags field of UpdateSentWalletTransaction.
 	Flags bin.Fields
@@ -33175,6 +34559,8 @@ func (u *UpdateSentWalletTransaction) GetTransaction() (value WalletTransaction,
 }
 
 // UpdateWalletGaslessInfo represents TL type `updateWalletGaslessInfo#a8ae1cac`.
+//
+// See https://core.telegram.org/constructor/updateWalletGaslessInfo for reference.
 type UpdateWalletGaslessInfo struct {
 	// Flags field of UpdateWalletGaslessInfo.
 	Flags bin.Fields
@@ -33441,6 +34827,8 @@ func (u *UpdateWalletGaslessInfo) GetRelayerAddress() (value string) {
 }
 
 // UpdateWalletTonConnectSession represents TL type `updateWalletTonConnectSession#50a38e0e`.
+//
+// See https://core.telegram.org/constructor/updateWalletTonConnectSession for reference.
 type UpdateWalletTonConnectSession struct {
 	// Session field of UpdateWalletTonConnectSession.
 	Session TonConnectSession
@@ -33573,6 +34961,8 @@ func (u *UpdateWalletTonConnectSession) GetSession() (value TonConnectSession) {
 }
 
 // UpdateWalletTonConnectPendingDisconnect represents TL type `updateWalletTonConnectPendingDisconnect#d1ee8199`.
+//
+// See https://core.telegram.org/constructor/updateWalletTonConnectPendingDisconnect for reference.
 type UpdateWalletTonConnectPendingDisconnect struct {
 	// SessionIDs field of UpdateWalletTonConnectPendingDisconnect.
 	SessionIDs []int64
@@ -33721,6 +35111,8 @@ func (u *UpdateWalletTonConnectPendingDisconnect) GetSessionIDs() (value []int64
 const UpdateClassName = "Update"
 
 // UpdateClass represents Update generic type.
+//
+// See https://core.telegram.org/type/Update for reference.
 //
 // Constructors:
 //   - [UpdateNewMessage]

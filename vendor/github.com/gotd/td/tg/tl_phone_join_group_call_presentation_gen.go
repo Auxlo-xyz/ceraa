@@ -32,10 +32,16 @@ var (
 )
 
 // PhoneJoinGroupCallPresentationRequest represents TL type `phone.joinGroupCallPresentation#cbea6bc4`.
+// Start screen sharing in a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/method/phone.joinGroupCallPresentation for reference.
 type PhoneJoinGroupCallPresentationRequest struct {
-	// Call field of PhoneJoinGroupCallPresentationRequest.
+	// The group call
 	Call InputGroupCallClass
-	// Params field of PhoneJoinGroupCallPresentationRequest.
+	// WebRTC parameters
 	Params DataJSON
 }
 
@@ -191,6 +197,17 @@ func (j *PhoneJoinGroupCallPresentationRequest) GetParams() (value DataJSON) {
 }
 
 // PhoneJoinGroupCallPresentation invokes method phone.joinGroupCallPresentation#cbea6bc4 returning error if any.
+// Start screen sharing in a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// Possible errors:
+//
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//	403 PARTICIPANT_JOIN_MISSING: Trying to enable a presentation, when the user hasn't joined the Video Chat with phone.joinGroupCall.
+//
+// See https://core.telegram.org/method/phone.joinGroupCallPresentation for reference.
 func (c *Client) PhoneJoinGroupCallPresentation(ctx context.Context, request *PhoneJoinGroupCallPresentationRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

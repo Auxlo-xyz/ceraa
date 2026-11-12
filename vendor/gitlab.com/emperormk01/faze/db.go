@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -57,6 +59,40 @@ type Options struct {
 	// encrypted refuses to open without the same key (ErrEncrypted,
 	// ErrWrongKey). nil means plaintext.
 	Encryption *encrypt.Config
+	// Retention rules the engine enforces for you (see RetentionRule).
+	// Each rule expires keys by age and/or caps how many are kept per
+	// group; a background sweeper runs the rules every
+	// RetentionInterval and compaction enforces the age part as it
+	// merges. Empty means no retention.
+	Retention         []RetentionRule
+	RetentionInterval time.Duration // sweeper period (default 5m)
+	// MaxBatchEntries caps one DeleteRange commit: a large sweep is a
+	// series of commits of this many tombstones, not one giant write.
+	MaxBatchEntries int
+	// MaxCompactionPasses is how many level compactions one nudge may
+	// run back to back, so an L0 storm drains down the levels instead
+	// of moving one level per nudge.
+	MaxCompactionPasses int
+	// ReaderCacheBytes bounds each open SST reader's data-block
+	// cache. Readers serve blocks by pread through this cache
+	// instead of mapping whole files, so an open reader pins a few
+	// MB of memory, not its file's size. 0 or less = default (4 MiB
+	// per reader).
+	ReaderCacheBytes int64
+	// Streams: Append/ReadTurns/SetHead write per-turn records the
+	// engine reclaims itself. StreamTurns caps how many turns one
+	// stream keeps (default 200) and StreamMaxAge expires turns older
+	// than this (default 30 days); 0 means the default and a negative
+	// value disables that cap. Heads never expire.
+	StreamTurns  int
+	StreamMaxAge time.Duration
+	// ReturnMemoryBytes: once this many bytes have been flushed since
+	// the last hand-back, faze returns freed heap spans to the OS (a
+	// GC + scavenge after the flush completes). The Go runtime holds
+	// freed memory for reuse by default, so a burst of big values
+	// otherwise parks resident memory at its high-water mark. 0 means
+	// the default (64 MiB); a negative value disables the hand-back.
+	ReturnMemoryBytes int64
 }
 
 func (o *Options) fill() {
@@ -77,6 +113,27 @@ func (o *Options) fill() {
 	}
 	if o.SSTMaxSize <= 0 {
 		o.SSTMaxSize = 16 << 20
+	}
+	if o.RetentionInterval <= 0 {
+		o.RetentionInterval = 5 * time.Minute
+	}
+	if o.StreamTurns == 0 {
+		o.StreamTurns = 200
+	}
+	if o.StreamMaxAge == 0 {
+		o.StreamMaxAge = 30 * 24 * time.Hour
+	}
+	if o.ReturnMemoryBytes == 0 {
+		o.ReturnMemoryBytes = 64 << 20
+	}
+	if o.MaxBatchEntries <= 0 {
+		o.MaxBatchEntries = 10000
+	}
+	if o.MaxCompactionPasses <= 0 {
+		o.MaxCompactionPasses = 8
+	}
+	if o.ReaderCacheBytes <= 0 {
+		o.ReaderCacheBytes = 4 << 20
 	}
 }
 
@@ -99,8 +156,11 @@ type DB struct {
 	mu       sync.RWMutex // guards mem, imms, levels, readers
 	mem      *memtable.Memtable
 	imms     []*memtable.Memtable // rotated, waiting to flush (newest first)
+
+	returnMemory int64  // flush bytes between OS hand-backs; 0 = disabled
+	flushedSince int64  // bytes flushed since the last hand-back (flushMu)
 	levels   [][]string           // file names per level (levels[0] = L0)
-	readers  map[string]*sst.Reader
+	readers  map[string]*readerEntry
 	enc      *encrypt.Config // at-rest encryption; nil = plaintext
 	readerMu sync.RWMutex
 	lockFile *os.File // flock on the data dir: one writer process at a time
@@ -115,7 +175,12 @@ type DB struct {
 	fileID      atomic.Uint64     // last SST file id issued
 	conflicts   map[string]uint64 // key -> last commit seq
 	snapMu      sync.Mutex
-	snaps       []uint64 // active snapshot read seqs
+	snaps       []uint64     // active snapshot read seqs
+	tombCount   atomic.Int64 // tombstones written minus ones compaction dropped
+	tombBytes   atomic.Int64 // their key+value bytes
+	sweepStop   chan struct{}
+	sweepWG     sync.WaitGroup
+	streamSeen  atomic.Bool // this store holds (or once held) stream records
 	flushMu     sync.Mutex
 	compactCh   chan struct{}
 	compactStop chan struct{}
@@ -126,6 +191,9 @@ type DB struct {
 // Open opens or recovers the database at opts.Dir.
 func Open(opts Options) (*DB, error) {
 	opts.fill()
+	// A marker file means a previous open wrote stream records; the
+	// sweeper then walks for them from the start.
+	var streamsBeforeOpen bool
 	if err := os.MkdirAll(opts.Dir, 0o755); err != nil {
 		return nil, err
 	}
@@ -138,16 +206,27 @@ func Open(opts Options) (*DB, error) {
 		copy(levels, m.Levels)
 		m.Levels = levels
 	}
+	if _, err := os.Stat(filepath.Join(opts.Dir, streamMarkerFile)); err == nil {
+		streamsBeforeOpen = true
+	}
 	d := &DB{
 		opts:        opts,
 		enc:         opts.Encryption,
 		manifest:    m,
 		levels:      m.Levels,
-		readers:     make(map[string]*sst.Reader),
+		readers:     make(map[string]*readerEntry),
 		conflicts:   make(map[string]uint64),
 		compactCh:   make(chan struct{}, 1),
 		compactStop: make(chan struct{}),
+		sweepStop:   make(chan struct{}),
 	}
+	if streamsBeforeOpen {
+		d.streamSeen.Store(true)
+	}
+	if opts.ReturnMemoryBytes < 0 {
+		opts.ReturnMemoryBytes = 0 // negative = disabled
+	}
+	d.returnMemory = opts.ReturnMemoryBytes
 	// Exclusive lock on the data directory: a second process opening the
 	// same dir is refused instead of corrupting it (boltdb discipline).
 	lf, err := os.OpenFile(filepath.Join(opts.Dir, "LOCK"), os.O_CREATE|os.O_RDWR, 0o644)
@@ -214,6 +293,19 @@ func Open(opts Options) (*DB, error) {
 	d.manifest.Levels = d.levels
 	d.fileID.Store(m.NextFileID)
 
+	// Reclaim the debris of earlier crashes before anything runs: a flush
+	// or compaction the process died in leaves .sst files the manifest
+	// never lists, and a compaction that died between its manifest commit
+	// and the unlink loop in compact() leaves retired tables behind. See
+	// sweepOrphans. Must run before the compaction loop and any reader.
+	d.sweepOrphans()
+	d.dropEmptySSTs()
+
+	// The sweeper always runs; it only does work when retention rules
+	// exist or this store has stream records (the marker file names
+	// streams written by a previous open).
+	d.sweepWG.Add(1)
+	go d.retentionLoop()
 	d.compactWG.Add(1)
 	go d.compactionLoop()
 	return d, nil
@@ -232,20 +324,24 @@ func (d *DB) Close() error {
 	if !d.closed.CompareAndSwap(false, true) {
 		return nil
 	}
+	if d.sweepStop != nil {
+		close(d.sweepStop)
+		d.sweepWG.Wait()
+	}
 	close(d.compactStop)
 	d.compactWG.Wait()
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	var firstErr error
 	d.readerMu.RLock()
-	for _, r := range d.readers {
-		if err := r.Close(); err != nil && firstErr == nil {
+	for _, e := range d.readers {
+		if err := e.r.Close(); err != nil && firstErr == nil {
 			firstErr = err
 		}
 	}
 	d.readerMu.RUnlock()
 	d.readerMu.Lock()
-	d.readers = make(map[string]*sst.Reader)
+	d.readers = make(map[string]*readerEntry)
 	d.readerMu.Unlock()
 	if d.lockFile != nil {
 		_ = fcntlLock(d.lockFile, syscall.F_UNLCK)
@@ -348,6 +444,76 @@ func (d *DB) nextFileID() string {
 	return fmt.Sprintf("%08d.sst", id-1)
 }
 
+// sstNameRe matches faze's own SST file names (see nextFileID): a bare
+// numeric id plus the .sst extension. Nothing else in the data dir
+// (MANIFEST, WAL segments, LOCK) ever matches it.
+var sstNameRe = regexp.MustCompile(`^[0-9]+\.sst$`)
+
+// sweepOrphans deletes every .sst file the manifest does not reference.
+// Unreferenced tables are unreachable by construction: MANIFEST is the
+// single source of truth, and a file is only listed after it is fully
+// written and synced. The orphans come from two kill windows: a flush or
+// compaction whose output was never committed (truncated mid-write), and
+// a compaction that died between its manifest commit and the unlink loop
+// in compact(). Sweeping at Open() is safe: the exclusive LOCK is held,
+// so no second process is writing, and no reader is open yet, so no mmap
+// can pin a file being deleted.
+func (d *DB) sweepOrphans() {
+	live := make(map[string]bool)
+	for _, files := range d.levels {
+		for _, f := range files {
+			live[f] = true
+		}
+	}
+	entries, err := os.ReadDir(d.opts.Dir)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "faze: orphan sweep: read dir: %v\n", err)
+		return
+	}
+	var (
+		removed   int
+		reclaimed int64
+		maxID     uint64
+	)
+	for _, e := range entries {
+		name := e.Name()
+		if !sstNameRe.MatchString(name) {
+			continue
+		}
+		if id, perr := strconv.ParseUint(strings.TrimSuffix(name, ".sst"), 10, 64); perr == nil && id > maxID {
+			maxID = id
+		}
+		if live[name] {
+			continue
+		}
+		var size int64
+		if info, ierr := e.Info(); ierr == nil {
+			size = info.Size()
+		}
+		if rerr := os.Remove(filepath.Join(d.opts.Dir, name)); rerr != nil {
+			fmt.Fprintf(os.Stderr, "faze: orphan sweep: remove %s: %v\n", name, rerr)
+			continue
+		}
+		removed++
+		reclaimed += size
+		if os.Getenv("FAZE_TRACE") != "" {
+			fmt.Fprintf(os.Stderr, "faze: orphan sweep: removed %s (%d bytes)\n", name, size)
+		}
+	}
+	if removed > 0 {
+		fmt.Fprintf(os.Stderr, "faze: orphan sweep: removed %d file(s), %d MiB reclaimed\n", removed, reclaimed>>20)
+		if serr := syncDir(d.opts.Dir); serr != nil {
+			fmt.Fprintf(os.Stderr, "faze: orphan sweep: sync dir: %v\n", serr)
+		}
+	}
+	// A killed flush can leave an orphan whose id is at or past
+	// NextFileID: the counter lived in RAM and died with it. Fold the id
+	// space forward so a new table can never reuse a name still on disk.
+	if maxID+1 > d.manifest.NextFileID {
+		d.fileID.Store(maxID + 1)
+	}
+}
+
 // Put stores a value (auto-committed transaction).
 func (d *DB) Put(key, value []byte) error {
 	if d.closed.Load() {
@@ -417,6 +583,14 @@ func (d *DB) Get(key []byte) ([]byte, error) {
 // memtables and levels (newest source wins). Read errors from storage
 // (a corrupt table, an unopenable file) are returned, never silently
 // skipped: a miss on unreadable data would lie to the caller.
+// runReleases frees reader borrows taken by a short-lived read path
+// (Get/Scan): every release func runs even when the walk returns early.
+func runReleases(releases []func()) {
+	for _, f := range releases {
+		f()
+	}
+}
+
 func (d *DB) getEntry(key []byte, at uint64) (core.Entry, bool, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
@@ -436,27 +610,33 @@ func (d *DB) getEntry(key []byte, at uint64) (core.Entry, bool, error) {
 			return e, true, nil
 		}
 	}
+	var releases []func()
+	defer func() { runReleases(releases) }()
 	// L0: d.levels[0] is kept newest-first (flushes prepend; compaction
 	// preserves order), so it can be walked directly.
 	for _, f := range d.levels[0] {
-		r, err := d.reader(f)
+		r, release, err := d.reader(f)
 		if err != nil {
 			return core.Entry{}, false, err
 		}
+		releases = append(releases, release)
 		if e, ok, err := r.Get(key, at); err != nil {
 			return core.Entry{}, false, err
 		} else if ok {
-			return e, true, nil
+			// SST entries subslice into the mmap; the borrow dies at
+			// this return, so hand back owned bytes.
+			return copyEntry(e), true, nil
 		}
 	}
 	// Deeper levels: files do not overlap; range + bloom filters skip
 	// files that cannot hold the key.
 	for lv := 1; lv < len(d.levels); lv++ {
 		for _, f := range d.levels[lv] {
-			r, err := d.reader(f)
+			r, release, err := d.reader(f)
 			if err != nil {
 				return core.Entry{}, false, err
 			}
+			releases = append(releases, release)
 			first := r.FirstKey()
 			if first != nil && (core.Entry{Key: key}).CompareKey(first) < 0 {
 				continue
@@ -471,30 +651,69 @@ func (d *DB) getEntry(key []byte, at uint64) (core.Entry, bool, error) {
 			if e, ok, err := r.Get(key, at); err != nil {
 				return core.Entry{}, false, err
 			} else if ok {
-				return e, true, nil
+				return copyEntry(e), true, nil // owned bytes; see above
 			}
 		}
 	}
 	return core.Entry{}, false, nil
 }
 
+// readerEntry wraps a cached SST reader with a borrow count. A
+// compaction retires files; a retired reader's mmap stays alive only
+// while a borrow is out and is unmapped at the last release. Without
+// the refcount the cache grows with every flush and retired files'
+// mapped pages pile up in the process RSS.
+type readerEntry struct {
+	r         *sst.Reader
+	refs      atomic.Int64
+	retired   bool // guarded by readerMu
+	closeOnce sync.Once
+}
+
+// closeIfRetired unmaps and closes the reader exactly once.
+func (e *readerEntry) closeIfRetired() {
+	e.closeOnce.Do(func() { e.r.Close() })
+}
+
 // reader opens (and caches) an SST reader for a file in the DB dir.
-// Safe for concurrent use; it does not require d.mu.
-func (d *DB) reader(name string) (*sst.Reader, error) {
+// Safe for concurrent use; it does not require d.mu. The returned
+// release func MUST be called when done with the reader.
+func (d *DB) reader(name string) (*sst.Reader, func(), error) {
 	d.readerMu.RLock()
-	r, ok := d.readers[name]
-	d.readerMu.RUnlock()
-	if ok {
-		return r, nil
+	if e := d.readers[name]; e != nil {
+		e.refs.Add(1)
+		d.readerMu.RUnlock()
+		return e.r, func() { d.releaseReader(e) }, nil
 	}
-	r, err := sst.Open(filepath.Join(d.opts.Dir, name), d.enc)
+	d.readerMu.RUnlock()
+	r, err := sst.Open(filepath.Join(d.opts.Dir, name), d.enc, d.opts.ReaderCacheBytes)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	d.readerMu.Lock()
-	d.readers[name] = r
+	if old := d.readers[name]; old != nil {
+		old.refs.Add(1)
+		d.readerMu.Unlock()
+		r.Close() // lost the race; the cached reader wins
+		return old.r, func() { d.releaseReader(old) }, nil
+	}
+	e := &readerEntry{r: r}
+	d.readers[name] = e
+	e.refs.Add(1)
 	d.readerMu.Unlock()
-	return r, nil
+	return e.r, func() { d.releaseReader(e) }, nil
+}
+
+// releaseReader ends one borrow. The last release of a retired reader
+// unmaps it.
+func (d *DB) releaseReader(e *readerEntry) {
+	d.readerMu.Lock()
+	n := e.refs.Add(-1)
+	done := n == 0 && e.retired
+	d.readerMu.Unlock()
+	if done {
+		e.closeIfRetired()
+	}
 }
 
 // Scan returns all live key/value pairs with key in [start, end] at the
@@ -530,14 +749,17 @@ func (d *DB) scanRange(ctx context.Context, start, end []byte, at uint64) ([]cor
 	for i := len(d.imms) - 1; i >= 0; i-- {
 		addMem(d.imms[i])
 	}
+	var releases []func()
+	defer func() { runReleases(releases) }()
 	l0 := append([]string(nil), d.levels[0]...)
 	sort.Slice(l0, func(i, j int) bool { return l0[i] > l0[j] })
 	for _, f := range l0 {
-		r, err := d.reader(f)
+		r, release, err := d.reader(f)
 		if err != nil {
 			d.mu.RUnlock()
 			return nil, err
 		}
+		releases = append(releases, release)
 		it, err := r.SeekGE(start, at)
 		if err != nil {
 			d.mu.RUnlock()
@@ -548,11 +770,12 @@ func (d *DB) scanRange(ctx context.Context, start, end []byte, at uint64) ([]cor
 	}
 	for lv := 1; lv < len(d.levels); lv++ {
 		for _, f := range d.levels[lv] {
-			r, err := d.reader(f)
+			r, release, err := d.reader(f)
 			if err != nil {
 				d.mu.RUnlock()
 				return nil, err
 			}
+			releases = append(releases, release)
 			it, err := r.SeekGE(start, at)
 			if err != nil {
 				d.mu.RUnlock()
@@ -616,6 +839,12 @@ type Stats struct {
 	WALBytes      int64
 	MemtableBytes int64
 	VisibleSeq    uint64
+	// Operator fields for "is retention keeping up":
+	L0Files           int    // files at L0 (flush backlog)
+	CompactPending    int    // levels currently over their trigger
+	OldestSnapshotSeq uint64 // read point holding back version GC
+	Tombstones        int64  // live tombstones (written minus reclaimed)
+	TombstoneBytes    int64  // their approximate bytes
 }
 
 // LevelStat describes one level.
@@ -630,7 +859,17 @@ func (d *DB) Stats() Stats {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 	s := Stats{WALBytes: d.wal.Size(), MemtableBytes: d.mem.SizeBytes(),
-		VisibleSeq: d.visibleSeq.Load()}
+		VisibleSeq: d.visibleSeq.Load(), L0Files: len(d.levels[0]),
+		OldestSnapshotSeq: d.minActiveSeq(),
+		Tombstones:        d.tombCount.Load(), TombstoneBytes: d.tombBytes.Load()}
+	if d.levels[0] != nil && len(d.levels[0]) >= d.opts.L0Trigger {
+		s.CompactPending++
+	}
+	for lv := 1; lv < len(d.levels); lv++ {
+		if len(d.levels[lv]) >= d.opts.LevelRatio {
+			s.CompactPending++
+		}
+	}
 	for lv, files := range d.levels {
 		ls := LevelStat{Level: lv, Files: len(files)}
 		for _, f := range files {
@@ -645,10 +884,17 @@ func (d *DB) Stats() Stats {
 
 func (s Stats) String() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "visible_seq=%d memtable=%dB wal=%dB\n", s.VisibleSeq, s.MemtableBytes, s.WALBytes)
+	fmt.Fprintf(&b, "visible_seq=%d memtable=%dB wal=%dB l0_files=%d compact_pending=%d oldest_snapshot_seq=%d tombstones=%d tombstone_bytes=%d\n",
+		s.VisibleSeq, s.MemtableBytes, s.WALBytes, s.L0Files, s.CompactPending,
+		s.OldestSnapshotSeq, s.Tombstones, s.TombstoneBytes)
 	for _, l := range s.Levels {
 		fmt.Fprintf(&b, "  L%d: %d files, %d bytes\n", l.Level, l.Files, l.Bytes)
 	}
 	return b.String()
 }
 
+// fcntlLock takes or releases a whole-file POSIX record lock (non-blocking).
+func fcntlLock(f *os.File, typ int16) error {
+	ft := syscall.Flock_t{Type: typ, Whence: 0, Start: 0, Len: 0}
+	return syscall.FcntlFlock(f.Fd(), syscall.F_SETLK, &ft)
+}

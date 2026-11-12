@@ -32,12 +32,26 @@ var (
 )
 
 // AccountUpdateColorRequest represents TL type `account.updateColor#684d214e`.
+// Update the accent color and background custom emoji »¹ of the current account.
+//
+// Links:
+//  1. https://core.telegram.org/api/colors
+//
+// See https://core.telegram.org/method/account.updateColor for reference.
 type AccountUpdateColorRequest struct {
-	// Flags field of AccountUpdateColorRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ForProfile field of AccountUpdateColorRequest.
+	// Whether to change the accent color emoji pattern of the profile page; otherwise, the
+	// accent color and emoji pattern of messages will be changed.
 	ForProfile bool
-	// Color field of AccountUpdateColorRequest.
+	// ID of the accent color palette »¹ to use (not RGB24, see here »² for more info).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/colors
+	//  2) https://core.telegram.org/api/colors
 	//
 	// Use SetColor and GetColor helpers.
 	Color PeerColorClass
@@ -238,6 +252,18 @@ func (u *AccountUpdateColorRequest) GetColor() (value PeerColorClass, ok bool) {
 }
 
 // AccountUpdateColor invokes method account.updateColor#684d214e returning error if any.
+// Update the accent color and background custom emoji »¹ of the current account.
+//
+// Links:
+//  1. https://core.telegram.org/api/colors
+//
+// Possible errors:
+//
+//	400 COLOR_INVALID: The specified color palette ID was invalid.
+//	400 DOCUMENT_INVALID: The specified document is invalid.
+//	403 PREMIUM_ACCOUNT_REQUIRED: A premium account is required to execute this action.
+//
+// See https://core.telegram.org/method/account.updateColor for reference.
 func (c *Client) AccountUpdateColor(ctx context.Context, request *AccountUpdateColorRequest) (bool, error) {
 	var result BoolBox
 

@@ -32,6 +32,8 @@ var (
 )
 
 // RichMessage represents TL type `richMessage#baf39d8b`.
+//
+// See https://core.telegram.org/constructor/richMessage for reference.
 type RichMessage struct {
 	// Flags field of RichMessage.
 	Flags bin.Fields

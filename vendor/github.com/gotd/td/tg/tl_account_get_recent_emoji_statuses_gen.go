@@ -32,8 +32,17 @@ var (
 )
 
 // AccountGetRecentEmojiStatusesRequest represents TL type `account.getRecentEmojiStatuses#f578105`.
+// Get recently used emoji statuses¹
+//
+// Links:
+//  1. https://core.telegram.org/api/emoji-status
+//
+// See https://core.telegram.org/method/account.getRecentEmojiStatuses for reference.
 type AccountGetRecentEmojiStatusesRequest struct {
-	// Hash field of AccountGetRecentEmojiStatusesRequest.
+	// Hash used for caching, for more info click here¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/offsets#hash-generation
 	Hash int64
 }
 
@@ -159,6 +168,12 @@ func (g *AccountGetRecentEmojiStatusesRequest) GetHash() (value int64) {
 }
 
 // AccountGetRecentEmojiStatuses invokes method account.getRecentEmojiStatuses#f578105 returning error if any.
+// Get recently used emoji statuses¹
+//
+// Links:
+//  1. https://core.telegram.org/api/emoji-status
+//
+// See https://core.telegram.org/method/account.getRecentEmojiStatuses for reference.
 func (c *Client) AccountGetRecentEmojiStatuses(ctx context.Context, hash int64) (AccountEmojiStatusesClass, error) {
 	var result AccountEmojiStatusesBox
 

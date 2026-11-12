@@ -32,6 +32,8 @@ var (
 )
 
 // BotsCreateBotRequest represents TL type `bots.createBot#e5b17f2b`.
+//
+// See https://core.telegram.org/method/bots.createBot for reference.
 type BotsCreateBotRequest struct {
 	// Flags field of BotsCreateBotRequest.
 	Flags bin.Fields
@@ -271,6 +273,8 @@ func (c *BotsCreateBotRequest) GetManagerID() (value InputUserClass) {
 }
 
 // BotsCreateBot invokes method bots.createBot#e5b17f2b returning error if any.
+//
+// See https://core.telegram.org/method/bots.createBot for reference.
 func (c *Client) BotsCreateBot(ctx context.Context, request *BotsCreateBotRequest) (UserClass, error) {
 	var result UserBox
 

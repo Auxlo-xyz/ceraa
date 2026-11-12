@@ -32,6 +32,8 @@ var (
 )
 
 // InputAiComposeToneDefault represents TL type `inputAiComposeToneDefault#1fe9a9bf`.
+//
+// See https://core.telegram.org/constructor/inputAiComposeToneDefault for reference.
 type InputAiComposeToneDefault struct {
 	// Tone field of InputAiComposeToneDefault.
 	Tone string
@@ -164,6 +166,8 @@ func (i *InputAiComposeToneDefault) GetTone() (value string) {
 }
 
 // InputAiComposeToneID represents TL type `inputAiComposeToneID#773c080`.
+//
+// See https://core.telegram.org/constructor/inputAiComposeToneID for reference.
 type InputAiComposeToneID struct {
 	// ID field of InputAiComposeToneID.
 	ID int64
@@ -323,6 +327,8 @@ func (i *InputAiComposeToneID) GetAccessHash() (value int64) {
 }
 
 // InputAiComposeToneSlug represents TL type `inputAiComposeToneSlug#1fa01357`.
+//
+// See https://core.telegram.org/constructor/inputAiComposeToneSlug for reference.
 type InputAiComposeToneSlug struct {
 	// Slug field of InputAiComposeToneSlug.
 	Slug string
@@ -455,6 +461,8 @@ func (i *InputAiComposeToneSlug) GetSlug() (value string) {
 }
 
 // InputAiComposeToneSingleUse represents TL type `inputAiComposeToneSingleUse#e0c35af`.
+//
+// See https://core.telegram.org/constructor/inputAiComposeToneSingleUse for reference.
 type InputAiComposeToneSingleUse struct {
 	// CustomPrompt field of InputAiComposeToneSingleUse.
 	CustomPrompt string
@@ -590,6 +598,8 @@ func (i *InputAiComposeToneSingleUse) GetCustomPrompt() (value string) {
 const InputAiComposeToneClassName = "InputAiComposeTone"
 
 // InputAiComposeToneClass represents InputAiComposeTone generic type.
+//
+// See https://core.telegram.org/type/InputAiComposeTone for reference.
 //
 // Constructors:
 //   - [InputAiComposeToneDefault]

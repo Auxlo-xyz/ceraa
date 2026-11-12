@@ -32,44 +32,66 @@ var (
 )
 
 // BotInfo represents TL type `botInfo#4d8a0299`.
+// Info about bots (available bot commands, etc)
+//
+// See https://core.telegram.org/constructor/botInfo for reference.
 type BotInfo struct {
-	// Flags field of BotInfo.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// HasPreviewMedias field of BotInfo.
+	// If set, the bot has some preview medias for the configured Main Mini App, see here
+	// »¹ for more info on Main Mini App preview medias.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/webapps#main-mini-app-previews
 	HasPreviewMedias bool
-	// UserID field of BotInfo.
+	// ID of the bot
 	//
 	// Use SetUserID and GetUserID helpers.
 	UserID int64
-	// Description field of BotInfo.
+	// Description of the bot
 	//
 	// Use SetDescription and GetDescription helpers.
 	Description string
-	// DescriptionPhoto field of BotInfo.
+	// Description photo
 	//
 	// Use SetDescriptionPhoto and GetDescriptionPhoto helpers.
 	DescriptionPhoto PhotoClass
-	// DescriptionDocument field of BotInfo.
+	// Description animation in MPEG4 format
 	//
 	// Use SetDescriptionDocument and GetDescriptionDocument helpers.
 	DescriptionDocument DocumentClass
-	// Commands field of BotInfo.
+	// Bot commands that can be used in the chat
 	//
 	// Use SetCommands and GetCommands helpers.
 	Commands []BotCommand
-	// MenuButton field of BotInfo.
+	// Indicates the action to execute when pressing the in-UI menu button for bots
 	//
 	// Use SetMenuButton and GetMenuButton helpers.
 	MenuButton BotMenuButtonClass
-	// PrivacyPolicyURL field of BotInfo.
+	// The HTTP link to the privacy policy of the bot. If not set, then the /privacy command
+	// must be used, if supported by the bot (i.e. if it's present in the commands vector).
+	// If it isn't supported, then https://telegram.org/privacy-tpa¹ must be opened, instead.
+	//
+	// Links:
+	//  1) https://telegram.org/privacy-tpa
 	//
 	// Use SetPrivacyPolicyURL and GetPrivacyPolicyURL helpers.
 	PrivacyPolicyURL string
-	// AppSettings field of BotInfo.
+	// Mini app »¹ settings
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/webapps
 	//
 	// Use SetAppSettings and GetAppSettings helpers.
 	AppSettings BotAppSettings
-	// VerifierSettings field of BotInfo.
+	// This bot can verify peers¹: this field contains more info about the verification the
+	// bot can assign to peers.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/verification
 	//
 	// Use SetVerifierSettings and GetVerifierSettings helpers.
 	VerifierSettings BotVerifierSettings

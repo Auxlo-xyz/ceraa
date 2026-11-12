@@ -32,8 +32,16 @@ var (
 )
 
 // PhoneReceivedCallRequest represents TL type `phone.receivedCall#17d54f61`.
+// Optional: notify the server that the user is currently busy in a call: this will
+// automatically refuse all incoming phone calls until the current phone call is ended,
+// see here »¹ for more info on the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#one-to-one-calls
+//
+// See https://core.telegram.org/method/phone.receivedCall for reference.
 type PhoneReceivedCallRequest struct {
-	// Peer field of PhoneReceivedCallRequest.
+	// The phone call we're currently in
 	Peer InputPhoneCall
 }
 
@@ -159,6 +167,19 @@ func (r *PhoneReceivedCallRequest) GetPeer() (value InputPhoneCall) {
 }
 
 // PhoneReceivedCall invokes method phone.receivedCall#17d54f61 returning error if any.
+// Optional: notify the server that the user is currently busy in a call: this will
+// automatically refuse all incoming phone calls until the current phone call is ended,
+// see here »¹ for more info on the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#one-to-one-calls
+//
+// Possible errors:
+//
+//	400 CALL_ALREADY_DECLINED: The call was already declined.
+//	400 CALL_PEER_INVALID: The provided call peer object is invalid.
+//
+// See https://core.telegram.org/method/phone.receivedCall for reference.
 func (c *Client) PhoneReceivedCall(ctx context.Context, peer InputPhoneCall) (bool, error) {
 	var result BoolBox
 

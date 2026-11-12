@@ -32,8 +32,17 @@ var (
 )
 
 // AccountGetWallPaperRequest represents TL type `account.getWallPaper#fc8ddbea`.
+// Get info about a certain wallpaper¹
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/method/account.getWallPaper for reference.
 type AccountGetWallPaperRequest struct {
-	// Wallpaper field of AccountGetWallPaperRequest.
+	// The wallpaper¹ to get info about
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/wallpapers
 	Wallpaper InputWallPaperClass
 }
 
@@ -164,6 +173,16 @@ func (g *AccountGetWallPaperRequest) GetWallpaper() (value InputWallPaperClass) 
 }
 
 // AccountGetWallPaper invokes method account.getWallPaper#fc8ddbea returning error if any.
+// Get info about a certain wallpaper¹
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// Possible errors:
+//
+//	400 WALLPAPER_INVALID: The specified wallpaper is invalid.
+//
+// See https://core.telegram.org/method/account.getWallPaper for reference.
 func (c *Client) AccountGetWallPaper(ctx context.Context, wallpaper InputWallPaperClass) (WallPaperClass, error) {
 	var result WallPaperBox
 

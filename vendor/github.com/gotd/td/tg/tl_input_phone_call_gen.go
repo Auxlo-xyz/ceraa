@@ -32,10 +32,16 @@ var (
 )
 
 // InputPhoneCall represents TL type `inputPhoneCall#1e36fded`.
+// Identifies a phone call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls
+//
+// See https://core.telegram.org/constructor/inputPhoneCall for reference.
 type InputPhoneCall struct {
-	// ID field of InputPhoneCall.
+	// Call ID
 	ID int64
-	// AccessHash field of InputPhoneCall.
+	// Access hash
 	AccessHash int64
 }
 

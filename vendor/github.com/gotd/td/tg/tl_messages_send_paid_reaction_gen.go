@@ -32,18 +32,42 @@ var (
 )
 
 // MessagesSendPaidReactionRequest represents TL type `messages.sendPaidReaction#58bbcb50`.
+// Sends one or more paid Telegram Star reactions »¹, transferring Telegram Stars »²
+// to a channel's balance.
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions#paid-reactions
+//  2. https://core.telegram.org/api/stars
+//
+// See https://core.telegram.org/method/messages.sendPaidReaction for reference.
 type MessagesSendPaidReactionRequest struct {
-	// Flags field of MessagesSendPaidReactionRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of MessagesSendPaidReactionRequest.
+	// The channel
 	Peer InputPeerClass
-	// MsgID field of MessagesSendPaidReactionRequest.
+	// The message to react to
 	MsgID int
-	// Count field of MessagesSendPaidReactionRequest.
+	// The number of stars¹ to send (each will increment the reaction counter by one).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars
 	Count int
-	// RandomID field of MessagesSendPaidReactionRequest.
+	// Unique client message ID required to prevent message resending. Note: this argument
+	// must be composed of a 64-bit integer where the lower 32 bits are random, and the
+	// higher 32 bits are equal to the current unixtime, i.e. `uint64_t random_id = (time()
+	// << 32)
 	RandomID int64
-	// Private field of MessagesSendPaidReactionRequest.
+	// Each post with star reactions has a leaderboard with the top senders, but users can
+	// opt out of appearing there if they prefer more privacy. Not populating this field will
+	// use the default reaction privacy, stored on the server and synced to clients using
+	// updatePaidReactionPrivacy¹ (see here² for more info).
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/updatePaidReactionPrivacy
+	//  2) https://core.telegram.org/api/reactions#paid-reaction-privacy
 	//
 	// Use SetPrivate and GetPrivate helpers.
 	Private PaidReactionPrivacyClass
@@ -316,6 +340,26 @@ func (s *MessagesSendPaidReactionRequest) GetPrivate() (value PaidReactionPrivac
 }
 
 // MessagesSendPaidReaction invokes method messages.sendPaidReaction#58bbcb50 returning error if any.
+// Sends one or more paid Telegram Star reactions »¹, transferring Telegram Stars »²
+// to a channel's balance.
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions#paid-reactions
+//  2. https://core.telegram.org/api/stars
+//
+// Possible errors:
+//
+//	400 BALANCE_TOO_LOW: The transaction cannot be completed because the current Telegram Stars balance is too low.
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	403 CHAT_WRITE_FORBIDDEN: You can't write in this chat.
+//	400 MESSAGE_ID_INVALID: The provided message id is invalid.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//	400 RANDOM_ID_EMPTY: Random ID empty.
+//	400 RANDOM_ID_EXPIRED: The specified random_id was expired (most likely it didn't follow the required `uint64_t random_id = (time() << 32)
+//	400 REACTIONS_COUNT_INVALID: The specified number of reactions is invalid.
+//	400 SEND_AS_PEER_INVALID: You can't send messages as the specified peer.
+//
+// See https://core.telegram.org/method/messages.sendPaidReaction for reference.
 func (c *Client) MessagesSendPaidReaction(ctx context.Context, request *MessagesSendPaidReactionRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

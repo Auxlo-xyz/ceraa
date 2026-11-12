@@ -32,28 +32,50 @@ var (
 )
 
 // MessageReplies represents TL type `messageReplies#83d60fc2`.
+// Info about the comment section of a channel post, a simple message thread, a forum
+// topic, or a direct messages topic¹ (all features ultimately based on message threads).
+//
+// Links:
+//  1. https://core.telegram.org/api/threads
+//
+// See https://core.telegram.org/constructor/messageReplies for reference.
 type MessageReplies struct {
-	// Flags field of MessageReplies.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Comments field of MessageReplies.
+	// Whether this constructor contains information about the comment section of a channel
+	// post, or a simple message thread¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	Comments bool
-	// Replies field of MessageReplies.
+	// Contains the total number of replies in this thread or comment section.
 	Replies int
-	// RepliesPts field of MessageReplies.
+	// PTS¹ of the message that started this thread.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	RepliesPts int
-	// RecentRepliers field of MessageReplies.
+	// For channel post comments, contains information about the last few comment posters for
+	// a specific thread, to show a small list of commenter profile pictures in client
+	// previews.
 	//
 	// Use SetRecentRepliers and GetRecentRepliers helpers.
 	RecentRepliers []PeerClass
-	// ChannelID field of MessageReplies.
+	// For channel post comments, contains the ID of the associated discussion supergroup¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/discussion
 	//
 	// Use SetChannelID and GetChannelID helpers.
 	ChannelID int64
-	// MaxID field of MessageReplies.
+	// ID of the latest message in this thread or comment section.
 	//
 	// Use SetMaxID and GetMaxID helpers.
 	MaxID int
-	// ReadMaxID field of MessageReplies.
+	// Contains the ID of the latest read message in this thread or comment section.
 	//
 	// Use SetReadMaxID and GetReadMaxID helpers.
 	ReadMaxID int

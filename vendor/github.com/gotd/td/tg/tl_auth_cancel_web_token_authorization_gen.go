@@ -32,6 +32,8 @@ var (
 )
 
 // AuthCancelWebTokenAuthorizationRequest represents TL type `auth.cancelWebTokenAuthorization#490dada1`.
+//
+// See https://core.telegram.org/method/auth.cancelWebTokenAuthorization for reference.
 type AuthCancelWebTokenAuthorizationRequest struct {
 	// WebAuthToken field of AuthCancelWebTokenAuthorizationRequest.
 	WebAuthToken string
@@ -159,6 +161,8 @@ func (c *AuthCancelWebTokenAuthorizationRequest) GetWebAuthToken() (value string
 }
 
 // AuthCancelWebTokenAuthorization invokes method auth.cancelWebTokenAuthorization#490dada1 returning error if any.
+//
+// See https://core.telegram.org/method/auth.cancelWebTokenAuthorization for reference.
 func (c *Client) AuthCancelWebTokenAuthorization(ctx context.Context, webauthtoken string) (bool, error) {
 	var result BoolBox
 

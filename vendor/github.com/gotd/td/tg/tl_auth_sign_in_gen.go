@@ -32,18 +32,27 @@ var (
 )
 
 // AuthSignInRequest represents TL type `auth.signIn#8d52a951`.
+// Signs in a user with a validated phone number.
+//
+// See https://core.telegram.org/method/auth.signIn for reference.
 type AuthSignInRequest struct {
-	// Flags field of AuthSignInRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// PhoneNumber field of AuthSignInRequest.
+	// Phone number in the international format
 	PhoneNumber string
-	// PhoneCodeHash field of AuthSignInRequest.
+	// SMS-message ID, obtained from auth.sendCode¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/auth.sendCode
 	PhoneCodeHash string
-	// PhoneCode field of AuthSignInRequest.
+	// Valid numerical code from the SMS-message
 	//
 	// Use SetPhoneCode and GetPhoneCode helpers.
 	PhoneCode string
-	// EmailVerification field of AuthSignInRequest.
+	// Email verification code or token
 	//
 	// Use SetEmailVerification and GetEmailVerification helpers.
 	EmailVerification EmailVerificationClass
@@ -305,6 +314,20 @@ func (s *AuthSignInRequest) GetEmailVerification() (value EmailVerificationClass
 }
 
 // AuthSignIn invokes method auth.signIn#8d52a951 returning error if any.
+// Signs in a user with a validated phone number.
+//
+// Possible errors:
+//
+//	500 AUTH_RESTART: Restart the authorization process.
+//	400 PHONE_CODE_EMPTY: phone_code is missing.
+//	400 PHONE_CODE_EXPIRED: The phone code you provided has expired.
+//	400 PHONE_CODE_INVALID: The provided phone code is invalid.
+//	406 PHONE_NUMBER_INVALID: The phone number is invalid.
+//	400 PHONE_NUMBER_UNOCCUPIED: The phone number is not yet being used.
+//	500 SIGN_IN_FAILED: Failure while signing in.
+//	406 UPDATE_APP_TO_LOGIN: Please update your client to login.
+//
+// See https://core.telegram.org/method/auth.signIn for reference.
 func (c *Client) AuthSignIn(ctx context.Context, request *AuthSignInRequest) (AuthAuthorizationClass, error) {
 	var result AuthAuthorizationBox
 

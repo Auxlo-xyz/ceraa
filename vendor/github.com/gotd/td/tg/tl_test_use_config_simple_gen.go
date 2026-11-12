@@ -32,6 +32,8 @@ var (
 )
 
 // TestUseConfigSimpleRequest represents TL type `test.useConfigSimple#f9b7b23d`.
+//
+// See https://core.telegram.org/method/test.useConfigSimple for reference.
 type TestUseConfigSimpleRequest struct {
 }
 
@@ -126,6 +128,8 @@ func (u *TestUseConfigSimpleRequest) DecodeBare(b *bin.Buffer) error {
 }
 
 // TestUseConfigSimple invokes method test.useConfigSimple#f9b7b23d returning error if any.
+//
+// See https://core.telegram.org/method/test.useConfigSimple for reference.
 func (c *Client) TestUseConfigSimple(ctx context.Context) (*HelpConfigSimple, error) {
 	var result HelpConfigSimple
 

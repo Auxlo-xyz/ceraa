@@ -32,12 +32,19 @@ var (
 )
 
 // InputStorePaymentPremiumSubscription represents TL type `inputStorePaymentPremiumSubscription#a6751e66`.
+// Info about a Telegram Premium purchase
+//
+// See https://core.telegram.org/constructor/inputStorePaymentPremiumSubscription for reference.
 type InputStorePaymentPremiumSubscription struct {
-	// Flags field of InputStorePaymentPremiumSubscription.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Restore field of InputStorePaymentPremiumSubscription.
+	// Pass true if this is a restore of a Telegram Premium purchase; only for the App Store
 	Restore bool
-	// Upgrade field of InputStorePaymentPremiumSubscription.
+	// Pass true if this is an upgrade from a monthly subscription to a yearly subscription;
+	// only for App Store
 	Upgrade bool
 }
 
@@ -225,12 +232,24 @@ func (i *InputStorePaymentPremiumSubscription) GetUpgrade() (value bool) {
 }
 
 // InputStorePaymentGiftPremium represents TL type `inputStorePaymentGiftPremium#616f7fe8`.
+// Info about a gifted Telegram Premium purchase
+//
+// See https://core.telegram.org/constructor/inputStorePaymentGiftPremium for reference.
 type InputStorePaymentGiftPremium struct {
-	// UserID field of InputStorePaymentGiftPremium.
+	// The user to which the Telegram Premium subscription was gifted
 	UserID InputUserClass
-	// Currency field of InputStorePaymentGiftPremium.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentGiftPremium.
+	// Price of the product in the smallest units of the currency (integer, not float/double)
+	// For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
 }
 
@@ -416,20 +435,52 @@ func (i *InputStorePaymentGiftPremium) GetAmount() (value int64) {
 }
 
 // InputStorePaymentPremiumGiftCode represents TL type `inputStorePaymentPremiumGiftCode#fb790393`.
+// Used to gift Telegram Premium¹ subscriptions only to some specific subscribers of a
+// channel/supergroup or to some of our contacts, see here »² for more info on
+// giveaways and gifts.
+//
+// Links:
+//  1. https://core.telegram.org/api/premium
+//  2. https://core.telegram.org/api/giveaways
+//
+// See https://core.telegram.org/constructor/inputStorePaymentPremiumGiftCode for reference.
 type InputStorePaymentPremiumGiftCode struct {
-	// Flags field of InputStorePaymentPremiumGiftCode.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Users field of InputStorePaymentPremiumGiftCode.
+	// The users that will receive the Telegram Premium¹ subscriptions.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/premium
 	Users []InputUserClass
-	// BoostPeer field of InputStorePaymentPremiumGiftCode.
+	// If set, the gifts will be sent on behalf of a channel/supergroup we are an admin of,
+	// which will also assign some boosts¹ to it. Otherwise, the gift will be sent directly
+	// from the currently logged in user, and we will gain some extra boost slots². See here
+	// »³ for more info on giveaways and gifts.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/boost
+	//  2) https://core.telegram.org/api/boost
+	//  3) https://core.telegram.org/api/giveaways
 	//
 	// Use SetBoostPeer and GetBoostPeer helpers.
 	BoostPeer InputPeerClass
-	// Currency field of InputStorePaymentPremiumGiftCode.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentPremiumGiftCode.
+	// Total price in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
-	// Message field of InputStorePaymentPremiumGiftCode.
+	// Message attached with the gift
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
@@ -744,34 +795,74 @@ func (i *InputStorePaymentPremiumGiftCode) MapUsers() (value InputUserClassArray
 }
 
 // InputStorePaymentPremiumGiveaway represents TL type `inputStorePaymentPremiumGiveaway#160544ca`.
+// Used to pay for a giveaway, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/giveaways
+//
+// See https://core.telegram.org/constructor/inputStorePaymentPremiumGiveaway for reference.
 type InputStorePaymentPremiumGiveaway struct {
-	// Flags field of InputStorePaymentPremiumGiveaway.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// OnlyNewSubscribers field of InputStorePaymentPremiumGiveaway.
+	// If set, only new subscribers starting from the giveaway creation date will be able to
+	// participate to the giveaway.
 	OnlyNewSubscribers bool
-	// WinnersAreVisible field of InputStorePaymentPremiumGiveaway.
+	// If set, giveaway winners are public and will be listed in a
+	// messageMediaGiveawayResults¹ message that will be automatically sent to the channel
+	// once the giveaway ends.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/messageMediaGiveawayResults
 	WinnersAreVisible bool
-	// BoostPeer field of InputStorePaymentPremiumGiveaway.
+	// The channel/supergroup starting the giveaway, that the user must join to participate,
+	// that will receive the giveaway boosts¹; see here »² for more info on giveaways.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/boost
+	//  2) https://core.telegram.org/api/giveaways
 	BoostPeer InputPeerClass
-	// AdditionalPeers field of InputStorePaymentPremiumGiveaway.
+	// Additional channels that the user must join to participate to the giveaway can be
+	// specified here.
 	//
 	// Use SetAdditionalPeers and GetAdditionalPeers helpers.
 	AdditionalPeers []InputPeerClass
-	// CountriesISO2 field of InputStorePaymentPremiumGiveaway.
+	// The set of users that can participate to the giveaway can be restricted by passing
+	// here an explicit whitelist of up to giveaway_countries_max¹ countries, specified as
+	// two-letter ISO 3166-1 alpha-2 country codes.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/config#giveaway-countries-max
 	//
 	// Use SetCountriesISO2 and GetCountriesISO2 helpers.
 	CountriesISO2 []string
-	// PrizeDescription field of InputStorePaymentPremiumGiveaway.
+	// Can contain a textual description of additional giveaway prizes.
 	//
 	// Use SetPrizeDescription and GetPrizeDescription helpers.
 	PrizeDescription string
-	// RandomID field of InputStorePaymentPremiumGiveaway.
+	// Random ID to avoid resending the giveaway
 	RandomID int64
-	// UntilDate field of InputStorePaymentPremiumGiveaway.
+	// The end date of the giveaway, must be at most giveaway_period_max¹ seconds in the
+	// future; see here »² for more info on giveaways.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/config#giveaway-period-max
+	//  2) https://core.telegram.org/api/giveaways
 	UntilDate int
-	// Currency field of InputStorePaymentPremiumGiveaway.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentPremiumGiveaway.
+	// Total price in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
 }
 
@@ -1260,16 +1351,37 @@ func (i *InputStorePaymentPremiumGiveaway) MapAdditionalPeers() (value InputPeer
 }
 
 // InputStorePaymentStarsTopup represents TL type `inputStorePaymentStarsTopup#f9a2a6cb`.
+// Used to top up the Telegram Stars balance¹ of the current account.
+//
+// Links:
+//  1. https://core.telegram.org/api/stars
+//
+// See https://core.telegram.org/constructor/inputStorePaymentStarsTopup for reference.
 type InputStorePaymentStarsTopup struct {
-	// Flags field of InputStorePaymentStarsTopup.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Stars field of InputStorePaymentStarsTopup.
+	// Amount of stars to topup
 	Stars int64
-	// Currency field of InputStorePaymentStarsTopup.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentStarsTopup.
+	// Total price in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
-	// SpendPurposePeer field of InputStorePaymentStarsTopup.
+	// Should be populated with the peer where the topup process was initiated due to low
+	// funds (i.e. a bot for bot payments, a channel for paid media/reactions, etc); leave
+	// this flag unpopulated if the topup flow was not initated when attempting to spend more
+	// Stars than currently available on the account's balance.
 	//
 	// Use SetSpendPurposePeer and GetSpendPurposePeer helpers.
 	SpendPurposePeer InputPeerClass
@@ -1517,14 +1629,29 @@ func (i *InputStorePaymentStarsTopup) GetSpendPurposePeer() (value InputPeerClas
 }
 
 // InputStorePaymentStarsGift represents TL type `inputStorePaymentStarsGift#1d741ef7`.
+// Used to gift Telegram Stars¹ to a friend.
+//
+// Links:
+//  1. https://core.telegram.org/api/stars
+//
+// See https://core.telegram.org/constructor/inputStorePaymentStarsGift for reference.
 type InputStorePaymentStarsGift struct {
-	// UserID field of InputStorePaymentStarsGift.
+	// The user to which the stars should be gifted.
 	UserID InputUserClass
-	// Stars field of InputStorePaymentStarsGift.
+	// Amount of stars to gift
 	Stars int64
-	// Currency field of InputStorePaymentStarsGift.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentStarsGift.
+	// Total price in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
 }
 
@@ -1735,38 +1862,79 @@ func (i *InputStorePaymentStarsGift) GetAmount() (value int64) {
 }
 
 // InputStorePaymentStarsGiveaway represents TL type `inputStorePaymentStarsGiveaway#751f08fa`.
+// Used to pay for a star giveaway, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/giveaways#star-giveaways
+//
+// See https://core.telegram.org/constructor/inputStorePaymentStarsGiveaway for reference.
 type InputStorePaymentStarsGiveaway struct {
-	// Flags field of InputStorePaymentStarsGiveaway.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// OnlyNewSubscribers field of InputStorePaymentStarsGiveaway.
+	// If set, only new subscribers starting from the giveaway creation date will be able to
+	// participate to the giveaway.
 	OnlyNewSubscribers bool
-	// WinnersAreVisible field of InputStorePaymentStarsGiveaway.
+	// If set, giveaway winners are public and will be listed in a
+	// messageMediaGiveawayResults¹ message that will be automatically sent to the channel
+	// once the giveaway ends.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/messageMediaGiveawayResults
 	WinnersAreVisible bool
-	// Stars field of InputStorePaymentStarsGiveaway.
+	// Total number of Telegram Stars being given away (each user will receive stars/users
+	// stars).
 	Stars int64
-	// BoostPeer field of InputStorePaymentStarsGiveaway.
+	// The channel/supergroup starting the giveaway, that the user must join to participate,
+	// that will receive the giveaway boosts¹; see here »² for more info on giveaways.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/boost
+	//  2) https://core.telegram.org/api/giveaways
 	BoostPeer InputPeerClass
-	// AdditionalPeers field of InputStorePaymentStarsGiveaway.
+	// Additional channels that the user must join to participate to the giveaway can be
+	// specified here.
 	//
 	// Use SetAdditionalPeers and GetAdditionalPeers helpers.
 	AdditionalPeers []InputPeerClass
-	// CountriesISO2 field of InputStorePaymentStarsGiveaway.
+	// The set of users that can participate to the giveaway can be restricted by passing
+	// here an explicit whitelist of up to giveaway_countries_max¹ countries, specified as
+	// two-letter ISO 3166-1 alpha-2 country codes.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/config#giveaway-countries-max
 	//
 	// Use SetCountriesISO2 and GetCountriesISO2 helpers.
 	CountriesISO2 []string
-	// PrizeDescription field of InputStorePaymentStarsGiveaway.
+	// Can contain a textual description of additional giveaway prizes.
 	//
 	// Use SetPrizeDescription and GetPrizeDescription helpers.
 	PrizeDescription string
-	// RandomID field of InputStorePaymentStarsGiveaway.
+	// Random ID to avoid resending the giveaway
 	RandomID int64
-	// UntilDate field of InputStorePaymentStarsGiveaway.
+	// The end date of the giveaway, must be at most giveaway_period_max¹ seconds in the
+	// future; see here »² for more info on giveaways.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/config#giveaway-period-max
+	//  2) https://core.telegram.org/api/giveaways
 	UntilDate int
-	// Currency field of InputStorePaymentStarsGiveaway.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentStarsGiveaway.
+	// Total price in the smallest units of the currency (integer, not float/double). For
+	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
-	// Users field of InputStorePaymentStarsGiveaway.
+	// Number of winners.
 	Users int
 }
 
@@ -2305,20 +2473,38 @@ func (i *InputStorePaymentStarsGiveaway) MapAdditionalPeers() (value InputPeerCl
 }
 
 // InputStorePaymentAuthCode represents TL type `inputStorePaymentAuthCode#3fc18057`.
+// Indicates payment for a login code.
+//
+// See https://core.telegram.org/constructor/inputStorePaymentAuthCode for reference.
 type InputStorePaymentAuthCode struct {
-	// Flags field of InputStorePaymentAuthCode.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Restore field of InputStorePaymentAuthCode.
+	// Set this flag to restore a previously made purchase.
 	Restore bool
-	// PhoneNumber field of InputStorePaymentAuthCode.
+	// Phone number.
 	PhoneNumber string
-	// PhoneCodeHash field of InputStorePaymentAuthCode.
+	// phone_code_hash returned by auth.sendCode¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/auth.sendCode
 	PhoneCodeHash string
 	// PremiumDays field of InputStorePaymentAuthCode.
 	PremiumDays int
-	// Currency field of InputStorePaymentAuthCode.
+	// Three-letter ISO 4217 currency¹ code
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments#supported-currencies
 	Currency string
-	// Amount field of InputStorePaymentAuthCode.
+	// Price of the product in the smallest units of the currency (integer, not float/double)
+	// For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
+	// currencies.json¹, it shows the number of digits past the decimal point for each
+	// currency (2 for the majority of currencies).
+	//
+	// Links:
+	//  1) https://core.telegram.org/bots/payments/currencies.json
 	Amount int64
 }
 
@@ -2601,6 +2787,8 @@ func (i *InputStorePaymentAuthCode) GetAmount() (value int64) {
 const InputStorePaymentPurposeClassName = "InputStorePaymentPurpose"
 
 // InputStorePaymentPurposeClass represents InputStorePaymentPurpose generic type.
+//
+// See https://core.telegram.org/type/InputStorePaymentPurpose for reference.
 //
 // Constructors:
 //   - [InputStorePaymentPremiumSubscription]

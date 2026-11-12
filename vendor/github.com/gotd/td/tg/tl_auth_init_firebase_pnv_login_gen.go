@@ -32,6 +32,8 @@ var (
 )
 
 // AuthInitFirebasePnvLoginRequest represents TL type `auth.initFirebasePnvLogin#644f15c0`.
+//
+// See https://core.telegram.org/method/auth.initFirebasePnvLogin for reference.
 type AuthInitFirebasePnvLoginRequest struct {
 	// Flags field of AuthInitFirebasePnvLoginRequest.
 	Flags bin.Fields
@@ -265,6 +267,8 @@ func (i *AuthInitFirebasePnvLoginRequest) GetAPIHash() (value string) {
 }
 
 // AuthInitFirebasePnvLogin invokes method auth.initFirebasePnvLogin#644f15c0 returning error if any.
+//
+// See https://core.telegram.org/method/auth.initFirebasePnvLogin for reference.
 func (c *Client) AuthInitFirebasePnvLogin(ctx context.Context, request *AuthInitFirebasePnvLoginRequest) (*AuthFirebasePnvIntent, error) {
 	var result AuthFirebasePnvIntent
 

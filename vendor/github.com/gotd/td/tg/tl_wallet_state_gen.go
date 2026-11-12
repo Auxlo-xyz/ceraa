@@ -32,6 +32,8 @@ var (
 )
 
 // WalletStateEmpty represents TL type `walletStateEmpty#9cb9b2ec`.
+//
+// See https://core.telegram.org/constructor/walletStateEmpty for reference.
 type WalletStateEmpty struct {
 	// Flags field of WalletStateEmpty.
 	Flags bin.Fields
@@ -190,6 +192,8 @@ func (w *WalletStateEmpty) GetCreating() (value bool) {
 }
 
 // WalletState represents TL type `walletState#95c5346b`.
+//
+// See https://core.telegram.org/constructor/walletState for reference.
 type WalletState struct {
 	// Flags field of WalletState.
 	Flags bin.Fields
@@ -502,6 +506,8 @@ func (w *WalletState) GetBalance() (value int64) {
 const WalletStateClassName = "WalletState"
 
 // WalletStateClass represents WalletState generic type.
+//
+// See https://core.telegram.org/type/WalletState for reference.
 //
 // Constructors:
 //   - [WalletStateEmpty]

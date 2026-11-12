@@ -32,10 +32,16 @@ var (
 )
 
 // PhoneToggleGroupCallStartSubscriptionRequest represents TL type `phone.toggleGroupCallStartSubscription#219c34e6`.
+// Subscribe or unsubscribe to a scheduled group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#video-chats-livestreams
+//
+// See https://core.telegram.org/method/phone.toggleGroupCallStartSubscription for reference.
 type PhoneToggleGroupCallStartSubscriptionRequest struct {
-	// Call field of PhoneToggleGroupCallStartSubscriptionRequest.
+	// Scheduled group call
 	Call InputGroupCallClass
-	// Subscribed field of PhoneToggleGroupCallStartSubscriptionRequest.
+	// Enable or disable subscription
 	Subscribed bool
 }
 
@@ -191,6 +197,17 @@ func (t *PhoneToggleGroupCallStartSubscriptionRequest) GetSubscribed() (value bo
 }
 
 // PhoneToggleGroupCallStartSubscription invokes method phone.toggleGroupCallStartSubscription#219c34e6 returning error if any.
+// Subscribe or unsubscribe to a scheduled group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#video-chats-livestreams
+//
+// Possible errors:
+//
+//	403 GROUPCALL_ALREADY_STARTED: The groupcall has already started, you can join directly using phone.joinGroupCall.
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//
+// See https://core.telegram.org/method/phone.toggleGroupCallStartSubscription for reference.
 func (c *Client) PhoneToggleGroupCallStartSubscription(ctx context.Context, request *PhoneToggleGroupCallStartSubscriptionRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

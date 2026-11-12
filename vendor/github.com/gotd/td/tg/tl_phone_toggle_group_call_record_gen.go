@@ -32,20 +32,30 @@ var (
 )
 
 // PhoneToggleGroupCallRecordRequest represents TL type `phone.toggleGroupCallRecord#f128c708`.
+// Start or stop recording a group call¹: the recorded audio and video streams will be
+// automatically sent to Saved messages (the chat with ourselves).
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/method/phone.toggleGroupCallRecord for reference.
 type PhoneToggleGroupCallRecordRequest struct {
-	// Flags field of PhoneToggleGroupCallRecordRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Start field of PhoneToggleGroupCallRecordRequest.
+	// Whether to start or stop recording
 	Start bool
-	// Video field of PhoneToggleGroupCallRecordRequest.
+	// Whether to also record video streams
 	Video bool
-	// Call field of PhoneToggleGroupCallRecordRequest.
+	// The group call or livestream
 	Call InputGroupCallClass
-	// Title field of PhoneToggleGroupCallRecordRequest.
+	// Recording title
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// VideoPortrait field of PhoneToggleGroupCallRecordRequest.
+	// If video stream recording is enabled, whether to record in portrait or landscape mode
 	//
 	// Use SetVideoPortrait and GetVideoPortrait helpers.
 	VideoPortrait bool
@@ -348,6 +358,19 @@ func (t *PhoneToggleGroupCallRecordRequest) GetVideoPortrait() (value bool, ok b
 }
 
 // PhoneToggleGroupCallRecord invokes method phone.toggleGroupCallRecord#f128c708 returning error if any.
+// Start or stop recording a group call¹: the recorded audio and video streams will be
+// automatically sent to Saved messages (the chat with ourselves).
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// Possible errors:
+//
+//	403 GROUPCALL_FORBIDDEN: The group call has already ended.
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//	400 GROUPCALL_NOT_MODIFIED: Group call settings weren't modified.
+//
+// See https://core.telegram.org/method/phone.toggleGroupCallRecord for reference.
 func (c *Client) PhoneToggleGroupCallRecord(ctx context.Context, request *PhoneToggleGroupCallRecordRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

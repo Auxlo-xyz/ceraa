@@ -32,10 +32,17 @@ var (
 )
 
 // PhoneSaveDefaultGroupCallJoinAsRequest represents TL type `phone.saveDefaultGroupCallJoinAs#575e1f8c`.
+// Set the default peer that will be used to join a group call¹ in a specific dialog.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#creating-joining-a-group-call-on-behalf-of-owned-channels
+//
+// See https://core.telegram.org/method/phone.saveDefaultGroupCallJoinAs for reference.
 type PhoneSaveDefaultGroupCallJoinAsRequest struct {
-	// Peer field of PhoneSaveDefaultGroupCallJoinAsRequest.
+	// The dialog
 	Peer InputPeerClass
-	// JoinAs field of PhoneSaveDefaultGroupCallJoinAsRequest.
+	// The default peer that will be used to join group calls in this dialog, presenting
+	// yourself as a specific user/channel.
 	JoinAs InputPeerClass
 }
 
@@ -196,6 +203,17 @@ func (s *PhoneSaveDefaultGroupCallJoinAsRequest) GetJoinAs() (value InputPeerCla
 }
 
 // PhoneSaveDefaultGroupCallJoinAs invokes method phone.saveDefaultGroupCallJoinAs#575e1f8c returning error if any.
+// Set the default peer that will be used to join a group call¹ in a specific dialog.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#creating-joining-a-group-call-on-behalf-of-owned-channels
+//
+// Possible errors:
+//
+//	400 JOIN_AS_PEER_INVALID: The specified peer cannot be used to join a group call.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/phone.saveDefaultGroupCallJoinAs for reference.
 func (c *Client) PhoneSaveDefaultGroupCallJoinAs(ctx context.Context, request *PhoneSaveDefaultGroupCallJoinAsRequest) (bool, error) {
 	var result BoolBox
 

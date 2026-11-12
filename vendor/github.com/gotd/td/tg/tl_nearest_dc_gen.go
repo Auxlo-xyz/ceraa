@@ -32,12 +32,15 @@ var (
 )
 
 // NearestDC represents TL type `nearestDc#8e1a1775`.
+// Nearest data center, according to geo-ip.
+//
+// See https://core.telegram.org/constructor/nearestDc for reference.
 type NearestDC struct {
-	// Country field of NearestDC.
+	// Country code determined by geo-ip
 	Country string
-	// ThisDC field of NearestDC.
+	// Number of current data center
 	ThisDC int
-	// NearestDC field of NearestDC.
+	// Number of nearest data center
 	NearestDC int
 }
 

@@ -32,30 +32,59 @@ var (
 )
 
 // StoriesEditStoryRequest represents TL type `stories.editStory#2c63a72b`.
+// Edit an uploaded story¹
+// May also be used in a business connection¹, not by wrapping the query in
+// invokeWithBusinessConnection »², but rather by specifying the ID of a controlled
+// business user in peer: in this context, the method can only be used to edit stories
+// posted by the same business bot on behalf of the user with stories.sendStory³.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories
+//  2. https://core.telegram.org/api/bots/connected-business-bots
+//  3. https://core.telegram.org/method/invokeWithBusinessConnection
+//  4. https://core.telegram.org/method/stories.sendStory
+//
+// See https://core.telegram.org/method/stories.editStory for reference.
 type StoriesEditStoryRequest struct {
-	// Flags field of StoriesEditStoryRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of StoriesEditStoryRequest.
+	// Peer where the story was posted.
 	Peer InputPeerClass
-	// ID field of StoriesEditStoryRequest.
+	// ID of story to edit.
 	ID int
-	// Media field of StoriesEditStoryRequest.
+	// If specified, replaces the story media.
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media InputMediaClass
-	// MediaAreas field of StoriesEditStoryRequest.
+	// Media areas¹ associated to the story, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories#media-areas
+	//  2) https://core.telegram.org/api/stories#media-areas
 	//
 	// Use SetMediaAreas and GetMediaAreas helpers.
 	MediaAreas []MediaAreaClass
-	// Caption field of StoriesEditStoryRequest.
+	// If specified, replaces the story caption.
 	//
 	// Use SetCaption and GetCaption helpers.
 	Caption string
-	// Entities field of StoriesEditStoryRequest.
+	// Message entities for styled text in the caption¹, if allowed by the stories_entities
+	// client configuration parameter »².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
+	//  2) https://core.telegram.org/api/config#stories-entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// PrivacyRules field of StoriesEditStoryRequest.
+	// If specified, alters the privacy settings »¹ of the story, changing who can or can't
+	// view the story.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/privacy
 	//
 	// Use SetPrivacyRules and GetPrivacyRules helpers.
 	PrivacyRules []InputPrivacyRuleClass
@@ -594,6 +623,24 @@ func (e *StoriesEditStoryRequest) GetMusicAsNotEmpty() (*InputDocument, bool) {
 }
 
 // StoriesEditStory invokes method stories.editStory#2c63a72b returning error if any.
+// Edit an uploaded story¹
+// May also be used in a business connection¹, not by wrapping the query in
+// invokeWithBusinessConnection »², but rather by specifying the ID of a controlled
+// business user in peer: in this context, the method can only be used to edit stories
+// posted by the same business bot on behalf of the user with stories.sendStory³.
+//
+// Links:
+//  1. https://core.telegram.org/api/stories
+//  2. https://core.telegram.org/api/bots/connected-business-bots
+//  3. https://core.telegram.org/method/invokeWithBusinessConnection
+//  4. https://core.telegram.org/method/stories.sendStory
+//
+// Possible errors:
+//
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//	400 STORY_NOT_MODIFIED: The new story information you passed is equal to the previous story information, thus it wasn't modified.
+//
+// See https://core.telegram.org/method/stories.editStory for reference.
 func (c *Client) StoriesEditStory(ctx context.Context, request *StoriesEditStoryRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

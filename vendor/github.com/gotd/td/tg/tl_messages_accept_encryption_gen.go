@@ -32,12 +32,18 @@ var (
 )
 
 // MessagesAcceptEncryptionRequest represents TL type `messages.acceptEncryption#3dbc0415`.
+// Confirms creation of a secret chat
+//
+// See https://core.telegram.org/method/messages.acceptEncryption for reference.
 type MessagesAcceptEncryptionRequest struct {
-	// Peer field of MessagesAcceptEncryptionRequest.
+	// Secret chat ID
 	Peer InputEncryptedChat
-	// GB field of MessagesAcceptEncryptionRequest.
+	// B = g ^ b mod p, see Wikipedia¹
+	//
+	// Links:
+	//  1) https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
 	GB []byte
-	// KeyFingerprint field of MessagesAcceptEncryptionRequest.
+	// 64-bit fingerprint of the received key
 	KeyFingerprint int64
 }
 
@@ -213,6 +219,15 @@ func (a *MessagesAcceptEncryptionRequest) GetKeyFingerprint() (value int64) {
 }
 
 // MessagesAcceptEncryption invokes method messages.acceptEncryption#3dbc0415 returning error if any.
+// Confirms creation of a secret chat
+//
+// Possible errors:
+//
+//	400 CHAT_ID_INVALID: The provided chat id is invalid.
+//	400 ENCRYPTION_ALREADY_ACCEPTED: Secret chat already accepted.
+//	400 ENCRYPTION_ALREADY_DECLINED: The secret chat was already declined.
+//
+// See https://core.telegram.org/method/messages.acceptEncryption for reference.
 func (c *Client) MessagesAcceptEncryption(ctx context.Context, request *MessagesAcceptEncryptionRequest) (EncryptedChatClass, error) {
 	var result EncryptedChatBox
 

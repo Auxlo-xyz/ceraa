@@ -32,8 +32,14 @@ var (
 )
 
 // PhotoSizeEmpty represents TL type `photoSizeEmpty#e17e23c`.
+// Empty constructor. Image with this thumbnail is unavailable.
+//
+// See https://core.telegram.org/constructor/photoSizeEmpty for reference.
 type PhotoSizeEmpty struct {
-	// Type field of PhotoSizeEmpty.
+	// Thumbnail type »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#image-thumbnail-types
 	Type string
 }
 
@@ -164,14 +170,20 @@ func (p *PhotoSizeEmpty) GetType() (value string) {
 }
 
 // PhotoSize represents TL type `photoSize#75c78e60`.
+// Image description.
+//
+// See https://core.telegram.org/constructor/photoSize for reference.
 type PhotoSize struct {
-	// Type field of PhotoSize.
+	// Thumbnail type »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#image-thumbnail-types
 	Type string
-	// W field of PhotoSize.
+	// Image width
 	W int
-	// H field of PhotoSize.
+	// Image height
 	H int
-	// Size field of PhotoSize.
+	// File size
 	Size int
 }
 
@@ -377,14 +389,17 @@ func (p *PhotoSize) GetSize() (value int) {
 }
 
 // PhotoCachedSize represents TL type `photoCachedSize#21e1ad6`.
+// Description of an image and its content.
+//
+// See https://core.telegram.org/constructor/photoCachedSize for reference.
 type PhotoCachedSize struct {
-	// Type field of PhotoCachedSize.
+	// Thumbnail type
 	Type string
-	// W field of PhotoCachedSize.
+	// Image width
 	W int
-	// H field of PhotoCachedSize.
+	// Image height
 	H int
-	// Bytes field of PhotoCachedSize.
+	// Binary data, file content
 	Bytes []byte
 }
 
@@ -590,10 +605,16 @@ func (p *PhotoCachedSize) GetBytes() (value []byte) {
 }
 
 // PhotoStrippedSize represents TL type `photoStrippedSize#e0b0bc2e`.
+// A low-resolution compressed JPG payload
+//
+// See https://core.telegram.org/constructor/photoStrippedSize for reference.
 type PhotoStrippedSize struct {
-	// Type field of PhotoStrippedSize.
+	// Thumbnail type
 	Type string
-	// Bytes field of PhotoStrippedSize.
+	// Thumbnail data, see here for more info on decompression »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#stripped-thumbnails
 	Bytes []byte
 }
 
@@ -749,14 +770,21 @@ func (p *PhotoStrippedSize) GetBytes() (value []byte) {
 }
 
 // PhotoSizeProgressive represents TL type `photoSizeProgressive#fa3efb95`.
+// Progressively encoded photosize
+//
+// See https://core.telegram.org/constructor/photoSizeProgressive for reference.
 type PhotoSizeProgressive struct {
-	// Type field of PhotoSizeProgressive.
+	// Photosize type »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#image-thumbnail-types
 	Type string
-	// W field of PhotoSizeProgressive.
+	// Photo width
 	W int
-	// H field of PhotoSizeProgressive.
+	// Photo height
 	H int
-	// Sizes field of PhotoSizeProgressive.
+	// Sizes of progressive JPEG file prefixes, which can be used to preliminarily show the
+	// image.
 	Sizes []int
 }
 
@@ -975,10 +1003,17 @@ func (p *PhotoSizeProgressive) GetSizes() (value []int) {
 }
 
 // PhotoPathSize represents TL type `photoPathSize#d8214d41`.
+// Messages with animated stickers can have a compressed svg (< 300 bytes) to show the
+// outline of the sticker before fetching the actual lottie animation.
+//
+// See https://core.telegram.org/constructor/photoPathSize for reference.
 type PhotoPathSize struct {
-	// Type field of PhotoPathSize.
+	// Always j
 	Type string
-	// Bytes field of PhotoPathSize.
+	// Compressed SVG path payload, see here for decompression instructions¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#vector-thumbnails
 	Bytes []byte
 }
 
@@ -1138,6 +1173,8 @@ const PhotoSizeClassName = "PhotoSize"
 
 // PhotoSizeClass represents PhotoSize generic type.
 //
+// See https://core.telegram.org/type/PhotoSize for reference.
+//
 // Constructors:
 //   - [PhotoSizeEmpty]
 //   - [PhotoSize]
@@ -1179,7 +1216,10 @@ type PhotoSizeClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Type field of PhotoSizeEmpty.
+	// Thumbnail type »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#image-thumbnail-types
 	GetType() (value string)
 
 	// AsNotEmpty tries to map PhotoSizeClass to NotEmptyPhotoSize.
@@ -1205,7 +1245,10 @@ type NotEmptyPhotoSize interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Type field of PhotoSize.
+	// Thumbnail type »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#image-thumbnail-types
 	GetType() (value string)
 }
 

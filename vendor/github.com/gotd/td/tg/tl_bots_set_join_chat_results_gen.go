@@ -32,6 +32,8 @@ var (
 )
 
 // BotsSetJoinChatResultsRequest represents TL type `bots.setJoinChatResults#e71a4810`.
+//
+// See https://core.telegram.org/method/bots.setJoinChatResults for reference.
 type BotsSetJoinChatResultsRequest struct {
 	// QueryID field of BotsSetJoinChatResultsRequest.
 	QueryID int64
@@ -191,6 +193,8 @@ func (s *BotsSetJoinChatResultsRequest) GetResult() (value JoinChatBotResultClas
 }
 
 // BotsSetJoinChatResults invokes method bots.setJoinChatResults#e71a4810 returning error if any.
+//
+// See https://core.telegram.org/method/bots.setJoinChatResults for reference.
 func (c *Client) BotsSetJoinChatResults(ctx context.Context, request *BotsSetJoinChatResultsRequest) (bool, error) {
 	var result BoolBox
 

@@ -32,6 +32,8 @@ var (
 )
 
 // CommunitiesToggleParticipantBannedRequest represents TL type `communities.toggleParticipantBanned#9967ad0f`.
+//
+// See https://core.telegram.org/method/communities.toggleParticipantBanned for reference.
 type CommunitiesToggleParticipantBannedRequest struct {
 	// Flags field of CommunitiesToggleParticipantBannedRequest.
 	Flags bin.Fields
@@ -254,6 +256,8 @@ func (t *CommunitiesToggleParticipantBannedRequest) GetCommunityAsNotEmpty() (No
 }
 
 // CommunitiesToggleParticipantBanned invokes method communities.toggleParticipantBanned#9967ad0f returning error if any.
+//
+// See https://core.telegram.org/method/communities.toggleParticipantBanned for reference.
 func (c *Client) CommunitiesToggleParticipantBanned(ctx context.Context, request *CommunitiesToggleParticipantBannedRequest) (bool, error) {
 	var result BoolBox
 

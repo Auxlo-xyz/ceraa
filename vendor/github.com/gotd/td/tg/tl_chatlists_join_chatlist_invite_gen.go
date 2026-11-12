@@ -32,10 +32,24 @@ var (
 )
 
 // ChatlistsJoinChatlistInviteRequest represents TL type `chatlists.joinChatlistInvite#a6b1e39a`.
+// Import a chat folder deep link »¹, joining some or all the chats in the folder.
+//
+// Links:
+//  1. https://core.telegram.org/api/links#chat-folder-links
+//
+// See https://core.telegram.org/method/chatlists.joinChatlistInvite for reference.
 type ChatlistsJoinChatlistInviteRequest struct {
-	// Slug field of ChatlistsJoinChatlistInviteRequest.
+	// slug obtained from a chat folder deep link »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#chat-folder-links
 	Slug string
-	// Peers field of ChatlistsJoinChatlistInviteRequest.
+	// List of new chats to join, fetched using chatlists.checkChatlistInvite¹ and filtered
+	// as specified in the documentation »².
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/chatlists.checkChatlistInvite
+	//  2) https://core.telegram.org/api/folders#shared-folders
 	Peers []InputPeerClass
 }
 
@@ -209,6 +223,20 @@ func (j *ChatlistsJoinChatlistInviteRequest) MapPeers() (value InputPeerClassArr
 }
 
 // ChatlistsJoinChatlistInvite invokes method chatlists.joinChatlistInvite#a6b1e39a returning error if any.
+// Import a chat folder deep link »¹, joining some or all the chats in the folder.
+//
+// Links:
+//  1. https://core.telegram.org/api/links#chat-folder-links
+//
+// Possible errors:
+//
+//	400 CHANNELS_TOO_MUCH: You have joined too many channels/supergroups.
+//	400 CHATLISTS_TOO_MUCH: You have created too many folder links, hitting the chatlist_invites_limit_default/chatlist_invites_limit_premium limits ».
+//	400 FILTER_INCLUDE_EMPTY: The include_peers vector of the filter is empty.
+//	400 INVITE_SLUG_EMPTY: The specified invite slug is empty.
+//	400 INVITE_SLUG_EXPIRED: The specified chat folder link has expired.
+//
+// See https://core.telegram.org/method/chatlists.joinChatlistInvite for reference.
 func (c *Client) ChatlistsJoinChatlistInvite(ctx context.Context, request *ChatlistsJoinChatlistInviteRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

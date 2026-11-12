@@ -32,6 +32,8 @@ var (
 )
 
 // CommunitiesToggleCommunityCollapsedInDialogsRequest represents TL type `communities.toggleCommunityCollapsedInDialogs#d766e3ea`.
+//
+// See https://core.telegram.org/method/communities.toggleCommunityCollapsedInDialogs for reference.
 type CommunitiesToggleCommunityCollapsedInDialogsRequest struct {
 	// Flags field of CommunitiesToggleCommunityCollapsedInDialogsRequest.
 	Flags bin.Fields
@@ -222,6 +224,8 @@ func (t *CommunitiesToggleCommunityCollapsedInDialogsRequest) GetCommunityAsNotE
 }
 
 // CommunitiesToggleCommunityCollapsedInDialogs invokes method communities.toggleCommunityCollapsedInDialogs#d766e3ea returning error if any.
+//
+// See https://core.telegram.org/method/communities.toggleCommunityCollapsedInDialogs for reference.
 func (c *Client) CommunitiesToggleCommunityCollapsedInDialogs(ctx context.Context, request *CommunitiesToggleCommunityCollapsedInDialogsRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

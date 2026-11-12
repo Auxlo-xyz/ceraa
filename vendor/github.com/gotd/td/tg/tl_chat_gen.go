@@ -32,8 +32,11 @@ var (
 )
 
 // ChatEmpty represents TL type `chatEmpty#29562865`.
+// Empty constructor, group doesn't exist
+//
+// See https://core.telegram.org/constructor/chatEmpty for reference.
 type ChatEmpty struct {
-	// ID field of ChatEmpty.
+	// Group identifier
 	ID int64
 }
 
@@ -164,42 +167,76 @@ func (c *ChatEmpty) GetID() (value int64) {
 }
 
 // Chat represents TL type `chat#41cbf256`.
+// Info about a group.
+// When updating the local peer database¹, all fields from the newly received
+// constructor take priority over the old constructor cached locally (including by
+// removing fields that aren't set in the new constructor).
+// See here »¹ for an implementation of the logic to use when updating the local user
+// peer database².
+//
+// Links:
+//  1. https://core.telegram.org/api/peers
+//  2. https://github.com/tdlib/td/blob/a24af0992245f838f2b4b418a0a2d5fa9caa27b5/td/telegram/ChatManager.cpp#L5152
+//  3. https://core.telegram.org/api/peers
+//
+// See https://core.telegram.org/constructor/chat for reference.
 type Chat struct {
-	// Flags field of Chat.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Creator field of Chat.
+	// Whether the current user is the creator of the group
 	Creator bool
-	// Left field of Chat.
+	// Whether the current user has left the group
 	Left bool
-	// Deactivated field of Chat.
+	// Whether the group was migrated¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Deactivated bool
-	// CallActive field of Chat.
+	// Whether a group call is currently active
 	CallActive bool
-	// CallNotEmpty field of Chat.
+	// Whether there's anyone in the group call
 	CallNotEmpty bool
-	// Noforwards field of Chat.
+	// Whether this group is protected¹, thus does not allow forwarding messages from it
+	//
+	// Links:
+	//  1) https://telegram.org/blog/content-protection-delete-by-date-and-more
 	Noforwards bool
-	// ID field of Chat.
+	// ID of the group, see here »¹ for more info and the available ID range.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#peer-id
 	ID int64
-	// Title field of Chat.
+	// Title
 	Title string
-	// Photo field of Chat.
+	// Chat photo
 	Photo ChatPhotoClass
-	// ParticipantsCount field of Chat.
+	// Participant count
 	ParticipantsCount int
-	// Date field of Chat.
+	// Date of creation of the group
 	Date int
-	// Version field of Chat.
+	// Used in basic groups to reorder updates and make sure that all of them were received.
 	Version int
-	// MigratedTo field of Chat.
+	// Means this chat was upgraded¹ to a supergroup
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	//
 	// Use SetMigratedTo and GetMigratedTo helpers.
 	MigratedTo InputChannelClass
-	// AdminRights field of Chat.
+	// Admin rights¹ of the user in the group
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	//
 	// Use SetAdminRights and GetAdminRights helpers.
 	AdminRights ChatAdminRights
-	// DefaultBannedRights field of Chat.
+	// Default banned rights¹ of all users in the group
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	//
 	// Use SetDefaultBannedRights and GetDefaultBannedRights helpers.
 	DefaultBannedRights ChatBannedRights
@@ -813,10 +850,14 @@ func (c *Chat) GetDefaultBannedRights() (value ChatBannedRights, ok bool) {
 }
 
 // ChatForbidden represents TL type `chatForbidden#6592a1a7`.
+// A group to which the user has no access. E.g., because the user was kicked from the
+// group.
+//
+// See https://core.telegram.org/constructor/chatForbidden for reference.
 type ChatForbidden struct {
-	// ID field of ChatForbidden.
+	// User identifier
 	ID int64
-	// Title field of ChatForbidden.
+	// Group name
 	Title string
 }
 
@@ -972,142 +1013,320 @@ func (c *ChatForbidden) GetTitle() (value string) {
 }
 
 // Channel represents TL type `channel#7ad15240`.
+// Channel/supergroup info
+// When updating the local peer database¹, all fields from the newly received
+// constructor take priority over the old constructor cached locally (including by
+// removing fields that aren't set in the new constructor).
+// The only exception to the above rule is when the min flag is set, in which case only
+// the following fields must be applied over any locally stored version:
+// See here »¹ for an implementation of the logic to use when updating the local user
+// peer database².
+//
+// Links:
+//  1. https://core.telegram.org/api/peers
+//  2. https://github.com/tdlib/td/blob/a24af0992245f838f2b4b418a0a2d5fa9caa27b5/td/telegram/ChatManager.cpp#L8329
+//  3. https://core.telegram.org/api/peers
+//
+// See https://core.telegram.org/constructor/channel for reference.
 type Channel struct {
-	// Flags field of Channel.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Creator field of Channel.
+	// Whether the current user is the creator of this channel
 	Creator bool
-	// Left field of Channel.
+	// Whether the current user has left or is not a member of this channel
 	Left bool
-	// Broadcast field of Channel.
+	// Is this a channel?
 	Broadcast bool
-	// Verified field of Channel.
+	// Is this channel verified by telegram?
 	Verified bool
-	// Megagroup field of Channel.
+	// Is this a supergroup? Changes to this flag should invalidate the local channelFull¹
+	// cache for this channel/supergroup ID, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/channelFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
 	Megagroup bool
-	// Restricted field of Channel.
+	// Whether viewing/writing in this channel for a reason (see restriction_reason)
 	Restricted bool
-	// Signatures field of Channel.
+	// Whether signatures are enabled (channels)
 	Signatures bool
-	// Min field of Channel.
+	// See min¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/min
 	Min bool
-	// Scam field of Channel.
+	// This channel/supergroup is probably a scam Changes to this flag should invalidate the
+	// local channelFull¹ cache for this channel/supergroup ID, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/channelFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
 	Scam bool
-	// HasLink field of Channel.
+	// Whether this channel has a linked discussion group »¹ (or this supergroup is a
+	// channel's discussion group). The actual ID of the linked channel/supergroup is
+	// contained in channelFull².linked_chat_id. Changes to this flag should invalidate the
+	// local channelFull³ cache for this channel/supergroup ID, see here »⁴ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/discussion
+	//  2) https://core.telegram.org/constructor/channelFull
+	//  3) https://core.telegram.org/constructor/channelFull
+	//  4) https://core.telegram.org/api/peers#full-info-database
 	HasLink bool
-	// HasGeo field of Channel.
+	// Whether this chanel has a geoposition
 	HasGeo bool
-	// SlowmodeEnabled field of Channel.
+	// Whether slow mode is enabled for groups to prevent flood in chat. Changes to this flag
+	// should invalidate the local channelFull¹ cache for this channel/supergroup ID, see
+	// here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/channelFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
 	SlowmodeEnabled bool
-	// CallActive field of Channel.
+	// Whether a group call or livestream is currently active
 	CallActive bool
-	// CallNotEmpty field of Channel.
+	// Whether there's anyone in the group call or livestream
 	CallNotEmpty bool
-	// Fake field of Channel.
+	// If set, this supergroup/channel¹ was reported by many users as a fake or scam: be
+	// careful when interacting with it. Changes to this flag should invalidate the local
+	// channelFull² cache for this channel/supergroup ID, see here »³ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
+	//  2) https://core.telegram.org/constructor/channelFull
+	//  3) https://core.telegram.org/api/peers#full-info-database
 	Fake bool
-	// Gigagroup field of Channel.
+	// Whether this supergroup¹ is a gigagroupChanges to this flag should invalidate the
+	// local channelFull² cache for this channel/supergroup ID, see here »³ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
+	//  2) https://core.telegram.org/constructor/channelFull
+	//  3) https://core.telegram.org/api/peers#full-info-database
 	Gigagroup bool
-	// Noforwards field of Channel.
+	// Whether this channel or group is protected¹, thus does not allow forwarding messages
+	// from it
+	//
+	// Links:
+	//  1) https://telegram.org/blog/content-protection-delete-by-date-and-more
 	Noforwards bool
-	// JoinToSend field of Channel.
+	// Whether a user needs to join the supergroup before they can send messages: can be
+	// false only for discussion groups »¹, toggle using channels.toggleJoinToSend²Changes
+	// to this flag should invalidate the local channelFull³ cache for this
+	// channel/supergroup ID, see here »⁴ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/discussion
+	//  2) https://core.telegram.org/method/channels.toggleJoinToSend
+	//  3) https://core.telegram.org/constructor/channelFull
+	//  4) https://core.telegram.org/api/peers#full-info-database
 	JoinToSend bool
-	// JoinRequest field of Channel.
+	// Whether a user's join request will have to be approved by administrators¹, toggle
+	// using channels.toggleJoinToSend²Changes to this flag should invalidate the local
+	// channelFull³ cache for this channel/supergroup ID, see here »⁴ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/invites#join-requests
+	//  2) https://core.telegram.org/method/channels.toggleJoinRequest
+	//  3) https://core.telegram.org/constructor/channelFull
+	//  4) https://core.telegram.org/api/peers#full-info-database
 	JoinRequest bool
-	// Forum field of Channel.
+	// Whether this supergroup is a forum¹. Changes to this flag should invalidate the local
+	// channelFull² cache for this channel/supergroup ID, see here »³ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum
+	//  2) https://core.telegram.org/constructor/channelFull
+	//  3) https://core.telegram.org/api/peers#full-info-database
 	Forum bool
-	// Flags2 field of Channel.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags2 bin.Fields
-	// StoriesHidden field of Channel.
+	// Whether we have hidden all stories posted by this channel »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories#hiding-stories-of-other-users
 	StoriesHidden bool
-	// StoriesHiddenMin field of Channel.
+	// If set, indicates that the stories_hidden flag was not populated, and its value must
+	// cannot be relied on; use the previously cached value, or re-fetch the constructor
+	// using channels.getChannels¹ to obtain the latest value of the stories_hidden flag.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/channels.getChannels
 	StoriesHiddenMin bool
-	// StoriesUnavailable field of Channel.
+	// No stories from the channel are visible.
 	StoriesUnavailable bool
-	// SignatureProfiles field of Channel.
+	// If set, messages sent by admins to this channel will link to the admin's profile (just
+	// like with groups).
 	SignatureProfiles bool
-	// Autotranslation field of Channel.
+	// If set, autotranslation¹ was enabled for all users by the admin of the channel, as
+	// specified here »².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/translation#autotranslation-for-channels
+	//  2) https://core.telegram.org/api/translation#autotranslation-for-channels
 	Autotranslation bool
-	// BroadcastMessagesAllowed field of Channel.
+	// If set, this channel has an associated monoforum »¹, and its ID is specified in the
+	// linked_monoforum_id flag.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	BroadcastMessagesAllowed bool
-	// Monoforum field of Channel.
+	// If set, this is a monoforum »¹, and the ID of the associated channel is specified in
+	// the linked_monoforum_id.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	Monoforum bool
-	// ForumTabs field of Channel.
+	// If set, enables the tabbed forum UI »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#tabbed-or-list-based-forum-ui
 	ForumTabs bool
 	// InNews field of Channel.
 	InNews bool
-	// ID field of Channel.
+	// ID of the channel, see here »¹ for more info and the available ID range.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#peer-id
 	ID int64
-	// AccessHash field of Channel.
+	// Access hash, see here »¹ for more info
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#access-hash
 	//
 	// Use SetAccessHash and GetAccessHash helpers.
 	AccessHash int64
-	// Title field of Channel.
+	// Title
 	Title string
-	// Username field of Channel.
+	// Main active username.
 	//
 	// Use SetUsername and GetUsername helpers.
 	Username string
-	// Photo field of Channel.
+	// Profile photo
 	Photo ChatPhotoClass
-	// Date field of Channel.
+	// Date when the user joined the supergroup/channel, or if the user isn't a member, its
+	// creation date
 	Date int
-	// RestrictionReason field of Channel.
+	// Contains the reason why access to this channel must be restricted. Changes to this
+	// flag should invalidate the local channelFull¹ cache for this channel/supergroup ID,
+	// see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/channelFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
 	//
 	// Use SetRestrictionReason and GetRestrictionReason helpers.
 	RestrictionReason []RestrictionReason
-	// AdminRights field of Channel.
+	// Admin rights of the user in this channel (see rights¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	//
 	// Use SetAdminRights and GetAdminRights helpers.
 	AdminRights ChatAdminRights
-	// BannedRights field of Channel.
+	// Banned rights of the user in this channel (see rights¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	//
 	// Use SetBannedRights and GetBannedRights helpers.
 	BannedRights ChatBannedRights
-	// DefaultBannedRights field of Channel.
+	// Default chat rights (see rights¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	//
 	// Use SetDefaultBannedRights and GetDefaultBannedRights helpers.
 	DefaultBannedRights ChatBannedRights
-	// ParticipantsCount field of Channel.
+	// Participant count
 	//
 	// Use SetParticipantsCount and GetParticipantsCount helpers.
 	ParticipantsCount int
-	// Usernames field of Channel.
+	// Additional usernames
 	//
 	// Use SetUsernames and GetUsernames helpers.
 	Usernames []Username
-	// StoriesMaxID field of Channel.
+	// ID of the maximum read story¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories
 	//
 	// Use SetStoriesMaxID and GetStoriesMaxID helpers.
 	StoriesMaxID RecentStory
-	// Color field of Channel.
+	// The channel's accent color¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/colors
 	//
 	// Use SetColor and GetColor helpers.
 	Color PeerColorClass
-	// ProfileColor field of Channel.
+	// The channel's profile color¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/colors
 	//
 	// Use SetProfileColor and GetProfileColor helpers.
 	ProfileColor PeerColorClass
-	// EmojiStatus field of Channel.
+	// Emoji status¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/emoji-status
 	//
 	// Use SetEmojiStatus and GetEmojiStatus helpers.
 	EmojiStatus EmojiStatusClass
-	// Level field of Channel.
+	// Boost level¹. Changes to this flag should invalidate the local channelFull² cache
+	// for this channel/supergroup ID, see here »³ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/boost
+	//  2) https://core.telegram.org/constructor/channelFull
+	//  3) https://core.telegram.org/api/peers#full-info-database
 	//
 	// Use SetLevel and GetLevel helpers.
 	Level int
-	// SubscriptionUntilDate field of Channel.
+	// Expiration date of the Telegram Star subscription »¹ the current user has bought to
+	// gain access to this channel.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars#star-subscriptions
 	//
 	// Use SetSubscriptionUntilDate and GetSubscriptionUntilDate helpers.
 	SubscriptionUntilDate int
-	// BotVerificationIcon field of Channel.
+	// Describes a bot verification icon »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/verification
 	//
 	// Use SetBotVerificationIcon and GetBotVerificationIcon helpers.
 	BotVerificationIcon int64
-	// SendPaidMessagesStars field of Channel.
+	// If set, this supergroup or monoforum¹ has enabled paid messages »², we might need
+	// to pay the specified amount of Stars³ to send messages to it, depending on the
+	// configured exceptions: check channelFull⁴.send_paid_messages_stars to see if the
+	// currently logged in user actually has to pay or not, see here »⁵ for the full flow
+	// (only set for the monoforum, not the associated channel).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
+	//  2) https://core.telegram.org/api/paid-messages
+	//  3) https://core.telegram.org/api/stars
+	//  4) https://core.telegram.org/constructor/channelFull
+	//  5) https://core.telegram.org/api/paid-messages
 	//
 	// Use SetSendPaidMessagesStars and GetSendPaidMessagesStars helpers.
 	SendPaidMessagesStars int64
-	// LinkedMonoforumID field of Channel.
+	// For channels with associated monoforums¹, the monoforum² ID. For Monoforums³, the
+	// ID of the associated channel.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
+	//  2) https://core.telegram.org/api/monoforum
+	//  3) https://core.telegram.org/api/monoforum
 	//
 	// Use SetLinkedMonoforumID and GetLinkedMonoforumID helpers.
 	LinkedMonoforumID int64
@@ -3193,22 +3412,32 @@ func (c *Channel) GetPinnedMsgID() (value int, ok bool) {
 }
 
 // ChannelForbidden represents TL type `channelForbidden#17d493d5`.
+// Indicates a channel/supergroup we can't access because we were banned, or for some
+// other reason.
+//
+// See https://core.telegram.org/constructor/channelForbidden for reference.
 type ChannelForbidden struct {
-	// Flags field of ChannelForbidden.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Broadcast field of ChannelForbidden.
+	// Is this a channel
 	Broadcast bool
-	// Megagroup field of ChannelForbidden.
+	// Is this a supergroup
 	Megagroup bool
-	// Monoforum field of ChannelForbidden.
+	// If set, this is a monoforum »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	Monoforum bool
-	// ID field of ChannelForbidden.
+	// Channel ID
 	ID int64
-	// AccessHash field of ChannelForbidden.
+	// Access hash
 	AccessHash int64
-	// Title field of ChannelForbidden.
+	// Title
 	Title string
-	// UntilDate field of ChannelForbidden.
+	// The ban is valid until the specified date
 	//
 	// Use SetUntilDate and GetUntilDate helpers.
 	UntilDate int
@@ -3550,6 +3779,8 @@ func (c *ChannelForbidden) GetUntilDate() (value int, ok bool) {
 }
 
 // CommunityForbidden represents TL type `communityForbidden#fd3cdab8`.
+//
+// See https://core.telegram.org/constructor/communityForbidden for reference.
 type CommunityForbidden struct {
 	// Flags field of CommunityForbidden.
 	Flags bin.Fields
@@ -3775,6 +4006,8 @@ func (c *CommunityForbidden) GetTitle() (value string) {
 }
 
 // Community represents TL type `community#65efe954`.
+//
+// See https://core.telegram.org/constructor/community for reference.
 type Community struct {
 	// Flags field of Community.
 	Flags bin.Fields
@@ -4312,6 +4545,8 @@ const ChatClassName = "Chat"
 
 // ChatClass represents Chat generic type.
 //
+// See https://core.telegram.org/type/Chat for reference.
+//
 // Constructors:
 //   - [ChatEmpty]
 //   - [Chat]
@@ -4355,7 +4590,7 @@ type ChatClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of ChatEmpty.
+	// Group identifier
 	GetID() (value int64)
 
 	// AsNotEmpty tries to map ChatClass to NotEmptyChat.
@@ -4415,10 +4650,13 @@ type NotEmptyChat interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of Chat.
+	// ID of the group, see here »¹ for more info and the available ID range.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#peer-id
 	GetID() (value int64)
 
-	// Title field of Chat.
+	// Title
 	GetTitle() (value string)
 }
 
@@ -4483,7 +4721,7 @@ type NotForbiddenChat interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of ChatEmpty.
+	// Group identifier
 	GetID() (value int64)
 }
 
@@ -4548,28 +4786,37 @@ type FullChat interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Creator field of Chat.
+	// Whether the current user is the creator of the group
 	GetCreator() (value bool)
 
-	// Left field of Chat.
+	// Whether the current user has left the group
 	GetLeft() (value bool)
 
-	// ID field of Chat.
+	// ID of the group, see here »¹ for more info and the available ID range.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#peer-id
 	GetID() (value int64)
 
-	// Title field of Chat.
+	// Title
 	GetTitle() (value string)
 
-	// Photo field of Chat.
+	// Chat photo
 	GetPhoto() (value ChatPhotoClass)
 
-	// Date field of Chat.
+	// Date of creation of the group
 	GetDate() (value int)
 
-	// AdminRights field of Chat.
+	// Admin rights¹ of the user in the group
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	GetAdminRights() (value ChatAdminRights, ok bool)
 
-	// DefaultBannedRights field of Chat.
+	// Default banned rights¹ of all users in the group
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/rights
 	GetDefaultBannedRights() (value ChatBannedRights, ok bool)
 }
 

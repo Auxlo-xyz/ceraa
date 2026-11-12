@@ -32,8 +32,11 @@ var (
 )
 
 // StickersDeleteStickerSetRequest represents TL type `stickers.deleteStickerSet#87704394`.
+// Deletes a stickerset we created.
+//
+// See https://core.telegram.org/method/stickers.deleteStickerSet for reference.
 type StickersDeleteStickerSetRequest struct {
-	// Stickerset field of StickersDeleteStickerSetRequest.
+	// Stickerset to delete
 	Stickerset InputStickerSetClass
 }
 
@@ -164,6 +167,13 @@ func (d *StickersDeleteStickerSetRequest) GetStickerset() (value InputStickerSet
 }
 
 // StickersDeleteStickerSet invokes method stickers.deleteStickerSet#87704394 returning error if any.
+// Deletes a stickerset we created.
+//
+// Possible errors:
+//
+//	400 STICKERSET_INVALID: The provided sticker set is invalid.
+//
+// See https://core.telegram.org/method/stickers.deleteStickerSet for reference.
 func (c *Client) StickersDeleteStickerSet(ctx context.Context, stickerset InputStickerSetClass) (bool, error) {
 	var result BoolBox
 

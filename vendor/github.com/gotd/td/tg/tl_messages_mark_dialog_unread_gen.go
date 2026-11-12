@@ -32,16 +32,26 @@ var (
 )
 
 // MessagesMarkDialogUnreadRequest represents TL type `messages.markDialogUnread#8c5006f8`.
+// Manually mark dialog as unread
+//
+// See https://core.telegram.org/method/messages.markDialogUnread for reference.
 type MessagesMarkDialogUnreadRequest struct {
-	// Flags field of MessagesMarkDialogUnreadRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Unread field of MessagesMarkDialogUnreadRequest.
+	// Mark as unread/read
 	Unread bool
-	// ParentPeer field of MessagesMarkDialogUnreadRequest.
+	// If set, must be equal to the ID of a monoforum¹, and will affect the monoforum topic
+	// passed in peer.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	//
 	// Use SetParentPeer and GetParentPeer helpers.
 	ParentPeer InputPeerClass
-	// Peer field of MessagesMarkDialogUnreadRequest.
+	// Dialog
 	Peer InputDialogPeerClass
 }
 
@@ -270,6 +280,13 @@ func (m *MessagesMarkDialogUnreadRequest) GetPeer() (value InputDialogPeerClass)
 }
 
 // MessagesMarkDialogUnread invokes method messages.markDialogUnread#8c5006f8 returning error if any.
+// Manually mark dialog as unread
+//
+// Possible errors:
+//
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/messages.markDialogUnread for reference.
 func (c *Client) MessagesMarkDialogUnread(ctx context.Context, request *MessagesMarkDialogUnreadRequest) (bool, error) {
 	var result BoolBox
 

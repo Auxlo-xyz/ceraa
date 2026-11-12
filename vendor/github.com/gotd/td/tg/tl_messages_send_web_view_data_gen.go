@@ -32,14 +32,27 @@ var (
 )
 
 // MessagesSendWebViewDataRequest represents TL type `messages.sendWebViewData#dc0242c8`.
+// Used by the user to relay data from an opened reply keyboard bot mini app¹ to the bot
+// that owns it.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/webapps
+//
+// See https://core.telegram.org/method/messages.sendWebViewData for reference.
 type MessagesSendWebViewDataRequest struct {
-	// Bot field of MessagesSendWebViewDataRequest.
+	// Bot that owns the web app
 	Bot InputUserClass
-	// RandomID field of MessagesSendWebViewDataRequest.
+	// Unique client message ID to prevent duplicate sending of the same event
 	RandomID int64
-	// ButtonText field of MessagesSendWebViewDataRequest.
+	// Text of the keyboardButtonSimpleWebView¹ that was pressed to open the web app.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/keyboardButtonSimpleWebView
 	ButtonText string
-	// Data field of MessagesSendWebViewDataRequest.
+	// Data to relay to the bot, obtained from a web_app_data_send JS event¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/web-events#web-app-data-send
 	Data string
 }
 
@@ -245,6 +258,17 @@ func (s *MessagesSendWebViewDataRequest) GetData() (value string) {
 }
 
 // MessagesSendWebViewData invokes method messages.sendWebViewData#dc0242c8 returning error if any.
+// Used by the user to relay data from an opened reply keyboard bot mini app¹ to the bot
+// that owns it.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/webapps
+//
+// Possible errors:
+//
+//	400 BOT_INVALID: This is not a valid bot.
+//
+// See https://core.telegram.org/method/messages.sendWebViewData for reference.
 func (c *Client) MessagesSendWebViewData(ctx context.Context, request *MessagesSendWebViewDataRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

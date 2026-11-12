@@ -32,6 +32,8 @@ var (
 )
 
 // WalletTonConnectCloseSessionRequest represents TL type `wallet.tonConnectCloseSession#d63f61ce`.
+//
+// See https://core.telegram.org/method/wallet.tonConnectCloseSession for reference.
 type WalletTonConnectCloseSessionRequest struct {
 	// Flags field of WalletTonConnectCloseSessionRequest.
 	Flags bin.Fields
@@ -225,6 +227,8 @@ func (t *WalletTonConnectCloseSessionRequest) GetBody() (value []byte, ok bool) 
 }
 
 // WalletTonConnectCloseSession invokes method wallet.tonConnectCloseSession#d63f61ce returning error if any.
+//
+// See https://core.telegram.org/method/wallet.tonConnectCloseSession for reference.
 func (c *Client) WalletTonConnectCloseSession(ctx context.Context, request *WalletTonConnectCloseSessionRequest) (bool, error) {
 	var result BoolBox
 

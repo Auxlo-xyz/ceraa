@@ -32,6 +32,8 @@ var (
 )
 
 // CommunitiesTogglePeerLinkRequest represents TL type `communities.togglePeerLink#736dcfea`.
+//
+// See https://core.telegram.org/method/communities.togglePeerLink for reference.
 type CommunitiesTogglePeerLinkRequest struct {
 	// Flags field of CommunitiesTogglePeerLinkRequest.
 	Flags bin.Fields
@@ -324,6 +326,8 @@ func (t *CommunitiesTogglePeerLinkRequest) GetCommunityAsNotEmpty() (NotEmptyInp
 }
 
 // CommunitiesTogglePeerLink invokes method communities.togglePeerLink#736dcfea returning error if any.
+//
+// See https://core.telegram.org/method/communities.togglePeerLink for reference.
 func (c *Client) CommunitiesTogglePeerLink(ctx context.Context, request *CommunitiesTogglePeerLinkRequest) (bool, error) {
 	var result BoolBox
 

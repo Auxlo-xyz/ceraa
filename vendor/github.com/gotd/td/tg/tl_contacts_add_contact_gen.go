@@ -32,20 +32,36 @@ var (
 )
 
 // ContactsAddContactRequest represents TL type `contacts.addContact#d9ba2e54`.
+// Add an existing telegram user as contact.
+// Use contacts.importContacts¹ to add contacts by phone number, without knowing their
+// Telegram ID.
+//
+// Links:
+//  1. https://core.telegram.org/method/contacts.importContacts
+//
+// See https://core.telegram.org/method/contacts.addContact for reference.
 type ContactsAddContactRequest struct {
-	// Flags field of ContactsAddContactRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// AddPhonePrivacyException field of ContactsAddContactRequest.
+	// Allow the other user to see our phone number?
 	AddPhonePrivacyException bool
-	// ID field of ContactsAddContactRequest.
+	// Telegram ID of the other user
 	ID InputUserClass
-	// FirstName field of ContactsAddContactRequest.
+	// First name
 	FirstName string
-	// LastName field of ContactsAddContactRequest.
+	// Last name
 	LastName string
-	// Phone field of ContactsAddContactRequest.
+	// User's phone number, may be omitted to simply add the user to the contact list,
+	// without a phone number.
 	Phone string
-	// Note field of ContactsAddContactRequest.
+	// A private note for this contact, only visible to us; see here »¹ for more info on
+	// contact notes.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/contacts#private-notes-for-contacts
 	//
 	// Use SetNote and GetNote helpers.
 	Note TextWithEntities
@@ -346,6 +362,21 @@ func (a *ContactsAddContactRequest) GetNote() (value TextWithEntities, ok bool) 
 }
 
 // ContactsAddContact invokes method contacts.addContact#d9ba2e54 returning error if any.
+// Add an existing telegram user as contact.
+// Use contacts.importContacts¹ to add contacts by phone number, without knowing their
+// Telegram ID.
+//
+// Links:
+//  1. https://core.telegram.org/method/contacts.importContacts
+//
+// Possible errors:
+//
+//	400 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	400 CONTACT_ID_INVALID: The provided contact ID is invalid.
+//	400 CONTACT_NAME_EMPTY: Contact name empty.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//
+// See https://core.telegram.org/method/contacts.addContact for reference.
 func (c *Client) ContactsAddContact(ctx context.Context, request *ContactsAddContactRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

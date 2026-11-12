@@ -32,6 +32,8 @@ var (
 )
 
 // RichButtonStyle represents TL type `richButtonStyle#3c610bd`.
+//
+// See https://core.telegram.org/constructor/richButtonStyle for reference.
 type RichButtonStyle struct {
 	// Flags field of RichButtonStyle.
 	Flags bin.Fields

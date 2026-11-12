@@ -32,8 +32,11 @@ var (
 )
 
 // UsersGetFullUserRequest represents TL type `users.getFullUser#b60f5918`.
+// Returns extended user info by ID.
+//
+// See https://core.telegram.org/method/users.getFullUser for reference.
 type UsersGetFullUserRequest struct {
-	// ID field of UsersGetFullUserRequest.
+	// User ID
 	ID InputUserClass
 }
 
@@ -164,6 +167,17 @@ func (g *UsersGetFullUserRequest) GetID() (value InputUserClass) {
 }
 
 // UsersGetFullUser invokes method users.getFullUser#b60f5918 returning error if any.
+// Returns extended user info by ID.
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	400 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//	400 USERNAME_OCCUPIED: The provided username is already occupied.
+//	400 USER_ID_INVALID: The provided user ID is invalid.
+//
+// See https://core.telegram.org/method/users.getFullUser for reference.
 func (c *Client) UsersGetFullUser(ctx context.Context, id InputUserClass) (*UsersUserFull, error) {
 	var result UsersUserFull
 

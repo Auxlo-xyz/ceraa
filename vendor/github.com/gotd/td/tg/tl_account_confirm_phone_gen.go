@@ -32,10 +32,22 @@ var (
 )
 
 // AccountConfirmPhoneRequest represents TL type `account.confirmPhone#5f2178c3`.
+// Confirm a phone number to cancel account deletion, for more info click here »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/account-deletion
+//
+// See https://core.telegram.org/method/account.confirmPhone for reference.
 type AccountConfirmPhoneRequest struct {
-	// PhoneCodeHash field of AccountConfirmPhoneRequest.
+	// Phone code hash, for more info click here »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/account-deletion
 	PhoneCodeHash string
-	// PhoneCode field of AccountConfirmPhoneRequest.
+	// SMS code, for more info click here »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/account-deletion
 	PhoneCode string
 }
 
@@ -186,6 +198,17 @@ func (c *AccountConfirmPhoneRequest) GetPhoneCode() (value string) {
 }
 
 // AccountConfirmPhone invokes method account.confirmPhone#5f2178c3 returning error if any.
+// Confirm a phone number to cancel account deletion, for more info click here »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/account-deletion
+//
+// Possible errors:
+//
+//	400 CODE_HASH_INVALID: Code hash invalid.
+//	400 PHONE_CODE_EMPTY: phone_code is missing.
+//
+// See https://core.telegram.org/method/account.confirmPhone for reference.
 func (c *Client) AccountConfirmPhone(ctx context.Context, request *AccountConfirmPhoneRequest) (bool, error) {
 	var result BoolBox
 

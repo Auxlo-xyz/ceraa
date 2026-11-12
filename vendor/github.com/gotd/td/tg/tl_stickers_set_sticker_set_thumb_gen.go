@@ -32,16 +32,26 @@ var (
 )
 
 // StickersSetStickerSetThumbRequest represents TL type `stickers.setStickerSetThumb#a76a5392`.
+// Set stickerset thumbnail
+//
+// See https://core.telegram.org/method/stickers.setStickerSetThumb for reference.
 type StickersSetStickerSetThumbRequest struct {
-	// Flags field of StickersSetStickerSetThumbRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Stickerset field of StickersSetStickerSetThumbRequest.
+	// Stickerset
 	Stickerset InputStickerSetClass
-	// Thumb field of StickersSetStickerSetThumbRequest.
+	// Thumbnail (only for normal stickersets, not custom emoji stickersets).
 	//
 	// Use SetThumb and GetThumb helpers.
 	Thumb InputDocumentClass
-	// ThumbDocumentID field of StickersSetStickerSetThumbRequest.
+	// Only for custom emoji stickersets¹, ID of a custom emoji present in the set to use as
+	// thumbnail; pass 0 to fallback to the first custom emoji of the set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/custom-emoji
 	//
 	// Use SetThumbDocumentID and GetThumbDocumentID helpers.
 	ThumbDocumentID int64
@@ -292,6 +302,15 @@ func (s *StickersSetStickerSetThumbRequest) GetThumbAsNotEmpty() (*InputDocument
 }
 
 // StickersSetStickerSetThumb invokes method stickers.setStickerSetThumb#a76a5392 returning error if any.
+// Set stickerset thumbnail
+//
+// Possible errors:
+//
+//	400 STICKERSET_INVALID: The provided sticker set is invalid.
+//	400 STICKER_THUMB_PNG_NOPNG: Incorrect stickerset thumb file provided, PNG / WEBP expected.
+//	400 STICKER_THUMB_TGS_NOTGS: Incorrect stickerset TGS thumb file provided.
+//
+// See https://core.telegram.org/method/stickers.setStickerSetThumb for reference.
 func (c *Client) StickersSetStickerSetThumb(ctx context.Context, request *StickersSetStickerSetThumbRequest) (MessagesStickerSetClass, error) {
 	var result MessagesStickerSetBox
 

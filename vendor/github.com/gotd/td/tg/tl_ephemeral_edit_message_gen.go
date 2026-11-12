@@ -32,6 +32,8 @@ var (
 )
 
 // EphemeralEditMessageRequest represents TL type `ephemeral.editMessage#cf9c725b`.
+//
+// See https://core.telegram.org/method/ephemeral.editMessage for reference.
 type EphemeralEditMessageRequest struct {
 	// Flags field of EphemeralEditMessageRequest.
 	Flags bin.Fields
@@ -613,6 +615,8 @@ func (e *EphemeralEditMessageRequest) MapEntities() (value MessageEntityClassArr
 }
 
 // EphemeralEditMessage invokes method ephemeral.editMessage#cf9c725b returning error if any.
+//
+// See https://core.telegram.org/method/ephemeral.editMessage for reference.
 func (c *Client) EphemeralEditMessage(ctx context.Context, request *EphemeralEditMessageRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

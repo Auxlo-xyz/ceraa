@@ -32,10 +32,19 @@ var (
 )
 
 // AccountSendConfirmPhoneCodeRequest represents TL type `account.sendConfirmPhoneCode#1b3faa88`.
+// Send confirmation code to cancel account deletion, for more info click here »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/account-deletion
+//
+// See https://core.telegram.org/method/account.sendConfirmPhoneCode for reference.
 type AccountSendConfirmPhoneCodeRequest struct {
-	// Hash field of AccountSendConfirmPhoneCodeRequest.
+	// The hash from the service notification, for more info click here »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/account-deletion
 	Hash string
-	// Settings field of AccountSendConfirmPhoneCodeRequest.
+	// Phone code settings
 	Settings CodeSettings
 }
 
@@ -186,6 +195,16 @@ func (s *AccountSendConfirmPhoneCodeRequest) GetSettings() (value CodeSettings) 
 }
 
 // AccountSendConfirmPhoneCode invokes method account.sendConfirmPhoneCode#1b3faa88 returning error if any.
+// Send confirmation code to cancel account deletion, for more info click here »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/account-deletion
+//
+// Possible errors:
+//
+//	400 HASH_INVALID: The provided hash is invalid.
+//
+// See https://core.telegram.org/method/account.sendConfirmPhoneCode for reference.
 func (c *Client) AccountSendConfirmPhoneCode(ctx context.Context, request *AccountSendConfirmPhoneCodeRequest) (AuthSentCodeClass, error) {
 	var result AuthSentCodeBox
 

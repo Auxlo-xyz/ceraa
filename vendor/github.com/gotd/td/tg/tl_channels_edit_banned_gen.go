@@ -32,12 +32,21 @@ var (
 )
 
 // ChannelsEditBannedRequest represents TL type `channels.editBanned#96e6cd81`.
+// Ban/unban/kick a user in a supergroup/channel¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/method/channels.editBanned for reference.
 type ChannelsEditBannedRequest struct {
-	// Channel field of ChannelsEditBannedRequest.
+	// The supergroup/channel¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Channel InputChannelClass
-	// Participant field of ChannelsEditBannedRequest.
+	// Participant to ban
 	Participant InputPeerClass
-	// BannedRights field of ChannelsEditBannedRequest.
+	// The banned rights
 	BannedRights ChatBannedRights
 }
 
@@ -228,6 +237,26 @@ func (e *ChannelsEditBannedRequest) GetChannelAsNotEmpty() (NotEmptyInputChannel
 }
 
 // ChannelsEditBanned invokes method channels.editBanned#96e6cd81 returning error if any.
+// Ban/unban/kick a user in a supergroup/channel¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// Possible errors:
+//
+//	406 BANNED_RIGHTS_INVALID: You provided some invalid flags in the banned rights.
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	406 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	403 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	403 CHAT_WRITE_FORBIDDEN: You can't write in this chat.
+//	400 INPUT_USER_DEACTIVATED: The specified user was deleted.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//	400 PARTICIPANT_ID_INVALID: The specified participant ID is invalid.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//	400 USER_ADMIN_INVALID: You're not an admin.
+//	400 USER_ID_INVALID: The provided user ID is invalid.
+//
+// See https://core.telegram.org/method/channels.editBanned for reference.
 func (c *Client) ChannelsEditBanned(ctx context.Context, request *ChannelsEditBannedRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

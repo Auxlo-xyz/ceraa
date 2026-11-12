@@ -32,14 +32,23 @@ var (
 )
 
 // KeyboardButton represents TL type `keyboardButton#2f67a72f`.
+// Bot keyboard button
+//
+// See https://core.telegram.org/constructor/keyboardButton for reference.
 type KeyboardButton struct {
-	// Flags field of KeyboardButton.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Style field of KeyboardButton.
+	// Button style, see here »¹ for more info on button styles.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/buttons#button-styles
 	//
 	// Use SetStyle and GetStyle helpers.
 	Style KeyboardButtonStyle
-	// Text field of KeyboardButton.
+	// Button text
 	Text string
 	// Type field of KeyboardButton.
 	Type ButtonTypeClass

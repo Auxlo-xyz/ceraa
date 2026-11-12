@@ -32,6 +32,8 @@ var (
 )
 
 // WalletTonConnectSubmitResponseRequest represents TL type `wallet.tonConnectSubmitResponse#fac67d3c`.
+//
+// See https://core.telegram.org/method/wallet.tonConnectSubmitResponse for reference.
 type WalletTonConnectSubmitResponseRequest struct {
 	// Flags field of WalletTonConnectSubmitResponseRequest.
 	Flags bin.Fields
@@ -279,6 +281,8 @@ func (t *WalletTonConnectSubmitResponseRequest) GetTraceID() (value string, ok b
 }
 
 // WalletTonConnectSubmitResponse invokes method wallet.tonConnectSubmitResponse#fac67d3c returning error if any.
+//
+// See https://core.telegram.org/method/wallet.tonConnectSubmitResponse for reference.
 func (c *Client) WalletTonConnectSubmitResponse(ctx context.Context, request *WalletTonConnectSubmitResponseRequest) (bool, error) {
 	var result BoolBox
 

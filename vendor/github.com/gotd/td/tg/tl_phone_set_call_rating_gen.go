@@ -32,16 +32,34 @@ var (
 )
 
 // PhoneSetCallRatingRequest represents TL type `phone.setCallRating#59ead627`.
+// Rate a call, returns info about the rating message sent to the official VoIP bot, see
+// here »¹ for more info on the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#call-rating
+//
+// See https://core.telegram.org/method/phone.setCallRating for reference.
 type PhoneSetCallRatingRequest struct {
-	// Flags field of PhoneSetCallRatingRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// UserInitiative field of PhoneSetCallRatingRequest.
+	// Whether the user decided on their own initiative to rate the call, must NOT be set if
+	// rating was requested by the server with phoneCallDiscarded¹.need_rating.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/phoneCallDiscarded
 	UserInitiative bool
-	// Peer field of PhoneSetCallRatingRequest.
+	// The call to rate
 	Peer InputPhoneCall
-	// Rating field of PhoneSetCallRatingRequest.
+	// Rating in 1-5 stars
 	Rating int
-	// Comment field of PhoneSetCallRatingRequest.
+	// An additional comment with problem hashtags, see here »¹ for more info on the full
+	// flow.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/calls#call-rating
 	Comment string
 }
 
@@ -266,6 +284,17 @@ func (s *PhoneSetCallRatingRequest) GetComment() (value string) {
 }
 
 // PhoneSetCallRating invokes method phone.setCallRating#59ead627 returning error if any.
+// Rate a call, returns info about the rating message sent to the official VoIP bot, see
+// here »¹ for more info on the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#call-rating
+//
+// Possible errors:
+//
+//	400 CALL_PEER_INVALID: The provided call peer object is invalid.
+//
+// See https://core.telegram.org/method/phone.setCallRating for reference.
 func (c *Client) PhoneSetCallRating(ctx context.Context, request *PhoneSetCallRatingRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

@@ -32,18 +32,28 @@ var (
 )
 
 // AccountUploadThemeRequest represents TL type `account.uploadTheme#1c3db333`.
+// Upload theme
+//
+// See https://core.telegram.org/method/account.uploadTheme for reference.
 type AccountUploadThemeRequest struct {
-	// Flags field of AccountUploadThemeRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// File field of AccountUploadThemeRequest.
+	// Previously uploaded¹ theme file with platform-specific colors for UI components, can
+	// be left unset when creating themes that only modify the wallpaper or accent colors.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/themes#uploading-theme-files
 	File InputFileClass
-	// Thumb field of AccountUploadThemeRequest.
+	// Thumbnail
 	//
 	// Use SetThumb and GetThumb helpers.
 	Thumb InputFileClass
-	// FileName field of AccountUploadThemeRequest.
+	// File name
 	FileName string
-	// MimeType field of AccountUploadThemeRequest.
+	// MIME type, must be application/x-tgtheme-{format}, where format depends on the client
 	MimeType string
 }
 
@@ -289,6 +299,14 @@ func (u *AccountUploadThemeRequest) GetMimeType() (value string) {
 }
 
 // AccountUploadTheme invokes method account.uploadTheme#1c3db333 returning error if any.
+// Upload theme
+//
+// Possible errors:
+//
+//	400 THEME_FILE_INVALID: Invalid theme file provided.
+//	400 THEME_MIME_INVALID: The theme's MIME type is invalid.
+//
+// See https://core.telegram.org/method/account.uploadTheme for reference.
 func (c *Client) AccountUploadTheme(ctx context.Context, request *AccountUploadThemeRequest) (DocumentClass, error) {
 	var result DocumentBox
 

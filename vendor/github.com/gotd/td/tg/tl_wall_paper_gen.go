@@ -32,26 +32,46 @@ var (
 )
 
 // WallPaper represents TL type `wallPaper#a437c3ed`.
+// Represents a wallpaper¹ based on an image.
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/constructor/wallPaper for reference.
 type WallPaper struct {
-	// ID field of WallPaper.
+	// Identifier
 	ID int64
-	// Flags field of WallPaper.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Creator field of WallPaper.
+	// Whether we created this wallpaper
 	Creator bool
-	// Default field of WallPaper.
+	// Whether this is the default wallpaper
 	Default bool
-	// Pattern field of WallPaper.
+	// Whether this is a pattern wallpaper »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/wallpapers#pattern-wallpapers
 	Pattern bool
-	// Dark field of WallPaper.
+	// Whether this wallpaper should be used in dark mode.
 	Dark bool
-	// AccessHash field of WallPaper.
+	// Access hash
 	AccessHash int64
-	// Slug field of WallPaper.
+	// Unique wallpaper ID, used when generating wallpaper links¹ or importing wallpaper
+	// links².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#wallpaper-links
+	//  2) https://core.telegram.org/api/wallpapers
 	Slug string
-	// Document field of WallPaper.
+	// The actual wallpaper
 	Document DocumentClass
-	// Settings field of WallPaper.
+	// Info on how to generate the wallpaper, according to these instructions »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/wallpapers
 	//
 	// Use SetSettings and GetSettings helpers.
 	Settings WallPaperSettings
@@ -456,16 +476,25 @@ func (w *WallPaper) GetSettings() (value WallPaperSettings, ok bool) {
 }
 
 // WallPaperNoFile represents TL type `wallPaperNoFile#e0804116`.
+// Represents a wallpaper¹ only based on colors/gradients.
+//
+// Links:
+//  1. https://core.telegram.org/api/wallpapers
+//
+// See https://core.telegram.org/constructor/wallPaperNoFile for reference.
 type WallPaperNoFile struct {
-	// ID field of WallPaperNoFile.
+	// Wallpaper ID
 	ID int64
-	// Flags field of WallPaperNoFile.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Default field of WallPaperNoFile.
+	// Whether this is the default wallpaper
 	Default bool
-	// Dark field of WallPaperNoFile.
+	// Whether this wallpaper should be used in dark mode.
 	Dark bool
-	// Settings field of WallPaperNoFile.
+	// Info on how to generate the wallpaper.
 	//
 	// Use SetSettings and GetSettings helpers.
 	Settings WallPaperSettings
@@ -728,6 +757,8 @@ const WallPaperClassName = "WallPaper"
 
 // WallPaperClass represents WallPaper generic type.
 //
+// See https://core.telegram.org/type/WallPaper for reference.
+//
 // Constructors:
 //   - [WallPaper]
 //   - [WallPaperNoFile]
@@ -761,16 +792,19 @@ type WallPaperClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of WallPaper.
+	// Identifier
 	GetID() (value int64)
 
-	// Default field of WallPaper.
+	// Whether this is the default wallpaper
 	GetDefault() (value bool)
 
-	// Dark field of WallPaper.
+	// Whether this wallpaper should be used in dark mode.
 	GetDark() (value bool)
 
-	// Settings field of WallPaper.
+	// Info on how to generate the wallpaper, according to these instructions »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/wallpapers
 	GetSettings() (value WallPaperSettings, ok bool)
 }
 

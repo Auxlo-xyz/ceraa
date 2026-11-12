@@ -32,6 +32,8 @@ var (
 )
 
 // BotsRemoveUsernameRequest represents TL type `bots.removeUsername#c704147d`.
+//
+// See https://core.telegram.org/method/bots.removeUsername for reference.
 type BotsRemoveUsernameRequest struct {
 	// Bot field of BotsRemoveUsernameRequest.
 	Bot InputUserClass
@@ -191,6 +193,8 @@ func (r *BotsRemoveUsernameRequest) GetUsername() (value string) {
 }
 
 // BotsRemoveUsername invokes method bots.removeUsername#c704147d returning error if any.
+//
+// See https://core.telegram.org/method/bots.removeUsername for reference.
 func (c *Client) BotsRemoveUsername(ctx context.Context, request *BotsRemoveUsernameRequest) (bool, error) {
 	var result BoolBox
 

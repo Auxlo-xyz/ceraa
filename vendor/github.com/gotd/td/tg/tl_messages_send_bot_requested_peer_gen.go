@@ -32,12 +32,28 @@ var (
 )
 
 // MessagesSendBotRequestedPeerRequest represents TL type `messages.sendBotRequestedPeer#6c5cf2a7`.
+// Send one or more chosen peers, as requested by a keyboardButtonRequestPeer¹ button.
+//
+// Links:
+//  1. https://core.telegram.org/constructor/keyboardButtonRequestPeer
+//
+// See https://core.telegram.org/method/messages.sendBotRequestedPeer for reference.
 type MessagesSendBotRequestedPeerRequest struct {
-	// Flags field of MessagesSendBotRequestedPeerRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of MessagesSendBotRequestedPeerRequest.
+	// The bot that sent the keyboardButtonRequestPeer¹ button.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/keyboardButtonRequestPeer
 	Peer InputPeerClass
-	// MsgID field of MessagesSendBotRequestedPeerRequest.
+	// ID of the message that contained the reply keyboard with the
+	// keyboardButtonRequestPeer¹ button.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/keyboardButtonRequestPeer
 	//
 	// Use SetMsgID and GetMsgID helpers.
 	MsgID int
@@ -45,9 +61,12 @@ type MessagesSendBotRequestedPeerRequest struct {
 	//
 	// Use SetWebappReqID and GetWebappReqID helpers.
 	WebappReqID string
-	// ButtonID field of MessagesSendBotRequestedPeerRequest.
+	// The button_id field from the keyboardButtonRequestPeer¹ constructor.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/keyboardButtonRequestPeer
 	ButtonID int
-	// RequestedPeers field of MessagesSendBotRequestedPeerRequest.
+	// The chosen peers.
 	RequestedPeers []InputPeerClass
 }
 
@@ -355,6 +374,17 @@ func (s *MessagesSendBotRequestedPeerRequest) MapRequestedPeers() (value InputPe
 }
 
 // MessagesSendBotRequestedPeer invokes method messages.sendBotRequestedPeer#6c5cf2a7 returning error if any.
+// Send one or more chosen peers, as requested by a keyboardButtonRequestPeer¹ button.
+//
+// Links:
+//  1. https://core.telegram.org/constructor/keyboardButtonRequestPeer
+//
+// Possible errors:
+//
+//	400 MESSAGE_ID_INVALID: The provided message id is invalid.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/messages.sendBotRequestedPeer for reference.
 func (c *Client) MessagesSendBotRequestedPeer(ctx context.Context, request *MessagesSendBotRequestedPeerRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

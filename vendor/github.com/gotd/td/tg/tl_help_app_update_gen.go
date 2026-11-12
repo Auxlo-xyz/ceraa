@@ -32,28 +32,37 @@ var (
 )
 
 // HelpAppUpdate represents TL type `help.appUpdate#ccbbce30`.
+// An update is available for the application.
+//
+// See https://core.telegram.org/constructor/help.appUpdate for reference.
 type HelpAppUpdate struct {
-	// Flags field of HelpAppUpdate.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// CanNotSkip field of HelpAppUpdate.
+	// Unskippable, the new info must be shown to the user (with a popup or something else)
 	CanNotSkip bool
-	// ID field of HelpAppUpdate.
+	// Update ID
 	ID int
-	// Version field of HelpAppUpdate.
+	// New version name
 	Version string
-	// Text field of HelpAppUpdate.
+	// Text description of the update
 	Text string
-	// Entities field of HelpAppUpdate.
+	// Message entities for styled text¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	Entities []MessageEntityClass
-	// Document field of HelpAppUpdate.
+	// Application binary
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass
-	// URL field of HelpAppUpdate.
+	// Application download URL
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
-	// Sticker field of HelpAppUpdate.
+	// Associated sticker
 	//
 	// Use SetSticker and GetSticker helpers.
 	Sticker DocumentClass
@@ -475,6 +484,9 @@ func (a *HelpAppUpdate) MapEntities() (value MessageEntityClassArray) {
 }
 
 // HelpNoAppUpdate represents TL type `help.noAppUpdate#c45a6536`.
+// No updates are available for the application.
+//
+// See https://core.telegram.org/constructor/help.noAppUpdate for reference.
 type HelpNoAppUpdate struct {
 }
 
@@ -577,6 +589,8 @@ func (n *HelpNoAppUpdate) DecodeBare(b *bin.Buffer) error {
 const HelpAppUpdateClassName = "help.AppUpdate"
 
 // HelpAppUpdateClass represents help.AppUpdate generic type.
+//
+// See https://core.telegram.org/type/help.AppUpdate for reference.
 //
 // Constructors:
 //   - [HelpAppUpdate]

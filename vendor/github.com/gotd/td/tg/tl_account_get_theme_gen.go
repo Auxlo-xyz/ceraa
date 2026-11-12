@@ -32,10 +32,13 @@ var (
 )
 
 // AccountGetThemeRequest represents TL type `account.getTheme#3a5869ec`.
+// Get theme information
+//
+// See https://core.telegram.org/method/account.getTheme for reference.
 type AccountGetThemeRequest struct {
-	// Format field of AccountGetThemeRequest.
+	// Theme format, a string that identifies the theming engines supported by the client
 	Format string
-	// Theme field of AccountGetThemeRequest.
+	// Theme
 	Theme InputThemeClass
 }
 
@@ -191,6 +194,15 @@ func (g *AccountGetThemeRequest) GetTheme() (value InputThemeClass) {
 }
 
 // AccountGetTheme invokes method account.getTheme#3a5869ec returning error if any.
+// Get theme information
+//
+// Possible errors:
+//
+//	400 THEME_FORMAT_INVALID: Invalid theme format provided.
+//	400 THEME_INVALID: Invalid theme provided.
+//	400 THEME_SLUG_INVALID: The specified theme slug is invalid.
+//
+// See https://core.telegram.org/method/account.getTheme for reference.
 func (c *Client) AccountGetTheme(ctx context.Context, request *AccountGetThemeRequest) (*Theme, error) {
 	var result Theme
 

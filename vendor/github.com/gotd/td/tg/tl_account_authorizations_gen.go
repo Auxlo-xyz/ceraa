@@ -32,10 +32,13 @@ var (
 )
 
 // AccountAuthorizations represents TL type `account.authorizations#4bff8ea0`.
+// Logged-in sessions
+//
+// See https://core.telegram.org/constructor/account.authorizations for reference.
 type AccountAuthorizations struct {
-	// AuthorizationTTLDays field of AccountAuthorizations.
+	// Time-to-live of session
 	AuthorizationTTLDays int
-	// Authorizations field of AccountAuthorizations.
+	// Logged-in sessions
 	Authorizations []Authorization
 }
 

@@ -32,6 +32,8 @@ var (
 )
 
 // WalletSendTransferRequest represents TL type `wallet.sendTransfer#d9e5d9e2`.
+//
+// See https://core.telegram.org/method/wallet.sendTransfer for reference.
 type WalletSendTransferRequest struct {
 	// Flags field of WalletSendTransferRequest.
 	Flags bin.Fields
@@ -284,6 +286,8 @@ func (s *WalletSendTransferRequest) GetRandomID() (value int64) {
 }
 
 // WalletSendTransfer invokes method wallet.sendTransfer#d9e5d9e2 returning error if any.
+//
+// See https://core.telegram.org/method/wallet.sendTransfer for reference.
 func (c *Client) WalletSendTransfer(ctx context.Context, request *WalletSendTransferRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

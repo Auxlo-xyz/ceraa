@@ -32,6 +32,8 @@ var (
 )
 
 // AccountToggleWebBrowserSettingsExceptionRequest represents TL type `account.toggleWebBrowserSettingsException#60ed4229`.
+//
+// See https://core.telegram.org/method/account.toggleWebBrowserSettingsException for reference.
 type AccountToggleWebBrowserSettingsExceptionRequest struct {
 	// Flags field of AccountToggleWebBrowserSettingsExceptionRequest.
 	Flags bin.Fields
@@ -260,6 +262,8 @@ func (t *AccountToggleWebBrowserSettingsExceptionRequest) GetURL() (value string
 }
 
 // AccountToggleWebBrowserSettingsException invokes method account.toggleWebBrowserSettingsException#60ed4229 returning error if any.
+//
+// See https://core.telegram.org/method/account.toggleWebBrowserSettingsException for reference.
 func (c *Client) AccountToggleWebBrowserSettingsException(ctx context.Context, request *AccountToggleWebBrowserSettingsExceptionRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 
