@@ -32,10 +32,21 @@ var (
 )
 
 // ChannelsReadMessageContentsRequest represents TL type `channels.readMessageContents#eab5dc38`.
+// Mark channel/supergroup¹ message contents as read, emitting an
+// updateChannelReadMessagesContents².
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//  2. https://core.telegram.org/constructor/updateChannelReadMessagesContents
+//
+// See https://core.telegram.org/method/channels.readMessageContents for reference.
 type ChannelsReadMessageContentsRequest struct {
-	// Channel field of ChannelsReadMessageContentsRequest.
+	// Channel/supergroup¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Channel InputChannelClass
-	// ID field of ChannelsReadMessageContentsRequest.
+	// IDs of messages whose contents should be marked as read
 	ID []int
 }
 
@@ -209,6 +220,20 @@ func (r *ChannelsReadMessageContentsRequest) GetChannelAsNotEmpty() (NotEmptyInp
 }
 
 // ChannelsReadMessageContents invokes method channels.readMessageContents#eab5dc38 returning error if any.
+// Mark channel/supergroup¹ message contents as read, emitting an
+// updateChannelReadMessagesContents².
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//  2. https://core.telegram.org/constructor/updateChannelReadMessagesContents
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	406 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//
+// See https://core.telegram.org/method/channels.readMessageContents for reference.
 func (c *Client) ChannelsReadMessageContents(ctx context.Context, request *ChannelsReadMessageContentsRequest) (bool, error) {
 	var result BoolBox
 

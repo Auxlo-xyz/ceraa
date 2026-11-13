@@ -32,8 +32,11 @@ var (
 )
 
 // InputDialogPeer represents TL type `inputDialogPeer#fcaafeb7`.
+// A peer
+//
+// See https://core.telegram.org/constructor/inputDialogPeer for reference.
 type InputDialogPeer struct {
-	// Peer field of InputDialogPeer.
+	// Peer
 	Peer InputPeerClass
 }
 
@@ -169,8 +172,17 @@ func (i *InputDialogPeer) GetPeer() (value InputPeerClass) {
 }
 
 // InputDialogPeerFolder represents TL type `inputDialogPeerFolder#64600527`.
+// All peers in a peer folder¹
+//
+// Links:
+//  1. https://core.telegram.org/api/folders#peer-folders
+//
+// See https://core.telegram.org/constructor/inputDialogPeerFolder for reference.
 type InputDialogPeerFolder struct {
-	// FolderID field of InputDialogPeerFolder.
+	// Peer folder ID, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders#peer-folders
 	FolderID int
 }
 
@@ -301,6 +313,8 @@ func (i *InputDialogPeerFolder) GetFolderID() (value int) {
 }
 
 // InputDialogPeerCommunity represents TL type `inputDialogPeerCommunity#69ef72c4`.
+//
+// See https://core.telegram.org/constructor/inputDialogPeerCommunity for reference.
 type InputDialogPeerCommunity struct {
 	// Community field of InputDialogPeerCommunity.
 	Community InputChannelClass
@@ -441,6 +455,8 @@ func (i *InputDialogPeerCommunity) GetCommunity() (value InputChannelClass) {
 const InputDialogPeerClassName = "InputDialogPeer"
 
 // InputDialogPeerClass represents InputDialogPeer generic type.
+//
+// See https://core.telegram.org/type/InputDialogPeer for reference.
 //
 // Constructors:
 //   - [InputDialogPeer]

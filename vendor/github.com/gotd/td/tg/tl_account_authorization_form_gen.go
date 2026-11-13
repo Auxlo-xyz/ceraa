@@ -32,18 +32,36 @@ var (
 )
 
 // AccountAuthorizationForm represents TL type `account.authorizationForm#ad2e1cd8`.
+// Telegram Passport¹ authorization form
+//
+// Links:
+//  1. https://core.telegram.org/passport
+//
+// See https://core.telegram.org/constructor/account.authorizationForm for reference.
 type AccountAuthorizationForm struct {
-	// Flags field of AccountAuthorizationForm.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// RequiredTypes field of AccountAuthorizationForm.
+	// Required Telegram Passport¹ documents
+	//
+	// Links:
+	//  1) https://core.telegram.org/passport
 	RequiredTypes []SecureRequiredTypeClass
-	// Values field of AccountAuthorizationForm.
+	// Already submitted Telegram Passport¹ documents
+	//
+	// Links:
+	//  1) https://core.telegram.org/passport
 	Values []SecureValue
-	// Errors field of AccountAuthorizationForm.
+	// Telegram Passport¹ errors
+	//
+	// Links:
+	//  1) https://core.telegram.org/passport
 	Errors []SecureValueErrorClass
-	// Users field of AccountAuthorizationForm.
+	// Info about the bot to which the form will be submitted
 	Users []UserClass
-	// PrivacyPolicyURL field of AccountAuthorizationForm.
+	// URL of the service's privacy policy
 	//
 	// Use SetPrivacyPolicyURL and GetPrivacyPolicyURL helpers.
 	PrivacyPolicyURL string

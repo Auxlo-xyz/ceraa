@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/go-faster/errors"
-	attribute "github.com/gotd/td/internal/nopotel"
-	trace "github.com/gotd/td/internal/nopotel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/gotd/log"
 

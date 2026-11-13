@@ -32,6 +32,8 @@ var (
 )
 
 // WalletOwnershipProof represents TL type `walletOwnershipProof#60bccb0d`.
+//
+// See https://core.telegram.org/constructor/walletOwnershipProof for reference.
 type WalletOwnershipProof struct {
 	// Timestamp field of WalletOwnershipProof.
 	Timestamp int

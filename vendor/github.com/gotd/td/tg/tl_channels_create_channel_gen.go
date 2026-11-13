@@ -32,30 +32,64 @@ var (
 )
 
 // ChannelsCreateChannelRequest represents TL type `channels.createChannel#91006707`.
+// Create a supergroup/channel¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/method/channels.createChannel for reference.
 type ChannelsCreateChannelRequest struct {
-	// Flags field of ChannelsCreateChannelRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Broadcast field of ChannelsCreateChannelRequest.
+	// Whether to create a channel¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Broadcast bool
-	// Megagroup field of ChannelsCreateChannelRequest.
+	// Whether to create a supergroup¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Megagroup bool
-	// ForImport field of ChannelsCreateChannelRequest.
+	// Whether the supergroup is being created to import messages from a foreign chat service
+	// using messages.initHistoryImport¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.initHistoryImport
 	ForImport bool
-	// Forum field of ChannelsCreateChannelRequest.
+	// Whether to create a forum¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum
 	Forum bool
-	// Title field of ChannelsCreateChannelRequest.
+	// Channel title
 	Title string
-	// About field of ChannelsCreateChannelRequest.
+	// Channel description
 	About string
-	// GeoPoint field of ChannelsCreateChannelRequest.
+	// Geogroup location, see here »¹ for more info on geogroups.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/nearby
 	//
 	// Use SetGeoPoint and GetGeoPoint helpers.
 	GeoPoint InputGeoPointClass
-	// Address field of ChannelsCreateChannelRequest.
+	// Geogroup address, see here »¹ for more info on geogroups.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/nearby
 	//
 	// Use SetAddress and GetAddress helpers.
 	Address string
-	// TTLPeriod field of ChannelsCreateChannelRequest.
+	// Time-to-live of all messages that will be sent in the supergroup: once message
+	// date+message.ttl_period === time(), the message will be deleted on the server, and
+	// must be deleted locally as well. You can use messages.setDefaultHistoryTTL¹ to edit
+	// this value later.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.setDefaultHistoryTTL
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -502,6 +536,23 @@ func (c *ChannelsCreateChannelRequest) GetGeoPointAsNotEmpty() (*InputGeoPoint, 
 }
 
 // ChannelsCreateChannel invokes method channels.createChannel#91006707 returning error if any.
+// Create a supergroup/channel¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// Possible errors:
+//
+//	400 ADDRESS_INVALID: The specified geopoint address is invalid.
+//	400 CHANNELS_ADMIN_LOCATED_TOO_MUCH: The user has reached the limit of public geogroups.
+//	400 CHANNELS_TOO_MUCH: You have joined too many channels/supergroups.
+//	400 CHAT_ABOUT_TOO_LONG: Chat about too long.
+//	500 CHAT_INVALID: Invalid chat.
+//	400 CHAT_TITLE_EMPTY: No chat title provided.
+//	400 TTL_PERIOD_INVALID: The specified TTL period is invalid.
+//	406 USER_RESTRICTED: You're spamreported, you can't create channels or chats.
+//
+// See https://core.telegram.org/method/channels.createChannel for reference.
 func (c *Client) ChannelsCreateChannel(ctx context.Context, request *ChannelsCreateChannelRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

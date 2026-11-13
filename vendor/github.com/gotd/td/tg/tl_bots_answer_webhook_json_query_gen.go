@@ -32,10 +32,13 @@ var (
 )
 
 // BotsAnswerWebhookJSONQueryRequest represents TL type `bots.answerWebhookJSONQuery#e6213f4d`.
+// Answers a custom query; for bots only
+//
+// See https://core.telegram.org/method/bots.answerWebhookJSONQuery for reference.
 type BotsAnswerWebhookJSONQueryRequest struct {
-	// QueryID field of BotsAnswerWebhookJSONQueryRequest.
+	// Identifier of a custom query
 	QueryID int64
-	// Data field of BotsAnswerWebhookJSONQueryRequest.
+	// JSON-serialized answer to the query
 	Data DataJSON
 }
 
@@ -186,6 +189,15 @@ func (a *BotsAnswerWebhookJSONQueryRequest) GetData() (value DataJSON) {
 }
 
 // BotsAnswerWebhookJSONQuery invokes method bots.answerWebhookJSONQuery#e6213f4d returning error if any.
+// Answers a custom query; for bots only
+//
+// Possible errors:
+//
+//	400 DATA_JSON_INVALID: The provided JSON data is invalid.
+//	400 QUERY_ID_INVALID: The query ID is invalid.
+//	400 USER_BOT_REQUIRED: This method can only be called by a bot.
+//
+// See https://core.telegram.org/method/bots.answerWebhookJSONQuery for reference.
 func (c *Client) BotsAnswerWebhookJSONQuery(ctx context.Context, request *BotsAnswerWebhookJSONQueryRequest) (bool, error) {
 	var result BoolBox
 

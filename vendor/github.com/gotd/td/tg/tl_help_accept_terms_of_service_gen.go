@@ -32,8 +32,11 @@ var (
 )
 
 // HelpAcceptTermsOfServiceRequest represents TL type `help.acceptTermsOfService#ee72f79a`.
+// Accept the new terms of service
+//
+// See https://core.telegram.org/method/help.acceptTermsOfService for reference.
 type HelpAcceptTermsOfServiceRequest struct {
-	// ID field of HelpAcceptTermsOfServiceRequest.
+	// ID of terms of service
 	ID DataJSON
 }
 
@@ -159,6 +162,13 @@ func (a *HelpAcceptTermsOfServiceRequest) GetID() (value DataJSON) {
 }
 
 // HelpAcceptTermsOfService invokes method help.acceptTermsOfService#ee72f79a returning error if any.
+// Accept the new terms of service
+//
+// Possible errors:
+//
+//	400 DATA_JSON_INVALID: The provided JSON data is invalid.
+//
+// See https://core.telegram.org/method/help.acceptTermsOfService for reference.
 func (c *Client) HelpAcceptTermsOfService(ctx context.Context, id DataJSON) (bool, error) {
 	var result BoolBox
 

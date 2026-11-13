@@ -32,18 +32,42 @@ var (
 )
 
 // MessagesSetChatAvailableReactionsRequest represents TL type `messages.setChatAvailableReactions#864b2581`.
+// Change the set of message reactions »¹ that can be used in a certain group,
+// supergroup or channel
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions
+//
+// See https://core.telegram.org/method/messages.setChatAvailableReactions for reference.
 type MessagesSetChatAvailableReactionsRequest struct {
-	// Flags field of MessagesSetChatAvailableReactionsRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of MessagesSetChatAvailableReactionsRequest.
+	// Group where to apply changes
 	Peer InputPeerClass
-	// AvailableReactions field of MessagesSetChatAvailableReactionsRequest.
+	// Allowed reaction emojis
 	AvailableReactions ChatReactionsClass
-	// ReactionsLimit field of MessagesSetChatAvailableReactionsRequest.
+	// This flag may be used to impose a custom limit of unique reactions (i.e. a
+	// customizable version of appConfig.reactions_uniq_max¹); this field and the other info
+	// set by the method will then be available to users in channelFull² and chatFull³. If
+	// this flag is not set, the previously configured reactions_limit will not be altered.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/config#reactions-uniq-max
+	//  2) https://core.telegram.org/constructor/channelFull
+	//  3) https://core.telegram.org/constructor/chatFull
 	//
 	// Use SetReactionsLimit and GetReactionsLimit helpers.
 	ReactionsLimit int
-	// PaidEnabled field of MessagesSetChatAvailableReactionsRequest.
+	// If this flag is set and a Bool¹ is passed, the method will enable or disable paid
+	// message reactions »². If this flag is not set, the previously stored setting will
+	// not be changed.
+	//
+	// Links:
+	//  1) https://core.telegram.org/type/Bool
+	//  2) https://core.telegram.org/api/reactions#paid-reactions
 	//
 	// Use SetPaidEnabled and GetPaidEnabled helpers.
 	PaidEnabled bool
@@ -310,6 +334,21 @@ func (s *MessagesSetChatAvailableReactionsRequest) GetPaidEnabled() (value bool,
 }
 
 // MessagesSetChatAvailableReactions invokes method messages.setChatAvailableReactions#864b2581 returning error if any.
+// Change the set of message reactions »¹ that can be used in a certain group,
+// supergroup or channel
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions
+//
+// Possible errors:
+//
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 CHAT_NOT_MODIFIED: No changes were made to chat information because the new information you passed is identical to the current information.
+//	400 DOCUMENT_INVALID: The specified document is invalid.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//	400 REACTION_INVALID: The specified reaction is invalid.
+//
+// See https://core.telegram.org/method/messages.setChatAvailableReactions for reference.
 func (c *Client) MessagesSetChatAvailableReactions(ctx context.Context, request *MessagesSetChatAvailableReactionsRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

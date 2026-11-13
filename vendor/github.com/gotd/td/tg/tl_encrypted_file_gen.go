@@ -32,6 +32,9 @@ var (
 )
 
 // EncryptedFileEmpty represents TL type `encryptedFileEmpty#c21f497e`.
+// Empty constructor, non-existing file.
+//
+// See https://core.telegram.org/constructor/encryptedFileEmpty for reference.
 type EncryptedFileEmpty struct {
 }
 
@@ -131,16 +134,19 @@ func (e *EncryptedFileEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // EncryptedFile represents TL type `encryptedFile#a8008cd8`.
+// Encrypted file.
+//
+// See https://core.telegram.org/constructor/encryptedFile for reference.
 type EncryptedFile struct {
-	// ID field of EncryptedFile.
+	// File ID
 	ID int64
-	// AccessHash field of EncryptedFile.
+	// Checking sum depending on user ID
 	AccessHash int64
-	// Size field of EncryptedFile.
+	// File size in bytes
 	Size int64
-	// DCID field of EncryptedFile.
+	// Number of data center
 	DCID int
-	// KeyFingerprint field of EncryptedFile.
+	// 32-bit fingerprint of key used for file encryption
 	KeyFingerprint int
 }
 
@@ -374,6 +380,8 @@ func (e *EncryptedFile) GetKeyFingerprint() (value int) {
 const EncryptedFileClassName = "EncryptedFile"
 
 // EncryptedFileClass represents EncryptedFile generic type.
+//
+// See https://core.telegram.org/type/EncryptedFile for reference.
 //
 // Constructors:
 //   - [EncryptedFileEmpty]

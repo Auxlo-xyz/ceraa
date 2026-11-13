@@ -32,34 +32,54 @@ var (
 )
 
 // MessagesSaveDraftRequest represents TL type `messages.saveDraft#ad0fa15c`.
+// Save a message draft¹ associated to a chat.
+//
+// Links:
+//  1. https://core.telegram.org/api/drafts
+//
+// See https://core.telegram.org/method/messages.saveDraft for reference.
 type MessagesSaveDraftRequest struct {
-	// Flags field of MessagesSaveDraftRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// NoWebpage field of MessagesSaveDraftRequest.
+	// Disable generation of the webpage preview
 	NoWebpage bool
-	// InvertMedia field of MessagesSaveDraftRequest.
+	// If set, any eventual webpage preview will be shown on top of the message instead of at
+	// the bottom.
 	InvertMedia bool
-	// ReplyTo field of MessagesSaveDraftRequest.
+	// If set, indicates that the message should be sent in reply to the specified message or
+	// story.
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo InputReplyToClass
-	// Peer field of MessagesSaveDraftRequest.
+	// Destination of the message that should be sent
 	Peer InputPeerClass
-	// Message field of MessagesSaveDraftRequest.
+	// The draft
 	Message string
-	// Entities field of MessagesSaveDraftRequest.
+	// Message entities¹ for styled text
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Media field of MessagesSaveDraftRequest.
+	// Attached media
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media InputMediaClass
-	// Effect field of MessagesSaveDraftRequest.
+	// Specifies a message effect »¹ to use for the message.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/effects
 	//
 	// Use SetEffect and GetEffect helpers.
 	Effect int64
-	// SuggestedPost field of MessagesSaveDraftRequest.
+	// Used to suggest a post to a channel, see here »¹ for more info on the full flow.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/suggested-posts
 	//
 	// Use SetSuggestedPost and GetSuggestedPost helpers.
 	SuggestedPost SuggestedPost
@@ -608,6 +628,20 @@ func (s *MessagesSaveDraftRequest) MapEntities() (value MessageEntityClassArray,
 }
 
 // MessagesSaveDraft invokes method messages.saveDraft#ad0fa15c returning error if any.
+// Save a message draft¹ associated to a chat.
+//
+// Links:
+//  1. https://core.telegram.org/api/drafts
+//
+// Possible errors:
+//
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 ENTITY_BOUNDS_INVALID: A specified entity offset or length is invalid, see here » for info on how to properly compute the entity offset/length.
+//	400 INPUT_USER_DEACTIVATED: The specified user was deleted.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/messages.saveDraft for reference.
 func (c *Client) MessagesSaveDraft(ctx context.Context, request *MessagesSaveDraftRequest) (bool, error) {
 	var result BoolBox
 

@@ -32,10 +32,14 @@ var (
 )
 
 // PaymentsAssignPlayMarketTransactionRequest represents TL type `payments.assignPlayMarketTransaction#dffd50d3`.
+// Informs server about a purchase made through the Play Store: for official applications
+// only.
+//
+// See https://core.telegram.org/method/payments.assignPlayMarketTransaction for reference.
 type PaymentsAssignPlayMarketTransactionRequest struct {
-	// Receipt field of PaymentsAssignPlayMarketTransactionRequest.
+	// Receipt
 	Receipt DataJSON
-	// Purpose field of PaymentsAssignPlayMarketTransactionRequest.
+	// Payment purpose
 	Purpose InputStorePaymentPurposeClass
 }
 
@@ -191,6 +195,14 @@ func (a *PaymentsAssignPlayMarketTransactionRequest) GetPurpose() (value InputSt
 }
 
 // PaymentsAssignPlayMarketTransaction invokes method payments.assignPlayMarketTransaction#dffd50d3 returning error if any.
+// Informs server about a purchase made through the Play Store: for official applications
+// only.
+//
+// Possible errors:
+//
+//	400 DATA_JSON_INVALID: The provided JSON data is invalid.
+//
+// See https://core.telegram.org/method/payments.assignPlayMarketTransaction for reference.
 func (c *Client) PaymentsAssignPlayMarketTransaction(ctx context.Context, request *PaymentsAssignPlayMarketTransactionRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

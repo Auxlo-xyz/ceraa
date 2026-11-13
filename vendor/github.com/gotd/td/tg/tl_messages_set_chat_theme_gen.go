@@ -32,10 +32,16 @@ var (
 )
 
 // MessagesSetChatThemeRequest represents TL type `messages.setChatTheme#81202c9`.
+// Change the chat theme of a certain chat, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/themes#chat-themes
+//
+// See https://core.telegram.org/method/messages.setChatTheme for reference.
 type MessagesSetChatThemeRequest struct {
-	// Peer field of MessagesSetChatThemeRequest.
+	// Private chat where to change theme
 	Peer InputPeerClass
-	// Theme field of MessagesSetChatThemeRequest.
+	// The theme to set.
 	Theme InputChatThemeClass
 }
 
@@ -196,6 +202,18 @@ func (s *MessagesSetChatThemeRequest) GetTheme() (value InputChatThemeClass) {
 }
 
 // MessagesSetChatTheme invokes method messages.setChatTheme#81202c9 returning error if any.
+// Change the chat theme of a certain chat, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/themes#chat-themes
+//
+// Possible errors:
+//
+//	400 EMOJI_INVALID: The specified theme emoji is valid.
+//	400 EMOJI_NOT_MODIFIED: The theme wasn't changed.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/messages.setChatTheme for reference.
 func (c *Client) MessagesSetChatTheme(ctx context.Context, request *MessagesSetChatThemeRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

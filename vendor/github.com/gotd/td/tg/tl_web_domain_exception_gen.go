@@ -32,6 +32,8 @@ var (
 )
 
 // WebDomainException represents TL type `webDomainException#933ca597`.
+//
+// See https://core.telegram.org/constructor/webDomainException for reference.
 type WebDomainException struct {
 	// Flags field of WebDomainException.
 	Flags bin.Fields

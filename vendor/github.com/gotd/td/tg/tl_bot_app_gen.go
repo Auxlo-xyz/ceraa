@@ -32,6 +32,9 @@ var (
 )
 
 // BotAppNotModified represents TL type `botAppNotModified#5da674b7`.
+// Bot app info hasn't changed.
+//
+// See https://core.telegram.org/constructor/botAppNotModified for reference.
 type BotAppNotModified struct {
 }
 
@@ -131,26 +134,42 @@ func (b *BotAppNotModified) DecodeBare(buf *bin.Buffer) error {
 }
 
 // BotApp represents TL type `botApp#95fcd1d6`.
+// Contains information about a direct link Mini App¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/webapps#direct-link-mini-apps
+//
+// See https://core.telegram.org/constructor/botApp for reference.
 type BotApp struct {
-	// Flags field of BotApp.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ID field of BotApp.
+	// bot mini app ID
 	ID int64
-	// AccessHash field of BotApp.
+	// bot mini app access hash
 	AccessHash int64
-	// ShortName field of BotApp.
+	// bot mini app short name, used to generate Direct Mini App deep links¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#direct-mini-app-links
 	ShortName string
-	// Title field of BotApp.
+	// bot mini app title.
 	Title string
-	// Description field of BotApp.
+	// bot mini app description.
 	Description string
-	// Photo field of BotApp.
+	// bot mini app photo.
 	Photo PhotoClass
-	// Document field of BotApp.
+	// bot mini app animation.
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass
-	// Hash field of BotApp.
+	// Hash to pass to messages.getBotApp¹, to avoid refetching bot app info if it hasn't
+	// changed.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.getBotApp
 	Hash int64
 }
 
@@ -505,6 +524,8 @@ const BotAppClassName = "BotApp"
 
 // BotAppClass represents BotApp generic type.
 //
+// See https://core.telegram.org/type/BotApp for reference.
+//
 // Constructors:
 //   - [BotAppNotModified]
 //   - [BotApp]
@@ -540,6 +561,16 @@ type BotAppClass interface {
 
 	// AsModified tries to map BotAppClass to BotApp.
 	AsModified() (*BotApp, bool)
+}
+
+// AsInputBotAppID tries to map BotApp to InputBotAppID.
+func (b *BotApp) AsInputBotAppID() *InputBotAppID {
+	value := new(InputBotAppID)
+	value.ID = b.GetID()
+	value.AccessHash = b.GetAccessHash()
+	value.AccessHash = b.GetHash()
+
+	return value
 }
 
 // AsModified tries to map BotAppNotModified to BotApp.

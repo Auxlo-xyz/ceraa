@@ -32,12 +32,18 @@ var (
 )
 
 // WebPageEmpty represents TL type `webPageEmpty#211a1788`.
+// No preview is available for the webpage
+//
+// See https://core.telegram.org/constructor/webPageEmpty for reference.
 type WebPageEmpty struct {
-	// Flags field of WebPageEmpty.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ID field of WebPageEmpty.
+	// Preview ID
 	ID int64
-	// URL field of WebPageEmpty.
+	// URL of the webpage.
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
@@ -230,16 +236,22 @@ func (w *WebPageEmpty) GetURL() (value string, ok bool) {
 }
 
 // WebPagePending represents TL type `webPagePending#b0d13e47`.
+// A preview of the webpage is currently being generated
+//
+// See https://core.telegram.org/constructor/webPagePending for reference.
 type WebPagePending struct {
-	// Flags field of WebPagePending.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ID field of WebPagePending.
+	// ID of preview
 	ID int64
-	// URL field of WebPagePending.
+	// URL of the webpage
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
-	// Date field of WebPagePending.
+	// When was the processing started
 	Date int
 }
 
@@ -455,74 +467,97 @@ func (w *WebPagePending) GetDate() (value int) {
 }
 
 // WebPage represents TL type `webPage#e89c45b2`.
+// Webpage preview
+//
+// See https://core.telegram.org/constructor/webPage for reference.
 type WebPage struct {
-	// Flags field of WebPage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// HasLargeMedia field of WebPage.
+	// Whether the size of the media in the preview can be changed.
 	HasLargeMedia bool
-	// VideoCoverPhoto field of WebPage.
+	// Represents a custom video cover¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/files#video-covers
 	VideoCoverPhoto bool
-	// ID field of WebPage.
+	// Preview ID
 	ID int64
-	// URL field of WebPage.
+	// URL of previewed webpage
 	URL string
-	// DisplayURL field of WebPage.
+	// Webpage URL to be displayed to the user
 	DisplayURL string
-	// Hash field of WebPage.
+	// Hash used for caching, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/offsets#hash-generation
 	Hash int
-	// Type field of WebPage.
+	// Type of the web page. One of the following: - app- article- document- gif- photo-
+	// profile- telegram_album- telegram_auction- telegram_background- telegram_bot-
+	// telegram_botapp- telegram_call- telegram_channel- telegram_channel_boost-
+	// telegram_channel_direct- telegram_channel_request- telegram_chat-
+	// telegram_chat_request- telegram_chatlist- telegram_collection- telegram_community-
+	// telegram_giftcode- telegram_group_boost- telegram_livestream- telegram_megagroup-
+	// telegram_megagroup_request- telegram_message- telegram_newbot- telegram_nft-
+	// telegram_stickerset- telegram_story- telegram_story_album- telegram_theme-
+	// telegram_user- telegram_videochat- telegram_voicechat- video
 	//
 	// Use SetType and GetType helpers.
 	Type string
-	// SiteName field of WebPage.
+	// Short name of the site (e.g., Google Docs, App Store)
 	//
 	// Use SetSiteName and GetSiteName helpers.
 	SiteName string
-	// Title field of WebPage.
+	// Title of the content
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// Description field of WebPage.
+	// Content description
 	//
 	// Use SetDescription and GetDescription helpers.
 	Description string
-	// Photo field of WebPage.
+	// Image representing the content
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo PhotoClass
-	// EmbedURL field of WebPage.
+	// URL to show in the embedded preview
 	//
 	// Use SetEmbedURL and GetEmbedURL helpers.
 	EmbedURL string
-	// EmbedType field of WebPage.
+	// MIME type of the embedded preview, (e.g., text/html or video/mp4)
 	//
 	// Use SetEmbedType and GetEmbedType helpers.
 	EmbedType string
-	// EmbedWidth field of WebPage.
+	// Width of the embedded preview
 	//
 	// Use SetEmbedWidth and GetEmbedWidth helpers.
 	EmbedWidth int
-	// EmbedHeight field of WebPage.
+	// Height of the embedded preview
 	//
 	// Use SetEmbedHeight and GetEmbedHeight helpers.
 	EmbedHeight int
-	// Duration field of WebPage.
+	// Duration of the content, in seconds
 	//
 	// Use SetDuration and GetDuration helpers.
 	Duration int
-	// Author field of WebPage.
+	// Author of the content
 	//
 	// Use SetAuthor and GetAuthor helpers.
 	Author string
-	// Document field of WebPage.
+	// Preview of the content as a media file
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass
-	// CachedPage field of WebPage.
+	// Page contents in instant view¹ format
+	//
+	// Links:
+	//  1) https://instantview.telegram.org
 	//
 	// Use SetCachedPage and GetCachedPage helpers.
 	CachedPage Page
-	// Attributes field of WebPage.
+	// Webpage attributes
 	//
 	// Use SetAttributes and GetAttributes helpers.
 	Attributes []WebPageAttributeClass
@@ -1464,10 +1499,16 @@ func (w *WebPage) MapAttributes() (value WebPageAttributeClassArray, ok bool) {
 }
 
 // WebPageNotModified represents TL type `webPageNotModified#7311ca11`.
+// The preview of the webpage hasn't changed
+//
+// See https://core.telegram.org/constructor/webPageNotModified for reference.
 type WebPageNotModified struct {
-	// Flags field of WebPageNotModified.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// CachedPageViews field of WebPageNotModified.
+	// Page view count
 	//
 	// Use SetCachedPageViews and GetCachedPageViews helpers.
 	CachedPageViews int
@@ -1639,6 +1680,8 @@ const WebPageClassName = "WebPage"
 
 // WebPageClass represents WebPage generic type.
 //
+// See https://core.telegram.org/type/WebPage for reference.
+//
 // Constructors:
 //   - [WebPageEmpty]
 //   - [WebPagePending]
@@ -1699,7 +1742,7 @@ type ModifiedWebPage interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of WebPageEmpty.
+	// Preview ID
 	GetID() (value int64)
 }
 

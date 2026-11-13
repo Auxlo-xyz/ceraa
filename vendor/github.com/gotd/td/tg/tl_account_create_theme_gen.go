@@ -32,18 +32,29 @@ var (
 )
 
 // AccountCreateThemeRequest represents TL type `account.createTheme#652e4400`.
+// Create a theme
+//
+// See https://core.telegram.org/method/account.createTheme for reference.
 type AccountCreateThemeRequest struct {
-	// Flags field of AccountCreateThemeRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Slug field of AccountCreateThemeRequest.
+	// Unique theme ID used to generate theme deep links¹, can be empty to autogenerate a
+	// random ID.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#theme-links
 	Slug string
-	// Title field of AccountCreateThemeRequest.
+	// Theme name
 	Title string
-	// Document field of AccountCreateThemeRequest.
+	// Theme file
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document InputDocumentClass
-	// Settings field of AccountCreateThemeRequest.
+	// Theme settings, multiple values can be provided for the different base themes
+	// (day/night mode, etc).
 	//
 	// Use SetSettings and GetSettings helpers.
 	Settings []InputThemeSettings
@@ -329,6 +340,14 @@ func (c *AccountCreateThemeRequest) GetDocumentAsNotEmpty() (*InputDocument, boo
 }
 
 // AccountCreateTheme invokes method account.createTheme#652e4400 returning error if any.
+// Create a theme
+//
+// Possible errors:
+//
+//	400 THEME_MIME_INVALID: The theme's MIME type is invalid.
+//	400 THEME_TITLE_INVALID: The specified theme title is invalid.
+//
+// See https://core.telegram.org/method/account.createTheme for reference.
 func (c *Client) AccountCreateTheme(ctx context.Context, request *AccountCreateThemeRequest) (*Theme, error) {
 	var result Theme
 

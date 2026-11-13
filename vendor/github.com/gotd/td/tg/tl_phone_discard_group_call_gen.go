@@ -32,8 +32,14 @@ var (
 )
 
 // PhoneDiscardGroupCallRequest represents TL type `phone.discardGroupCall#7a777135`.
+// Terminate a group call¹, ending the room for all participants.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/method/phone.discardGroupCall for reference.
 type PhoneDiscardGroupCallRequest struct {
-	// Call field of PhoneDiscardGroupCallRequest.
+	// The group call to terminate
 	Call InputGroupCallClass
 }
 
@@ -164,6 +170,18 @@ func (d *PhoneDiscardGroupCallRequest) GetCall() (value InputGroupCallClass) {
 }
 
 // PhoneDiscardGroupCall invokes method phone.discardGroupCall#7a777135 returning error if any.
+// Terminate a group call¹, ending the room for all participants.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// Possible errors:
+//
+//	400 GROUPCALL_ALREADY_DISCARDED: The group call was already discarded.
+//	403 GROUPCALL_FORBIDDEN: The group call has already ended.
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//
+// See https://core.telegram.org/method/phone.discardGroupCall for reference.
 func (c *Client) PhoneDiscardGroupCall(ctx context.Context, call InputGroupCallClass) (UpdatesClass, error) {
 	var result UpdatesBox
 

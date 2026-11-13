@@ -32,14 +32,20 @@ var (
 )
 
 // AccountGetNotifyExceptionsRequest represents TL type `account.getNotifyExceptions#53577479`.
+// Returns list of chats with non-default notification settings
+//
+// See https://core.telegram.org/method/account.getNotifyExceptions for reference.
 type AccountGetNotifyExceptionsRequest struct {
-	// Flags field of AccountGetNotifyExceptionsRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// CompareSound field of AccountGetNotifyExceptionsRequest.
+	// If set, chats with non-default sound will be returned
 	CompareSound bool
-	// CompareStories field of AccountGetNotifyExceptionsRequest.
+	// If set, chats with non-default notification settings for stories will be returned
 	CompareStories bool
-	// Peer field of AccountGetNotifyExceptionsRequest.
+	// If specified, only chats of the specified category will be returned
 	//
 	// Use SetPeer and GetPeer helpers.
 	Peer InputNotifyPeerClass
@@ -273,6 +279,9 @@ func (g *AccountGetNotifyExceptionsRequest) GetPeer() (value InputNotifyPeerClas
 }
 
 // AccountGetNotifyExceptions invokes method account.getNotifyExceptions#53577479 returning error if any.
+// Returns list of chats with non-default notification settings
+//
+// See https://core.telegram.org/method/account.getNotifyExceptions for reference.
 func (c *Client) AccountGetNotifyExceptions(ctx context.Context, request *AccountGetNotifyExceptionsRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

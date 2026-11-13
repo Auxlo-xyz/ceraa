@@ -32,6 +32,8 @@ var (
 )
 
 // ContactsImportNoPaidMessagesTokenRequest represents TL type `contacts.importNoPaidMessagesToken#35a7c6ca`.
+//
+// See https://core.telegram.org/method/contacts.importNoPaidMessagesToken for reference.
 type ContactsImportNoPaidMessagesTokenRequest struct {
 	// UserID field of ContactsImportNoPaidMessagesTokenRequest.
 	UserID InputUserClass
@@ -191,6 +193,8 @@ func (i *ContactsImportNoPaidMessagesTokenRequest) GetToken() (value string) {
 }
 
 // ContactsImportNoPaidMessagesToken invokes method contacts.importNoPaidMessagesToken#35a7c6ca returning error if any.
+//
+// See https://core.telegram.org/method/contacts.importNoPaidMessagesToken for reference.
 func (c *Client) ContactsImportNoPaidMessagesToken(ctx context.Context, request *ContactsImportNoPaidMessagesTokenRequest) (UserClass, error) {
 	var result UserBox
 

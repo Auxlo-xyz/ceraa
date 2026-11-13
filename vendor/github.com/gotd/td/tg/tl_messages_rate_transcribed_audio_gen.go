@@ -32,14 +32,20 @@ var (
 )
 
 // MessagesRateTranscribedAudioRequest represents TL type `messages.rateTranscribedAudio#7f1d072f`.
+// Rate transcribed voice message¹
+//
+// Links:
+//  1. https://core.telegram.org/api/transcribe
+//
+// See https://core.telegram.org/method/messages.rateTranscribedAudio for reference.
 type MessagesRateTranscribedAudioRequest struct {
-	// Peer field of MessagesRateTranscribedAudioRequest.
+	// Peer where the voice message was sent
 	Peer InputPeerClass
-	// MsgID field of MessagesRateTranscribedAudioRequest.
+	// Message ID
 	MsgID int
-	// TranscriptionID field of MessagesRateTranscribedAudioRequest.
+	// Transcription ID
 	TranscriptionID int64
-	// Good field of MessagesRateTranscribedAudioRequest.
+	// Whether the transcription was correct
 	Good bool
 }
 
@@ -245,6 +251,12 @@ func (r *MessagesRateTranscribedAudioRequest) GetGood() (value bool) {
 }
 
 // MessagesRateTranscribedAudio invokes method messages.rateTranscribedAudio#7f1d072f returning error if any.
+// Rate transcribed voice message¹
+//
+// Links:
+//  1. https://core.telegram.org/api/transcribe
+//
+// See https://core.telegram.org/method/messages.rateTranscribedAudio for reference.
 func (c *Client) MessagesRateTranscribedAudio(ctx context.Context, request *MessagesRateTranscribedAudioRequest) (bool, error) {
 	var result BoolBox
 

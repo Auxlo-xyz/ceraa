@@ -32,68 +32,122 @@ var (
 )
 
 // PeerSettings represents TL type `peerSettings#f47741f7`.
+// List of actions that are possible when interacting with this user, to be shown as
+// suggested actions in the chat action bar »¹, see here »² for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/action-bar
+//  2. https://core.telegram.org/api/action-bar
+//
+// See https://core.telegram.org/constructor/peerSettings for reference.
 type PeerSettings struct {
-	// Flags field of PeerSettings.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ReportSpam field of PeerSettings.
+	// Whether we can still report the user for spam
 	ReportSpam bool
-	// AddContact field of PeerSettings.
+	// Whether we can add the user as contact
 	AddContact bool
-	// BlockContact field of PeerSettings.
+	// Whether we can block the user
 	BlockContact bool
-	// ShareContact field of PeerSettings.
+	// Whether we can share the user's contact
 	ShareContact bool
-	// NeedContactsException field of PeerSettings.
+	// Whether a special exception for contacts is needed
 	NeedContactsException bool
-	// ReportGeo field of PeerSettings.
+	// Whether we can report a geogroup as irrelevant for this location
 	ReportGeo bool
-	// Autoarchived field of PeerSettings.
+	// Whether this peer was automatically archived according to privacy settings¹ and can
+	// be unarchived
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/globalPrivacySettings
 	Autoarchived bool
-	// InviteMembers field of PeerSettings.
+	// If set, this is a recently created group chat to which new members can be invited
 	InviteMembers bool
-	// RequestChatBroadcast field of PeerSettings.
+	// This flag is set if request_chat_title and request_chat_date fields are set and the
+	// join request »¹ is related to a channel (otherwise if only the request fields are
+	// set, the join request »² is related to a chat).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/invites#join-requests
+	//  2) https://core.telegram.org/api/invites#join-requests
 	RequestChatBroadcast bool
-	// BusinessBotPaused field of PeerSettings.
+	// This flag is set if both business_bot_id and business_bot_manage_url are set and all
+	// connected business bots »¹ were paused in this chat using account
+	// toggleConnectedBotPaused »².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/connected-business-bots
+	//  2) https://core.telegram.org/method/account.toggleConnectedBotPaused
 	BusinessBotPaused bool
-	// BusinessBotCanReply field of PeerSettings.
+	// This flag is set if both business_bot_id and business_bot_manage_url are set and
+	// connected business bots »¹ can reply to messages in this chat, as specified by the
+	// settings during initial configuration².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/connected-business-bots
+	//  2) https://core.telegram.org/api/bots/connected-business-bots
 	BusinessBotCanReply bool
-	// GeoDistance field of PeerSettings.
+	// Distance in meters between us and this peer
 	//
 	// Use SetGeoDistance and GetGeoDistance helpers.
 	GeoDistance int
-	// RequestChatTitle field of PeerSettings.
+	// If set, this is a private chat with an administrator of a chat or channel to which the
+	// user sent a join request, and this field contains the chat/channel's title.
 	//
 	// Use SetRequestChatTitle and GetRequestChatTitle helpers.
 	RequestChatTitle string
-	// RequestChatDate field of PeerSettings.
+	// If set, this is a private chat with an administrator of a chat or channel to which the
+	// user sent a join request, and this field contains the timestamp when the join request
+	// »¹ was sent.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/invites#join-requests
 	//
 	// Use SetRequestChatDate and GetRequestChatDate helpers.
 	RequestChatDate int
-	// BusinessBotID field of PeerSettings.
+	// Contains the ID of the business bot »¹ managing this chat, used to display info
+	// about the bot in the action bar.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/connected-business-bots
 	//
 	// Use SetBusinessBotID and GetBusinessBotID helpers.
 	BusinessBotID int64
-	// BusinessBotManageURL field of PeerSettings.
+	// Contains a deep link »¹, used to open a management menu in the business bot. This
+	// flag is set if and only if business_bot_id is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links
 	//
 	// Use SetBusinessBotManageURL and GetBusinessBotManageURL helpers.
 	BusinessBotManageURL string
-	// ChargePaidMessageStars field of PeerSettings.
+	// All users that must pay us »¹ to send us private messages will have this flag set
+	// only for us, containing the amount of required stars, see here »² for more info on
+	// paid messages.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/paid-messages
+	//  2) https://core.telegram.org/api/paid-messages
 	//
 	// Use SetChargePaidMessageStars and GetChargePaidMessageStars helpers.
 	ChargePaidMessageStars int64
-	// RegistrationMonth field of PeerSettings.
+	// Used to display the user's registration year and month, the string is in MM.YYYY
+	// format, where MM is the registration month (1-12), and YYYY is the registration year.
 	//
 	// Use SetRegistrationMonth and GetRegistrationMonth helpers.
 	RegistrationMonth string
-	// PhoneCountry field of PeerSettings.
+	// The country code of the user's phone number.
 	//
 	// Use SetPhoneCountry and GetPhoneCountry helpers.
 	PhoneCountry string
-	// NameChangeDate field of PeerSettings.
+	// When was the user's name last changed.
 	//
 	// Use SetNameChangeDate and GetNameChangeDate helpers.
 	NameChangeDate int
-	// PhotoChangeDate field of PeerSettings.
+	// When was the user's photo last changed.
 	//
 	// Use SetPhotoChangeDate and GetPhotoChangeDate helpers.
 	PhotoChangeDate int

@@ -32,18 +32,27 @@ var (
 )
 
 // PhoneDiscardCallRequest represents TL type `phone.discardCall#b2cbc1c0`.
+// Refuse or end running call, see here »¹ for more info on the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#one-to-one-calls
+//
+// See https://core.telegram.org/method/phone.discardCall for reference.
 type PhoneDiscardCallRequest struct {
-	// Flags field of PhoneDiscardCallRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Video field of PhoneDiscardCallRequest.
+	// Whether this is a video call
 	Video bool
-	// Peer field of PhoneDiscardCallRequest.
+	// The phone call
 	Peer InputPhoneCall
-	// Duration field of PhoneDiscardCallRequest.
+	// Call duration
 	Duration int
-	// Reason field of PhoneDiscardCallRequest.
+	// Why was the call discarded
 	Reason PhoneCallDiscardReasonClass
-	// ConnectionID field of PhoneDiscardCallRequest.
+	// Preferred libtgvoip relay ID
 	ConnectionID int64
 }
 
@@ -298,6 +307,18 @@ func (d *PhoneDiscardCallRequest) GetConnectionID() (value int64) {
 }
 
 // PhoneDiscardCall invokes method phone.discardCall#b2cbc1c0 returning error if any.
+// Refuse or end running call, see here »¹ for more info on the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#one-to-one-calls
+//
+// Possible errors:
+//
+//	400 CALL_ALREADY_ACCEPTED: The call was already accepted.
+//	500 CALL_OCCUPY_FAILED: The call failed because the user is already making another call.
+//	400 CALL_PEER_INVALID: The provided call peer object is invalid.
+//
+// See https://core.telegram.org/method/phone.discardCall for reference.
 func (c *Client) PhoneDiscardCall(ctx context.Context, request *PhoneDiscardCallRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

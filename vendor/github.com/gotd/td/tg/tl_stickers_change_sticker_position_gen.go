@@ -32,10 +32,14 @@ var (
 )
 
 // StickersChangeStickerPositionRequest represents TL type `stickers.changeStickerPosition#ffb6d4ca`.
+// Changes the absolute position of a sticker in the set to which it belongs. The sticker
+// set must have been created by the current user/bot.
+//
+// See https://core.telegram.org/method/stickers.changeStickerPosition for reference.
 type StickersChangeStickerPositionRequest struct {
-	// Sticker field of StickersChangeStickerPositionRequest.
+	// The sticker
 	Sticker InputDocumentClass
-	// Position field of StickersChangeStickerPositionRequest.
+	// The new position of the sticker, zero-based
 	Position int
 }
 
@@ -196,6 +200,14 @@ func (c *StickersChangeStickerPositionRequest) GetStickerAsNotEmpty() (*InputDoc
 }
 
 // StickersChangeStickerPosition invokes method stickers.changeStickerPosition#ffb6d4ca returning error if any.
+// Changes the absolute position of a sticker in the set to which it belongs. The sticker
+// set must have been created by the current user/bot.
+//
+// Possible errors:
+//
+//	400 STICKER_INVALID: The provided sticker is invalid.
+//
+// See https://core.telegram.org/method/stickers.changeStickerPosition for reference.
 func (c *Client) StickersChangeStickerPosition(ctx context.Context, request *StickersChangeStickerPositionRequest) (MessagesStickerSetClass, error) {
 	var result MessagesStickerSetBox
 

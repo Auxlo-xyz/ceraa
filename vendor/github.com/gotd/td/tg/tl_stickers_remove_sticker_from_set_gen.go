@@ -32,8 +32,12 @@ var (
 )
 
 // StickersRemoveStickerFromSetRequest represents TL type `stickers.removeStickerFromSet#f7760f51`.
+// Remove a sticker from the set where it belongs. The sticker set must have been created
+// by the current user/bot.
+//
+// See https://core.telegram.org/method/stickers.removeStickerFromSet for reference.
 type StickersRemoveStickerFromSetRequest struct {
-	// Sticker field of StickersRemoveStickerFromSetRequest.
+	// The sticker to remove
 	Sticker InputDocumentClass
 }
 
@@ -169,6 +173,14 @@ func (r *StickersRemoveStickerFromSetRequest) GetStickerAsNotEmpty() (*InputDocu
 }
 
 // StickersRemoveStickerFromSet invokes method stickers.removeStickerFromSet#f7760f51 returning error if any.
+// Remove a sticker from the set where it belongs. The sticker set must have been created
+// by the current user/bot.
+//
+// Possible errors:
+//
+//	400 STICKER_INVALID: The provided sticker is invalid.
+//
+// See https://core.telegram.org/method/stickers.removeStickerFromSet for reference.
 func (c *Client) StickersRemoveStickerFromSet(ctx context.Context, sticker InputDocumentClass) (MessagesStickerSetClass, error) {
 	var result MessagesStickerSetBox
 

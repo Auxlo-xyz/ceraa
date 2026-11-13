@@ -32,6 +32,8 @@ var (
 )
 
 // WalletTonConnectClaimRequestRequest represents TL type `wallet.tonConnectClaimRequest#66b57b41`.
+//
+// See https://core.telegram.org/method/wallet.tonConnectClaimRequest for reference.
 type WalletTonConnectClaimRequestRequest struct {
 	// Flags field of WalletTonConnectClaimRequestRequest.
 	Flags bin.Fields
@@ -314,6 +316,8 @@ func (t *WalletTonConnectClaimRequestRequest) GetChallengeAnswer() (value []byte
 }
 
 // WalletTonConnectClaimRequest invokes method wallet.tonConnectClaimRequest#66b57b41 returning error if any.
+//
+// See https://core.telegram.org/method/wallet.tonConnectClaimRequest for reference.
 func (c *Client) WalletTonConnectClaimRequest(ctx context.Context, request *WalletTonConnectClaimRequestRequest) (bool, error) {
 	var result BoolBox
 

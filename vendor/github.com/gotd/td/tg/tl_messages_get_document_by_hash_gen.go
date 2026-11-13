@@ -32,12 +32,15 @@ var (
 )
 
 // MessagesGetDocumentByHashRequest represents TL type `messages.getDocumentByHash#b1f2061f`.
+// Get a document by its SHA256 hash, mainly used for gifs
+//
+// See https://core.telegram.org/method/messages.getDocumentByHash for reference.
 type MessagesGetDocumentByHashRequest struct {
-	// SHA256 field of MessagesGetDocumentByHashRequest.
+	// SHA256 of file
 	SHA256 []byte
-	// Size field of MessagesGetDocumentByHashRequest.
+	// Size of the file in bytes
 	Size int64
-	// MimeType field of MessagesGetDocumentByHashRequest.
+	// Mime type
 	MimeType string
 }
 
@@ -213,6 +216,13 @@ func (g *MessagesGetDocumentByHashRequest) GetMimeType() (value string) {
 }
 
 // MessagesGetDocumentByHash invokes method messages.getDocumentByHash#b1f2061f returning error if any.
+// Get a document by its SHA256 hash, mainly used for gifs
+//
+// Possible errors:
+//
+//	400 SHA256_HASH_INVALID: The provided SHA256 hash is invalid.
+//
+// See https://core.telegram.org/method/messages.getDocumentByHash for reference.
 func (c *Client) MessagesGetDocumentByHash(ctx context.Context, request *MessagesGetDocumentByHashRequest) (DocumentClass, error) {
 	var result DocumentBox
 

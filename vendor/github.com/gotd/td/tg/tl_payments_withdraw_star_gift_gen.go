@@ -32,6 +32,8 @@ var (
 )
 
 // PaymentsWithdrawStarGiftRequest represents TL type `payments.withdrawStarGift#ec2030ae`.
+//
+// See https://core.telegram.org/method/payments.withdrawStarGift for reference.
 type PaymentsWithdrawStarGiftRequest struct {
 	// Flags field of PaymentsWithdrawStarGiftRequest.
 	Flags bin.Fields
@@ -244,6 +246,8 @@ func (w *PaymentsWithdrawStarGiftRequest) GetTmpPassword() (value []byte) {
 }
 
 // PaymentsWithdrawStarGift invokes method payments.withdrawStarGift#ec2030ae returning error if any.
+//
+// See https://core.telegram.org/method/payments.withdrawStarGift for reference.
 func (c *Client) PaymentsWithdrawStarGift(ctx context.Context, request *PaymentsWithdrawStarGiftRequest) (bool, error) {
 	var result BoolBox
 

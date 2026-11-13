@@ -32,14 +32,20 @@ var (
 )
 
 // MessagesSaveRecentStickerRequest represents TL type `messages.saveRecentSticker#392718f8`.
+// Add/remove sticker from recent stickers list
+//
+// See https://core.telegram.org/method/messages.saveRecentSticker for reference.
 type MessagesSaveRecentStickerRequest struct {
-	// Flags field of MessagesSaveRecentStickerRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Attached field of MessagesSaveRecentStickerRequest.
+	// Whether to add/remove stickers recently attached to photo or video files
 	Attached bool
-	// ID field of MessagesSaveRecentStickerRequest.
+	// Sticker
 	ID InputDocumentClass
-	// Unsave field of MessagesSaveRecentStickerRequest.
+	// Whether to save or unsave the sticker
 	Unsave bool
 }
 
@@ -249,6 +255,13 @@ func (s *MessagesSaveRecentStickerRequest) GetIDAsNotEmpty() (*InputDocument, bo
 }
 
 // MessagesSaveRecentSticker invokes method messages.saveRecentSticker#392718f8 returning error if any.
+// Add/remove sticker from recent stickers list
+//
+// Possible errors:
+//
+//	400 STICKER_ID_INVALID: The provided sticker ID is invalid.
+//
+// See https://core.telegram.org/method/messages.saveRecentSticker for reference.
 func (c *Client) MessagesSaveRecentSticker(ctx context.Context, request *MessagesSaveRecentStickerRequest) (bool, error) {
 	var result BoolBox
 

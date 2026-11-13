@@ -32,12 +32,19 @@ var (
 )
 
 // LangpackGetDifferenceRequest represents TL type `langpack.getDifference#cd984aa5`.
+// Get new strings in language pack
+//
+// See https://core.telegram.org/method/langpack.getDifference for reference.
 type LangpackGetDifferenceRequest struct {
-	// LangPack field of LangpackGetDifferenceRequest.
+	// Platform identifier (i.e. android, tdesktop, etc).
 	LangPack string
-	// LangCode field of LangpackGetDifferenceRequest.
+	// Either an ISO 639-1 language code or a language pack name obtained from a language
+	// pack link¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#language-pack-links
 	LangCode string
-	// FromVersion field of LangpackGetDifferenceRequest.
+	// Previous localization pack version
 	FromVersion int
 }
 
@@ -213,6 +220,13 @@ func (g *LangpackGetDifferenceRequest) GetFromVersion() (value int) {
 }
 
 // LangpackGetDifference invokes method langpack.getDifference#cd984aa5 returning error if any.
+// Get new strings in language pack
+//
+// Possible errors:
+//
+//	400 LANG_PACK_INVALID: The provided language pack is invalid.
+//
+// See https://core.telegram.org/method/langpack.getDifference for reference.
 func (c *Client) LangpackGetDifference(ctx context.Context, request *LangpackGetDifferenceRequest) (*LangPackDifference, error) {
 	var result LangPackDifference
 

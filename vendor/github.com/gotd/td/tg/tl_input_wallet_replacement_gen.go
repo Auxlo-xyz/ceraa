@@ -32,6 +32,8 @@ var (
 )
 
 // InputWalletNew represents TL type `inputWalletNew#63a440dc`.
+//
+// See https://core.telegram.org/constructor/inputWalletNew for reference.
 type InputWalletNew struct {
 }
 
@@ -131,6 +133,8 @@ func (i *InputWalletNew) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputWalletImported represents TL type `inputWalletImported#66a66a3b`.
+//
+// See https://core.telegram.org/constructor/inputWalletImported for reference.
 type InputWalletImported struct {
 	// Flags field of InputWalletImported.
 	Flags bin.Fields
@@ -359,6 +363,8 @@ func (i *InputWalletImported) GetProof() (value WalletOwnershipProof) {
 const InputWalletReplacementClassName = "InputWalletReplacement"
 
 // InputWalletReplacementClass represents InputWalletReplacement generic type.
+//
+// See https://core.telegram.org/type/InputWalletReplacement for reference.
 //
 // Constructors:
 //   - [InputWalletNew]

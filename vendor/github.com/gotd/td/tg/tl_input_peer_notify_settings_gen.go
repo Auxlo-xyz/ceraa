@@ -32,34 +32,40 @@ var (
 )
 
 // InputPeerNotifySettings represents TL type `inputPeerNotifySettings#cacb6ae2`.
+// Notification settings.
+//
+// See https://core.telegram.org/constructor/inputPeerNotifySettings for reference.
 type InputPeerNotifySettings struct {
-	// Flags field of InputPeerNotifySettings.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ShowPreviews field of InputPeerNotifySettings.
+	// If the text of the message shall be displayed in notification
 	//
 	// Use SetShowPreviews and GetShowPreviews helpers.
 	ShowPreviews bool
-	// Silent field of InputPeerNotifySettings.
+	// Peer was muted?
 	//
 	// Use SetSilent and GetSilent helpers.
 	Silent bool
-	// MuteUntil field of InputPeerNotifySettings.
+	// Date until which all notifications shall be switched off
 	//
 	// Use SetMuteUntil and GetMuteUntil helpers.
 	MuteUntil int
-	// Sound field of InputPeerNotifySettings.
+	// Identifier of an audio file to play for notifications.
 	//
 	// Use SetSound and GetSound helpers.
 	Sound NotificationSoundClass
-	// StoriesMuted field of InputPeerNotifySettings.
+	// Whether story notifications should be disabled.
 	//
 	// Use SetStoriesMuted and GetStoriesMuted helpers.
 	StoriesMuted bool
-	// StoriesHideSender field of InputPeerNotifySettings.
+	// Whether the sender name should be displayed in story notifications.
 	//
 	// Use SetStoriesHideSender and GetStoriesHideSender helpers.
 	StoriesHideSender bool
-	// StoriesSound field of InputPeerNotifySettings.
+	// Identifier of an audio file to play for story notifications.
 	//
 	// Use SetStoriesSound and GetStoriesSound helpers.
 	StoriesSound NotificationSoundClass

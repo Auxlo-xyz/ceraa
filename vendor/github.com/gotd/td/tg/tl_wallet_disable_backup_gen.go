@@ -32,6 +32,8 @@ var (
 )
 
 // WalletDisableBackupRequest represents TL type `wallet.disableBackup#b0bf0da`.
+//
+// See https://core.telegram.org/method/wallet.disableBackup for reference.
 type WalletDisableBackupRequest struct {
 	// Flags field of WalletDisableBackupRequest.
 	Flags bin.Fields
@@ -308,6 +310,8 @@ func (d *WalletDisableBackupRequest) GetPasswordAsNotEmpty() (*InputCheckPasswor
 }
 
 // WalletDisableBackup invokes method wallet.disableBackup#b0bf0da returning error if any.
+//
+// See https://core.telegram.org/method/wallet.disableBackup for reference.
 func (c *Client) WalletDisableBackup(ctx context.Context, request *WalletDisableBackupRequest) (WalletStateClass, error) {
 	var result WalletStateBox
 

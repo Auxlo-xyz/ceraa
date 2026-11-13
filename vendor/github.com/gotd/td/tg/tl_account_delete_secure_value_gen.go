@@ -32,8 +32,15 @@ var (
 )
 
 // AccountDeleteSecureValueRequest represents TL type `account.deleteSecureValue#b880bc4b`.
+// Delete stored Telegram Passport¹ documents, for more info see the passport docs »²
+//
+// Links:
+//  1. https://core.telegram.org/passport
+//  2. https://core.telegram.org/passport/encryption#encryption
+//
+// See https://core.telegram.org/method/account.deleteSecureValue for reference.
 type AccountDeleteSecureValueRequest struct {
-	// Types field of AccountDeleteSecureValueRequest.
+	// Document types to delete
 	Types []SecureValueTypeClass
 }
 
@@ -182,6 +189,13 @@ func (d *AccountDeleteSecureValueRequest) MapTypes() (value SecureValueTypeClass
 }
 
 // AccountDeleteSecureValue invokes method account.deleteSecureValue#b880bc4b returning error if any.
+// Delete stored Telegram Passport¹ documents, for more info see the passport docs »²
+//
+// Links:
+//  1. https://core.telegram.org/passport
+//  2. https://core.telegram.org/passport/encryption#encryption
+//
+// See https://core.telegram.org/method/account.deleteSecureValue for reference.
 func (c *Client) AccountDeleteSecureValue(ctx context.Context, types []SecureValueTypeClass) (bool, error) {
 	var result BoolBox
 

@@ -32,26 +32,32 @@ var (
 )
 
 // AccountUpdateThemeRequest represents TL type `account.updateTheme#2bf40ccc`.
+// Update theme
+//
+// See https://core.telegram.org/method/account.updateTheme for reference.
 type AccountUpdateThemeRequest struct {
-	// Flags field of AccountUpdateThemeRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Format field of AccountUpdateThemeRequest.
+	// Theme format, a string that identifies the theming engines supported by the client
 	Format string
-	// Theme field of AccountUpdateThemeRequest.
+	// Theme to update
 	Theme InputThemeClass
-	// Slug field of AccountUpdateThemeRequest.
+	// Unique theme ID
 	//
 	// Use SetSlug and GetSlug helpers.
 	Slug string
-	// Title field of AccountUpdateThemeRequest.
+	// Theme name
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// Document field of AccountUpdateThemeRequest.
+	// Theme file
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document InputDocumentClass
-	// Settings field of AccountUpdateThemeRequest.
+	// Theme settings
 	//
 	// Use SetSettings and GetSettings helpers.
 	Settings []InputThemeSettings
@@ -430,6 +436,13 @@ func (u *AccountUpdateThemeRequest) GetDocumentAsNotEmpty() (*InputDocument, boo
 }
 
 // AccountUpdateTheme invokes method account.updateTheme#2bf40ccc returning error if any.
+// Update theme
+//
+// Possible errors:
+//
+//	400 THEME_INVALID: Invalid theme provided.
+//
+// See https://core.telegram.org/method/account.updateTheme for reference.
 func (c *Client) AccountUpdateTheme(ctx context.Context, request *AccountUpdateThemeRequest) (*Theme, error) {
 	var result Theme
 

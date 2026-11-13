@@ -32,30 +32,47 @@ var (
 )
 
 // PhoneJoinGroupCallRequest represents TL type `phone.joinGroupCall#8fb53057`.
+// Join a group call¹, see here »² for the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//  2. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/method/phone.joinGroupCall for reference.
 type PhoneJoinGroupCallRequest struct {
-	// Flags field of PhoneJoinGroupCallRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Muted field of PhoneJoinGroupCallRequest.
+	// If set, the user will be muted by default upon joining.
 	Muted bool
-	// VideoStopped field of PhoneJoinGroupCallRequest.
+	// If set, the user's video will be disabled by default upon joining.
 	VideoStopped bool
-	// Call field of PhoneJoinGroupCallRequest.
+	// The group call
 	Call InputGroupCallClass
-	// JoinAs field of PhoneJoinGroupCallRequest.
+	// Join the group call, presenting yourself as the specified user/channel
 	JoinAs InputPeerClass
-	// InviteHash field of PhoneJoinGroupCallRequest.
+	// The invitation hash from the invite link »¹, if provided allows speaking in a
+	// livestream or muted group chat.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/links#video-chat-livestream-links
 	//
 	// Use SetInviteHash and GetInviteHash helpers.
 	InviteHash string
-	// PublicKey field of PhoneJoinGroupCallRequest.
+	// For conference calls, your public key.
 	//
 	// Use SetPublicKey and GetPublicKey helpers.
 	PublicKey bin.Int256
-	// Block field of PhoneJoinGroupCallRequest.
+	// The block containing an appropriate e2e.chain.changeSetGroupState event¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/end-to-end/group-calls
 	//
 	// Use SetBlock and GetBlock helpers.
 	Block []byte
-	// Params field of PhoneJoinGroupCallRequest.
+	// WebRTC parameters
 	Params DataJSON
 }
 
@@ -455,6 +472,24 @@ func (j *PhoneJoinGroupCallRequest) GetParams() (value DataJSON) {
 }
 
 // PhoneJoinGroupCall invokes method phone.joinGroupCall#8fb53057 returning error if any.
+// Join a group call¹, see here »² for the full flow.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//  2. https://core.telegram.org/api/group-calls
+//
+// Possible errors:
+//
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	403 CHAT_WRITE_FORBIDDEN: You can't write in this chat.
+//	400 DATA_JSON_INVALID: The provided JSON data is invalid.
+//	500 GROUPCALL_ADD_PARTICIPANTS_FAILED:
+//	403 GROUPCALL_FORBIDDEN: The group call has already ended.
+//	400 GROUPCALL_INVALID: The specified group call is invalid.
+//	400 GROUPCALL_SSRC_DUPLICATE_MUCH: The app needs to retry joining the group call with a new SSRC value.
+//	400 JOIN_AS_PEER_INVALID: The specified peer cannot be used to join a group call.
+//
+// See https://core.telegram.org/method/phone.joinGroupCall for reference.
 func (c *Client) PhoneJoinGroupCall(ctx context.Context, request *PhoneJoinGroupCallRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

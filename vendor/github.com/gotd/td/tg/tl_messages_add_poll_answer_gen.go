@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesAddPollAnswerRequest represents TL type `messages.addPollAnswer#19bc4b6d`.
+//
+// See https://core.telegram.org/method/messages.addPollAnswer for reference.
 type MessagesAddPollAnswerRequest struct {
 	// Peer field of MessagesAddPollAnswerRequest.
 	Peer InputPeerClass
@@ -223,6 +225,8 @@ func (a *MessagesAddPollAnswerRequest) GetAnswer() (value PollAnswerClass) {
 }
 
 // MessagesAddPollAnswer invokes method messages.addPollAnswer#19bc4b6d returning error if any.
+//
+// See https://core.telegram.org/method/messages.addPollAnswer for reference.
 func (c *Client) MessagesAddPollAnswer(ctx context.Context, request *MessagesAddPollAnswerRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

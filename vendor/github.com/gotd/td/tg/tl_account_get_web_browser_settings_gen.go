@@ -32,6 +32,8 @@ var (
 )
 
 // AccountGetWebBrowserSettingsRequest represents TL type `account.getWebBrowserSettings#56655768`.
+//
+// See https://core.telegram.org/method/account.getWebBrowserSettings for reference.
 type AccountGetWebBrowserSettingsRequest struct {
 	// Hash field of AccountGetWebBrowserSettingsRequest.
 	Hash int64
@@ -159,6 +161,8 @@ func (g *AccountGetWebBrowserSettingsRequest) GetHash() (value int64) {
 }
 
 // AccountGetWebBrowserSettings invokes method account.getWebBrowserSettings#56655768 returning error if any.
+//
+// See https://core.telegram.org/method/account.getWebBrowserSettings for reference.
 func (c *Client) AccountGetWebBrowserSettings(ctx context.Context, hash int64) (AccountWebBrowserSettingsClass, error) {
 	var result AccountWebBrowserSettingsBox
 

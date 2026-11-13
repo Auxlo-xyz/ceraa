@@ -1,11 +1,13 @@
 package faze
 
 import (
+	"runtime/debug"
 	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
+	"time"
 
 	"gitlab.com/emperormk01/faze/internal/core"
 	"gitlab.com/emperormk01/faze/internal/memtable"
@@ -18,7 +20,15 @@ import (
 // is what lets the WAL's write queue batch their fsyncs.
 func (d *DB) commit(entries []core.Entry, seq uint64) error {
 	rec := wal.Record{Seq: seq}
+	now := time.Now().UnixNano()
 	for _, e := range entries {
+		if e.WriteTime == 0 {
+			e.WriteTime = now // v4: stamp write time at commit
+		}
+		if e.Kind == core.KindTomb {
+			d.tombCount.Add(1)
+			d.tombBytes.Add(int64(len(e.Key) + len(e.Value)))
+		}
 		rec.Entries = append(rec.Entries, e)
 	}
 	if err := d.wal.Append(rec); err != nil {
@@ -70,6 +80,15 @@ func (d *DB) flushOldest() {
 			return
 		}
 		oldest := d.imms[len(d.imms)-1]
+		// An empty memtable (a read-only rotation, a backup drain)
+		// writes nothing. Flushing one used to lay down a zero-entry
+		// SST that sat in the manifest, counted toward the L0 trigger,
+		// and forced compactions that reclaimed nothing.
+		if oldest.Len() == 0 {
+			d.imms = d.imms[:len(d.imms)-1]
+			d.mu.Unlock()
+			continue
+		}
 		name := d.nextFileID()
 		d.mu.Unlock()
 
@@ -95,6 +114,17 @@ func (d *DB) flushOldest() {
 			return
 		}
 		d.mu.Unlock()
+		// Hand freed heap spans back to the OS once enough has flushed
+		// since the last hand-back. The runtime parks freed memory for
+		// reuse, so a workload of big values otherwise keeps resident
+		// memory at its high-water mark.
+		if d.returnMemory > 0 {
+			d.flushedSince += oldest.SizeBytes()
+			if d.flushedSince >= d.returnMemory {
+				d.flushedSince = 0
+				debug.FreeOSMemory()
+			}
+		}
 		// WAL safe to empty once nothing is pending in memory.
 		d.mu.Lock()
 		pending := len(d.imms) > 0 || d.mem.SizeBytes() > 0

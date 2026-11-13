@@ -32,12 +32,18 @@ var (
 )
 
 // GroupCallDiscarded represents TL type `groupCallDiscarded#7780bcb4`.
+// An ended group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/constructor/groupCallDiscarded for reference.
 type GroupCallDiscarded struct {
-	// ID field of GroupCallDiscarded.
+	// Group call ID
 	ID int64
-	// AccessHash field of GroupCallDiscarded.
+	// Group call access hash
 	AccessHash int64
-	// Duration field of GroupCallDiscarded.
+	// Group call duration
 	Duration int
 }
 
@@ -218,28 +224,47 @@ func (g *GroupCallDiscarded) GetDuration() (value int) {
 }
 
 // GroupCall represents TL type `groupCall#efb2b617`.
+// Info about a group call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls
+//
+// See https://core.telegram.org/constructor/groupCall for reference.
 type GroupCall struct {
-	// Flags field of GroupCall.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// JoinMuted field of GroupCall.
+	// Whether the user should be muted upon joining the call
 	JoinMuted bool
-	// CanChangeJoinMuted field of GroupCall.
+	// Whether the current user can change the value of the join_muted flag using phone
+	// toggleGroupCallSettings¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/phone.toggleGroupCallSettings
 	CanChangeJoinMuted bool
-	// JoinDateAsc field of GroupCall.
+	// Specifies the ordering to use when locally sorting by date and displaying in the UI
+	// group call participants.
 	JoinDateAsc bool
-	// ScheduleStartSubscribed field of GroupCall.
+	// Whether we subscribed to the scheduled call
 	ScheduleStartSubscribed bool
-	// CanStartVideo field of GroupCall.
+	// Whether you can start streaming video into the call
 	CanStartVideo bool
-	// RecordVideoActive field of GroupCall.
+	// Whether the group call is currently being recorded
 	RecordVideoActive bool
-	// RtmpStream field of GroupCall.
+	// Whether RTMP streams are allowed
 	RtmpStream bool
-	// ListenersHidden field of GroupCall.
+	// Whether the listeners list is hidden and cannot be fetched using phone
+	// getGroupParticipants¹. The phone.groupParticipants.count and groupCall
+	// participants_count counters will still include listeners.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/phone.getGroupParticipants
 	ListenersHidden bool
-	// Conference field of GroupCall.
+	// Whether this is an E2E conference call.
 	Conference bool
-	// Creator field of GroupCall.
+	// Whether we're created this group call.
 	Creator bool
 	// MessagesEnabled field of GroupCall.
 	MessagesEnabled bool
@@ -247,37 +272,37 @@ type GroupCall struct {
 	CanChangeMessagesEnabled bool
 	// Min field of GroupCall.
 	Min bool
-	// ID field of GroupCall.
+	// Group call ID
 	ID int64
-	// AccessHash field of GroupCall.
+	// Group call access hash
 	AccessHash int64
-	// ParticipantsCount field of GroupCall.
+	// Participant count
 	ParticipantsCount int
-	// Title field of GroupCall.
+	// Group call title
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// StreamDCID field of GroupCall.
+	// DC ID to be used for livestream chunks
 	//
 	// Use SetStreamDCID and GetStreamDCID helpers.
 	StreamDCID int
-	// RecordStartDate field of GroupCall.
+	// When was the recording started
 	//
 	// Use SetRecordStartDate and GetRecordStartDate helpers.
 	RecordStartDate int
-	// ScheduleDate field of GroupCall.
+	// When is the call scheduled to start
 	//
 	// Use SetScheduleDate and GetScheduleDate helpers.
 	ScheduleDate int
-	// UnmutedVideoCount field of GroupCall.
+	// Number of people currently streaming video into the call
 	//
 	// Use SetUnmutedVideoCount and GetUnmutedVideoCount helpers.
 	UnmutedVideoCount int
-	// UnmutedVideoLimit field of GroupCall.
+	// Maximum number of people allowed to stream video into the call
 	UnmutedVideoLimit int
-	// Version field of GroupCall.
+	// Version
 	Version int
-	// InviteLink field of GroupCall.
+	// Invitation link for the conference.
 	//
 	// Use SetInviteLink and GetInviteLink helpers.
 	InviteLink string
@@ -1324,6 +1349,8 @@ const GroupCallClassName = "GroupCall"
 
 // GroupCallClass represents GroupCall generic type.
 //
+// See https://core.telegram.org/type/GroupCall for reference.
+//
 // Constructors:
 //   - [GroupCallDiscarded]
 //   - [GroupCall]
@@ -1357,10 +1384,10 @@ type GroupCallClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of GroupCallDiscarded.
+	// Group call ID
 	GetID() (value int64)
 
-	// AccessHash field of GroupCallDiscarded.
+	// Group call access hash
 	GetAccessHash() (value int64)
 }
 

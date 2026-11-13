@@ -32,12 +32,18 @@ var (
 )
 
 // UploadGetCDNFileRequest represents TL type `upload.getCdnFile#395f69da`.
+// Download a CDN¹ file.
+//
+// Links:
+//  1. https://core.telegram.org/cdn
+//
+// See https://core.telegram.org/method/upload.getCdnFile for reference.
 type UploadGetCDNFileRequest struct {
-	// FileToken field of UploadGetCDNFileRequest.
+	// File token
 	FileToken []byte
-	// Offset field of UploadGetCDNFileRequest.
+	// Offset of chunk to download
 	Offset int64
-	// Limit field of UploadGetCDNFileRequest.
+	// Length of chunk to download
 	Limit int
 }
 
@@ -213,6 +219,17 @@ func (g *UploadGetCDNFileRequest) GetLimit() (value int) {
 }
 
 // UploadGetCDNFile invokes method upload.getCdnFile#395f69da returning error if any.
+// Download a CDN¹ file.
+//
+// Links:
+//  1. https://core.telegram.org/cdn
+//
+// Possible errors:
+//
+//	400 FILE_TOKEN_INVALID: The master DC did not accept the file_token (e.g., the token has expired). Continue downloading the file from the master DC using upload.getFile.
+//	404 METHOD_INVALID: The specified method is invalid.
+//
+// See https://core.telegram.org/method/upload.getCdnFile for reference.
 func (c *Client) UploadGetCDNFile(ctx context.Context, request *UploadGetCDNFileRequest) (UploadCDNFileClass, error) {
 	var result UploadCDNFileBox
 

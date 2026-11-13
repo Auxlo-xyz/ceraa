@@ -32,6 +32,8 @@ var (
 )
 
 // TonConnectManifest represents TL type `tonConnectManifest#12229264`.
+//
+// See https://core.telegram.org/constructor/tonConnectManifest for reference.
 type TonConnectManifest struct {
 	// Flags field of TonConnectManifest.
 	Flags bin.Fields

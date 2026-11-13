@@ -32,6 +32,8 @@ var (
 )
 
 // EphemeralDeleteAllWelcomeMessagesRequest represents TL type `ephemeral.deleteAllWelcomeMessages#734f9721`.
+//
+// See https://core.telegram.org/method/ephemeral.deleteAllWelcomeMessages for reference.
 type EphemeralDeleteAllWelcomeMessagesRequest struct {
 	// Peer field of EphemeralDeleteAllWelcomeMessagesRequest.
 	Peer InputPeerClass
@@ -164,6 +166,8 @@ func (d *EphemeralDeleteAllWelcomeMessagesRequest) GetPeer() (value InputPeerCla
 }
 
 // EphemeralDeleteAllWelcomeMessages invokes method ephemeral.deleteAllWelcomeMessages#734f9721 returning error if any.
+//
+// See https://core.telegram.org/method/ephemeral.deleteAllWelcomeMessages for reference.
 func (c *Client) EphemeralDeleteAllWelcomeMessages(ctx context.Context, peer InputPeerClass) (bool, error) {
 	var result BoolBox
 

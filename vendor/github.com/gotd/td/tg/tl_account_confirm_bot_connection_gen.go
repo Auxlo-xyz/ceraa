@@ -32,6 +32,8 @@ var (
 )
 
 // AccountConfirmBotConnectionRequest represents TL type `account.confirmBotConnection#67ed1f68`.
+//
+// See https://core.telegram.org/method/account.confirmBotConnection for reference.
 type AccountConfirmBotConnectionRequest struct {
 	// BotID field of AccountConfirmBotConnectionRequest.
 	BotID InputUserClass
@@ -164,6 +166,8 @@ func (c *AccountConfirmBotConnectionRequest) GetBotID() (value InputUserClass) {
 }
 
 // AccountConfirmBotConnection invokes method account.confirmBotConnection#67ed1f68 returning error if any.
+//
+// See https://core.telegram.org/method/account.confirmBotConnection for reference.
 func (c *Client) AccountConfirmBotConnection(ctx context.Context, botid InputUserClass) (bool, error) {
 	var result BoolBox
 

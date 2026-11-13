@@ -32,8 +32,17 @@ var (
 )
 
 // ChannelsDeleteChannelRequest represents TL type `channels.deleteChannel#c0111fe3`.
+// Delete a channel/supergroup¹
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/method/channels.deleteChannel for reference.
 type ChannelsDeleteChannelRequest struct {
-	// Channel field of ChannelsDeleteChannelRequest.
+	// Channel/supergroup¹ to delete
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Channel InputChannelClass
 }
 
@@ -169,6 +178,21 @@ func (d *ChannelsDeleteChannelRequest) GetChannelAsNotEmpty() (NotEmptyInputChan
 }
 
 // ChannelsDeleteChannel invokes method channels.deleteChannel#c0111fe3 returning error if any.
+// Delete a channel/supergroup¹
+//
+// Links:
+//  1. https://core.telegram.org/api/channel
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	406 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	406 CHANNEL_TOO_LARGE: Channel is too large to be deleted; this error is issued when trying to delete channels with more than 1000 members (subject to change).
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 CHAT_NOT_MODIFIED: No changes were made to chat information because the new information you passed is identical to the current information.
+//	403 CHAT_WRITE_FORBIDDEN: You can't write in this chat.
+//
+// See https://core.telegram.org/method/channels.deleteChannel for reference.
 func (c *Client) ChannelsDeleteChannel(ctx context.Context, channel InputChannelClass) (UpdatesClass, error) {
 	var result UpdatesBox
 

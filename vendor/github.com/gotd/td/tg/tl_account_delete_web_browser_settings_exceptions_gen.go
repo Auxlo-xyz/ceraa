@@ -32,6 +32,8 @@ var (
 )
 
 // AccountDeleteWebBrowserSettingsExceptionsRequest represents TL type `account.deleteWebBrowserSettingsExceptions#86a0765d`.
+//
+// See https://core.telegram.org/method/account.deleteWebBrowserSettingsExceptions for reference.
 type AccountDeleteWebBrowserSettingsExceptionsRequest struct {
 }
 
@@ -126,6 +128,8 @@ func (d *AccountDeleteWebBrowserSettingsExceptionsRequest) DecodeBare(b *bin.Buf
 }
 
 // AccountDeleteWebBrowserSettingsExceptions invokes method account.deleteWebBrowserSettingsExceptions#86a0765d returning error if any.
+//
+// See https://core.telegram.org/method/account.deleteWebBrowserSettingsExceptions for reference.
 func (c *Client) AccountDeleteWebBrowserSettingsExceptions(ctx context.Context) (AccountWebBrowserSettingsClass, error) {
 	var result AccountWebBrowserSettingsBox
 

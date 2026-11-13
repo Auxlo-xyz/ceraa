@@ -32,10 +32,13 @@ var (
 )
 
 // ChannelsSetStickersRequest represents TL type `channels.setStickers#ea8ca4f9`.
+// Associate a stickerset to the supergroup
+//
+// See https://core.telegram.org/method/channels.setStickers for reference.
 type ChannelsSetStickersRequest struct {
-	// Channel field of ChannelsSetStickersRequest.
+	// Supergroup
 	Channel InputChannelClass
-	// Stickerset field of ChannelsSetStickersRequest.
+	// The stickerset to associate
 	Stickerset InputStickerSetClass
 }
 
@@ -201,6 +204,16 @@ func (s *ChannelsSetStickersRequest) GetChannelAsNotEmpty() (NotEmptyInputChanne
 }
 
 // ChannelsSetStickers invokes method channels.setStickers#ea8ca4f9 returning error if any.
+// Associate a stickerset to the supergroup
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	400 CHAT_ID_INVALID: The provided chat id is invalid.
+//	400 PARTICIPANTS_TOO_FEW: Not enough participants.
+//	406 STICKERSET_OWNER_ANONYMOUS: Provided stickerset can't be installed as group stickerset to prevent admin deanonymization.
+//
+// See https://core.telegram.org/method/channels.setStickers for reference.
 func (c *Client) ChannelsSetStickers(ctx context.Context, request *ChannelsSetStickersRequest) (bool, error) {
 	var result BoolBox
 

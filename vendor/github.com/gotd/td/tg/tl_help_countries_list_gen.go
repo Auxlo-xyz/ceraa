@@ -32,6 +32,9 @@ var (
 )
 
 // HelpCountriesListNotModified represents TL type `help.countriesListNotModified#93cc1f32`.
+// The country list has not changed
+//
+// See https://core.telegram.org/constructor/help.countriesListNotModified for reference.
 type HelpCountriesListNotModified struct {
 }
 
@@ -131,10 +134,16 @@ func (c *HelpCountriesListNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // HelpCountriesList represents TL type `help.countriesList#87d0759e`.
+// Name, ISO code, localized name and phone codes/patterns of all available countries
+//
+// See https://core.telegram.org/constructor/help.countriesList for reference.
 type HelpCountriesList struct {
-	// Countries field of HelpCountriesList.
+	// Name, ISO code, localized name and phone codes/patterns of all available countries
 	Countries []HelpCountry
-	// Hash field of HelpCountriesList.
+	// Hash used for caching, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/offsets#hash-generation
 	Hash int
 }
 
@@ -308,6 +317,8 @@ func (c *HelpCountriesList) GetHash() (value int) {
 const HelpCountriesListClassName = "help.CountriesList"
 
 // HelpCountriesListClass represents help.CountriesList generic type.
+//
+// See https://core.telegram.org/type/help.CountriesList for reference.
 //
 // Constructors:
 //   - [HelpCountriesListNotModified]

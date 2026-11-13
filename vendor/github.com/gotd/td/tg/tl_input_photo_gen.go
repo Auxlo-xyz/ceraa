@@ -32,6 +32,9 @@ var (
 )
 
 // InputPhotoEmpty represents TL type `inputPhotoEmpty#1cd7bf0d`.
+// Empty constructor.
+//
+// See https://core.telegram.org/constructor/inputPhotoEmpty for reference.
 type InputPhotoEmpty struct {
 }
 
@@ -131,12 +134,21 @@ func (i *InputPhotoEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputPhoto represents TL type `inputPhoto#3bb3b94a`.
+// Defines a photo for further interaction.
+//
+// See https://core.telegram.org/constructor/inputPhoto for reference.
 type InputPhoto struct {
-	// ID field of InputPhoto.
+	// Photo identifier
 	ID int64
-	// AccessHash field of InputPhoto.
+	// access_hash value from the photo¹ constructor
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/photo
 	AccessHash int64
-	// FileReference field of InputPhoto.
+	// File reference¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/file-references
 	FileReference []byte
 }
 
@@ -320,6 +332,8 @@ func (i *InputPhoto) GetFileReference() (value []byte) {
 const InputPhotoClassName = "InputPhoto"
 
 // InputPhotoClass represents InputPhoto generic type.
+//
+// See https://core.telegram.org/type/InputPhoto for reference.
 //
 // Constructors:
 //   - [InputPhotoEmpty]

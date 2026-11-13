@@ -32,10 +32,17 @@ var (
 )
 
 // InlineBotWebView represents TL type `inlineBotWebView#b57295d5`.
+// Specifies an inline mode mini app¹ button, shown on top of the inline query results
+// list.
+//
+// Links:
+//  1. https://core.telegram.org/api/bots/webapps#inline-mode-mini-apps
+//
+// See https://core.telegram.org/constructor/inlineBotWebView for reference.
 type InlineBotWebView struct {
-	// Text field of InlineBotWebView.
+	// Text of the button
 	Text string
-	// URL field of InlineBotWebView.
+	// Webapp URL
 	URL string
 }
 

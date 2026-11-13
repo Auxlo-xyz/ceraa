@@ -32,6 +32,8 @@ var (
 )
 
 // WalletNftItem represents TL type `wallet.nftItem#173dfaf3`.
+//
+// See https://core.telegram.org/constructor/wallet.nftItem for reference.
 type WalletNftItem struct {
 	// Flags field of WalletNftItem.
 	Flags bin.Fields

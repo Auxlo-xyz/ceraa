@@ -32,8 +32,11 @@ var (
 )
 
 // HelpGetAppUpdateRequest represents TL type `help.getAppUpdate#522d5a7d`.
+// Returns information on update availability for the current application.
+//
+// See https://core.telegram.org/method/help.getAppUpdate for reference.
 type HelpGetAppUpdateRequest struct {
-	// Source field of HelpGetAppUpdateRequest.
+	// Source
 	Source string
 }
 
@@ -159,6 +162,9 @@ func (g *HelpGetAppUpdateRequest) GetSource() (value string) {
 }
 
 // HelpGetAppUpdate invokes method help.getAppUpdate#522d5a7d returning error if any.
+// Returns information on update availability for the current application.
+//
+// See https://core.telegram.org/method/help.getAppUpdate for reference.
 func (c *Client) HelpGetAppUpdate(ctx context.Context, source string) (HelpAppUpdateClass, error) {
 	var result HelpAppUpdateBox
 

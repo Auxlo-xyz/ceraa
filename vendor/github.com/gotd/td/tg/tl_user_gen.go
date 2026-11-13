@@ -32,8 +32,11 @@ var (
 )
 
 // UserEmpty represents TL type `userEmpty#d3bc4b7a`.
+// Empty constructor, non-existent user.
+//
+// See https://core.telegram.org/constructor/userEmpty for reference.
 type UserEmpty struct {
-	// ID field of UserEmpty.
+	// User identifier or 0
 	ID int64
 }
 
@@ -164,64 +167,158 @@ func (u *UserEmpty) GetID() (value int64) {
 }
 
 // User represents TL type `user#b1b8cc83`.
+// Indicates info about a certain user.
+// Unless specified otherwise, when updating the local peer database¹, all fields from
+// the newly received constructor take priority over the old constructor cached locally
+// (including by removing fields that aren't set in the new constructor).
+// See here »¹ for an implementation of the logic to use when updating the local user
+// peer database².
+//
+// Links:
+//  1. https://core.telegram.org/api/peers
+//  2. https://github.com/tdlib/td/blob/cb164927417f22811c74cd8678ed4a5ab7cb80ba/td/telegram/UserManager.cpp#L2267
+//  3. https://core.telegram.org/api/peers
+//
+// See https://core.telegram.org/constructor/user for reference.
 type User struct {
-	// Flags field of User.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Self field of User.
+	// Whether this user indicates the currently logged in user
 	Self bool
-	// Contact field of User.
+	// Whether this user is a contact When updating the local peer database¹, do not apply
+	// changes to this field if the min flag is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	Contact bool
-	// MutualContact field of User.
+	// Whether this user is a mutual contact. When updating the local peer database¹, do not
+	// apply changes to this field if the min flag is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	MutualContact bool
-	// Deleted field of User.
+	// Whether the account of this user was deleted. Changes to this flag should invalidate
+	// the local userFull¹ cache for this user ID, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/userFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
 	Deleted bool
-	// Bot field of User.
+	// Is this user a bot? Changes to this flag should invalidate the local userFull¹ cache
+	// for this user ID, see here »² for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/userFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
 	Bot bool
-	// BotChatHistory field of User.
+	// Can the bot see all messages in groups?
 	BotChatHistory bool
-	// BotNochats field of User.
+	// Can the bot be added to groups?
 	BotNochats bool
-	// Verified field of User.
+	// Whether this user is verified
 	Verified bool
-	// Restricted field of User.
+	// Access to this user must be restricted for the reason specified in restriction_reason
 	Restricted bool
-	// Min field of User.
+	// See min¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/min
 	Min bool
-	// BotInlineGeo field of User.
+	// Whether the bot can request our geolocation in inline mode
 	BotInlineGeo bool
-	// Support field of User.
+	// Whether this is an official support user
 	Support bool
-	// Scam field of User.
+	// This may be a scam user
 	Scam bool
-	// ApplyMinPhoto field of User.
+	// If set and min is set, the value of photo can be used to update the local database,
+	// see the documentation of that flag for more info.
 	ApplyMinPhoto bool
-	// Fake field of User.
+	// If set, this user was reported by many users as a fake or scam user: be careful when
+	// interacting with them.
 	Fake bool
-	// BotAttachMenu field of User.
+	// Whether this bot offers an attachment menu web app¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/attach
 	BotAttachMenu bool
-	// Premium field of User.
+	// Whether this user is a Telegram Premium user Changes to this flag should invalidate
+	// the local userFull¹ cache for this user ID, see here »² for more info. Changes to
+	// this flag if the self flag is set should also trigger the following calls, to refresh
+	// the respective caches: - The help.getConfig³ cache - The messages.getTopReactions⁴
+	// cache if the bot flag is not set
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/userFull
+	//  2) https://core.telegram.org/api/peers#full-info-database
+	//  3) https://core.telegram.org/method/help.getConfig
+	//  4) https://core.telegram.org/method/messages.getTopReactions
 	Premium bool
-	// AttachMenuEnabled field of User.
+	// Whether we installed the attachment menu web app¹ offered by this bot. When updating
+	// the local peer database², do not apply changes to this field if the min flag is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/attach
+	//  2) https://core.telegram.org/api/peers
 	AttachMenuEnabled bool
-	// Flags2 field of User.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags2 bin.Fields
-	// BotCanEdit field of User.
+	// Whether we can edit the profile picture, name, about text and description of this bot
+	// because we own it. When updating the local peer database¹, do not apply changes to
+	// this field if the min flag is set. Changes to this flag (if min is not set) should
+	// invalidate the local userFull² cache for this user ID.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
+	//  2) https://core.telegram.org/constructor/userFull
 	BotCanEdit bool
-	// CloseFriend field of User.
+	// Whether we marked this user as a close friend, see here » for more info¹. When
+	// updating the local peer database², do not apply changes to this field if the min flag
+	// is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/privacy
+	//  2) https://core.telegram.org/api/peers
 	CloseFriend bool
-	// StoriesHidden field of User.
+	// Whether we have hidden »¹ all active stories of this user. When updating the local
+	// peer database², do not apply changes to this field if the min flag is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories#hiding-stories-of-other-users
+	//  2) https://core.telegram.org/api/peers
 	StoriesHidden bool
-	// StoriesUnavailable field of User.
+	// No stories from this user are visible.
 	StoriesUnavailable bool
-	// ContactRequirePremium field of User.
+	// See here for more info on this flag »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/privacy#require-premium-for-new-non-contact-users
 	ContactRequirePremium bool
-	// BotBusiness field of User.
+	// Whether this bot can be connected to a user as specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/connected-business-bots
 	BotBusiness bool
-	// BotHasMainApp field of User.
+	// If set, this bot has configured a Main Mini App »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/webapps#main-mini-apps
 	BotHasMainApp bool
-	// BotForumView field of User.
+	// If set, this bot supports bot forum topics »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#bot-forums
 	BotForumView bool
-	// BotForumCanManageTopics field of User.
+	// If set, this bot supports bot forum topics »¹, and users (not just the bot!) are
+	// allowed to create and manage bot forum topics in their private chat with the bot.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/forum#bot-forums
 	BotForumCanManageTopics bool
 	// BotCanManageBots field of User.
 	BotCanManageBots bool
@@ -229,81 +326,179 @@ type User struct {
 	BotGuestchat bool
 	// BotGuard field of User.
 	BotGuard bool
-	// ID field of User.
+	// ID of the user, see here »¹ for more info and the available ID range.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#peer-id
 	ID int64
-	// AccessHash field of User.
+	// Access hash of the user, see here »¹ for more info. If this flag is set, when
+	// updating the local peer database², generate a virtual flag called min_access_hash,
+	// which is: - Set to true if min is set AND -- The phone flag is not set OR -- The phone
+	// flag is set and the associated phone number string is non-empty - Set to false
+	// otherwise. Then, apply both access_hash and min_access_hash to the local database if:
+	// - min_access_hash is false OR - min_access_hash is true AND -- There is no locally
+	// cached object for this user OR -- There is no access_hash in the local cache OR -- The
+	// cached object's min_access_hash is also true If the final merged object stored to the
+	// database has the min_access_hash field set to true, the related access_hash is only
+	// suitable to use in inputPeerPhotoFileLocation »³, to directly download the profile
+	// pictures⁴ of users, everywhere else a inputPeer*FromMessage constructor will have to
+	// be generated as specified here »⁵. Bots can also use min access hashes in some
+	// conditions, by passing 0 instead of the min access hash.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers#access-hash
+	//  2) https://core.telegram.org/api/peers
+	//  3) https://core.telegram.org/constructor/inputPeerPhotoFileLocation
+	//  4) https://core.telegram.org/api/files
+	//  5) https://core.telegram.org/api/min
 	//
 	// Use SetAccessHash and GetAccessHash helpers.
 	AccessHash int64
-	// FirstName field of User.
+	// First name. When updating the local peer database¹, apply changes to this field only
+	// if: - The min flag is not set OR - The min flag is set AND -- The min flag of the
+	// locally cached user entry is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	//
 	// Use SetFirstName and GetFirstName helpers.
 	FirstName string
-	// LastName field of User.
+	// Last name. When updating the local peer database¹, apply changes to this field only
+	// if: - The min flag is not set OR - The min flag is set AND -- The min flag of the
+	// locally cached user entry is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	//
 	// Use SetLastName and GetLastName helpers.
 	LastName string
-	// Username field of User.
+	// Main active username. When updating the local peer database¹, apply changes to this
+	// field only if: - The min flag is not set OR - The min flag is set AND -- The min flag
+	// of the locally cached user entry is set. Changes to this flag should invalidate the
+	// local userFull² cache for this user ID if the above conditions are respected and the
+	// bot_can_edit flag is also set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
+	//  2) https://core.telegram.org/constructor/userFull
 	//
 	// Use SetUsername and GetUsername helpers.
 	Username string
-	// Phone field of User.
+	// Phone number. When updating the local peer database¹, apply changes to this field
+	// only if: - The min flag is not set OR - The min flag is set AND -- The min flag of the
+	// locally cached user entry is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	//
 	// Use SetPhone and GetPhone helpers.
 	Phone string
-	// Photo field of User.
+	// Profile picture of user. When updating the local peer database¹, apply changes to
+	// this field only if: - The min flag is not set OR - The min flag is set AND -- The
+	// apply_min_photo flag is set OR -- The min flag of the locally cached user entry is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo UserProfilePhotoClass
-	// Status field of User.
+	// Online status of user. When updating the local peer database¹, apply changes to this
+	// field only if: - The min flag is not set OR - The min flag is set AND -- The min flag
+	// of the locally cached user entry is set OR -- The locally cached user entry is equal
+	// to userStatusEmpty².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
+	//  2) https://core.telegram.org/constructor/userStatusEmpty
 	//
 	// Use SetStatus and GetStatus helpers.
 	Status UserStatusClass
-	// BotInfoVersion field of User.
+	// Version of the bot_info field in userFull¹, incremented every time it changes.
+	// Changes to this flag should invalidate the local userFull² cache for this user ID,
+	// see here »³ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/userFull
+	//  2) https://core.telegram.org/constructor/userFull
+	//  3) https://core.telegram.org/api/peers#full-info-database
 	//
 	// Use SetBotInfoVersion and GetBotInfoVersion helpers.
 	BotInfoVersion int
-	// RestrictionReason field of User.
+	// Contains the reason why access to this user must be restricted.
 	//
 	// Use SetRestrictionReason and GetRestrictionReason helpers.
 	RestrictionReason []RestrictionReason
-	// BotInlinePlaceholder field of User.
+	// Inline placeholder for this inline bot
 	//
 	// Use SetBotInlinePlaceholder and GetBotInlinePlaceholder helpers.
 	BotInlinePlaceholder string
-	// LangCode field of User.
+	// Language code of the user
 	//
 	// Use SetLangCode and GetLangCode helpers.
 	LangCode string
-	// EmojiStatus field of User.
+	// Emoji status¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/emoji-status
 	//
 	// Use SetEmojiStatus and GetEmojiStatus helpers.
 	EmojiStatus EmojiStatusClass
-	// Usernames field of User.
+	// Additional usernames. When updating the local peer database¹, apply changes to this
+	// field only if: - The min flag is not set OR - The min flag is set AND -- The min flag
+	// of the locally cached user entry is set. Changes to this flag (if the above conditions
+	// are respected) should invalidate the local userFull² cache for this user ID.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/peers
+	//  2) https://core.telegram.org/constructor/userFull
 	//
 	// Use SetUsernames and GetUsernames helpers.
 	Usernames []Username
-	// StoriesMaxID field of User.
+	// ID of the maximum read story¹.  When updating the local peer database², do not apply
+	// changes to this field if the min flag of the incoming constructor is set.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stories
+	//  2) https://core.telegram.org/api/peers
 	//
 	// Use SetStoriesMaxID and GetStoriesMaxID helpers.
 	StoriesMaxID RecentStory
-	// Color field of User.
+	// The user's accent color¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/colors
 	//
 	// Use SetColor and GetColor helpers.
 	Color PeerColorClass
-	// ProfileColor field of User.
+	// The user's profile color¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/colors
 	//
 	// Use SetProfileColor and GetProfileColor helpers.
 	ProfileColor PeerColorClass
-	// BotActiveUsers field of User.
+	// Monthly Active Users (MAU) of this bot (may be absent for small bots).
 	//
 	// Use SetBotActiveUsers and GetBotActiveUsers helpers.
 	BotActiveUsers int
-	// BotVerificationIcon field of User.
+	// Describes a bot verification icon »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/verification
 	//
 	// Use SetBotVerificationIcon and GetBotVerificationIcon helpers.
 	BotVerificationIcon int64
-	// SendPaidMessagesStars field of User.
+	// If set, the user has enabled paid messages »¹, we might need to pay the specified
+	// amount of Stars² to send them messages, depending on the configured exceptions: check
+	// userFull³.send_paid_messages_stars or users.getRequirementsToContact⁴ to see if the
+	// currently logged in user actually has to pay or not, see here »⁵ for the full flow.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/paid-messages
+	//  2) https://core.telegram.org/api/stars
+	//  3) https://core.telegram.org/constructor/userFull
+	//  4) https://core.telegram.org/method/users.getRequirementsToContact
+	//  5) https://core.telegram.org/api/paid-messages
 	//
 	// Use SetSendPaidMessagesStars and GetSendPaidMessagesStars helpers.
 	SendPaidMessagesStars int64
@@ -2396,6 +2591,8 @@ const UserClassName = "User"
 
 // UserClass represents User generic type.
 //
+// See https://core.telegram.org/type/User for reference.
+//
 // Constructors:
 //   - [UserEmpty]
 //   - [User]
@@ -2429,7 +2626,7 @@ type UserClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of UserEmpty.
+	// User identifier or 0
 	GetID() (value int64)
 
 	// AsNotEmpty tries to map UserClass to User.
@@ -2453,6 +2650,16 @@ func (u *User) AsInput() *InputUser {
 	value.UserID = u.GetID()
 	if fieldValue, ok := u.GetAccessHash(); ok {
 		value.AccessHash = fieldValue
+	}
+
+	return value
+}
+
+// AsInputCollectibleUsername tries to map User to InputCollectibleUsername.
+func (u *User) AsInputCollectibleUsername() *InputCollectibleUsername {
+	value := new(InputCollectibleUsername)
+	if fieldValue, ok := u.GetUsername(); ok {
+		value.Username = fieldValue
 	}
 
 	return value

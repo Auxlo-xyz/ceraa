@@ -32,12 +32,29 @@ var (
 )
 
 // AuthExportLoginTokenRequest represents TL type `auth.exportLoginToken#b7e085fe`.
+// Generate a login token, for login via QR code¹.
+// The generated login token should be encoded using base64url, then shown as a
+// tg://login?token=base64encodedtoken deep link »² in the QR code.
+// For more info, see login via QR code¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/qr-login
+//  2. https://core.telegram.org/api/links#qr-code-login-links
+//  3. https://core.telegram.org/api/qr-login
+//
+// See https://core.telegram.org/method/auth.exportLoginToken for reference.
 type AuthExportLoginTokenRequest struct {
-	// APIID field of AuthExportLoginTokenRequest.
+	// Application identifier (see. App configuration¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/myapp
 	APIID int
-	// APIHash field of AuthExportLoginTokenRequest.
+	// Application identifier hash (see. App configuration¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/myapp
 	APIHash string
-	// ExceptIDs field of AuthExportLoginTokenRequest.
+	// List of already logged-in user IDs, to prevent logging in twice with the same user
 	ExceptIDs []int64
 }
 
@@ -226,6 +243,22 @@ func (e *AuthExportLoginTokenRequest) GetExceptIDs() (value []int64) {
 }
 
 // AuthExportLoginToken invokes method auth.exportLoginToken#b7e085fe returning error if any.
+// Generate a login token, for login via QR code¹.
+// The generated login token should be encoded using base64url, then shown as a
+// tg://login?token=base64encodedtoken deep link »² in the QR code.
+// For more info, see login via QR code¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/qr-login
+//  2. https://core.telegram.org/api/links#qr-code-login-links
+//  3. https://core.telegram.org/api/qr-login
+//
+// Possible errors:
+//
+//	400 API_ID_INVALID: API ID invalid.
+//	400 API_ID_PUBLISHED_FLOOD: This API id was published somewhere, you can't use it now.
+//
+// See https://core.telegram.org/method/auth.exportLoginToken for reference.
 func (c *Client) AuthExportLoginToken(ctx context.Context, request *AuthExportLoginTokenRequest) (AuthLoginTokenClass, error) {
 	var result AuthLoginTokenBox
 

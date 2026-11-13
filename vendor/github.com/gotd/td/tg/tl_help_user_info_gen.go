@@ -32,6 +32,9 @@ var (
 )
 
 // HelpUserInfoEmpty represents TL type `help.userInfoEmpty#f3ae2eed`.
+// Internal use
+//
+// See https://core.telegram.org/constructor/help.userInfoEmpty for reference.
 type HelpUserInfoEmpty struct {
 }
 
@@ -131,14 +134,20 @@ func (u *HelpUserInfoEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // HelpUserInfo represents TL type `help.userInfo#1eb3758`.
+// Internal use
+//
+// See https://core.telegram.org/constructor/help.userInfo for reference.
 type HelpUserInfo struct {
-	// Message field of HelpUserInfo.
+	// Info
 	Message string
-	// Entities field of HelpUserInfo.
+	// Message entities for styled text¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	Entities []MessageEntityClass
-	// Author field of HelpUserInfo.
+	// Author
 	Author string
-	// Date field of HelpUserInfo.
+	// Date
 	Date int
 }
 
@@ -370,6 +379,8 @@ func (u *HelpUserInfo) MapEntities() (value MessageEntityClassArray) {
 const HelpUserInfoClassName = "help.UserInfo"
 
 // HelpUserInfoClass represents help.UserInfo generic type.
+//
+// See https://core.telegram.org/type/help.UserInfo for reference.
 //
 // Constructors:
 //   - [HelpUserInfoEmpty]

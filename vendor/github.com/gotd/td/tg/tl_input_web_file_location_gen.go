@@ -32,10 +32,13 @@ var (
 )
 
 // InputWebFileLocation represents TL type `inputWebFileLocation#c239d686`.
+// Location of a remote HTTP(s) file
+//
+// See https://core.telegram.org/constructor/inputWebFileLocation for reference.
 type InputWebFileLocation struct {
-	// URL field of InputWebFileLocation.
+	// HTTP URL of file
 	URL string
-	// AccessHash field of InputWebFileLocation.
+	// Access hash
 	AccessHash int64
 }
 
@@ -191,18 +194,32 @@ func (i *InputWebFileLocation) GetAccessHash() (value int64) {
 }
 
 // InputWebFileGeoPointLocation represents TL type `inputWebFileGeoPointLocation#9f2221c9`.
+// Used to download a server-generated image with the map preview from a geoPoint¹, see
+// the webfile docs for more info »².
+//
+// Links:
+//  1. https://core.telegram.org/constructor/geoPoint
+//  2. https://core.telegram.org/api/files#downloading-webfiles
+//
+// See https://core.telegram.org/constructor/inputWebFileGeoPointLocation for reference.
 type InputWebFileGeoPointLocation struct {
-	// GeoPoint field of InputWebFileGeoPointLocation.
+	// Generated from the lat, long and accuracy_radius parameters of the geoPoint¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/geoPoint
 	GeoPoint InputGeoPointClass
-	// AccessHash field of InputWebFileGeoPointLocation.
+	// Access hash of the geoPoint¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/geoPoint
 	AccessHash int64
-	// W field of InputWebFileGeoPointLocation.
+	// Map width in pixels before applying scale; 16-1024
 	W int
-	// H field of InputWebFileGeoPointLocation.
+	// Map height in pixels before applying scale; 16-1024
 	H int
-	// Zoom field of InputWebFileGeoPointLocation.
+	// Map zoom level; 13-20
 	Zoom int
-	// Scale field of InputWebFileGeoPointLocation.
+	// Map scale; 1-3
 	Scale int
 }
 
@@ -463,20 +480,34 @@ func (i *InputWebFileGeoPointLocation) GetScale() (value int) {
 }
 
 // InputWebFileAudioAlbumThumbLocation represents TL type `inputWebFileAudioAlbumThumbLocation#f46fe924`.
+// Used to download an album cover for any music file using upload.getWebFile¹, see the
+// webfile docs for more info »².
+//
+// Links:
+//  1. https://core.telegram.org/method/upload.getWebFile
+//  2. https://core.telegram.org/api/files#downloading-webfiles
+//
+// See https://core.telegram.org/constructor/inputWebFileAudioAlbumThumbLocation for reference.
 type InputWebFileAudioAlbumThumbLocation struct {
-	// Flags field of InputWebFileAudioAlbumThumbLocation.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Small field of InputWebFileAudioAlbumThumbLocation.
+	// Used to return a thumbnail with 100x100 resolution (instead of the default 600x600)
 	Small bool
-	// Document field of InputWebFileAudioAlbumThumbLocation.
+	// The audio file in question: must NOT be provided in secret chats, provide the title
+	// and performer fields instead.
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document InputDocumentClass
-	// Title field of InputWebFileAudioAlbumThumbLocation.
+	// Song title: should only be used in secret chats, in normal chats provide document
+	// instead, as it has more lax rate limits.
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// Performer field of InputWebFileAudioAlbumThumbLocation.
+	// Song performer: should only be used in secret chats, in normal chats provide document
+	// instead, as it has more lax rate limits.
 	//
 	// Use SetPerformer and GetPerformer helpers.
 	Performer string
@@ -773,6 +804,8 @@ func (i *InputWebFileAudioAlbumThumbLocation) GetPerformer() (value string, ok b
 const InputWebFileLocationClassName = "InputWebFileLocation"
 
 // InputWebFileLocationClass represents InputWebFileLocation generic type.
+//
+// See https://core.telegram.org/type/InputWebFileLocation for reference.
 //
 // Constructors:
 //   - [InputWebFileLocation]

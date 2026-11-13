@@ -32,6 +32,8 @@ var (
 )
 
 // WalletGetGaslessInfoRequest represents TL type `wallet.getGaslessInfo#742df0a1`.
+//
+// See https://core.telegram.org/method/wallet.getGaslessInfo for reference.
 type WalletGetGaslessInfoRequest struct {
 }
 
@@ -126,6 +128,8 @@ func (g *WalletGetGaslessInfoRequest) DecodeBare(b *bin.Buffer) error {
 }
 
 // WalletGetGaslessInfo invokes method wallet.getGaslessInfo#742df0a1 returning error if any.
+//
+// See https://core.telegram.org/method/wallet.getGaslessInfo for reference.
 func (c *Client) WalletGetGaslessInfo(ctx context.Context) (UpdatesClass, error) {
 	var result UpdatesBox
 

@@ -32,6 +32,8 @@ var (
 )
 
 // CommunitiesToggleAllPeerLinkRequestApprovalRequest represents TL type `communities.toggleAllPeerLinkRequestApproval#bfe3dd3d`.
+//
+// See https://core.telegram.org/method/communities.toggleAllPeerLinkRequestApproval for reference.
 type CommunitiesToggleAllPeerLinkRequestApprovalRequest struct {
 	// Flags field of CommunitiesToggleAllPeerLinkRequestApprovalRequest.
 	Flags bin.Fields
@@ -222,6 +224,8 @@ func (t *CommunitiesToggleAllPeerLinkRequestApprovalRequest) GetCommunityAsNotEm
 }
 
 // CommunitiesToggleAllPeerLinkRequestApproval invokes method communities.toggleAllPeerLinkRequestApproval#bfe3dd3d returning error if any.
+//
+// See https://core.telegram.org/method/communities.toggleAllPeerLinkRequestApproval for reference.
 func (c *Client) CommunitiesToggleAllPeerLinkRequestApproval(ctx context.Context, request *CommunitiesToggleAllPeerLinkRequestApprovalRequest) (bool, error) {
 	var result BoolBox
 

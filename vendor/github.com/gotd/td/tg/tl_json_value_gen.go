@@ -32,6 +32,9 @@ var (
 )
 
 // JSONNull represents TL type `jsonNull#3f6d7b68`.
+// null JSON value
+//
+// See https://core.telegram.org/constructor/jsonNull for reference.
 type JSONNull struct {
 }
 
@@ -131,8 +134,11 @@ func (j *JSONNull) DecodeBare(b *bin.Buffer) error {
 }
 
 // JSONBool represents TL type `jsonBool#c7345e6a`.
+// JSON boolean value
+//
+// See https://core.telegram.org/constructor/jsonBool for reference.
 type JSONBool struct {
-	// Value field of JSONBool.
+	// Value
 	Value bool
 }
 
@@ -263,8 +269,11 @@ func (j *JSONBool) GetValue() (value bool) {
 }
 
 // JSONNumber represents TL type `jsonNumber#2be0dfa4`.
+// JSON numeric value
+//
+// See https://core.telegram.org/constructor/jsonNumber for reference.
 type JSONNumber struct {
-	// Value field of JSONNumber.
+	// Value
 	Value float64
 }
 
@@ -395,8 +404,11 @@ func (j *JSONNumber) GetValue() (value float64) {
 }
 
 // JSONString represents TL type `jsonString#b71e767a`.
+// JSON string
+//
+// See https://core.telegram.org/constructor/jsonString for reference.
 type JSONString struct {
-	// Value field of JSONString.
+	// Value
 	Value string
 }
 
@@ -527,8 +539,11 @@ func (j *JSONString) GetValue() (value string) {
 }
 
 // JSONArray represents TL type `jsonArray#f7444763`.
+// JSON array
+//
+// See https://core.telegram.org/constructor/jsonArray for reference.
 type JSONArray struct {
-	// Value field of JSONArray.
+	// JSON values
 	Value []JSONValueClass
 }
 
@@ -682,8 +697,11 @@ func (j *JSONArray) MapValue() (value JSONValueClassArray) {
 }
 
 // JSONObject represents TL type `jsonObject#99c1d49d`.
+// JSON object value
+//
+// See https://core.telegram.org/constructor/jsonObject for reference.
 type JSONObject struct {
-	// Value field of JSONObject.
+	// Values
 	Value []JSONObjectValue
 }
 
@@ -832,6 +850,8 @@ func (j *JSONObject) GetValue() (value []JSONObjectValue) {
 const JSONValueClassName = "JSONValue"
 
 // JSONValueClass represents JSONValue generic type.
+//
+// See https://core.telegram.org/type/JSONValue for reference.
 //
 // Constructors:
 //   - [JSONNull]

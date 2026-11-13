@@ -32,50 +32,66 @@ var (
 )
 
 // ChatInviteExported represents TL type `chatInviteExported#a22cbd96`.
+// Exported chat invite
+//
+// See https://core.telegram.org/constructor/chatInviteExported for reference.
 type ChatInviteExported struct {
-	// Flags field of ChatInviteExported.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Revoked field of ChatInviteExported.
+	// Whether this chat invite was revoked
 	Revoked bool
-	// Permanent field of ChatInviteExported.
+	// Whether this chat invite has no expiration
 	Permanent bool
-	// RequestNeeded field of ChatInviteExported.
+	// Whether users importing this invite link will have to be approved to join the channel
+	// or group
 	RequestNeeded bool
-	// Link field of ChatInviteExported.
+	// Chat invitation link
 	Link string
-	// AdminID field of ChatInviteExported.
+	// ID of the admin that created this chat invite
 	AdminID int64
-	// Date field of ChatInviteExported.
+	// When was this chat invite created
 	Date int
-	// StartDate field of ChatInviteExported.
+	// When was this chat invite last modified
 	//
 	// Use SetStartDate and GetStartDate helpers.
 	StartDate int
-	// ExpireDate field of ChatInviteExported.
+	// When does this chat invite expire
 	//
 	// Use SetExpireDate and GetExpireDate helpers.
 	ExpireDate int
-	// UsageLimit field of ChatInviteExported.
+	// Maximum number of users that can join using this link
 	//
 	// Use SetUsageLimit and GetUsageLimit helpers.
 	UsageLimit int
-	// Usage field of ChatInviteExported.
+	// How many users joined using this link
 	//
 	// Use SetUsage and GetUsage helpers.
 	Usage int
-	// Requested field of ChatInviteExported.
+	// Number of users that have already used this link to join
 	//
 	// Use SetRequested and GetRequested helpers.
 	Requested int
-	// SubscriptionExpired field of ChatInviteExported.
+	// For Telegram Star subscriptions »¹, contains the number of chat members which have
+	// already joined the chat using the link, but have already left due to expiration of
+	// their subscription.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars#star-subscriptions
 	//
 	// Use SetSubscriptionExpired and GetSubscriptionExpired helpers.
 	SubscriptionExpired int
-	// Title field of ChatInviteExported.
+	// Custom description for the invite link, visible only to admins
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// SubscriptionPricing field of ChatInviteExported.
+	// For Telegram Star subscriptions »¹, contains the pricing of the subscription the
+	// user must activate to join the private channel.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stars#star-subscriptions
 	//
 	// Use SetSubscriptionPricing and GetSubscriptionPricing helpers.
 	SubscriptionPricing StarsSubscriptionPricing
@@ -725,6 +741,13 @@ func (c *ChatInviteExported) GetSubscriptionPricing() (value StarsSubscriptionPr
 }
 
 // ChatInvitePublicJoinRequests represents TL type `chatInvitePublicJoinRequests#ed107ab7`.
+// Used in updates and in the channel log to indicate when a user is requesting to join
+// or has joined a discussion group¹
+//
+// Links:
+//  1. https://core.telegram.org/api/discussion#requiring-users-to-join-the-group
+//
+// See https://core.telegram.org/constructor/chatInvitePublicJoinRequests for reference.
 type ChatInvitePublicJoinRequests struct {
 }
 
@@ -827,6 +850,8 @@ func (c *ChatInvitePublicJoinRequests) DecodeBare(b *bin.Buffer) error {
 const ExportedChatInviteClassName = "ExportedChatInvite"
 
 // ExportedChatInviteClass represents ExportedChatInvite generic type.
+//
+// See https://core.telegram.org/type/ExportedChatInvite for reference.
 //
 // Constructors:
 //   - [ChatInviteExported]

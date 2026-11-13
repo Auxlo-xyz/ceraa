@@ -32,14 +32,27 @@ var (
 )
 
 // MessagesToggleNoForwardsRequest represents TL type `messages.toggleNoForwards#b2081a35`.
+// Enable or disable content protection¹ on a channel, group or private chat.
+//
+// Links:
+//  1. https://core.telegram.org/api/content-protection
+//
+// See https://core.telegram.org/method/messages.toggleNoForwards for reference.
 type MessagesToggleNoForwardsRequest struct {
-	// Flags field of MessagesToggleNoForwardsRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Peer field of MessagesToggleNoForwardsRequest.
+	// The chat or channel
 	Peer InputPeerClass
-	// Enabled field of MessagesToggleNoForwardsRequest.
+	// Enable or disable content protection
 	Enabled bool
-	// RequestMsgID field of MessagesToggleNoForwardsRequest.
+	// Used only inside private chats to accept or refuse a request to disable content
+	// protection, see here »¹ for more info on the full flow.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/content-protection#for-users
 	//
 	// Use SetRequestMsgID and GetRequestMsgID helpers.
 	RequestMsgID int
@@ -257,6 +270,18 @@ func (t *MessagesToggleNoForwardsRequest) GetRequestMsgID() (value int, ok bool)
 }
 
 // MessagesToggleNoForwards invokes method messages.toggleNoForwards#b2081a35 returning error if any.
+// Enable or disable content protection¹ on a channel, group or private chat.
+//
+// Links:
+//  1. https://core.telegram.org/api/content-protection
+//
+// Possible errors:
+//
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 CHAT_NOT_MODIFIED: No changes were made to chat information because the new information you passed is identical to the current information.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/messages.toggleNoForwards for reference.
 func (c *Client) MessagesToggleNoForwards(ctx context.Context, request *MessagesToggleNoForwardsRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

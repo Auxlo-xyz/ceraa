@@ -32,6 +32,8 @@ var (
 )
 
 // BotsAddUsernameRequest represents TL type `bots.addUsername#3501c08a`.
+//
+// See https://core.telegram.org/method/bots.addUsername for reference.
 type BotsAddUsernameRequest struct {
 	// Bot field of BotsAddUsernameRequest.
 	Bot InputUserClass
@@ -191,6 +193,8 @@ func (a *BotsAddUsernameRequest) GetUsername() (value string) {
 }
 
 // BotsAddUsername invokes method bots.addUsername#3501c08a returning error if any.
+//
+// See https://core.telegram.org/method/bots.addUsername for reference.
 func (c *Client) BotsAddUsername(ctx context.Context, request *BotsAddUsernameRequest) (bool, error) {
 	var result BoolBox
 

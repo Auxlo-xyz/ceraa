@@ -32,12 +32,18 @@ var (
 )
 
 // MessageEmpty represents TL type `messageEmpty#90a6ca84`.
+// Empty constructor, non-existent message.
+//
+// See https://core.telegram.org/constructor/messageEmpty for reference.
 type MessageEmpty struct {
-	// Flags field of MessageEmpty.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// ID field of MessageEmpty.
+	// Message identifier
 	ID int
-	// PeerID field of MessageEmpty.
+	// Peer ID, the chat where this message was sent
 	//
 	// Use SetPeerID and GetPeerID helpers.
 	PeerID PeerClass
@@ -235,70 +241,142 @@ func (m *MessageEmpty) GetPeerID() (value PeerClass, ok bool) {
 }
 
 // Message represents TL type `message#7600b9d3`.
+// A message
+//
+// See https://core.telegram.org/constructor/message for reference.
 type Message struct {
-	// Flags field of Message.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Out field of Message.
+	// Is this an outgoing message
 	Out bool
-	// Mentioned field of Message.
+	// Whether we were mentioned¹ in this message
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/mentions
 	Mentioned bool
-	// MediaUnread field of Message.
+	// Whether there are unread media attachments in this message
 	MediaUnread bool
-	// Silent field of Message.
+	// Whether this is a silent message (no notification triggered)
 	Silent bool
-	// Post field of Message.
+	// Whether this is a channel post
 	Post bool
-	// FromScheduled field of Message.
+	// Whether this is a scheduled message¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/scheduled-messages
 	FromScheduled bool
-	// Legacy field of Message.
+	// This is a legacy message: it has to be refetched with the new layer
 	Legacy bool
-	// EditHide field of Message.
+	// Whether the message should be shown as not modified to the user, even if an edit date
+	// is present
 	EditHide bool
-	// Pinned field of Message.
+	// Whether this message is pinned¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/pin
 	Pinned bool
-	// Noforwards field of Message.
+	// Whether this message is protected¹ and thus cannot be forwarded; clients should also
+	// prevent users from saving attached media (i.e. videos should only be streamed, photos
+	// should be kept in RAM, et cetera).
+	//
+	// Links:
+	//  1) https://telegram.org/blog/content-protection-delete-by-date-and-more
 	Noforwards bool
-	// InvertMedia field of Message.
+	// If set, any eventual webpage preview will be shown on top of the message instead of at
+	// the bottom.
 	InvertMedia bool
-	// Flags2 field of Message.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags2 bin.Fields
-	// Offline field of Message.
+	// If set, the message was sent because of a scheduled action by the message sender, for
+	// example, as away, or a greeting service message.
 	Offline bool
-	// VideoProcessingPending field of Message.
+	// The video contained in the message is currently being processed by the server (i.e. to
+	// generate alternative qualities, that will be contained in the final
+	// messageMediaDocument¹.alt_document), and will be sent once the video is processed,
+	// which will happen approximately at the specified date (i.e. messages with this flag
+	// set should be treated similarly to scheduled messages², but instead of the scheduled
+	// date, date contains the estimated conversion date). See here »³ for more info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/messageMediaDocument
+	//  2) https://core.telegram.org/api/scheduled-messages
+	//  3) https://core.telegram.org/api/files#video-qualities
 	VideoProcessingPending bool
-	// PaidSuggestedPostStars field of Message.
+	// Set if this is a suggested channel post »¹ that was paid using Telegram Stars².
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/suggested-posts
+	//  2) https://core.telegram.org/api/stars
 	PaidSuggestedPostStars bool
-	// PaidSuggestedPostTon field of Message.
+	// Set if this is a suggested channel post »¹ that was paid using Toncoins.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/suggested-posts
 	PaidSuggestedPostTon bool
-	// ID field of Message.
+	// ID of the message
 	ID int
-	// FromID field of Message.
+	// ID of the sender of the message
 	//
 	// Use SetFromID and GetFromID helpers.
 	FromID PeerClass
-	// FromBoostsApplied field of Message.
+	// Supergroups only, contains the number of boosts¹ this user has given the current
+	// supergroup, and should be shown in the UI in the header of the message. Only present
+	// for incoming messages from non-anonymous supergroup members that have boosted the
+	// supergroup. Note that this counter should be locally overridden for non-anonymous
+	// outgoing messages, according to the current value of channelFull².boosts_applied, to
+	// ensure the value is correct even for messages sent by the current user before a
+	// supergroup was boosted (or after a boost has expired or the number of boosts has
+	// changed); do not update this value for incoming messages from other users, even if
+	// their boosts have changed.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/boost
+	//  2) https://core.telegram.org/constructor/channelFull
 	//
 	// Use SetFromBoostsApplied and GetFromBoostsApplied helpers.
 	FromBoostsApplied int
-	// FromRank field of Message.
+	// Only in supergroups »¹ (never basic groups, where this information is contained
+	// elsewhere »²), contains the sender's tag »³.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel#supergroups
+	//  2) https://core.telegram.org/api/rank
+	//  3) https://core.telegram.org/api/rank
 	//
 	// Use SetFromRank and GetFromRank helpers.
 	FromRank string
-	// PeerID field of Message.
+	// Peer ID, the chat where this message was sent
 	PeerID PeerClass
-	// SavedPeerID field of Message.
+	// Messages from a saved messages dialog »¹ will have peer=inputPeerSelf² and the
+	// saved_peer_id flag set to the ID of the saved dialog.Messages from a monoforum »³
+	// will have peer=ID of the monoforum and the saved_peer_id flag set to the ID of a topic.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/saved-messages
+	//  2) https://core.telegram.org/constructor/inputPeerSelf
+	//  3) https://core.telegram.org/api/monoforum
 	//
 	// Use SetSavedPeerID and GetSavedPeerID helpers.
 	SavedPeerID PeerClass
-	// FwdFrom field of Message.
+	// Info about forwarded messages
 	//
 	// Use SetFwdFrom and GetFwdFrom helpers.
 	FwdFrom MessageFwdHeader
-	// ViaBotID field of Message.
+	// ID of the inline bot that generated the message
 	//
 	// Use SetViaBotID and GetViaBotID helpers.
 	ViaBotID int64
-	// ViaBusinessBotID field of Message.
+	// Whether the message was sent by the business bot¹ specified in via_bot_id on behalf
+	// of the user.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/connected-business-bots
 	//
 	// Use SetViaBusinessBotID and GetViaBusinessBotID helpers.
 	ViaBusinessBotID int64
@@ -306,87 +384,128 @@ type Message struct {
 	//
 	// Use SetGuestchatViaFrom and GetGuestchatViaFrom helpers.
 	GuestchatViaFrom PeerClass
-	// ReplyTo field of Message.
+	// Reply information
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo MessageReplyHeaderClass
-	// Date field of Message.
+	// Date of the message
 	Date int
-	// Message field of Message.
+	// The message
 	Message string
-	// Media field of Message.
+	// Media attachment
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media MessageMediaClass
-	// ReplyMarkup field of Message.
+	// Reply markup (bot/inline keyboards)
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
-	// Entities field of Message.
+	// Message entities¹ for styled text
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Views field of Message.
+	// View count for channel posts
 	//
 	// Use SetViews and GetViews helpers.
 	Views int
-	// Forwards field of Message.
+	// Forward counter
 	//
 	// Use SetForwards and GetForwards helpers.
 	Forwards int
-	// Replies field of Message.
+	// Info about post comments (for channels) or message replies (for groups)¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	//
 	// Use SetReplies and GetReplies helpers.
 	Replies MessageReplies
-	// EditDate field of Message.
+	// Last edit date of this message
 	//
 	// Use SetEditDate and GetEditDate helpers.
 	EditDate int
-	// PostAuthor field of Message.
+	// Name of the author of this message for channel posts (with signatures enabled)
 	//
 	// Use SetPostAuthor and GetPostAuthor helpers.
 	PostAuthor string
-	// GroupedID field of Message.
+	// Multiple media messages sent using messages.sendMultiMedia¹ with the same grouped ID
+	// indicate an album or media group²
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.sendMultiMedia
+	//  2) https://core.telegram.org/api/files#albums-grouped-media
 	//
 	// Use SetGroupedID and GetGroupedID helpers.
 	GroupedID int64
-	// Reactions field of Message.
+	// Reactions to this message
 	//
 	// Use SetReactions and GetReactions helpers.
 	Reactions MessageReactions
-	// RestrictionReason field of Message.
+	// Contains the reason why access to this message must be restricted.
 	//
 	// Use SetRestrictionReason and GetRestrictionReason helpers.
 	RestrictionReason []RestrictionReason
-	// TTLPeriod field of Message.
+	// Time To Live of the message, once message.date+message.ttl_period === time(), the
+	// message will be deleted on the server, and must be deleted locally as well.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
-	// QuickReplyShortcutID field of Message.
+	// If set, this message is a quick reply shortcut message »¹ (note that quick reply
+	// shortcut messages sent to a private chat will not have this field set).
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/business#quick-reply-shortcuts
 	//
 	// Use SetQuickReplyShortcutID and GetQuickReplyShortcutID helpers.
 	QuickReplyShortcutID int
-	// Effect field of Message.
+	// A message effect that should be played as specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/effects
 	//
 	// Use SetEffect and GetEffect helpers.
 	Effect int64
-	// Factcheck field of Message.
+	// Represents a fact-check »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/factcheck
 	//
 	// Use SetFactcheck and GetFactcheck helpers.
 	Factcheck FactCheck
-	// ReportDeliveryUntilDate field of Message.
+	// Used for Telegram Gateway verification messages¹: if set and the current unixtime is
+	// bigger than the specified unixtime, invoke messages.reportMessagesDelivery² passing
+	// the ID and the peer of this message as soon as it is received by the client
+	// (optionally batching requests for the same peer).
+	//
+	// Links:
+	//  1) https://telegram.org/blog/star-messages-gateway-2-0-and-more#save-even-more-on-user-verification
+	//  2) https://core.telegram.org/method/messages.reportMessagesDelivery
 	//
 	// Use SetReportDeliveryUntilDate and GetReportDeliveryUntilDate helpers.
 	ReportDeliveryUntilDate int
-	// PaidMessageStars field of Message.
+	// The amount of stars the sender has paid to send the message, see here »¹ for more
+	// info.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/paid-messages
 	//
 	// Use SetPaidMessageStars and GetPaidMessageStars helpers.
 	PaidMessageStars int64
-	// SuggestedPost field of Message.
+	// Used to suggest a post to a channel, see here »¹ for more info on the full flow.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/suggested-posts
 	//
 	// Use SetSuggestedPost and GetSuggestedPost helpers.
 	SuggestedPost SuggestedPost
-	// ScheduleRepeatPeriod field of Message.
+	// Once sent, this message will be automatically re-scheduled to be re-sent again this
+	// many seconds in the future, see here »¹ for more info on repeating scheduled
+	// messages.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/scheduled-messages#repeating-scheduled-messages
 	//
 	// Use SetScheduleRepeatPeriod and GetScheduleRepeatPeriod helpers.
 	ScheduleRepeatPeriod int
@@ -2520,48 +2639,66 @@ func (m *Message) MapEntities() (value MessageEntityClassArray, ok bool) {
 }
 
 // MessageService represents TL type `messageService#7a800e0a`.
+// Indicates a service message
+//
+// See https://core.telegram.org/constructor/messageService for reference.
 type MessageService struct {
-	// Flags field of MessageService.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Out field of MessageService.
+	// Whether the message is outgoing
 	Out bool
-	// Mentioned field of MessageService.
+	// Whether we were mentioned in the message
 	Mentioned bool
-	// MediaUnread field of MessageService.
+	// Whether the message contains unread media
 	MediaUnread bool
-	// ReactionsArePossible field of MessageService.
+	// Whether you can react to this message »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/reactions
 	ReactionsArePossible bool
-	// Silent field of MessageService.
+	// Whether the message is silent
 	Silent bool
-	// Post field of MessageService.
+	// Whether it's a channel post
 	Post bool
-	// Legacy field of MessageService.
+	// This is a legacy message: it has to be refetched with the new layer
 	Legacy bool
-	// ID field of MessageService.
+	// Message ID
 	ID int
-	// FromID field of MessageService.
+	// ID of the sender of this message
 	//
 	// Use SetFromID and GetFromID helpers.
 	FromID PeerClass
-	// PeerID field of MessageService.
+	// Sender of service message
 	PeerID PeerClass
-	// SavedPeerID field of MessageService.
+	// Will only be set for service messages within a monoforum topic »¹: peer will be
+	// equal to the ID of the monoforum and the saved_peer_id flag will be set to the ID of a
+	// topic.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/monoforum
 	//
 	// Use SetSavedPeerID and GetSavedPeerID helpers.
 	SavedPeerID PeerClass
-	// ReplyTo field of MessageService.
+	// Reply (thread) information
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo MessageReplyHeaderClass
-	// Date field of MessageService.
+	// Message date
 	Date int
-	// Action field of MessageService.
+	// Event connected with the service message
 	Action MessageActionClass
-	// Reactions field of MessageService.
+	// Reactions »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/reactions
 	//
 	// Use SetReactions and GetReactions helpers.
 	Reactions MessageReactions
-	// TTLPeriod field of MessageService.
+	// Time To Live of the message, once message.date+message.ttl_period === time(), the
+	// message will be deleted on the server, and must be deleted locally as well.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -3265,6 +3402,8 @@ const MessageClassName = "Message"
 
 // MessageClass represents Message generic type.
 //
+// See https://core.telegram.org/type/Message for reference.
+//
 // Constructors:
 //   - [MessageEmpty]
 //   - [Message]
@@ -3300,11 +3439,27 @@ type MessageClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of MessageEmpty.
+	// Message identifier
 	GetID() (value int)
 
 	// AsNotEmpty tries to map MessageClass to NotEmptyMessage.
 	AsNotEmpty() (NotEmptyMessage, bool)
+}
+
+// AsInputMessageID tries to map Message to InputMessageID.
+func (m *Message) AsInputMessageID() *InputMessageID {
+	value := new(InputMessageID)
+	value.ID = m.GetID()
+
+	return value
+}
+
+// AsInputMessageReplyTo tries to map Message to InputMessageReplyTo.
+func (m *Message) AsInputMessageReplyTo() *InputMessageReplyTo {
+	value := new(InputMessageReplyTo)
+	value.ID = m.GetID()
+
+	return value
 }
 
 // AsInputGroupCallInvite tries to map Message to InputGroupCallInviteMessage.
@@ -3342,46 +3497,57 @@ type NotEmptyMessage interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Out field of Message.
+	// Is this an outgoing message
 	GetOut() (value bool)
 
-	// Mentioned field of Message.
+	// Whether we were mentioned¹ in this message
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/mentions
 	GetMentioned() (value bool)
 
-	// MediaUnread field of Message.
+	// Whether there are unread media attachments in this message
 	GetMediaUnread() (value bool)
 
-	// Silent field of Message.
+	// Whether this is a silent message (no notification triggered)
 	GetSilent() (value bool)
 
-	// Post field of Message.
+	// Whether this is a channel post
 	GetPost() (value bool)
 
-	// Legacy field of Message.
+	// This is a legacy message: it has to be refetched with the new layer
 	GetLegacy() (value bool)
 
-	// ID field of Message.
+	// ID of the message
 	GetID() (value int)
 
-	// FromID field of Message.
+	// ID of the sender of the message
 	GetFromID() (value PeerClass, ok bool)
 
-	// PeerID field of Message.
+	// Peer ID, the chat where this message was sent
 	GetPeerID() (value PeerClass)
 
-	// SavedPeerID field of Message.
+	// Messages from a saved messages dialog »¹ will have peer=inputPeerSelf² and the
+	// saved_peer_id flag set to the ID of the saved dialog.Messages from a monoforum »³
+	// will have peer=ID of the monoforum and the saved_peer_id flag set to the ID of a topic.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/saved-messages
+	//  2) https://core.telegram.org/constructor/inputPeerSelf
+	//  3) https://core.telegram.org/api/monoforum
 	GetSavedPeerID() (value PeerClass, ok bool)
 
-	// ReplyTo field of Message.
+	// Reply information
 	GetReplyTo() (value MessageReplyHeaderClass, ok bool)
 
-	// Date field of Message.
+	// Date of the message
 	GetDate() (value int)
 
-	// Reactions field of Message.
+	// Reactions to this message
 	GetReactions() (value MessageReactions, ok bool)
 
-	// TTLPeriod field of Message.
+	// Time To Live of the message, once message.date+message.ttl_period === time(), the
+	// message will be deleted on the server, and must be deleted locally as well.
 	GetTTLPeriod() (value int, ok bool)
 }
 

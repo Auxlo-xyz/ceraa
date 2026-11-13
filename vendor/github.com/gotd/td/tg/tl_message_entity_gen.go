@@ -32,10 +32,19 @@ var (
 )
 
 // MessageEntityUnknown represents TL type `messageEntityUnknown#bb92ba95`.
+// Unknown message entity
+//
+// See https://core.telegram.org/constructor/messageEntityUnknown for reference.
 type MessageEntityUnknown struct {
-	// Offset field of MessageEntityUnknown.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityUnknown.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -191,10 +200,24 @@ func (m *MessageEntityUnknown) GetLength() (value int) {
 }
 
 // MessageEntityMention represents TL type `messageEntityMention#fa04579d`.
+// Message entity mentioning¹ a user by @username; messageEntityMentionName² can also
+// be used to mention users by their ID.
+//
+// Links:
+//  1. https://core.telegram.org/api/mentions
+//  2. https://core.telegram.org/constructor/messageEntityMentionName
+//
+// See https://core.telegram.org/constructor/messageEntityMention for reference.
 type MessageEntityMention struct {
-	// Offset field of MessageEntityMention.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityMention.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -350,10 +373,19 @@ func (m *MessageEntityMention) GetLength() (value int) {
 }
 
 // MessageEntityHashtag represents TL type `messageEntityHashtag#6f635b0d`.
+// #hashtag message entity
+//
+// See https://core.telegram.org/constructor/messageEntityHashtag for reference.
 type MessageEntityHashtag struct {
-	// Offset field of MessageEntityHashtag.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityHashtag.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -509,10 +541,19 @@ func (m *MessageEntityHashtag) GetLength() (value int) {
 }
 
 // MessageEntityBotCommand represents TL type `messageEntityBotCommand#6cef8ac7`.
+// Message entity representing a bot /command
+//
+// See https://core.telegram.org/constructor/messageEntityBotCommand for reference.
 type MessageEntityBotCommand struct {
-	// Offset field of MessageEntityBotCommand.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityBotCommand.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -668,10 +709,25 @@ func (m *MessageEntityBotCommand) GetLength() (value int) {
 }
 
 // MessageEntityURL represents TL type `messageEntityUrl#6ed02538`.
+// Message entity representing an in-text url: https://google.com¹; for text urls², use
+// messageEntityTextUrl³.
+//
+// Links:
+//  1. https://google.com
+//  2. https://google.com
+//  3. https://core.telegram.org/constructor/messageEntityTextUrl
+//
+// See https://core.telegram.org/constructor/messageEntityUrl for reference.
 type MessageEntityURL struct {
-	// Offset field of MessageEntityURL.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityURL.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -827,10 +883,22 @@ func (m *MessageEntityURL) GetLength() (value int) {
 }
 
 // MessageEntityEmail represents TL type `messageEntityEmail#64e475c2`.
+// Message entity representing an email@example.com¹.
+//
+// Links:
+//  1. https://core.telegram.orgmailto:email@example.com
+//
+// See https://core.telegram.org/constructor/messageEntityEmail for reference.
 type MessageEntityEmail struct {
-	// Offset field of MessageEntityEmail.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityEmail.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -986,10 +1054,19 @@ func (m *MessageEntityEmail) GetLength() (value int) {
 }
 
 // MessageEntityBold represents TL type `messageEntityBold#bd610bc9`.
+// Message entity representing bold text.
+//
+// See https://core.telegram.org/constructor/messageEntityBold for reference.
 type MessageEntityBold struct {
-	// Offset field of MessageEntityBold.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityBold.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -1145,10 +1222,19 @@ func (m *MessageEntityBold) GetLength() (value int) {
 }
 
 // MessageEntityItalic represents TL type `messageEntityItalic#826f8b60`.
+// Message entity representing italic text.
+//
+// See https://core.telegram.org/constructor/messageEntityItalic for reference.
 type MessageEntityItalic struct {
-	// Offset field of MessageEntityItalic.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityItalic.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -1304,10 +1390,19 @@ func (m *MessageEntityItalic) GetLength() (value int) {
 }
 
 // MessageEntityCode represents TL type `messageEntityCode#28a20571`.
+// Message entity representing a codeblock.
+//
+// See https://core.telegram.org/constructor/messageEntityCode for reference.
 type MessageEntityCode struct {
-	// Offset field of MessageEntityCode.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityCode.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -1463,12 +1558,22 @@ func (m *MessageEntityCode) GetLength() (value int) {
 }
 
 // MessageEntityPre represents TL type `messageEntityPre#73924be0`.
+// Message entity representing a preformatted codeblock, allowing the user to specify a
+// programming language for the codeblock.
+//
+// See https://core.telegram.org/constructor/messageEntityPre for reference.
 type MessageEntityPre struct {
-	// Offset field of MessageEntityPre.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityPre.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
-	// Language field of MessageEntityPre.
+	// Programming language of the code
 	Language string
 }
 
@@ -1649,12 +1754,31 @@ func (m *MessageEntityPre) GetLanguage() (value string) {
 }
 
 // MessageEntityTextURL represents TL type `messageEntityTextUrl#76a6d327`.
+// Message entity representing a text url¹: for in-text urls like https://google.com²
+// use messageEntityUrl³.
+// Note that an additional confirmation popup with the full URL must be displayed to the
+// user before opening this link, unless the domain satisfies the conditions specified in
+// the domain whitelist documentation »¹.
+//
+// Links:
+//  1. https://google.com
+//  2. https://google.com
+//  3. https://core.telegram.org/constructor/messageEntityUrl
+//  4. https://core.telegram.org/api/config#whitelisted-domains
+//
+// See https://core.telegram.org/constructor/messageEntityTextUrl for reference.
 type MessageEntityTextURL struct {
-	// Offset field of MessageEntityTextURL.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityTextURL.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
-	// URL field of MessageEntityTextURL.
+	// The actual URL
 	URL string
 }
 
@@ -1835,12 +1959,26 @@ func (m *MessageEntityTextURL) GetURL() (value string) {
 }
 
 // MessageEntityMentionName represents TL type `messageEntityMentionName#dc7b1140`.
+// Message entity representing a user mention¹: for creating a mention use
+// inputMessageEntityMentionName².
+//
+// Links:
+//  1. https://core.telegram.org/api/mentions
+//  2. https://core.telegram.org/constructor/inputMessageEntityMentionName
+//
+// See https://core.telegram.org/constructor/messageEntityMentionName for reference.
 type MessageEntityMentionName struct {
-	// Offset field of MessageEntityMentionName.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityMentionName.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
-	// UserID field of MessageEntityMentionName.
+	// Identifier of the user that was mentioned
 	UserID int64
 }
 
@@ -2021,12 +2159,26 @@ func (m *MessageEntityMentionName) GetUserID() (value int64) {
 }
 
 // InputMessageEntityMentionName represents TL type `inputMessageEntityMentionName#208e68c9`.
+// Message entity that can be used to create a user user mention¹: received mentions use
+// the messageEntityMentionName² constructor, instead.
+//
+// Links:
+//  1. https://core.telegram.org/api/mentions
+//  2. https://core.telegram.org/constructor/messageEntityMentionName
+//
+// See https://core.telegram.org/constructor/inputMessageEntityMentionName for reference.
 type InputMessageEntityMentionName struct {
-	// Offset field of InputMessageEntityMentionName.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of InputMessageEntityMentionName.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
-	// UserID field of InputMessageEntityMentionName.
+	// Identifier of the user that was mentioned
 	UserID InputUserClass
 }
 
@@ -2212,10 +2364,19 @@ func (i *InputMessageEntityMentionName) GetUserID() (value InputUserClass) {
 }
 
 // MessageEntityPhone represents TL type `messageEntityPhone#9b69e34b`.
+// Message entity representing a phone number.
+//
+// See https://core.telegram.org/constructor/messageEntityPhone for reference.
 type MessageEntityPhone struct {
-	// Offset field of MessageEntityPhone.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityPhone.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -2371,10 +2532,19 @@ func (m *MessageEntityPhone) GetLength() (value int) {
 }
 
 // MessageEntityCashtag represents TL type `messageEntityCashtag#4c4e743f`.
+// Message entity representing a $cashtag.
+//
+// See https://core.telegram.org/constructor/messageEntityCashtag for reference.
 type MessageEntityCashtag struct {
-	// Offset field of MessageEntityCashtag.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityCashtag.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -2530,10 +2700,19 @@ func (m *MessageEntityCashtag) GetLength() (value int) {
 }
 
 // MessageEntityUnderline represents TL type `messageEntityUnderline#9c4e7e8b`.
+// Message entity representing underlined text.
+//
+// See https://core.telegram.org/constructor/messageEntityUnderline for reference.
 type MessageEntityUnderline struct {
-	// Offset field of MessageEntityUnderline.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityUnderline.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -2689,10 +2868,19 @@ func (m *MessageEntityUnderline) GetLength() (value int) {
 }
 
 // MessageEntityStrike represents TL type `messageEntityStrike#bf0693d4`.
+// Message entity representing strikethrough text.
+//
+// See https://core.telegram.org/constructor/messageEntityStrike for reference.
 type MessageEntityStrike struct {
-	// Offset field of MessageEntityStrike.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityStrike.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -2848,10 +3036,19 @@ func (m *MessageEntityStrike) GetLength() (value int) {
 }
 
 // MessageEntityBankCard represents TL type `messageEntityBankCard#761e6af4`.
+// Indicates a credit card number
+//
+// See https://core.telegram.org/constructor/messageEntityBankCard for reference.
 type MessageEntityBankCard struct {
-	// Offset field of MessageEntityBankCard.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityBankCard.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -3007,10 +3204,19 @@ func (m *MessageEntityBankCard) GetLength() (value int) {
 }
 
 // MessageEntitySpoiler represents TL type `messageEntitySpoiler#32ca960f`.
+// Message entity representing a spoiler
+//
+// See https://core.telegram.org/constructor/messageEntitySpoiler for reference.
 type MessageEntitySpoiler struct {
-	// Offset field of MessageEntitySpoiler.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntitySpoiler.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -3166,12 +3372,32 @@ func (m *MessageEntitySpoiler) GetLength() (value int) {
 }
 
 // MessageEntityCustomEmoji represents TL type `messageEntityCustomEmoji#c8cf05f8`.
+// Represents a custom emoji.
+// Note that this entity must wrap exactly one regular emoji (the one contained in
+// documentAttributeCustomEmoji¹.alt) in the related text, otherwise the server will
+// ignore it.
+//
+// Links:
+//  1. https://core.telegram.org/constructor/documentAttributeCustomEmoji
+//
+// See https://core.telegram.org/constructor/messageEntityCustomEmoji for reference.
 type MessageEntityCustomEmoji struct {
-	// Offset field of MessageEntityCustomEmoji.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityCustomEmoji.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
-	// DocumentID field of MessageEntityCustomEmoji.
+	// Document ID of the custom emoji¹, use messages.getCustomEmojiDocuments² to fetch the
+	// emoji animation and the actual emoji it represents.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/custom-emoji
+	//  2) https://core.telegram.org/method/messages.getCustomEmojiDocuments
 	DocumentID int64
 }
 
@@ -3352,14 +3578,26 @@ func (m *MessageEntityCustomEmoji) GetDocumentID() (value int64) {
 }
 
 // MessageEntityBlockquote represents TL type `messageEntityBlockquote#f1ccaaac`.
+// Message entity representing a block quote.
+//
+// See https://core.telegram.org/constructor/messageEntityBlockquote for reference.
 type MessageEntityBlockquote struct {
-	// Flags field of MessageEntityBlockquote.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Collapsed field of MessageEntityBlockquote.
+	// Whether the quote is collapsed by default.
 	Collapsed bool
-	// Offset field of MessageEntityBlockquote.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityBlockquote.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
 }
 
@@ -3564,26 +3802,53 @@ func (m *MessageEntityBlockquote) GetLength() (value int) {
 }
 
 // MessageEntityFormattedDate represents TL type `messageEntityFormattedDate#904ac7c7`.
+// Represents a specific point in time, rendered as specified here »¹
+// All flags are optional, with the following limitations:
+// If any of the flags are combined, their rendering order in the text is the following:
+//
+// Links:
+//  1. https://core.telegram.org/api/entities#date-entities
+//
+// See https://core.telegram.org/constructor/messageEntityFormattedDate for reference.
 type MessageEntityFormattedDate struct {
-	// Flags field of MessageEntityFormattedDate.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Relative field of MessageEntityFormattedDate.
+	// If set, render a relative date, see here »¹ for more info. Cannot be combined with
+	// any of the other flags.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#date-entities
 	Relative bool
-	// ShortTime field of MessageEntityFormattedDate.
+	// Renders the time in short format: hours and minutes, according to the user's locale
+	// settings; cannot be combined with long_time.
 	ShortTime bool
-	// LongTime field of MessageEntityFormattedDate.
+	// Renders the time in long format: hours, minutes, seconds and maybe timezone, according
+	// to the user's locale settings; cannot be combined with short_time.
 	LongTime bool
-	// ShortDate field of MessageEntityFormattedDate.
+	// Renders the time in short format: month, date, (and year, if different from the
+	// current one), all according the user's locale settings; cannot be combined with
+	// long_date.
 	ShortDate bool
-	// LongDate field of MessageEntityFormattedDate.
+	// Renders the time in long format: always month, date and year, all according the user's
+	// locale settings; cannot be combined with short_date.
 	LongDate bool
-	// DayOfWeek field of MessageEntityFormattedDate.
+	// Renders the day of the week according to the user's locale settings.
 	DayOfWeek bool
-	// Offset field of MessageEntityFormattedDate.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Offset int
-	// Length field of MessageEntityFormattedDate.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	Length int
-	// Date field of MessageEntityFormattedDate.
+	// The date as a UNIX timestamp: the allowed value ranges from 0 to the current date plus
+	// 1098 days (time()+1098*86400).
 	Date int
 }
 
@@ -3978,6 +4243,8 @@ func (m *MessageEntityFormattedDate) GetDate() (value int) {
 }
 
 // MessageEntityDiffInsert represents TL type `messageEntityDiffInsert#71777116`.
+//
+// See https://core.telegram.org/constructor/messageEntityDiffInsert for reference.
 type MessageEntityDiffInsert struct {
 	// Offset field of MessageEntityDiffInsert.
 	Offset int
@@ -4137,6 +4404,8 @@ func (m *MessageEntityDiffInsert) GetLength() (value int) {
 }
 
 // MessageEntityDiffReplace represents TL type `messageEntityDiffReplace#c6c1e5a7`.
+//
+// See https://core.telegram.org/constructor/messageEntityDiffReplace for reference.
 type MessageEntityDiffReplace struct {
 	// Offset field of MessageEntityDiffReplace.
 	Offset int
@@ -4323,6 +4592,8 @@ func (m *MessageEntityDiffReplace) GetOldText() (value string) {
 }
 
 // MessageEntityDiffDelete represents TL type `messageEntityDiffDelete#652c1c5`.
+//
+// See https://core.telegram.org/constructor/messageEntityDiffDelete for reference.
 type MessageEntityDiffDelete struct {
 	// Offset field of MessageEntityDiffDelete.
 	Offset int
@@ -4482,6 +4753,8 @@ func (m *MessageEntityDiffDelete) GetLength() (value int) {
 }
 
 // MessageEntityTonAddress represents TL type `messageEntityTonAddress#fdabbfcd`.
+//
+// See https://core.telegram.org/constructor/messageEntityTonAddress for reference.
 type MessageEntityTonAddress struct {
 	// Offset field of MessageEntityTonAddress.
 	Offset int
@@ -4645,6 +4918,8 @@ const MessageEntityClassName = "MessageEntity"
 
 // MessageEntityClass represents MessageEntity generic type.
 //
+// See https://core.telegram.org/type/MessageEntity for reference.
+//
 // Constructors:
 //   - [MessageEntityUnknown]
 //   - [MessageEntityMention]
@@ -4726,10 +5001,16 @@ type MessageEntityClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Offset field of MessageEntityUnknown.
+	// Offset of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	GetOffset() (value int)
 
-	// Length field of MessageEntityUnknown.
+	// Length of message entity within message (in UTF-16 code units¹)
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities#entity-length
 	GetLength() (value int)
 }
 

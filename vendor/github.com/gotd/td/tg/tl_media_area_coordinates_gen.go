@@ -32,20 +32,26 @@ var (
 )
 
 // MediaAreaCoordinates represents TL type `mediaAreaCoordinates#cfc9e002`.
+// Coordinates and size of a clickable rectangular area on top of a story.
+//
+// See https://core.telegram.org/constructor/mediaAreaCoordinates for reference.
 type MediaAreaCoordinates struct {
-	// Flags field of MediaAreaCoordinates.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// X field of MediaAreaCoordinates.
+	// The abscissa of the rectangle's center, as a percentage of the media width (0-100).
 	X float64
-	// Y field of MediaAreaCoordinates.
+	// The ordinate of the rectangle's center, as a percentage of the media height (0-100).
 	Y float64
-	// W field of MediaAreaCoordinates.
+	// The width of the rectangle, as a percentage of the media width (0-100).
 	W float64
-	// H field of MediaAreaCoordinates.
+	// The height of the rectangle, as a percentage of the media height (0-100).
 	H float64
-	// Rotation field of MediaAreaCoordinates.
+	// Clockwise rotation angle of the rectangle, in degrees (0-360).
 	Rotation float64
-	// Radius field of MediaAreaCoordinates.
+	// The radius of the rectangle corner rounding, as a percentage of the media width.
 	//
 	// Use SetRadius and GetRadius helpers.
 	Radius float64

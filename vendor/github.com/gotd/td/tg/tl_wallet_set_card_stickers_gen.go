@@ -32,6 +32,8 @@ var (
 )
 
 // WalletSetCardStickersRequest represents TL type `wallet.setCardStickers#68509ac`.
+//
+// See https://core.telegram.org/method/wallet.setCardStickers for reference.
 type WalletSetCardStickersRequest struct {
 	// Flags field of WalletSetCardStickersRequest.
 	Flags bin.Fields
@@ -240,6 +242,8 @@ func (s *WalletSetCardStickersRequest) GetBgNftAddress() (value string, ok bool)
 }
 
 // WalletSetCardStickers invokes method wallet.setCardStickers#68509ac returning error if any.
+//
+// See https://core.telegram.org/method/wallet.setCardStickers for reference.
 func (c *Client) WalletSetCardStickers(ctx context.Context, request *WalletSetCardStickersRequest) (*WalletCard, error) {
 	var result WalletCard
 

@@ -32,6 +32,8 @@ var (
 )
 
 // AuthFirebasePnvSignUpRequest represents TL type `auth.firebasePnvSignUp#783f6b56`.
+//
+// See https://core.telegram.org/method/auth.firebasePnvSignUp for reference.
 type AuthFirebasePnvSignUpRequest struct {
 	// Flags field of AuthFirebasePnvSignUpRequest.
 	Flags bin.Fields
@@ -239,6 +241,8 @@ func (f *AuthFirebasePnvSignUpRequest) GetLastName() (value string) {
 }
 
 // AuthFirebasePnvSignUp invokes method auth.firebasePnvSignUp#783f6b56 returning error if any.
+//
+// See https://core.telegram.org/method/auth.firebasePnvSignUp for reference.
 func (c *Client) AuthFirebasePnvSignUp(ctx context.Context, request *AuthFirebasePnvSignUpRequest) (AuthAuthorizationClass, error) {
 	var result AuthAuthorizationBox
 

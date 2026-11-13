@@ -32,12 +32,21 @@ var (
 )
 
 // AuthImportWebTokenAuthorizationRequest represents TL type `auth.importWebTokenAuthorization#2db873a9`.
+// Login by importing an authorization token
+//
+// See https://core.telegram.org/method/auth.importWebTokenAuthorization for reference.
 type AuthImportWebTokenAuthorizationRequest struct {
-	// APIID field of AuthImportWebTokenAuthorizationRequest.
+	// API ID¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/obtaining_api_id
 	APIID int
-	// APIHash field of AuthImportWebTokenAuthorizationRequest.
+	// API hash¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/obtaining_api_id
 	APIHash string
-	// WebAuthToken field of AuthImportWebTokenAuthorizationRequest.
+	// The authorization token
 	WebAuthToken string
 }
 
@@ -213,6 +222,13 @@ func (i *AuthImportWebTokenAuthorizationRequest) GetWebAuthToken() (value string
 }
 
 // AuthImportWebTokenAuthorization invokes method auth.importWebTokenAuthorization#2db873a9 returning error if any.
+// Login by importing an authorization token
+//
+// Possible errors:
+//
+//	400 API_ID_INVALID: API ID invalid.
+//
+// See https://core.telegram.org/method/auth.importWebTokenAuthorization for reference.
 func (c *Client) AuthImportWebTokenAuthorization(ctx context.Context, request *AuthImportWebTokenAuthorizationRequest) (AuthAuthorizationClass, error) {
 	var result AuthAuthorizationBox
 

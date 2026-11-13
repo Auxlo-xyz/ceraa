@@ -32,12 +32,15 @@ var (
 )
 
 // UploadSaveFilePartRequest represents TL type `upload.saveFilePart#b304a621`.
+// Saves a part of file for further sending to one of the methods.
+//
+// See https://core.telegram.org/method/upload.saveFilePart for reference.
 type UploadSaveFilePartRequest struct {
-	// FileID field of UploadSaveFilePartRequest.
+	// Random file identifier created by the client
 	FileID int64
-	// FilePart field of UploadSaveFilePartRequest.
+	// Numerical order of a part
 	FilePart int
-	// Bytes field of UploadSaveFilePartRequest.
+	// Binary data, content of a part
 	Bytes []byte
 }
 
@@ -213,6 +216,15 @@ func (s *UploadSaveFilePartRequest) GetBytes() (value []byte) {
 }
 
 // UploadSaveFilePart invokes method upload.saveFilePart#b304a621 returning error if any.
+// Saves a part of file for further sending to one of the methods.
+//
+// Possible errors:
+//
+//	400 FILE_PART_EMPTY: The provided file part is empty.
+//	400 FILE_PART_INVALID: The file part number is invalid.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//
+// See https://core.telegram.org/method/upload.saveFilePart for reference.
 func (c *Client) UploadSaveFilePart(ctx context.Context, request *UploadSaveFilePartRequest) (bool, error) {
 	var result BoolBox
 

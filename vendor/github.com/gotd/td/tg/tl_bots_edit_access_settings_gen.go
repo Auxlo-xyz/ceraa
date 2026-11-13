@@ -32,6 +32,8 @@ var (
 )
 
 // BotsEditAccessSettingsRequest represents TL type `bots.editAccessSettings#31813cd8`.
+//
+// See https://core.telegram.org/method/bots.editAccessSettings for reference.
 type BotsEditAccessSettingsRequest struct {
 	// Flags field of BotsEditAccessSettingsRequest.
 	Flags bin.Fields
@@ -291,6 +293,8 @@ func (e *BotsEditAccessSettingsRequest) MapAddUsers() (value InputUserClassArray
 }
 
 // BotsEditAccessSettings invokes method bots.editAccessSettings#31813cd8 returning error if any.
+//
+// See https://core.telegram.org/method/bots.editAccessSettings for reference.
 func (c *Client) BotsEditAccessSettings(ctx context.Context, request *BotsEditAccessSettingsRequest) (bool, error) {
 	var result BoolBox
 

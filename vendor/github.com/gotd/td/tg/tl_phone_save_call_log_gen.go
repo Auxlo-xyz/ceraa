@@ -32,10 +32,13 @@ var (
 )
 
 // PhoneSaveCallLogRequest represents TL type `phone.saveCallLog#41248786`.
+// Deprecated: send libtgvoip phone call debug information
+//
+// See https://core.telegram.org/method/phone.saveCallLog for reference.
 type PhoneSaveCallLogRequest struct {
-	// Peer field of PhoneSaveCallLogRequest.
+	// Phone call
 	Peer InputPhoneCall
-	// File field of PhoneSaveCallLogRequest.
+	// Libtgvoip logs
 	File InputFileClass
 }
 
@@ -191,6 +194,13 @@ func (s *PhoneSaveCallLogRequest) GetFile() (value InputFileClass) {
 }
 
 // PhoneSaveCallLog invokes method phone.saveCallLog#41248786 returning error if any.
+// Deprecated: send libtgvoip phone call debug information
+//
+// Possible errors:
+//
+//	400 CALL_PEER_INVALID: The provided call peer object is invalid.
+//
+// See https://core.telegram.org/method/phone.saveCallLog for reference.
 func (c *Client) PhoneSaveCallLog(ctx context.Context, request *PhoneSaveCallLogRequest) (bool, error) {
 	var result BoolBox
 

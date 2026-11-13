@@ -32,6 +32,19 @@ var (
 )
 
 // UpdatesTooLong represents TL type `updatesTooLong#e317af7e`.
+// The number of queued updates in the common message box is too large to be delivered
+// passively through the socket, invoke updates.getDifference¹ to fetch the difference
+// as specified in the documentation »².
+// Does not necessarily indicate the message box size limit was reached¹, it simply
+// indicates that the number of queued updates in a message box is too large to be
+// delivered passively through the socket.
+//
+// Links:
+//  1. https://core.telegram.org/method/updates.getDifference
+//  2. https://core.telegram.org/api/updates
+//  3. https://core.telegram.org/api/updates#recovering-gaps-for-very-old-messages
+//
+// See https://core.telegram.org/constructor/updatesTooLong for reference.
 type UpdatesTooLong struct {
 }
 
@@ -131,46 +144,68 @@ func (u *UpdatesTooLong) DecodeBare(b *bin.Buffer) error {
 }
 
 // UpdateShortMessage represents TL type `updateShortMessage#313bc7f8`.
+// Info about a message sent to (received from) another user
+//
+// See https://core.telegram.org/constructor/updateShortMessage for reference.
 type UpdateShortMessage struct {
-	// Flags field of UpdateShortMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Out field of UpdateShortMessage.
+	// Whether the message is outgoing
 	Out bool
-	// Mentioned field of UpdateShortMessage.
+	// Whether we were mentioned in the message
 	Mentioned bool
-	// MediaUnread field of UpdateShortMessage.
+	// Whether there are some unread mentions in this message
 	MediaUnread bool
-	// Silent field of UpdateShortMessage.
+	// If true, the message is a silent message, no notifications should be triggered
 	Silent bool
-	// ID field of UpdateShortMessage.
+	// The message ID
 	ID int
-	// UserID field of UpdateShortMessage.
+	// The ID of the sender (if outgoing will be the ID of the destination) of the message
 	UserID int64
-	// Message field of UpdateShortMessage.
+	// The message
 	Message string
-	// Pts field of UpdateShortMessage.
+	// PTS¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateShortMessage.
+	// PTS count¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
-	// Date field of UpdateShortMessage.
+	// date¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Date int
-	// FwdFrom field of UpdateShortMessage.
+	// Info about a forwarded message
 	//
 	// Use SetFwdFrom and GetFwdFrom helpers.
 	FwdFrom MessageFwdHeader
-	// ViaBotID field of UpdateShortMessage.
+	// Info about the inline bot used to generate this message
 	//
 	// Use SetViaBotID and GetViaBotID helpers.
 	ViaBotID int64
-	// ReplyTo field of UpdateShortMessage.
+	// Reply and thread¹ information
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/threads
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo MessageReplyHeaderClass
-	// Entities field of UpdateShortMessage.
+	// Entities¹ for styled text
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// TTLPeriod field of UpdateShortMessage.
+	// Time To Live of the message, once message.date+message.ttl_period === time(), the
+	// message will be deleted on the server, and must be deleted locally as well.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -827,48 +862,68 @@ func (u *UpdateShortMessage) MapEntities() (value MessageEntityClassArray, ok bo
 }
 
 // UpdateShortChatMessage represents TL type `updateShortChatMessage#4d6deea5`.
+// Shortened constructor containing info on one new incoming text message from a chat
+//
+// See https://core.telegram.org/constructor/updateShortChatMessage for reference.
 type UpdateShortChatMessage struct {
-	// Flags field of UpdateShortChatMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Out field of UpdateShortChatMessage.
+	// Whether the message is outgoing
 	Out bool
-	// Mentioned field of UpdateShortChatMessage.
+	// Whether we were mentioned in this message
 	Mentioned bool
-	// MediaUnread field of UpdateShortChatMessage.
+	// Whether the message contains some unread mentions
 	MediaUnread bool
-	// Silent field of UpdateShortChatMessage.
+	// If true, the message is a silent message, no notifications should be triggered
 	Silent bool
-	// ID field of UpdateShortChatMessage.
+	// ID of the message
 	ID int
-	// FromID field of UpdateShortChatMessage.
+	// ID of the sender of the message
 	FromID int64
-	// ChatID field of UpdateShortChatMessage.
+	// ID of the chat where the message was sent
 	ChatID int64
-	// Message field of UpdateShortChatMessage.
+	// Message
 	Message string
-	// Pts field of UpdateShortChatMessage.
+	// PTS¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateShortChatMessage.
+	// PTS count¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
-	// Date field of UpdateShortChatMessage.
+	// date¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Date int
-	// FwdFrom field of UpdateShortChatMessage.
+	// Info about a forwarded message
 	//
 	// Use SetFwdFrom and GetFwdFrom helpers.
 	FwdFrom MessageFwdHeader
-	// ViaBotID field of UpdateShortChatMessage.
+	// Info about the inline bot used to generate this message
 	//
 	// Use SetViaBotID and GetViaBotID helpers.
 	ViaBotID int64
-	// ReplyTo field of UpdateShortChatMessage.
+	// Reply (thread) information
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo MessageReplyHeaderClass
-	// Entities field of UpdateShortChatMessage.
+	// Entities¹ for styled text
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// TTLPeriod field of UpdateShortChatMessage.
+	// Time To Live of the message, once updateShortChatMessage.date+updateShortChatMessage
+	// ttl_period === time(), the message will be deleted on the server, and must be deleted
+	// locally as well.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -1550,10 +1605,13 @@ func (u *UpdateShortChatMessage) MapEntities() (value MessageEntityClassArray, o
 }
 
 // UpdateShort represents TL type `updateShort#78d4dec1`.
+// Shortened constructor containing info on one update not requiring auxiliary data
+//
+// See https://core.telegram.org/constructor/updateShort for reference.
 type UpdateShort struct {
-	// Update field of UpdateShort.
+	// Update
 	Update UpdateClass
-	// Date field of UpdateShort.
+	// Date of event
 	Date int
 }
 
@@ -1714,18 +1772,21 @@ func (u *UpdateShort) GetDate() (value int) {
 }
 
 // UpdatesCombined represents TL type `updatesCombined#725b04c3`.
+// Constructor for a group of updates.
+//
+// See https://core.telegram.org/constructor/updatesCombined for reference.
 type UpdatesCombined struct {
-	// Updates field of UpdatesCombined.
+	// List of updates
 	Updates []UpdateClass
-	// Users field of UpdatesCombined.
+	// List of users mentioned in updates
 	Users []UserClass
-	// Chats field of UpdatesCombined.
+	// List of chats mentioned in updates
 	Chats []ChatClass
-	// Date field of UpdatesCombined.
+	// Current date
 	Date int
-	// SeqStart field of UpdatesCombined.
+	// Value seq for the earliest update in a group
 	SeqStart int
-	// Seq field of UpdatesCombined.
+	// Value seq for the latest update in a group
 	Seq int
 }
 
@@ -2050,6 +2111,8 @@ func (u *UpdatesCombined) MapChats() (value ChatClassArray) {
 }
 
 // Updates represents TL type `updates#74ae4240`.
+//
+// See https://core.telegram.org/constructor/updates for reference.
 type Updates struct {
 	// Updates field of Updates.
 	Updates []UpdateClass
@@ -2359,28 +2422,48 @@ func (u *Updates) MapChats() (value ChatClassArray) {
 }
 
 // UpdateShortSentMessage represents TL type `updateShortSentMessage#9015e101`.
+// Shortened constructor containing info on one outgoing message to a contact (the
+// destination chat has to be extracted from the method call that returned this object).
+//
+// See https://core.telegram.org/constructor/updateShortSentMessage for reference.
 type UpdateShortSentMessage struct {
-	// Flags field of UpdateShortSentMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Out field of UpdateShortSentMessage.
+	// Whether the message is outgoing
 	Out bool
-	// ID field of UpdateShortSentMessage.
+	// ID of the sent message
 	ID int
-	// Pts field of UpdateShortSentMessage.
+	// PTS¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Pts int
-	// PtsCount field of UpdateShortSentMessage.
+	// PTS count¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	PtsCount int
-	// Date field of UpdateShortSentMessage.
+	// date¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/updates
 	Date int
-	// Media field of UpdateShortSentMessage.
+	// Attached media
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media MessageMediaClass
-	// Entities field of UpdateShortSentMessage.
+	// Entities¹ for styled text
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// TTLPeriod field of UpdateShortSentMessage.
+	// Time To Live of the message, once message.date+message.ttl_period === time(), the
+	// message will be deleted on the server, and must be deleted locally as well.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -2803,6 +2886,8 @@ func (u *UpdateShortSentMessage) MapEntities() (value MessageEntityClassArray, o
 const UpdatesClassName = "Updates"
 
 // UpdatesClass represents Updates generic type.
+//
+// See https://core.telegram.org/type/Updates for reference.
 //
 // Constructors:
 //   - [UpdatesTooLong]

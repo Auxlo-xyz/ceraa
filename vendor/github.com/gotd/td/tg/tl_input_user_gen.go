@@ -32,6 +32,9 @@ var (
 )
 
 // InputUserEmpty represents TL type `inputUserEmpty#b98886cf`.
+// Empty constructor, does not define a user.
+//
+// See https://core.telegram.org/constructor/inputUserEmpty for reference.
 type InputUserEmpty struct {
 }
 
@@ -131,6 +134,9 @@ func (i *InputUserEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputUserSelf represents TL type `inputUserSelf#f7c1b13f`.
+// Defines the current user.
+//
+// See https://core.telegram.org/constructor/inputUserSelf for reference.
 type InputUserSelf struct {
 }
 
@@ -230,10 +236,16 @@ func (i *InputUserSelf) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputUser represents TL type `inputUser#f21158c6`.
+// Defines a user for further interaction.
+//
+// See https://core.telegram.org/constructor/inputUser for reference.
 type InputUser struct {
-	// UserID field of InputUser.
+	// User identifier
 	UserID int64
-	// AccessHash field of InputUser.
+	// access_hash value from the user¹ constructor
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/user
 	AccessHash int64
 }
 
@@ -389,12 +401,18 @@ func (i *InputUser) GetAccessHash() (value int64) {
 }
 
 // InputUserFromMessage represents TL type `inputUserFromMessage#1da448e2`.
+// Defines a min¹ user that was seen in a certain message of a certain chat.
+//
+// Links:
+//  1. https://core.telegram.org/api/min
+//
+// See https://core.telegram.org/constructor/inputUserFromMessage for reference.
 type InputUserFromMessage struct {
-	// Peer field of InputUserFromMessage.
+	// The chat where the user was seen
 	Peer InputPeerClass
-	// MsgID field of InputUserFromMessage.
+	// The message ID
 	MsgID int
-	// UserID field of InputUserFromMessage.
+	// The identifier of the user that was seen
 	UserID int64
 }
 
@@ -583,6 +601,8 @@ func (i *InputUserFromMessage) GetUserID() (value int64) {
 const InputUserClassName = "InputUser"
 
 // InputUserClass represents InputUser generic type.
+//
+// See https://core.telegram.org/type/InputUser for reference.
 //
 // Constructors:
 //   - [InputUserEmpty]

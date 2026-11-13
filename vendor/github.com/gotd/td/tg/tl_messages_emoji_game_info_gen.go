@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesEmojiGameUnavailable represents TL type `messages.emojiGameUnavailable#59e65335`.
+//
+// See https://core.telegram.org/constructor/messages.emojiGameUnavailable for reference.
 type MessagesEmojiGameUnavailable struct {
 }
 
@@ -131,8 +133,13 @@ func (e *MessagesEmojiGameUnavailable) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesEmojiGameDiceInfo represents TL type `messages.emojiGameDiceInfo#44e56023`.
+//
+// See https://core.telegram.org/constructor/messages.emojiGameDiceInfo for reference.
 type MessagesEmojiGameDiceInfo struct {
-	// Flags field of MessagesEmojiGameDiceInfo.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
 	// GameHash field of MessagesEmojiGameDiceInfo.
 	GameHash string
@@ -426,6 +433,8 @@ func (e *MessagesEmojiGameDiceInfo) GetPlaysLeft() (value int, ok bool) {
 const MessagesEmojiGameInfoClassName = "messages.EmojiGameInfo"
 
 // MessagesEmojiGameInfoClass represents messages.EmojiGameInfo generic type.
+//
+// See https://core.telegram.org/type/messages.EmojiGameInfo for reference.
 //
 // Constructors:
 //   - [MessagesEmojiGameUnavailable]

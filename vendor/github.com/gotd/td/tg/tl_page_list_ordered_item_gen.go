@@ -32,6 +32,9 @@ var (
 )
 
 // PageListOrderedItemText represents TL type `pageListOrderedItemText#15031189`.
+// Ordered list of text items
+//
+// See https://core.telegram.org/constructor/pageListOrderedItemText for reference.
 type PageListOrderedItemText struct {
 	// Flags field of PageListOrderedItemText.
 	Flags bin.Fields
@@ -39,11 +42,11 @@ type PageListOrderedItemText struct {
 	Checkbox bool
 	// Checked field of PageListOrderedItemText.
 	Checked bool
-	// Num field of PageListOrderedItemText.
+	// Number of element within ordered list
 	//
 	// Use SetNum and GetNum helpers.
 	Num string
-	// Text field of PageListOrderedItemText.
+	// Text
 	Text RichTextClass
 	// Value field of PageListOrderedItemText.
 	//
@@ -401,6 +404,12 @@ func (p *PageListOrderedItemText) GetType() (value string, ok bool) {
 }
 
 // PageListOrderedItemBlocks represents TL type `pageListOrderedItemBlocks#8ff2d5f0`.
+// Ordered list of IV¹ blocks
+//
+// Links:
+//  1. https://instantview.telegram.org
+//
+// See https://core.telegram.org/constructor/pageListOrderedItemBlocks for reference.
 type PageListOrderedItemBlocks struct {
 	// Flags field of PageListOrderedItemBlocks.
 	Flags bin.Fields
@@ -408,11 +417,11 @@ type PageListOrderedItemBlocks struct {
 	Checkbox bool
 	// Checked field of PageListOrderedItemBlocks.
 	Checked bool
-	// Num field of PageListOrderedItemBlocks.
+	// Number of element within ordered list
 	//
 	// Use SetNum and GetNum helpers.
 	Num string
-	// Blocks field of PageListOrderedItemBlocks.
+	// Item contents
 	Blocks []PageBlockClass
 	// Value field of PageListOrderedItemBlocks.
 	//
@@ -792,6 +801,8 @@ const PageListOrderedItemClassName = "PageListOrderedItem"
 
 // PageListOrderedItemClass represents PageListOrderedItem generic type.
 //
+// See https://core.telegram.org/type/PageListOrderedItem for reference.
+//
 // Constructors:
 //   - [PageListOrderedItemText]
 //   - [PageListOrderedItemBlocks]
@@ -831,7 +842,7 @@ type PageListOrderedItemClass interface {
 	// Checked field of PageListOrderedItemText.
 	GetChecked() (value bool)
 
-	// Num field of PageListOrderedItemText.
+	// Number of element within ordered list
 	GetNum() (value string, ok bool)
 
 	// Value field of PageListOrderedItemText.

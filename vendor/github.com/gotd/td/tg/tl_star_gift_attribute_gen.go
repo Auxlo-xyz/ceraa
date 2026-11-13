@@ -32,16 +32,32 @@ var (
 )
 
 // StarGiftAttributeModel represents TL type `starGiftAttributeModel#565251e2`.
+// The model of a collectible gift »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/gifts#collectible-gifts
+//
+// See https://core.telegram.org/constructor/starGiftAttributeModel for reference.
 type StarGiftAttributeModel struct {
-	// Flags field of StarGiftAttributeModel.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Crafted field of StarGiftAttributeModel.
+	// This model is reserved for crafting »¹, and should be filtered out from regular
+	// upgrade previews.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/gifts#crafting-collectible-gifts
 	Crafted bool
-	// Name field of StarGiftAttributeModel.
+	// Name of the model
 	Name string
-	// Document field of StarGiftAttributeModel.
+	// The sticker¹ representing the upgraded gift
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/stickers
 	Document DocumentClass
-	// Rarity field of StarGiftAttributeModel.
+	// Rarity of this model.
 	Rarity StarGiftAttributeRarityClass
 }
 
@@ -281,12 +297,20 @@ func (s *StarGiftAttributeModel) GetRarity() (value StarGiftAttributeRarityClass
 }
 
 // StarGiftAttributePattern represents TL type `starGiftAttributePattern#4e7085ea`.
+// A sticker¹ applied on the backdrop of a collectible gift »² using a repeating
+// pattern.
+//
+// Links:
+//  1. https://core.telegram.org/api/stickers
+//  2. https://core.telegram.org/api/gifts
+//
+// See https://core.telegram.org/constructor/starGiftAttributePattern for reference.
 type StarGiftAttributePattern struct {
-	// Name field of StarGiftAttributePattern.
+	// Name of the symbol
 	Name string
-	// Document field of StarGiftAttributePattern.
+	// The symbol
 	Document DocumentClass
-	// Rarity field of StarGiftAttributePattern.
+	// Rarity of this pattern.
 	Rarity StarGiftAttributeRarityClass
 }
 
@@ -477,20 +501,29 @@ func (s *StarGiftAttributePattern) GetRarity() (value StarGiftAttributeRarityCla
 }
 
 // StarGiftAttributeBackdrop represents TL type `starGiftAttributeBackdrop#9f2504e4`.
+// The backdrop of a collectible gift »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/gifts#collectible-gifts
+//
+// See https://core.telegram.org/constructor/starGiftAttributeBackdrop for reference.
 type StarGiftAttributeBackdrop struct {
-	// Name field of StarGiftAttributeBackdrop.
+	// Name of the backdrop
 	Name string
-	// BackdropID field of StarGiftAttributeBackdrop.
+	// Unique ID of the backdrop
 	BackdropID int
-	// CenterColor field of StarGiftAttributeBackdrop.
+	// Color of the center of the backdrop in RGB24 format.
 	CenterColor int
-	// EdgeColor field of StarGiftAttributeBackdrop.
+	// Color of the edges of the backdrop in RGB24 format.
 	EdgeColor int
-	// PatternColor field of StarGiftAttributeBackdrop.
+	// Color of the starGiftAttributePattern¹ applied on the backdrop in RGB24 format.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/starGiftAttributePattern
 	PatternColor int
-	// TextColor field of StarGiftAttributeBackdrop.
+	// Color of the text on the backdrop in RGB24 format.
 	TextColor int
-	// Rarity field of StarGiftAttributeBackdrop.
+	// Rarity of this backdrop.
 	Rarity StarGiftAttributeRarityClass
 }
 
@@ -776,18 +809,29 @@ func (s *StarGiftAttributeBackdrop) GetRarity() (value StarGiftAttributeRarityCl
 }
 
 // StarGiftAttributeOriginalDetails represents TL type `starGiftAttributeOriginalDetails#e0bff26c`.
+// Info about the sender, receiver and message attached to the original gift »¹, before
+// it was upgraded to a collectible gift »².
+//
+// Links:
+//  1. https://core.telegram.org/api/gifts
+//  2. https://core.telegram.org/api/gifts#collectible-gifts
+//
+// See https://core.telegram.org/constructor/starGiftAttributeOriginalDetails for reference.
 type StarGiftAttributeOriginalDetails struct {
-	// Flags field of StarGiftAttributeOriginalDetails.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// SenderID field of StarGiftAttributeOriginalDetails.
+	// Original sender of the gift, absent if the gift was private.
 	//
 	// Use SetSenderID and GetSenderID helpers.
 	SenderID PeerClass
-	// RecipientID field of StarGiftAttributeOriginalDetails.
+	// Original receiver of the gift.
 	RecipientID PeerClass
-	// Date field of StarGiftAttributeOriginalDetails.
+	// When was the gift sent.
 	Date int
-	// Message field of StarGiftAttributeOriginalDetails.
+	// Original message attached to the gift, if present.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
@@ -1062,6 +1106,8 @@ func (s *StarGiftAttributeOriginalDetails) GetMessage() (value TextWithEntities,
 const StarGiftAttributeClassName = "StarGiftAttribute"
 
 // StarGiftAttributeClass represents StarGiftAttribute generic type.
+//
+// See https://core.telegram.org/type/StarGiftAttribute for reference.
 //
 // Constructors:
 //   - [StarGiftAttributeModel]

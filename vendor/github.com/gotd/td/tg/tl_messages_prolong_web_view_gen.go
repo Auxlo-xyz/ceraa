@@ -32,22 +32,45 @@ var (
 )
 
 // MessagesProlongWebViewRequest represents TL type `messages.prolongWebView#b0d81a83`.
+// Indicate to the server (from the user side) that the user is still using a web app.
+// If the method returns a QUERY_ID_INVALID error, the webview must be closed.
+//
+// See https://core.telegram.org/method/messages.prolongWebView for reference.
 type MessagesProlongWebViewRequest struct {
-	// Flags field of MessagesProlongWebViewRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Silent field of MessagesProlongWebViewRequest.
+	// Whether the inline message that will be sent by the bot on behalf of the user once the
+	// web app interaction is terminated¹ should be sent silently (no notifications for the
+	// receivers).
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.sendWebViewResultMessage
 	Silent bool
-	// Peer field of MessagesProlongWebViewRequest.
+	// Dialog where the web app was opened.
 	Peer InputPeerClass
-	// Bot field of MessagesProlongWebViewRequest.
+	// Bot that owns the web app¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/bots/webapps
 	Bot InputUserClass
-	// QueryID field of MessagesProlongWebViewRequest.
+	// Web app interaction ID obtained from messages.requestWebView¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.requestWebView
 	QueryID int64
-	// ReplyTo field of MessagesProlongWebViewRequest.
+	// If set, indicates that the inline message that will be sent by the bot on behalf of
+	// the user once the web app interaction is terminated¹ should be sent in reply to the
+	// specified message or story.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.sendWebViewResultMessage
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo InputReplyToClass
-	// SendAs field of MessagesProlongWebViewRequest.
+	// Open the web app as the specified peer
 	//
 	// Use SetSendAs and GetSendAs helpers.
 	SendAs InputPeerClass
@@ -382,6 +405,14 @@ func (p *MessagesProlongWebViewRequest) GetSendAs() (value InputPeerClass, ok bo
 }
 
 // MessagesProlongWebView invokes method messages.prolongWebView#b0d81a83 returning error if any.
+// Indicate to the server (from the user side) that the user is still using a web app.
+// If the method returns a QUERY_ID_INVALID error, the webview must be closed.
+//
+// Possible errors:
+//
+//	400 BOT_INVALID: This is not a valid bot.
+//
+// See https://core.telegram.org/method/messages.prolongWebView for reference.
 func (c *Client) MessagesProlongWebView(ctx context.Context, request *MessagesProlongWebViewRequest) (bool, error) {
 	var result BoolBox
 

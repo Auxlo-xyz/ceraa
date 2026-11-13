@@ -32,6 +32,8 @@ var (
 )
 
 // WalletTonConnectCreateSessionRequest represents TL type `wallet.tonConnectCreateSession#cc931046`.
+//
+// See https://core.telegram.org/method/wallet.tonConnectCreateSession for reference.
 type WalletTonConnectCreateSessionRequest struct {
 	// DappClientID field of WalletTonConnectCreateSessionRequest.
 	DappClientID string
@@ -186,6 +188,8 @@ func (t *WalletTonConnectCreateSessionRequest) GetManifestURL() (value string) {
 }
 
 // WalletTonConnectCreateSession invokes method wallet.tonConnectCreateSession#cc931046 returning error if any.
+//
+// See https://core.telegram.org/method/wallet.tonConnectCreateSession for reference.
 func (c *Client) WalletTonConnectCreateSession(ctx context.Context, request *WalletTonConnectCreateSessionRequest) (*TonConnectSession, error) {
 	var result TonConnectSession
 

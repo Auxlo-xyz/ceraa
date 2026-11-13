@@ -32,6 +32,8 @@ var (
 )
 
 // TestUseErrorRequest represents TL type `test.useError#ee75af01`.
+//
+// See https://core.telegram.org/method/test.useError for reference.
 type TestUseErrorRequest struct {
 }
 
@@ -126,6 +128,8 @@ func (u *TestUseErrorRequest) DecodeBare(b *bin.Buffer) error {
 }
 
 // TestUseError invokes method test.useError#ee75af01 returning error if any.
+//
+// See https://core.telegram.org/method/test.useError for reference.
 func (c *Client) TestUseError(ctx context.Context) (*Error, error) {
 	var result Error
 

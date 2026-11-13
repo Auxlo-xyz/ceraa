@@ -32,6 +32,9 @@ var (
 )
 
 // TextEmpty represents TL type `textEmpty#dc3d824f`.
+// Empty rich text element
+//
+// See https://core.telegram.org/constructor/textEmpty for reference.
 type TextEmpty struct {
 }
 
@@ -131,8 +134,11 @@ func (t *TextEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // TextPlain represents TL type `textPlain#744694e0`.
+// Plain text
+//
+// See https://core.telegram.org/constructor/textPlain for reference.
 type TextPlain struct {
-	// Text field of TextPlain.
+	// Text
 	Text string
 }
 
@@ -263,8 +269,11 @@ func (t *TextPlain) GetText() (value string) {
 }
 
 // TextBold represents TL type `textBold#6724abc4`.
+// Bold text
+//
+// See https://core.telegram.org/constructor/textBold for reference.
 type TextBold struct {
-	// Text field of TextBold.
+	// Text
 	Text RichTextClass
 }
 
@@ -400,8 +409,11 @@ func (t *TextBold) GetText() (value RichTextClass) {
 }
 
 // TextItalic represents TL type `textItalic#d912a59c`.
+// Italic text
+//
+// See https://core.telegram.org/constructor/textItalic for reference.
 type TextItalic struct {
-	// Text field of TextItalic.
+	// Text
 	Text RichTextClass
 }
 
@@ -537,8 +549,11 @@ func (t *TextItalic) GetText() (value RichTextClass) {
 }
 
 // TextUnderline represents TL type `textUnderline#c12622c4`.
+// Underlined text
+//
+// See https://core.telegram.org/constructor/textUnderline for reference.
 type TextUnderline struct {
-	// Text field of TextUnderline.
+	// Text
 	Text RichTextClass
 }
 
@@ -674,8 +689,11 @@ func (t *TextUnderline) GetText() (value RichTextClass) {
 }
 
 // TextStrike represents TL type `textStrike#9bf8bb95`.
+// Strikethrough text
+//
+// See https://core.telegram.org/constructor/textStrike for reference.
 type TextStrike struct {
-	// Text field of TextStrike.
+	// Text
 	Text RichTextClass
 }
 
@@ -811,8 +829,11 @@ func (t *TextStrike) GetText() (value RichTextClass) {
 }
 
 // TextFixed represents TL type `textFixed#6c3f19b9`.
+// fixed-width rich text
+//
+// See https://core.telegram.org/constructor/textFixed for reference.
 type TextFixed struct {
-	// Text field of TextFixed.
+	// Text
 	Text RichTextClass
 }
 
@@ -948,12 +969,15 @@ func (t *TextFixed) GetText() (value RichTextClass) {
 }
 
 // TextURL represents TL type `textUrl#3c2884c1`.
+// Link
+//
+// See https://core.telegram.org/constructor/textUrl for reference.
 type TextURL struct {
-	// Text field of TextURL.
+	// Text of link
 	Text RichTextClass
-	// URL field of TextURL.
+	// Webpage HTTP URL
 	URL string
-	// WebpageID field of TextURL.
+	// If a preview was already generated for the page, the page ID
 	WebpageID int64
 }
 
@@ -1139,10 +1163,13 @@ func (t *TextURL) GetWebpageID() (value int64) {
 }
 
 // TextEmail represents TL type `textEmail#de5a0dd6`.
+// Rich text email link
+//
+// See https://core.telegram.org/constructor/textEmail for reference.
 type TextEmail struct {
-	// Text field of TextEmail.
+	// Link text
 	Text RichTextClass
-	// Email field of TextEmail.
+	// Email address
 	Email string
 }
 
@@ -1303,8 +1330,11 @@ func (t *TextEmail) GetEmail() (value string) {
 }
 
 // TextConcat represents TL type `textConcat#7e6260d7`.
+// Concatenation of rich texts
+//
+// See https://core.telegram.org/constructor/textConcat for reference.
 type TextConcat struct {
-	// Texts field of TextConcat.
+	// Concatenated rich texts
 	Texts []RichTextClass
 }
 
@@ -1458,8 +1488,11 @@ func (t *TextConcat) MapTexts() (value RichTextClassArray) {
 }
 
 // TextSubscript represents TL type `textSubscript#ed6a8504`.
+// Subscript text
+//
+// See https://core.telegram.org/constructor/textSubscript for reference.
 type TextSubscript struct {
-	// Text field of TextSubscript.
+	// Text
 	Text RichTextClass
 }
 
@@ -1595,8 +1628,11 @@ func (t *TextSubscript) GetText() (value RichTextClass) {
 }
 
 // TextSuperscript represents TL type `textSuperscript#c7fb5e01`.
+// Superscript text
+//
+// See https://core.telegram.org/constructor/textSuperscript for reference.
 type TextSuperscript struct {
-	// Text field of TextSuperscript.
+	// Text
 	Text RichTextClass
 }
 
@@ -1732,8 +1768,11 @@ func (t *TextSuperscript) GetText() (value RichTextClass) {
 }
 
 // TextMarked represents TL type `textMarked#34b8621`.
+// Highlighted text
+//
+// See https://core.telegram.org/constructor/textMarked for reference.
 type TextMarked struct {
-	// Text field of TextMarked.
+	// Text
 	Text RichTextClass
 }
 
@@ -1869,10 +1908,13 @@ func (t *TextMarked) GetText() (value RichTextClass) {
 }
 
 // TextPhone represents TL type `textPhone#1ccb966a`.
+// Rich text linked to a phone number
+//
+// See https://core.telegram.org/constructor/textPhone for reference.
 type TextPhone struct {
-	// Text field of TextPhone.
+	// Text
 	Text RichTextClass
-	// Phone field of TextPhone.
+	// Phone number
 	Phone string
 }
 
@@ -2033,12 +2075,15 @@ func (t *TextPhone) GetPhone() (value string) {
 }
 
 // TextImage represents TL type `textImage#81ccf4f`.
+// Inline image
+//
+// See https://core.telegram.org/constructor/textImage for reference.
 type TextImage struct {
-	// DocumentID field of TextImage.
+	// Document ID
 	DocumentID int64
-	// W field of TextImage.
+	// Width
 	W int
-	// H field of TextImage.
+	// Height
 	H int
 }
 
@@ -2219,10 +2264,13 @@ func (t *TextImage) GetH() (value int) {
 }
 
 // TextAnchor represents TL type `textAnchor#35553762`.
+// Text linking to another section of the page
+//
+// See https://core.telegram.org/constructor/textAnchor for reference.
 type TextAnchor struct {
-	// Text field of TextAnchor.
+	// Text
 	Text RichTextClass
-	// Name field of TextAnchor.
+	// Section name
 	Name string
 }
 
@@ -2383,6 +2431,8 @@ func (t *TextAnchor) GetName() (value string) {
 }
 
 // TextMath represents TL type `textMath#9d2eac97`.
+//
+// See https://core.telegram.org/constructor/textMath for reference.
 type TextMath struct {
 	// Source field of TextMath.
 	Source string
@@ -2515,6 +2565,8 @@ func (t *TextMath) GetSource() (value string) {
 }
 
 // TextCustomEmoji represents TL type `textCustomEmoji#a26156c0`.
+//
+// See https://core.telegram.org/constructor/textCustomEmoji for reference.
 type TextCustomEmoji struct {
 	// DocumentID field of TextCustomEmoji.
 	DocumentID int64
@@ -2674,6 +2726,8 @@ func (t *TextCustomEmoji) GetAlt() (value string) {
 }
 
 // TextSpoiler represents TL type `textSpoiler#4c2a5d62`.
+//
+// See https://core.telegram.org/constructor/textSpoiler for reference.
 type TextSpoiler struct {
 	// Text field of TextSpoiler.
 	Text RichTextClass
@@ -2811,6 +2865,8 @@ func (t *TextSpoiler) GetText() (value RichTextClass) {
 }
 
 // TextMention represents TL type `textMention#cd24cf44`.
+//
+// See https://core.telegram.org/constructor/textMention for reference.
 type TextMention struct {
 	// Text field of TextMention.
 	Text RichTextClass
@@ -2948,6 +3004,8 @@ func (t *TextMention) GetText() (value RichTextClass) {
 }
 
 // TextHashtag represents TL type `textHashtag#519524ea`.
+//
+// See https://core.telegram.org/constructor/textHashtag for reference.
 type TextHashtag struct {
 	// Text field of TextHashtag.
 	Text RichTextClass
@@ -3085,6 +3143,8 @@ func (t *TextHashtag) GetText() (value RichTextClass) {
 }
 
 // TextBotCommand represents TL type `textBotCommand#2ff29d3`.
+//
+// See https://core.telegram.org/constructor/textBotCommand for reference.
 type TextBotCommand struct {
 	// Text field of TextBotCommand.
 	Text RichTextClass
@@ -3222,6 +3282,8 @@ func (t *TextBotCommand) GetText() (value RichTextClass) {
 }
 
 // TextCashtag represents TL type `textCashtag#7b9e1801`.
+//
+// See https://core.telegram.org/constructor/textCashtag for reference.
 type TextCashtag struct {
 	// Text field of TextCashtag.
 	Text RichTextClass
@@ -3359,6 +3421,8 @@ func (t *TextCashtag) GetText() (value RichTextClass) {
 }
 
 // TextAutoURL represents TL type `textAutoUrl#ac6a83aa`.
+//
+// See https://core.telegram.org/constructor/textAutoUrl for reference.
 type TextAutoURL struct {
 	// Text field of TextAutoURL.
 	Text RichTextClass
@@ -3496,6 +3560,8 @@ func (t *TextAutoURL) GetText() (value RichTextClass) {
 }
 
 // TextAutoEmail represents TL type `textAutoEmail#c556a45d`.
+//
+// See https://core.telegram.org/constructor/textAutoEmail for reference.
 type TextAutoEmail struct {
 	// Text field of TextAutoEmail.
 	Text RichTextClass
@@ -3633,6 +3699,8 @@ func (t *TextAutoEmail) GetText() (value RichTextClass) {
 }
 
 // TextAutoPhone represents TL type `textAutoPhone#24c26789`.
+//
+// See https://core.telegram.org/constructor/textAutoPhone for reference.
 type TextAutoPhone struct {
 	// Text field of TextAutoPhone.
 	Text RichTextClass
@@ -3770,6 +3838,8 @@ func (t *TextAutoPhone) GetText() (value RichTextClass) {
 }
 
 // TextBankCard represents TL type `textBankCard#b956812d`.
+//
+// See https://core.telegram.org/constructor/textBankCard for reference.
 type TextBankCard struct {
 	// Text field of TextBankCard.
 	Text RichTextClass
@@ -3907,6 +3977,8 @@ func (t *TextBankCard) GetText() (value RichTextClass) {
 }
 
 // TextMentionName represents TL type `textMentionName#1a9fbfc`.
+//
+// See https://core.telegram.org/constructor/textMentionName for reference.
 type TextMentionName struct {
 	// Text field of TextMentionName.
 	Text RichTextClass
@@ -4071,6 +4143,8 @@ func (t *TextMentionName) GetUserID() (value int64) {
 }
 
 // TextDate represents TL type `textDate#a5b45e2b`.
+//
+// See https://core.telegram.org/constructor/textDate for reference.
 type TextDate struct {
 	// Flags field of TextDate.
 	Flags bin.Fields
@@ -4463,6 +4537,8 @@ func (t *TextDate) GetDate() (value int) {
 }
 
 // TextDiff represents TL type `textDiff#9686cb50`.
+//
+// See https://core.telegram.org/constructor/textDiff for reference.
 type TextDiff struct {
 	// Text field of TextDiff.
 	Text RichTextClass
@@ -4632,6 +4708,8 @@ func (t *TextDiff) GetOldText() (value RichTextClass) {
 }
 
 // TextButton represents TL type `textButton#afc79cd6`.
+//
+// See https://core.telegram.org/constructor/textButton for reference.
 type TextButton struct {
 	// Flags field of TextButton.
 	Flags bin.Fields
@@ -4867,6 +4945,8 @@ func (t *TextButton) GetStyle() (value RichButtonStyle, ok bool) {
 }
 
 // TextTonAddress represents TL type `textTonAddress#3cd2a36a`.
+//
+// See https://core.telegram.org/constructor/textTonAddress for reference.
 type TextTonAddress struct {
 	// Text field of TextTonAddress.
 	Text RichTextClass
@@ -5007,6 +5087,8 @@ func (t *TextTonAddress) GetText() (value RichTextClass) {
 const RichTextClassName = "RichText"
 
 // RichTextClass represents RichText generic type.
+//
+// See https://core.telegram.org/type/RichText for reference.
 //
 // Constructors:
 //   - [TextEmpty]

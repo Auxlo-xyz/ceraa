@@ -32,10 +32,13 @@ var (
 )
 
 // MessagesGetPollResultsRequest represents TL type `messages.getPollResults#eda3e33b`.
+// Get poll results
+//
+// See https://core.telegram.org/method/messages.getPollResults for reference.
 type MessagesGetPollResultsRequest struct {
-	// Peer field of MessagesGetPollResultsRequest.
+	// Peer where the poll was found
 	Peer InputPeerClass
-	// MsgID field of MessagesGetPollResultsRequest.
+	// Message ID of poll message
 	MsgID int
 	// PollHash field of MessagesGetPollResultsRequest.
 	PollHash int64
@@ -218,6 +221,14 @@ func (g *MessagesGetPollResultsRequest) GetPollHash() (value int64) {
 }
 
 // MessagesGetPollResults invokes method messages.getPollResults#eda3e33b returning error if any.
+// Get poll results
+//
+// Possible errors:
+//
+//	400 MESSAGE_ID_INVALID: The provided message id is invalid.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/messages.getPollResults for reference.
 func (c *Client) MessagesGetPollResults(ctx context.Context, request *MessagesGetPollResultsRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

@@ -32,6 +32,8 @@ var (
 )
 
 // MessagesSetShareThemeRequest represents TL type `messages.setShareTheme#698a9b1a`.
+//
+// See https://core.telegram.org/method/messages.setShareTheme for reference.
 type MessagesSetShareThemeRequest struct {
 	// Peer field of MessagesSetShareThemeRequest.
 	Peer InputPeerClass
@@ -196,6 +198,8 @@ func (s *MessagesSetShareThemeRequest) GetTheme() (value ShareThemeClass) {
 }
 
 // MessagesSetShareTheme invokes method messages.setShareTheme#698a9b1a returning error if any.
+//
+// See https://core.telegram.org/method/messages.setShareTheme for reference.
 func (c *Client) MessagesSetShareTheme(ctx context.Context, request *MessagesSetShareThemeRequest) (bool, error) {
 	var result BoolBox
 

@@ -32,6 +32,8 @@ var (
 )
 
 // WalletCard represents TL type `wallet.card#8ed043b1`.
+//
+// See https://core.telegram.org/constructor/wallet.card for reference.
 type WalletCard struct {
 	// Flags field of WalletCard.
 	Flags bin.Fields

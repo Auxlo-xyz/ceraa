@@ -32,16 +32,25 @@ var (
 )
 
 // PollAnswerVoters represents TL type `pollAnswerVoters#3645230a`.
+// A poll answer, and how users voted on it
+//
+// See https://core.telegram.org/constructor/pollAnswerVoters for reference.
 type PollAnswerVoters struct {
-	// Flags field of PollAnswerVoters.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Chosen field of PollAnswerVoters.
+	// Whether we have chosen this answer
 	Chosen bool
-	// Correct field of PollAnswerVoters.
+	// For quizzes, whether the option we have chosen is correct
 	Correct bool
-	// Option field of PollAnswerVoters.
+	// The param that has to be passed to messages.sendVote¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/messages.sendVote
 	Option []byte
-	// Voters field of PollAnswerVoters.
+	// How many users voted for this option
 	//
 	// Use SetVoters and GetVoters helpers.
 	Voters int

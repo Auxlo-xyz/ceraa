@@ -32,10 +32,18 @@ var (
 )
 
 // StickerPack represents TL type `stickerPack#12b299d4`.
+// A stickerpack is a group of stickers associated to the same emoji.
+// It is not a sticker pack the way it is usually intended, you may be looking for a
+// StickerSet¹.
+//
+// Links:
+//  1. https://core.telegram.org/type/StickerSet
+//
+// See https://core.telegram.org/constructor/stickerPack for reference.
 type StickerPack struct {
-	// Emoticon field of StickerPack.
+	// Emoji
 	Emoticon string
-	// Documents field of StickerPack.
+	// Stickers
 	Documents []int64
 }
 

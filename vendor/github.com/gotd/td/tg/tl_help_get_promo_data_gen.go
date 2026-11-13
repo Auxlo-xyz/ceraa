@@ -32,6 +32,13 @@ var (
 )
 
 // HelpGetPromoDataRequest represents TL type `help.getPromoData#c0977421`.
+// Returns a set of useful suggestions and PSA/MTProxy sponsored peers, see here »¹ for
+// more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/config#suggestions
+//
+// See https://core.telegram.org/method/help.getPromoData for reference.
 type HelpGetPromoDataRequest struct {
 }
 
@@ -126,6 +133,13 @@ func (g *HelpGetPromoDataRequest) DecodeBare(b *bin.Buffer) error {
 }
 
 // HelpGetPromoData invokes method help.getPromoData#c0977421 returning error if any.
+// Returns a set of useful suggestions and PSA/MTProxy sponsored peers, see here »¹ for
+// more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/config#suggestions
+//
+// See https://core.telegram.org/method/help.getPromoData for reference.
 func (c *Client) HelpGetPromoData(ctx context.Context) (HelpPromoDataClass, error) {
 	var result HelpPromoDataBox
 

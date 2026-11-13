@@ -32,6 +32,8 @@ var (
 )
 
 // AccountWebBrowserSettingsNotModified represents TL type `account.webBrowserSettingsNotModified#c31c8f4e`.
+//
+// See https://core.telegram.org/constructor/account.webBrowserSettingsNotModified for reference.
 type AccountWebBrowserSettingsNotModified struct {
 }
 
@@ -131,6 +133,8 @@ func (w *AccountWebBrowserSettingsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AccountWebBrowserSettings represents TL type `account.webBrowserSettings#79eb8cb3`.
+//
+// See https://core.telegram.org/constructor/account.webBrowserSettings for reference.
 type AccountWebBrowserSettings struct {
 	// Flags field of AccountWebBrowserSettings.
 	Flags bin.Fields
@@ -438,6 +442,8 @@ func (w *AccountWebBrowserSettings) GetHash() (value int64) {
 const AccountWebBrowserSettingsClassName = "account.WebBrowserSettings"
 
 // AccountWebBrowserSettingsClass represents account.WebBrowserSettings generic type.
+//
+// See https://core.telegram.org/type/account.WebBrowserSettings for reference.
 //
 // Constructors:
 //   - [AccountWebBrowserSettingsNotModified]

@@ -32,12 +32,30 @@ var (
 )
 
 // AccountDeleteAccountRequest represents TL type `account.deleteAccount#a2c0cf74`.
+// Delete the user's account from the telegram servers.
+// Can also be used to delete the account of a user that provided the login code, but
+// forgot the 2FA password and no recovery method is configured, see here »¹ for more
+// info on password recovery, and here »² for more info on account deletion.
+//
+// Links:
+//  1. https://core.telegram.org/api/srp#password-recovery
+//  2. https://core.telegram.org/api/account-deletion
+//
+// See https://core.telegram.org/method/account.deleteAccount for reference.
 type AccountDeleteAccountRequest struct {
-	// Flags field of AccountDeleteAccountRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Reason field of AccountDeleteAccountRequest.
+	// Why is the account being deleted, can be empty
 	Reason string
-	// Password field of AccountDeleteAccountRequest.
+	// 2FA password¹: this field can be omitted even for accounts with 2FA enabled: in this
+	// case account account deletion will be delayed by 7 days as specified in the docs »²
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/srp
+	//  2) https://core.telegram.org/api/account-deletion
 	//
 	// Use SetPassword and GetPassword helpers.
 	Password InputCheckPasswordSRPClass
@@ -239,6 +257,21 @@ func (d *AccountDeleteAccountRequest) GetPasswordAsNotEmpty() (*InputCheckPasswo
 }
 
 // AccountDeleteAccount invokes method account.deleteAccount#a2c0cf74 returning error if any.
+// Delete the user's account from the telegram servers.
+// Can also be used to delete the account of a user that provided the login code, but
+// forgot the 2FA password and no recovery method is configured, see here »¹ for more
+// info on password recovery, and here »² for more info on account deletion.
+//
+// Links:
+//  1. https://core.telegram.org/api/srp#password-recovery
+//  2. https://core.telegram.org/api/account-deletion
+//
+// Possible errors:
+//
+//	420 2FA_CONFIRM_WAIT_%d: Since this account is active and protected by a 2FA password, we will delete it in 1 week for security purposes. You can cancel this process at any time, you'll be able to reset your account in %d seconds.
+//	400 PASSWORD_HASH_INVALID: The provided password hash is invalid.
+//
+// See https://core.telegram.org/method/account.deleteAccount for reference.
 func (c *Client) AccountDeleteAccount(ctx context.Context, request *AccountDeleteAccountRequest) (bool, error) {
 	var result BoolBox
 

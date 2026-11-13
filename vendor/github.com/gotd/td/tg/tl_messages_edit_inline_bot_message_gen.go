@@ -32,28 +32,38 @@ var (
 )
 
 // MessagesEditInlineBotMessageRequest represents TL type `messages.editInlineBotMessage#a423bb51`.
+// Edit an inline bot message
+//
+// See https://core.telegram.org/method/messages.editInlineBotMessage for reference.
 type MessagesEditInlineBotMessageRequest struct {
-	// Flags field of MessagesEditInlineBotMessageRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// NoWebpage field of MessagesEditInlineBotMessageRequest.
+	// Disable webpage preview
 	NoWebpage bool
-	// InvertMedia field of MessagesEditInlineBotMessageRequest.
+	// If set, any eventual webpage preview will be shown on top of the message instead of at
+	// the bottom.
 	InvertMedia bool
-	// ID field of MessagesEditInlineBotMessageRequest.
+	// Sent inline message ID
 	ID InputBotInlineMessageIDClass
-	// Message field of MessagesEditInlineBotMessageRequest.
+	// Message
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message string
-	// Media field of MessagesEditInlineBotMessageRequest.
+	// Media
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media InputMediaClass
-	// ReplyMarkup field of MessagesEditInlineBotMessageRequest.
+	// Reply markup for inline keyboards
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
-	// Entities field of MessagesEditInlineBotMessageRequest.
+	// Message entities for styled text¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
@@ -533,6 +543,16 @@ func (e *MessagesEditInlineBotMessageRequest) MapEntities() (value MessageEntity
 }
 
 // MessagesEditInlineBotMessage invokes method messages.editInlineBotMessage#a423bb51 returning error if any.
+// Edit an inline bot message
+//
+// Possible errors:
+//
+//	400 BUTTON_DATA_INVALID: The data of one or more of the buttons you provided is invalid.
+//	400 ENTITY_BOUNDS_INVALID: A specified entity offset or length is invalid, see here » for info on how to properly compute the entity offset/length.
+//	400 MESSAGE_ID_INVALID: The provided message id is invalid.
+//	400 MESSAGE_NOT_MODIFIED: The provided message data is identical to the previous message data, the message wasn't modified.
+//
+// See https://core.telegram.org/method/messages.editInlineBotMessage for reference.
 func (c *Client) MessagesEditInlineBotMessage(ctx context.Context, request *MessagesEditInlineBotMessageRequest) (bool, error) {
 	var result BoolBox
 

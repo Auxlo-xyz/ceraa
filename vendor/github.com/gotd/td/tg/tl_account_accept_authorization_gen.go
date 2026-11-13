@@ -32,16 +32,20 @@ var (
 )
 
 // AccountAcceptAuthorizationRequest represents TL type `account.acceptAuthorization#f3ed4c73`.
+// Sends a Telegram Passport authorization form, effectively sharing data with the
+// service
+//
+// See https://core.telegram.org/method/account.acceptAuthorization for reference.
 type AccountAcceptAuthorizationRequest struct {
-	// BotID field of AccountAcceptAuthorizationRequest.
+	// Bot ID
 	BotID int64
-	// Scope field of AccountAcceptAuthorizationRequest.
+	// Telegram Passport element types requested by the service
 	Scope string
-	// PublicKey field of AccountAcceptAuthorizationRequest.
+	// Service's public key
 	PublicKey string
-	// ValueHashes field of AccountAcceptAuthorizationRequest.
+	// Types of values sent and their hashes
 	ValueHashes []SecureValueHash
-	// Credentials field of AccountAcceptAuthorizationRequest.
+	// Encrypted values
 	Credentials SecureCredentialsEncrypted
 }
 
@@ -282,6 +286,15 @@ func (a *AccountAcceptAuthorizationRequest) GetCredentials() (value SecureCreden
 }
 
 // AccountAcceptAuthorization invokes method account.acceptAuthorization#f3ed4c73 returning error if any.
+// Sends a Telegram Passport authorization form, effectively sharing data with the
+// service
+//
+// Possible errors:
+//
+//	400 BOT_INVALID: This is not a valid bot.
+//	400 PUBLIC_KEY_REQUIRED: A public key is required.
+//
+// See https://core.telegram.org/method/account.acceptAuthorization for reference.
 func (c *Client) AccountAcceptAuthorization(ctx context.Context, request *AccountAcceptAuthorizationRequest) (bool, error) {
 	var result BoolBox
 

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/cenkalti/backoff/v4"
-	trace "github.com/gotd/td/internal/nopotel"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/gotd/log"
 

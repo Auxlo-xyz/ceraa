@@ -32,10 +32,16 @@ var (
 )
 
 // ContactsResetTopPeerRatingRequest represents TL type `contacts.resetTopPeerRating#1ae373ac`.
+// Reset rating¹ of top peer
+//
+// Links:
+//  1. https://core.telegram.org/api/top-rating
+//
+// See https://core.telegram.org/method/contacts.resetTopPeerRating for reference.
 type ContactsResetTopPeerRatingRequest struct {
-	// Category field of ContactsResetTopPeerRatingRequest.
+	// Top peer category
 	Category TopPeerCategoryClass
-	// Peer field of ContactsResetTopPeerRatingRequest.
+	// Peer whose rating should be reset
 	Peer InputPeerClass
 }
 
@@ -196,6 +202,16 @@ func (r *ContactsResetTopPeerRatingRequest) GetPeer() (value InputPeerClass) {
 }
 
 // ContactsResetTopPeerRating invokes method contacts.resetTopPeerRating#1ae373ac returning error if any.
+// Reset rating¹ of top peer
+//
+// Links:
+//  1. https://core.telegram.org/api/top-rating
+//
+// Possible errors:
+//
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//
+// See https://core.telegram.org/method/contacts.resetTopPeerRating for reference.
 func (c *Client) ContactsResetTopPeerRating(ctx context.Context, request *ContactsResetTopPeerRatingRequest) (bool, error) {
 	var result BoolBox
 

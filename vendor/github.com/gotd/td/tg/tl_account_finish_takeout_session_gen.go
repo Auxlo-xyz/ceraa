@@ -32,10 +32,19 @@ var (
 )
 
 // AccountFinishTakeoutSessionRequest represents TL type `account.finishTakeoutSession#1d2652ee`.
+// Terminate a takeout session, see here » for more info¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/takeout
+//
+// See https://core.telegram.org/method/account.finishTakeoutSession for reference.
 type AccountFinishTakeoutSessionRequest struct {
-	// Flags field of AccountFinishTakeoutSessionRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Success field of AccountFinishTakeoutSessionRequest.
+	// Data exported successfully
 	Success bool
 }
 
@@ -185,6 +194,16 @@ func (f *AccountFinishTakeoutSessionRequest) GetSuccess() (value bool) {
 }
 
 // AccountFinishTakeoutSession invokes method account.finishTakeoutSession#1d2652ee returning error if any.
+// Terminate a takeout session, see here » for more info¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/takeout
+//
+// Possible errors:
+//
+//	403 TAKEOUT_REQUIRED: A takeout session needs to be initialized first, see here » for more info.
+//
+// See https://core.telegram.org/method/account.finishTakeoutSession for reference.
 func (c *Client) AccountFinishTakeoutSession(ctx context.Context, request *AccountFinishTakeoutSessionRequest) (bool, error) {
 	var result BoolBox
 

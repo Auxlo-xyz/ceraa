@@ -32,6 +32,9 @@ var (
 )
 
 // InputChatPhotoEmpty represents TL type `inputChatPhotoEmpty#1ca48f57`.
+// Empty constructor, remove group photo.
+//
+// See https://core.telegram.org/constructor/inputChatPhotoEmpty for reference.
 type InputChatPhotoEmpty struct {
 }
 
@@ -131,22 +134,39 @@ func (i *InputChatPhotoEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputChatUploadedPhoto represents TL type `inputChatUploadedPhoto#bdcdaec0`.
+// New photo to be set as group profile photo.
+// The file, video and video_emoji_markup flags are mutually exclusive.
+//
+// See https://core.telegram.org/constructor/inputChatUploadedPhoto for reference.
 type InputChatUploadedPhoto struct {
-	// Flags field of InputChatUploadedPhoto.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// File field of InputChatUploadedPhoto.
+	// File saved in parts using the method upload.saveFilePart¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/upload.saveFilePart
 	//
 	// Use SetFile and GetFile helpers.
 	File InputFileClass
-	// Video field of InputChatUploadedPhoto.
+	// Square video for animated profile picture
 	//
 	// Use SetVideo and GetVideo helpers.
 	Video InputFileClass
-	// VideoStartTs field of InputChatUploadedPhoto.
+	// Floating point UNIX timestamp in seconds, indicating the frame of the video/sticker
+	// that should be used as static preview; can only be used if video or video_emoji_markup
+	// is set.
 	//
 	// Use SetVideoStartTs and GetVideoStartTs helpers.
 	VideoStartTs float64
-	// VideoEmojiMarkup field of InputChatUploadedPhoto.
+	// Animated sticker profile picture, must contain either a videoSizeEmojiMarkup¹ or a
+	// videoSizeStickerMarkup² constructor.
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/videoSizeEmojiMarkup
+	//  2) https://core.telegram.org/constructor/videoSizeStickerMarkup
 	//
 	// Use SetVideoEmojiMarkup and GetVideoEmojiMarkup helpers.
 	VideoEmojiMarkup VideoSizeClass
@@ -461,8 +481,11 @@ func (i *InputChatUploadedPhoto) GetVideoEmojiMarkup() (value VideoSizeClass, ok
 }
 
 // InputChatPhoto represents TL type `inputChatPhoto#8953ad37`.
+// Existing photo to be set as a chat profile photo.
+//
+// See https://core.telegram.org/constructor/inputChatPhoto for reference.
 type InputChatPhoto struct {
-	// ID field of InputChatPhoto.
+	// Existing photo
 	ID InputPhotoClass
 }
 
@@ -601,6 +624,8 @@ func (i *InputChatPhoto) GetID() (value InputPhotoClass) {
 const InputChatPhotoClassName = "InputChatPhoto"
 
 // InputChatPhotoClass represents InputChatPhoto generic type.
+//
+// See https://core.telegram.org/type/InputChatPhoto for reference.
 //
 // Constructors:
 //   - [InputChatPhotoEmpty]

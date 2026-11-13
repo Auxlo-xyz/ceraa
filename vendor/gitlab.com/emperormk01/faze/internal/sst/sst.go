@@ -10,7 +10,8 @@
 package sst
 
 import (
-	"syscall"
+	"runtime"
+	"sync/atomic"
 
 	"encoding/binary"
 	"errors"
@@ -29,7 +30,7 @@ var crcTable = crc32.MakeTable(crc32.Castagnoli)
 var magic = [8]byte{'F', 'L', 'I', 'N', 'T', 'S', 'S', 'T'}
 
 const (
-	version    = 3
+	version    = 4
 	footerSize = 8 + 8*9 // magic + version/index/count/seqs/bloom/flags/enc-hdr offsets
 
 	flagEncrypted = 1 << 0 // footer flags, field 8
@@ -92,6 +93,13 @@ func NewWriter(path string, blockSize int, cfg *encrypt.Config) (*Writer, error)
 	return w, nil
 }
 
+// unclosedReaders counts Readers the garbage collector finalized
+// without Close ever being called on them.
+var unclosedReaders atomic.Int64
+
+// UnclosedReaders reports how many Readers were finalized unclosed.
+func UnclosedReaders() int64 { return unclosedReaders.Load() }
+
 // Add appends one entry.
 func (w *Writer) Add(e core.Entry) {
 	if w.err != nil {
@@ -103,6 +111,69 @@ func (w *Writer) Add(e core.Entry) {
 		w.err = errors.New("sst: entries added out of order")
 		return
 	}
+	// Big-value write-through: at or above sstStreamThreshold (and on
+	// a plaintext file), stream the entry to disk as its own
+	// single-entry block without parking it in the block buffer, so
+	// neither the buffer nor a staging copy ever holds the whole
+	// value. The crc is computed over the caller's bytes in place.
+	// Encrypted files keep the buffered path: the cipher seals a
+	// whole payload. The partial block flushes first, with prevKey
+	// still naming its last entry.
+	encLen := uvarintLen(uint64(len(e.Key))) + len(e.Key) + 1 + uvarintLen(e.Seq) + 8 +
+		uvarintLen(uint64(len(e.Value))) + len(e.Value)
+	if encLen >= sstStreamThreshold && w.fc == nil {
+		if len(w.buf) > 0 {
+			w.flushBlock(len(w.buf), w.prevKey)
+			if w.err != nil {
+				return
+			}
+		}
+		newKey := w.first || !bytesEqual(w.prevKey, e.Key)
+		w.prevKey = append(w.prevKey[:0], e.Key...)
+		if newKey {
+			w.hashes = append(w.hashes, hashKey(e.Key))
+			if w.firstKey == nil {
+				w.firstKey = append([]byte(nil), e.Key...)
+			}
+		}
+		var hdr []byte
+		hdr = binary.AppendUvarint(hdr, uint64(len(e.Key)))
+		hdr = append(hdr, e.Key...)
+		hdr = append(hdr, e.Kind)
+		hdr = binary.AppendUvarint(hdr, e.Seq)
+		hdr = binary.LittleEndian.AppendUint64(hdr, uint64(e.WriteTime))
+		hdr = binary.AppendUvarint(hdr, uint64(len(e.Value)))
+		crc := crc32.Checksum(hdr, crcTable)
+		crc = crc32.Update(crc, crcTable, e.Value)
+		var out [8]byte
+		binary.LittleEndian.PutUint32(out[0:4], crc)
+		binary.LittleEndian.PutUint32(out[4:8], uint32(len(hdr)+len(e.Value)))
+		total := 8 + len(hdr) + len(e.Value)
+		if _, err := w.f.Write(out[:]); err != nil {
+			w.err = err
+			return
+		}
+		if _, err := w.f.Write(hdr); err != nil {
+			w.err = err
+			return
+		}
+		if _, err := w.f.Write(e.Value); err != nil {
+			w.err = err
+			return
+		}
+		blk := append([]byte(nil), e.Key...)
+		w.index = append(w.index, indexEntry{lastKey: blk, offset: w.offset, size: uint32(total)})
+		w.offset += int64(total)
+		w.count++
+		if e.Seq < w.minSeq {
+			w.minSeq = e.Seq
+		}
+		if e.Seq > w.maxSeq {
+			w.maxSeq = e.Seq
+		}
+		return
+	}
+
 	newKey := w.first || !bytesEqual(w.prevKey, e.Key)
 	w.prevKey = append(w.prevKey[:0], e.Key...)
 	if newKey {
@@ -118,6 +189,7 @@ func (w *Writer) Add(e core.Entry) {
 	w.buf = append(w.buf, e.Key...)
 	w.buf = append(w.buf, e.Kind)
 	w.buf = binary.AppendUvarint(w.buf, e.Seq)
+	w.buf = binary.LittleEndian.AppendUint64(w.buf, uint64(e.WriteTime)) // v4: per-entry write time
 	w.buf = binary.AppendUvarint(w.buf, uint64(len(e.Value)))
 	w.buf = append(w.buf, e.Value...)
 
@@ -251,6 +323,17 @@ func (w *Writer) Finish() error {
 }
 
 // hashKey is FNV-1a over the key bytes.
+// sstStreamThreshold is the encoded entry size at or above which the
+// writer streams the entry straight to the file as its own block
+// instead of buffering it. It matches the WAL's streaming threshold.
+const sstStreamThreshold = 4 << 20
+
+// uvarintLen returns the encoded width of a uvarint.
+func uvarintLen(x uint64) int {
+	var b [binary.MaxVarintLen64]byte
+	return binary.PutUvarint(b[:], x)
+}
+
 func hashKey(key []byte) uint64 {
 	const (
 		offset64 = 14695981039346656037
@@ -314,6 +397,7 @@ func lastKeyInBlock(b []byte) ([]byte, error) {
 		pos++ // kind
 		seq, n = binary.Uvarint(b[pos:])
 		pos += n
+		pos += 8 // v4 write time
 		vlen, n = binary.Uvarint(b[pos:])
 		pos += n + int(vlen)
 		if pos > len(b) {
@@ -328,6 +412,7 @@ func lastKeyInBlock(b []byte) ([]byte, error) {
 		next := kstart + int(kl) + 1
 		_, n2 := binary.Uvarint(b[next:])
 		next += n2
+		next += 8 // v4 write time
 		vl, n3 := binary.Uvarint(b[next:])
 		next += n3 + int(vl)
 		if next >= len(b) {
@@ -342,28 +427,85 @@ func lastKeyInBlock(b []byte) ([]byte, error) {
 
 // Reader reads one SST file. Index is memory-resident; blocks are read
 // on demand with a tiny cache.
+// blockCache is a per-reader cache of crc-verified data-block
+// payloads. Blocks enter after one pread and serve later reads from
+// memory, so a reader holds a bounded slice of its file instead of
+// the whole thing (the whole-file mmap this replaced pinned every
+// open file's full size in resident memory). Eviction is FIFO by
+// offset; a block larger than the capacity is never cached. A
+// returned slice stays valid even after eviction: the cache never
+// reuses buffers, so an iterator holding a block keeps it alive.
+type blockCache struct {
+	mu     sync.Mutex
+	blocks map[int64][]byte
+	order  []int64
+	total  int
+	cap    int
+}
+
+// defaultReaderCache is the per-reader data-block cache size.
+const defaultReaderCache = 4 << 20
+
+func newBlockCache(cacheBytes int64) *blockCache {
+	if cacheBytes <= 0 {
+		cacheBytes = defaultReaderCache
+	}
+	return &blockCache{blocks: make(map[int64][]byte), cap: int(cacheBytes)}
+}
+
+func (c *blockCache) get(off int64) ([]byte, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	b, ok := c.blocks[off]
+	return b, ok
+}
+
+func (c *blockCache) put(off int64, b []byte) {
+	if len(b) > c.cap {
+		return // too big to cache; read fresh next time
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.blocks[off]; ok {
+		return
+	}
+	c.blocks[off] = b
+	c.order = append(c.order, off)
+	c.total += len(b)
+	for c.total > c.cap && len(c.order) > 0 {
+		oldest := c.order[0]
+		c.order = c.order[1:]
+		if blk, ok := c.blocks[oldest]; ok {
+			c.total -= len(blk)
+			delete(c.blocks, oldest)
+		}
+	}
+}
+
 type Reader struct {
 	f            *os.File
-	mm           []byte // whole file mapped read-only; blocks are subslices
 	index        []indexEntry
 	count        uint64
 	minSeq       uint64
 	maxSeq       uint64
+	ver          uint64 // file format version (entries carry a write time at >= 4)
 	mu           sync.Mutex
-	checked      map[int64]bool // block offsets already crc-verified
 	maxSeqInFile uint64
 	bloom        []byte // lazily loaded bloom payload (k byte + bits)
 	bloomOff     int64
 	bloomLen     uint64
 	firstKey     []byte
 	fc           *encrypt.FileCipher // at-rest decryption; nil = plaintext file
-	lastDecOff   int64               // single-entry decrypted-block cache
-	lastDec      []byte
+	cache        *blockCache         // bounded cache of crc-verified data blocks
+	closed       bool                // set by Close; the finalizer counts misses
 }
 
 // Open opens an SST file for reading. cfg decrypts an encrypted file;
 // a nil cfg on an encrypted file is refused (encrypt.ErrEncrypted).
-func Open(path string, cfg *encrypt.Config) (*Reader, error) {
+// cacheBytes bounds the reader's data-block cache (<=0 = default). A
+// reader serves blocks by pread through that cache instead of mapping
+// the whole file, so an open reader pins a few MB, not its file's size.
+func Open(path string, cfg *encrypt.Config, cacheBytes int64) (*Reader, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -378,30 +520,31 @@ func Open(path string, cfg *encrypt.Config) (*Reader, error) {
 		f.Close()
 		return nil, fmt.Errorf("sst: %s too small: %w", path, core.ErrCorrupt)
 	}
-	// Map the whole file: blocks are served as subslices with zero
-	// copying, and the OS page cache is the block cache.
-	mm, err := syscall.Mmap(int(f.Fd()), 0, int(size), syscall.PROT_READ, syscall.MAP_SHARED)
-	if err != nil {
+	// Read the footer from the file tail. Legacy v1/v2 footers (64
+	// bytes, 7 fields, no flags) are checked first: their magic sits
+	// in the last 64 bytes, which for a v3 file is the footer's field
+	// area and never matches the magic.
+	if size < footerSize {
 		f.Close()
-		return nil, fmt.Errorf("sst: %s mmap: %w", path, err)
+		return nil, fmt.Errorf("sst: %s too small: %w", path, core.ErrCorrupt)
+	}
+	tail := make([]byte, footerSize)
+	if _, err := f.ReadAt(tail, size-int64(footerSize)); err != nil {
+		f.Close()
+		return nil, err
 	}
 	var foot []byte
 	var ver uint64
-	// Legacy v1/v2 footer (64 bytes, 7 fields, no flags) is checked
-	// first: its magic sits in the last 64 bytes, which for a v3 file
-	// is the footer's field area and never matches the magic.
-	legacy := size >= 64
-	if legacy {
-		lf := mm[size-64:]
-		for i := 0; i < 8; i++ {
-			if lf[i] != magic[i] {
-				legacy = false
-				break
-			}
+	legacy := true
+	lf := tail[footerSize-64:]
+	for i := 0; i < 8; i++ {
+		if lf[i] != magic[i] {
+			legacy = false
+			break
 		}
 	}
 	if legacy {
-		foot = mm[size-64:]
+		foot = lf
 		ver = binary.LittleEndian.Uint64(foot[8:16])
 		if ver >= 3 {
 			// A v3 footer is footerSize bytes with its magic at
@@ -421,11 +564,7 @@ func Open(path string, cfg *encrypt.Config) (*Reader, error) {
 			return nil, fmt.Errorf("sst: %s bad format version: %w", path, core.ErrCorrupt)
 		}
 	} else {
-		if size < footerSize {
-			f.Close()
-			return nil, fmt.Errorf("sst: %s too small: %w", path, core.ErrCorrupt)
-		}
-		foot = mm[size-footerSize:]
+		foot = tail
 		for i := 0; i < 8; i++ {
 			if foot[i] != magic[i] {
 				f.Close()
@@ -460,18 +599,28 @@ func Open(path string, cfg *encrypt.Config) (*Reader, error) {
 				f.Close()
 				return nil, fmt.Errorf("sst: %s: %w", path, encrypt.ErrEncrypted)
 			}
-			hl, herr := encrypt.HeaderLen(mm[:16])
+			var prefix [16]byte
+			if _, perr := f.ReadAt(prefix[:], 0); perr != nil {
+				f.Close()
+				return nil, perr
+			}
+			hl, herr := encrypt.HeaderLen(prefix[:])
 			if herr != nil {
 				f.Close()
 				return nil, fmt.Errorf("sst: %s: %w", path, herr)
 			}
-			if fc, err = cfg.OpenFile(mm[:hl], encrypt.ScopeSST); err != nil {
+			hdr := make([]byte, hl)
+			if _, rerr := f.ReadAt(hdr, 0); rerr != nil {
+				f.Close()
+				return nil, rerr
+			}
+			if fc, err = cfg.OpenFile(hdr, encrypt.ScopeSST); err != nil {
 				f.Close()
 				return nil, fmt.Errorf("sst: %s: %w", path, err)
 			}
 		}
 	}
-	indexPayload, err := checksummedFrom(mm, int64(indexOffset), fc, encrypt.BlockIndex)
+	indexPayload, err := readChecksummed(f, int64(indexOffset), fc, encrypt.BlockIndex)
 	if err != nil {
 		f.Close()
 		return nil, fmt.Errorf("sst: %s index: %w", path, err)
@@ -508,34 +657,16 @@ func Open(path string, cfg *encrypt.Config) (*Reader, error) {
 		pos += 12
 		metas = append(metas, indexEntry{lastKey: k, offset: int64(off), size: sz})
 	}
-	return &Reader{f: f, mm: mm, index: metas, count: count, minSeq: minSeq, maxSeq: maxSeq,
-		bloomOff: bloomOff, bloomLen: bloomLen, checked: make(map[int64]bool), fc: fc}, nil
-}
-
-// checksummedFrom validates and returns the payload of a crc-prefixed
-// block inside an mmap'd file. With a file cipher set, the payload is
-// ciphertext: CRC covers the ciphertext bytes (cheap torn-block check),
-// then the block is decrypted under the AAD bound to its kind+offset.
-func checksummedFrom(mm []byte, off int64, fc *encrypt.FileCipher, kind byte) ([]byte, error) {
-	if off < 0 || off+8 > int64(len(mm)) {
-		return nil, errors.New("sst: block out of range")
-	}
-	length := binary.LittleEndian.Uint32(mm[off+4 : off+8])
-	if off+8+int64(length) > int64(len(mm)) {
-		return nil, errors.New("sst: block out of range")
-	}
-	payload := mm[off+8 : off+8+int64(length)]
-	if got := crc32.Checksum(payload, crcTable); got != binary.LittleEndian.Uint32(mm[off:off+4]) {
-		return nil, fmt.Errorf("sst: checksum mismatch: %w", core.ErrCorrupt)
-	}
-	if fc != nil {
-		plain, err := fc.Open(payload, encrypt.BlockAAD(kind, uint64(off)))
-		if err != nil {
-			return nil, fmt.Errorf("sst: block decrypt: %w", err)
+	r := &Reader{f: f, cache: newBlockCache(cacheBytes), index: metas, count: count, minSeq: minSeq, maxSeq: maxSeq, ver: ver,
+		bloomOff: bloomOff, bloomLen: bloomLen, fc: fc}
+	// Diagnostic: a Reader finalized without Close means a leak.
+	// Tooling counts these.
+	runtime.SetFinalizer(r, func(r *Reader) {
+		if !r.closed {
+			unclosedReaders.Add(1)
 		}
-		return plain, nil
-	}
-	return payload, nil
+	})
+	return r, nil
 }
 
 // MayContain reports whether the file's bloom filter says the key may be
@@ -583,7 +714,7 @@ func (r *Reader) FirstKey() []byte {
 	if err != nil {
 		return nil
 	}
-	e, n := decodeEntry(b)
+	e, n := decodeEntry(b, r.ver >= 4)
 	if n <= 0 {
 		return nil
 	}
@@ -618,12 +749,11 @@ func readChecksummed(f *os.File, off int64, fc *encrypt.FileCipher, kind byte) (
 	return payload, nil
 }
 
-// Close closes the file.
+// Close closes the file and drops the block cache.
 func (r *Reader) Close() error {
-	if r.mm != nil {
-		syscall.Munmap(r.mm)
-		r.mm = nil
-	}
+	r.mu.Lock()
+	r.closed = true
+	r.mu.Unlock()
 	return r.f.Close()
 }
 
@@ -640,39 +770,20 @@ func (r *Reader) FindBlock(key []byte) int {
 	})
 }
 
-// Block loads (and caches) block i's payload. On an encrypted file the
-// block is decrypted per call; a single-entry cache keeps repeated
-// point lookups into one hot block from re-decrypting.
+// Block loads (and caches) block i's payload. Blocks are pread and
+// crc-verified on first use, then served from the reader's bounded
+// cache (plaintext and decrypted ciphertext alike); a block bigger
+// than the cache capacity is read fresh on every call.
 func (r *Reader) Block(i int) ([]byte, error) {
 	ie := r.index[i]
-	r.mu.Lock()
-	seen := r.checked[ie.offset]
-	if seen && r.fc != nil && r.lastDecOff == ie.offset {
-		b := r.lastDec
-		r.mu.Unlock()
+	if b, ok := r.cache.get(ie.offset); ok {
 		return b, nil
 	}
-	r.mu.Unlock()
-	if seen && r.fc == nil {
-		// Subslice straight into the mmap; crc was verified once.
-		off := ie.offset
-		length := binary.LittleEndian.Uint32(r.mm[off+4 : off+8])
-		return r.mm[off+8 : off+8+int64(length)], nil
-	}
-	b, err := checksummedFrom(r.mm, ie.offset, r.fc, encrypt.BlockData)
+	b, err := readChecksummed(r.f, ie.offset, r.fc, encrypt.BlockData)
 	if err != nil {
 		return nil, err
 	}
-	r.mu.Lock()
-	if len(r.checked) > 4096 {
-		r.checked = make(map[int64]bool)
-	}
-	r.checked[ie.offset] = true
-	if r.fc != nil {
-		r.lastDecOff = ie.offset
-		r.lastDec = b
-	}
-	r.mu.Unlock()
+	r.cache.put(ie.offset, b)
 	return b, nil
 }
 
@@ -686,7 +797,7 @@ func (r *Reader) Get(key []byte, at uint64) (core.Entry, bool, error) {
 	if err != nil {
 		return core.Entry{}, false, err
 	}
-	best, found := decodeGet(b, key, at)
+	best, found := decodeGet(b, key, at, r.ver >= 4)
 	return best, found, nil
 }
 
@@ -700,14 +811,14 @@ var scratchPool = sync.Pool{New: func() any { return new(decodeScratch) }}
 
 // decodeGet scans a block for key's newest version <= at, decoding into
 // pooled scratch buffers and copying only the winning entry.
-func decodeGet(b []byte, key []byte, at uint64) (core.Entry, bool) {
+func decodeGet(b []byte, key []byte, at uint64, hasTime bool) (core.Entry, bool) {
 	sc := scratchPool.Get().(*decodeScratch)
 	defer scratchPool.Put(sc)
 	var best core.Entry
 	found := false
 	pos := 0
 	for pos < len(b) {
-		e, n := decodeEntryInto(b[pos:], sc.key, sc.val)
+		e, n := decodeEntryInto(b[pos:], sc.key, sc.val, hasTime)
 		if n <= 0 {
 			return core.Entry{}, false
 		}
@@ -734,7 +845,7 @@ func decodeGet(b []byte, key []byte, at uint64) (core.Entry, bool) {
 // decodeEntryInto decodes one entry into reusable key/value buffers
 // (append semantics; the buffers grow as needed). The returned Entry
 // aliases the buffers and stays valid only until the next decode.
-func decodeEntryInto(b []byte, keyBuf, valBuf []byte) (core.Entry, int) {
+func decodeEntryInto(b []byte, keyBuf, valBuf []byte, hasTime bool) (core.Entry, int) {
 	pos := 0
 	kl, n := binary.Uvarint(b[pos:])
 	if n <= 0 {
@@ -756,6 +867,14 @@ func decodeEntryInto(b []byte, keyBuf, valBuf []byte) (core.Entry, int) {
 		return core.Entry{}, 0
 	}
 	pos += n
+	wt := int64(0)
+	if hasTime {
+		if pos+8 > len(b) {
+			return core.Entry{}, 0
+		}
+		wt = int64(binary.LittleEndian.Uint64(b[pos:]))
+		pos += 8
+	}
 	vl, n := binary.Uvarint(b[pos:])
 	if n <= 0 {
 		return core.Entry{}, 0
@@ -766,11 +885,11 @@ func decodeEntryInto(b []byte, keyBuf, valBuf []byte) (core.Entry, int) {
 	}
 	valBuf = append(valBuf[:0], b[pos:pos+int(vl)]...)
 	pos += int(vl)
-	return core.Entry{Key: keyBuf, Value: valBuf, Seq: seq, Kind: kind}, pos
+	return core.Entry{Key: keyBuf, Value: valBuf, Seq: seq, Kind: kind, WriteTime: wt}, pos
 }
 
 // decodeEntry decodes one entry; returns bytes consumed, or n<=0 on error.
-func decodeEntry(b []byte) (core.Entry, int) {
+func decodeEntry(b []byte, hasTime bool) (core.Entry, int) {
 	pos := 0
 	kl, n := binary.Uvarint(b[pos:])
 	if n <= 0 {
@@ -792,6 +911,14 @@ func decodeEntry(b []byte) (core.Entry, int) {
 		return core.Entry{}, 0
 	}
 	pos += n
+	wt := int64(0)
+	if hasTime {
+		if pos+8 > len(b) {
+			return core.Entry{}, 0
+		}
+		wt = int64(binary.LittleEndian.Uint64(b[pos:]))
+		pos += 8
+	}
 	vl, n := binary.Uvarint(b[pos:])
 	if n <= 0 {
 		return core.Entry{}, 0
@@ -802,7 +929,7 @@ func decodeEntry(b []byte) (core.Entry, int) {
 	}
 	val := append([]byte(nil), b[pos:pos+int(vl)]...)
 	pos += int(vl)
-	return core.Entry{Key: key, Value: val, Seq: seq, Kind: kind}, pos
+	return core.Entry{Key: key, Value: val, Seq: seq, Kind: kind, WriteTime: wt}, pos
 }
 
 // Iter returns an iterator over the whole file (all versions).
@@ -824,7 +951,7 @@ func (r *Reader) SeekGE(start []byte, at uint64) (*BlockIter, error) {
 		}
 		it.buf, it.pos = b, 0
 		for it.pos < len(it.buf) {
-			e, n := decodeEntryInto(it.buf[it.pos:], it.keyBuf, it.valBuf)
+			e, n := decodeEntryInto(it.buf[it.pos:], it.keyBuf, it.valBuf, r.ver >= 4)
 			if n <= 0 {
 				return nil, fmt.Errorf("sst: bad block: %w", core.ErrCorrupt)
 			}

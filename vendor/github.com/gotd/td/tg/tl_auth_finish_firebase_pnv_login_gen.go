@@ -32,6 +32,8 @@ var (
 )
 
 // AuthFinishFirebasePnvLoginRequest represents TL type `auth.finishFirebasePnvLogin#2c85094c`.
+//
+// See https://core.telegram.org/method/auth.finishFirebasePnvLogin for reference.
 type AuthFinishFirebasePnvLoginRequest struct {
 	// GoogleToken field of AuthFinishFirebasePnvLoginRequest.
 	GoogleToken string
@@ -159,6 +161,8 @@ func (f *AuthFinishFirebasePnvLoginRequest) GetGoogleToken() (value string) {
 }
 
 // AuthFinishFirebasePnvLogin invokes method auth.finishFirebasePnvLogin#2c85094c returning error if any.
+//
+// See https://core.telegram.org/method/auth.finishFirebasePnvLogin for reference.
 func (c *Client) AuthFinishFirebasePnvLogin(ctx context.Context, googletoken string) (AuthAuthorizationClass, error) {
 	var result AuthAuthorizationBox
 

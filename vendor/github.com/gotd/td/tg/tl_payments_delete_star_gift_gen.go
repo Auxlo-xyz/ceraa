@@ -32,6 +32,8 @@ var (
 )
 
 // PaymentsDeleteStarGiftRequest represents TL type `payments.deleteStarGift#3cdaf8aa`.
+//
+// See https://core.telegram.org/method/payments.deleteStarGift for reference.
 type PaymentsDeleteStarGiftRequest struct {
 	// Stargift field of PaymentsDeleteStarGiftRequest.
 	Stargift InputSavedStarGiftClass
@@ -164,6 +166,8 @@ func (d *PaymentsDeleteStarGiftRequest) GetStargift() (value InputSavedStarGiftC
 }
 
 // PaymentsDeleteStarGift invokes method payments.deleteStarGift#3cdaf8aa returning error if any.
+//
+// See https://core.telegram.org/method/payments.deleteStarGift for reference.
 func (c *Client) PaymentsDeleteStarGift(ctx context.Context, stargift InputSavedStarGiftClass) (bool, error) {
 	var result BoolBox
 

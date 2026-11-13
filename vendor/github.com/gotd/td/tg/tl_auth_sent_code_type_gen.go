@@ -32,8 +32,11 @@ var (
 )
 
 // AuthSentCodeTypeApp represents TL type `auth.sentCodeTypeApp#3dbb5986`.
+// The code was sent through the telegram app
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeApp for reference.
 type AuthSentCodeTypeApp struct {
-	// Length field of AuthSentCodeTypeApp.
+	// Length of the code in bytes
 	Length int
 }
 
@@ -164,8 +167,11 @@ func (s *AuthSentCodeTypeApp) GetLength() (value int) {
 }
 
 // AuthSentCodeTypeSMS represents TL type `auth.sentCodeTypeSms#c000bba2`.
+// The code was sent via SMS
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeSms for reference.
 type AuthSentCodeTypeSMS struct {
-	// Length field of AuthSentCodeTypeSMS.
+	// Length of the code in bytes
 	Length int
 }
 
@@ -296,8 +302,12 @@ func (s *AuthSentCodeTypeSMS) GetLength() (value int) {
 }
 
 // AuthSentCodeTypeCall represents TL type `auth.sentCodeTypeCall#5353e5a7`.
+// The code will be sent via a phone call: a synthesized voice will tell the user which
+// verification code to input.
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeCall for reference.
 type AuthSentCodeTypeCall struct {
-	// Length field of AuthSentCodeTypeCall.
+	// Length of the verification code
 	Length int
 }
 
@@ -428,8 +438,16 @@ func (s *AuthSentCodeTypeCall) GetLength() (value int) {
 }
 
 // AuthSentCodeTypeFlashCall represents TL type `auth.sentCodeTypeFlashCall#ab03c6d9`.
+// The code will be sent via a flash phone call, that will be closed immediately. The
+// phone code will then be the phone number itself, just make sure that the phone number
+// matches the specified pattern.
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeFlashCall for reference.
 type AuthSentCodeTypeFlashCall struct {
-	// Pattern field of AuthSentCodeTypeFlashCall.
+	// pattern¹ to match
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/pattern
 	Pattern string
 }
 
@@ -560,10 +578,15 @@ func (s *AuthSentCodeTypeFlashCall) GetPattern() (value string) {
 }
 
 // AuthSentCodeTypeMissedCall represents TL type `auth.sentCodeTypeMissedCall#82006484`.
+// The code will be sent via a flash phone call, that will be closed immediately. The
+// last digits of the phone number that calls are the code that must be entered manually
+// by the user.
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeMissedCall for reference.
 type AuthSentCodeTypeMissedCall struct {
-	// Prefix field of AuthSentCodeTypeMissedCall.
+	// Prefix of the phone number from which the call will be made
 	Prefix string
-	// Length field of AuthSentCodeTypeMissedCall.
+	// Length of the verification code
 	Length int
 }
 
@@ -719,22 +742,39 @@ func (s *AuthSentCodeTypeMissedCall) GetLength() (value int) {
 }
 
 // AuthSentCodeTypeEmailCode represents TL type `auth.sentCodeTypeEmailCode#f450f59b`.
+// The code was sent via the previously configured login email »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/auth#email-verification
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeEmailCode for reference.
 type AuthSentCodeTypeEmailCode struct {
-	// Flags field of AuthSentCodeTypeEmailCode.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// AppleSigninAllowed field of AuthSentCodeTypeEmailCode.
+	// Whether authorization through Apple ID is allowed
 	AppleSigninAllowed bool
-	// GoogleSigninAllowed field of AuthSentCodeTypeEmailCode.
+	// Whether authorization through Google ID is allowed
 	GoogleSigninAllowed bool
-	// EmailPattern field of AuthSentCodeTypeEmailCode.
+	// Pattern¹ of the email
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/pattern
 	EmailPattern string
-	// Length field of AuthSentCodeTypeEmailCode.
+	// Length of the sent verification code
 	Length int
-	// ResetAvailablePeriod field of AuthSentCodeTypeEmailCode.
+	// Clients should wait for the specified amount of seconds before allowing the user to
+	// invoke auth.resetLoginEmail¹ (will be 0 for Premium² users).
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/auth.resetLoginEmail
+	//  2) https://core.telegram.org/api/premium
 	//
 	// Use SetResetAvailablePeriod and GetResetAvailablePeriod helpers.
 	ResetAvailablePeriod int
-	// ResetPendingDate field of AuthSentCodeTypeEmailCode.
+	// An email reset was already requested, and will occur at the specified date.
 	//
 	// Use SetResetPendingDate and GetResetPendingDate helpers.
 	ResetPendingDate int
@@ -1062,12 +1102,22 @@ func (s *AuthSentCodeTypeEmailCode) GetResetPendingDate() (value int, ok bool) {
 }
 
 // AuthSentCodeTypeSetUpEmailRequired represents TL type `auth.sentCodeTypeSetUpEmailRequired#a5491dea`.
+// The user should add and verify an email address in order to login as described here
+// »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/auth#email-verification
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeSetUpEmailRequired for reference.
 type AuthSentCodeTypeSetUpEmailRequired struct {
-	// Flags field of AuthSentCodeTypeSetUpEmailRequired.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// AppleSigninAllowed field of AuthSentCodeTypeSetUpEmailRequired.
+	// Whether authorization through Apple ID is allowed
 	AppleSigninAllowed bool
-	// GoogleSigninAllowed field of AuthSentCodeTypeSetUpEmailRequired.
+	// Whether authorization through Google ID is allowed
 	GoogleSigninAllowed bool
 }
 
@@ -1255,10 +1305,20 @@ func (s *AuthSentCodeTypeSetUpEmailRequired) GetGoogleSigninAllowed() (value boo
 }
 
 // AuthSentCodeTypeFragmentSMS represents TL type `auth.sentCodeTypeFragmentSms#d9565c39`.
+// The code was delivered via fragment.com¹.
+//
+// Links:
+//  1. https://fragment.com
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeFragmentSms for reference.
 type AuthSentCodeTypeFragmentSMS struct {
-	// URL field of AuthSentCodeTypeFragmentSMS.
+	// Open the specified URL to log into fragment.com¹ with the wallet that owns the
+	// specified phone number and view the code.
+	//
+	// Links:
+	//  1) https://fragment.com
 	URL string
-	// Length field of AuthSentCodeTypeFragmentSMS.
+	// Length of the delivered code.
 	Length int
 }
 
@@ -1414,30 +1474,49 @@ func (s *AuthSentCodeTypeFragmentSMS) GetLength() (value int) {
 }
 
 // AuthSentCodeTypeFirebaseSMS represents TL type `auth.sentCodeTypeFirebaseSms#9fd736`.
+// An authentication code should be delivered via SMS after Firebase attestation, as
+// described in the auth documentation »¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/auth
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeFirebaseSms for reference.
 type AuthSentCodeTypeFirebaseSMS struct {
-	// Flags field of AuthSentCodeTypeFirebaseSMS.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Nonce field of AuthSentCodeTypeFirebaseSMS.
+	// On Android, the nonce to be used as described in the auth documentation »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/auth
 	//
 	// Use SetNonce and GetNonce helpers.
 	Nonce []byte
-	// PlayIntegrityProjectID field of AuthSentCodeTypeFirebaseSMS.
+	// Google Play Integrity project ID
 	//
 	// Use SetPlayIntegrityProjectID and GetPlayIntegrityProjectID helpers.
 	PlayIntegrityProjectID int64
-	// PlayIntegrityNonce field of AuthSentCodeTypeFirebaseSMS.
+	// Play Integrity API nonce
 	//
 	// Use SetPlayIntegrityNonce and GetPlayIntegrityNonce helpers.
 	PlayIntegrityNonce []byte
-	// Receipt field of AuthSentCodeTypeFirebaseSMS.
+	// On iOS, must be compared with the receipt extracted from the received push
+	// notification.
 	//
 	// Use SetReceipt and GetReceipt helpers.
 	Receipt string
-	// PushTimeout field of AuthSentCodeTypeFirebaseSMS.
+	// On iOS: if a push notification with the ios_push_secret isn't received within
+	// push_timeout seconds, the next_type authentication method must be used, with auth
+	// resendCode¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/method/auth.resendCode
 	//
 	// Use SetPushTimeout and GetPushTimeout helpers.
 	PushTimeout int
-	// Length field of AuthSentCodeTypeFirebaseSMS.
+	// Length of the code that will be delivered.
 	Length int
 }
 
@@ -1804,10 +1883,18 @@ func (s *AuthSentCodeTypeFirebaseSMS) GetLength() (value int) {
 }
 
 // AuthSentCodeTypeSMSWord represents TL type `auth.sentCodeTypeSmsWord#a416ac81`.
+// The code was sent via SMS as a secret word, starting with the letter specified in
+// beginning
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeSmsWord for reference.
 type AuthSentCodeTypeSMSWord struct {
-	// Flags field of AuthSentCodeTypeSMSWord.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Beginning field of AuthSentCodeTypeSMSWord.
+	// If set, the secret word in the sent SMS (which may contain multiple words) starts with
+	// this letter.
 	//
 	// Use SetBeginning and GetBeginning helpers.
 	Beginning string
@@ -1975,10 +2062,17 @@ func (s *AuthSentCodeTypeSMSWord) GetBeginning() (value string, ok bool) {
 }
 
 // AuthSentCodeTypeSMSPhrase represents TL type `auth.sentCodeTypeSmsPhrase#b37794af`.
+// The code was sent via SMS as a secret phrase starting with the word specified in
+// beginning
+//
+// See https://core.telegram.org/constructor/auth.sentCodeTypeSmsPhrase for reference.
 type AuthSentCodeTypeSMSPhrase struct {
-	// Flags field of AuthSentCodeTypeSMSPhrase.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Beginning field of AuthSentCodeTypeSMSPhrase.
+	// If set, the secret phrase (and the SMS) starts with this word.
 	//
 	// Use SetBeginning and GetBeginning helpers.
 	Beginning string
@@ -2149,6 +2243,8 @@ func (s *AuthSentCodeTypeSMSPhrase) GetBeginning() (value string, ok bool) {
 const AuthSentCodeTypeClassName = "auth.SentCodeType"
 
 // AuthSentCodeTypeClass represents auth.SentCodeType generic type.
+//
+// See https://core.telegram.org/type/auth.SentCodeType for reference.
 //
 // Constructors:
 //   - [AuthSentCodeTypeApp]

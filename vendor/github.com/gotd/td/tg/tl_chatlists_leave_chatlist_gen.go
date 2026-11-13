@@ -32,10 +32,16 @@ var (
 )
 
 // ChatlistsLeaveChatlistRequest represents TL type `chatlists.leaveChatlist#74fae13a`.
+// Delete a folder imported using a chat folder deep link »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/links#chat-folder-links
+//
+// See https://core.telegram.org/method/chatlists.leaveChatlist for reference.
 type ChatlistsLeaveChatlistRequest struct {
-	// Chatlist field of ChatlistsLeaveChatlistRequest.
+	// Folder ID
 	Chatlist InputChatlistDialogFilter
-	// Peers field of ChatlistsLeaveChatlistRequest.
+	// Also leave the specified channels and groups
 	Peers []InputPeerClass
 }
 
@@ -209,6 +215,16 @@ func (l *ChatlistsLeaveChatlistRequest) MapPeers() (value InputPeerClassArray) {
 }
 
 // ChatlistsLeaveChatlist invokes method chatlists.leaveChatlist#74fae13a returning error if any.
+// Delete a folder imported using a chat folder deep link »¹
+//
+// Links:
+//  1. https://core.telegram.org/api/links#chat-folder-links
+//
+// Possible errors:
+//
+//	400 FILTER_ID_INVALID: The specified filter ID is invalid.
+//
+// See https://core.telegram.org/method/chatlists.leaveChatlist for reference.
 func (c *Client) ChatlistsLeaveChatlist(ctx context.Context, request *ChatlistsLeaveChatlistRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

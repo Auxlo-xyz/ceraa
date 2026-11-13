@@ -32,6 +32,8 @@ var (
 )
 
 // AccountUpdateWebBrowserSettingsRequest represents TL type `account.updateWebBrowserSettings#9adf82fe`.
+//
+// See https://core.telegram.org/method/account.updateWebBrowserSettings for reference.
 type AccountUpdateWebBrowserSettingsRequest struct {
 	// Flags field of AccountUpdateWebBrowserSettingsRequest.
 	Flags bin.Fields
@@ -220,6 +222,8 @@ func (u *AccountUpdateWebBrowserSettingsRequest) GetDisplayCloseButton() (value 
 }
 
 // AccountUpdateWebBrowserSettings invokes method account.updateWebBrowserSettings#9adf82fe returning error if any.
+//
+// See https://core.telegram.org/method/account.updateWebBrowserSettings for reference.
 func (c *Client) AccountUpdateWebBrowserSettings(ctx context.Context, request *AccountUpdateWebBrowserSettingsRequest) (AccountWebBrowserSettingsClass, error) {
 	var result AccountWebBrowserSettingsBox
 

@@ -32,12 +32,23 @@ var (
 )
 
 // ChannelsToggleUsernameRequest represents TL type `channels.toggleUsername#50f24105`.
+// Activate or deactivate a purchased fragment.com¹ username associated to a supergroup
+// or channel² we own.
+//
+// Links:
+//  1. https://fragment.com
+//  2. https://core.telegram.org/api/channel
+//
+// See https://core.telegram.org/method/channels.toggleUsername for reference.
 type ChannelsToggleUsernameRequest struct {
-	// Channel field of ChannelsToggleUsernameRequest.
+	// Supergroup or channel¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Channel InputChannelClass
-	// Username field of ChannelsToggleUsernameRequest.
+	// Username
 	Username string
-	// Active field of ChannelsToggleUsernameRequest.
+	// Whether to activate or deactivate the username
 	Active bool
 }
 
@@ -223,6 +234,24 @@ func (t *ChannelsToggleUsernameRequest) GetChannelAsNotEmpty() (NotEmptyInputCha
 }
 
 // ChannelsToggleUsername invokes method channels.toggleUsername#50f24105 returning error if any.
+// Activate or deactivate a purchased fragment.com¹ username associated to a supergroup
+// or channel² we own.
+//
+// Links:
+//  1. https://fragment.com
+//  2. https://core.telegram.org/api/channel
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	400 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 CHAT_NOT_MODIFIED: No changes were made to chat information because the new information you passed is identical to the current information.
+//	400 USERNAMES_ACTIVE_TOO_MUCH: The maximum number of active usernames was reached.
+//	400 USERNAME_INVALID: The provided username is not valid.
+//	400 USERNAME_NOT_MODIFIED: The username was not modified.
+//
+// See https://core.telegram.org/method/channels.toggleUsername for reference.
 func (c *Client) ChannelsToggleUsername(ctx context.Context, request *ChannelsToggleUsernameRequest) (bool, error) {
 	var result BoolBox
 

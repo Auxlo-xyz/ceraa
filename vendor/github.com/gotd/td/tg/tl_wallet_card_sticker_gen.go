@@ -32,6 +32,8 @@ var (
 )
 
 // WalletCardSticker represents TL type `wallet.cardSticker#f3010cba`.
+//
+// See https://core.telegram.org/constructor/wallet.cardSticker for reference.
 type WalletCardSticker struct {
 	// Coordinates field of WalletCardSticker.
 	Coordinates MediaAreaCoordinates

@@ -32,8 +32,11 @@ var (
 )
 
 // DialogPeer represents TL type `dialogPeer#e56dbf05`.
+// Peer
+//
+// See https://core.telegram.org/constructor/dialogPeer for reference.
 type DialogPeer struct {
-	// Peer field of DialogPeer.
+	// Peer
 	Peer PeerClass
 }
 
@@ -169,8 +172,17 @@ func (d *DialogPeer) GetPeer() (value PeerClass) {
 }
 
 // DialogPeerFolder represents TL type `dialogPeerFolder#514519e2`.
+// Peer folder¹
+//
+// Links:
+//  1. https://core.telegram.org/api/folders#peer-folders
+//
+// See https://core.telegram.org/constructor/dialogPeerFolder for reference.
 type DialogPeerFolder struct {
-	// FolderID field of DialogPeerFolder.
+	// Peer folder ID, for more info click here¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/folders#peer-folders
 	FolderID int
 }
 
@@ -301,6 +313,8 @@ func (d *DialogPeerFolder) GetFolderID() (value int) {
 }
 
 // DialogPeerCommunity represents TL type `dialogPeerCommunity#2f65c8e4`.
+//
+// See https://core.telegram.org/constructor/dialogPeerCommunity for reference.
 type DialogPeerCommunity struct {
 	// CommunityID field of DialogPeerCommunity.
 	CommunityID int64
@@ -436,6 +450,8 @@ func (d *DialogPeerCommunity) GetCommunityID() (value int64) {
 const DialogPeerClassName = "DialogPeer"
 
 // DialogPeerClass represents DialogPeer generic type.
+//
+// See https://core.telegram.org/type/DialogPeer for reference.
 //
 // Constructors:
 //   - [DialogPeer]

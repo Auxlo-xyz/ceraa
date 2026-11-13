@@ -32,10 +32,14 @@ var (
 )
 
 // PaymentsAssignAppStoreTransactionRequest represents TL type `payments.assignAppStoreTransaction#80ed747d`.
+// Informs server about a purchase made through the App Store: for official applications
+// only.
+//
+// See https://core.telegram.org/method/payments.assignAppStoreTransaction for reference.
 type PaymentsAssignAppStoreTransactionRequest struct {
-	// Receipt field of PaymentsAssignAppStoreTransactionRequest.
+	// Receipt
 	Receipt []byte
-	// Purpose field of PaymentsAssignAppStoreTransactionRequest.
+	// Payment purpose
 	Purpose InputStorePaymentPurposeClass
 }
 
@@ -191,6 +195,15 @@ func (a *PaymentsAssignAppStoreTransactionRequest) GetPurpose() (value InputStor
 }
 
 // PaymentsAssignAppStoreTransaction invokes method payments.assignAppStoreTransaction#80ed747d returning error if any.
+// Informs server about a purchase made through the App Store: for official applications
+// only.
+//
+// Possible errors:
+//
+//	400 INPUT_PURPOSE_INVALID: The specified payment purpose is invalid.
+//	400 RECEIPT_EMPTY: The specified receipt is empty.
+//
+// See https://core.telegram.org/method/payments.assignAppStoreTransaction for reference.
 func (c *Client) PaymentsAssignAppStoreTransaction(ctx context.Context, request *PaymentsAssignAppStoreTransactionRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

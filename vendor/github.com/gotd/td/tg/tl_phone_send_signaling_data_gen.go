@@ -32,10 +32,16 @@ var (
 )
 
 // PhoneSendSignalingDataRequest represents TL type `phone.sendSignalingData#ff7a9383`.
+// Send VoIP signaling data¹ for an ongoing phone call.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#signaling-data
+//
+// See https://core.telegram.org/method/phone.sendSignalingData for reference.
 type PhoneSendSignalingDataRequest struct {
-	// Peer field of PhoneSendSignalingDataRequest.
+	// Phone call
 	Peer InputPhoneCall
-	// Data field of PhoneSendSignalingDataRequest.
+	// Signaling payload
 	Data []byte
 }
 
@@ -186,6 +192,16 @@ func (s *PhoneSendSignalingDataRequest) GetData() (value []byte) {
 }
 
 // PhoneSendSignalingData invokes method phone.sendSignalingData#ff7a9383 returning error if any.
+// Send VoIP signaling data¹ for an ongoing phone call.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls#signaling-data
+//
+// Possible errors:
+//
+//	400 CALL_PEER_INVALID: The provided call peer object is invalid.
+//
+// See https://core.telegram.org/method/phone.sendSignalingData for reference.
 func (c *Client) PhoneSendSignalingData(ctx context.Context, request *PhoneSendSignalingDataRequest) (bool, error) {
 	var result BoolBox
 

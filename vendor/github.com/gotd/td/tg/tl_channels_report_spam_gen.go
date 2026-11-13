@@ -32,12 +32,16 @@ var (
 )
 
 // ChannelsReportSpamRequest represents TL type `channels.reportSpam#f44a8315`.
+// Reports some messages from a user in a supergroup as spam; requires administrator
+// rights in the supergroup
+//
+// See https://core.telegram.org/method/channels.reportSpam for reference.
 type ChannelsReportSpamRequest struct {
-	// Channel field of ChannelsReportSpamRequest.
+	// Supergroup
 	Channel InputChannelClass
-	// Participant field of ChannelsReportSpamRequest.
+	// Participant whose messages should be reported
 	Participant InputPeerClass
-	// ID field of ChannelsReportSpamRequest.
+	// IDs of spam messages
 	ID []int
 }
 
@@ -241,6 +245,18 @@ func (r *ChannelsReportSpamRequest) GetChannelAsNotEmpty() (NotEmptyInputChannel
 }
 
 // ChannelsReportSpam invokes method channels.reportSpam#f44a8315 returning error if any.
+// Reports some messages from a user in a supergroup as spam; requires administrator
+// rights in the supergroup
+//
+// Possible errors:
+//
+//	400 CHANNEL_INVALID: The provided channel is invalid.
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 INPUT_USER_DEACTIVATED: The specified user was deleted.
+//	400 MSG_ID_INVALID: Invalid message ID provided.
+//	400 USER_ID_INVALID: The provided user ID is invalid.
+//
+// See https://core.telegram.org/method/channels.reportSpam for reference.
 func (c *Client) ChannelsReportSpam(ctx context.Context, request *ChannelsReportSpamRequest) (bool, error) {
 	var result BoolBox
 

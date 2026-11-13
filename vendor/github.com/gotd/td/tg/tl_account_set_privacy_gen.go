@@ -32,10 +32,13 @@ var (
 )
 
 // AccountSetPrivacyRequest represents TL type `account.setPrivacy#c9f81ce8`.
+// Change privacy settings of current account
+//
+// See https://core.telegram.org/method/account.setPrivacy for reference.
 type AccountSetPrivacyRequest struct {
-	// Key field of AccountSetPrivacyRequest.
+	// New privacy rule
 	Key InputPrivacyKeyClass
-	// Rules field of AccountSetPrivacyRequest.
+	// Peers to which the privacy rule will apply.
 	Rules []InputPrivacyRuleClass
 }
 
@@ -214,6 +217,15 @@ func (s *AccountSetPrivacyRequest) MapRules() (value InputPrivacyRuleClassArray)
 }
 
 // AccountSetPrivacy invokes method account.setPrivacy#c9f81ce8 returning error if any.
+// Change privacy settings of current account
+//
+// Possible errors:
+//
+//	400 PRIVACY_KEY_INVALID: The privacy key is invalid.
+//	400 PRIVACY_TOO_LONG: Too many privacy rules were specified, the current limit is 1000.
+//	400 PRIVACY_VALUE_INVALID: The specified privacy rule combination is invalid.
+//
+// See https://core.telegram.org/method/account.setPrivacy for reference.
 func (c *Client) AccountSetPrivacy(ctx context.Context, request *AccountSetPrivacyRequest) (*AccountPrivacyRules, error) {
 	var result AccountPrivacyRules
 

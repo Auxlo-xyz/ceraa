@@ -32,6 +32,8 @@ var (
 )
 
 // HelpConfigSimple represents TL type `help.configSimple#5a592a6c`.
+//
+// See https://core.telegram.org/constructor/help.configSimple for reference.
 type HelpConfigSimple struct {
 	// Date field of HelpConfigSimple.
 	Date int

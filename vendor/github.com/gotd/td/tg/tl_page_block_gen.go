@@ -32,6 +32,9 @@ var (
 )
 
 // PageBlockUnsupported represents TL type `pageBlockUnsupported#13567e8a`.
+// Unsupported IV element
+//
+// See https://core.telegram.org/constructor/pageBlockUnsupported for reference.
 type PageBlockUnsupported struct {
 }
 
@@ -131,8 +134,11 @@ func (p *PageBlockUnsupported) DecodeBare(b *bin.Buffer) error {
 }
 
 // PageBlockTitle represents TL type `pageBlockTitle#70abc3fd`.
+// Title
+//
+// See https://core.telegram.org/constructor/pageBlockTitle for reference.
 type PageBlockTitle struct {
-	// Text field of PageBlockTitle.
+	// Title
 	Text RichTextClass
 }
 
@@ -268,8 +274,11 @@ func (p *PageBlockTitle) GetText() (value RichTextClass) {
 }
 
 // PageBlockSubtitle represents TL type `pageBlockSubtitle#8ffa9a1f`.
+// Subtitle
+//
+// See https://core.telegram.org/constructor/pageBlockSubtitle for reference.
 type PageBlockSubtitle struct {
-	// Text field of PageBlockSubtitle.
+	// Text
 	Text RichTextClass
 }
 
@@ -405,10 +414,13 @@ func (p *PageBlockSubtitle) GetText() (value RichTextClass) {
 }
 
 // PageBlockAuthorDate represents TL type `pageBlockAuthorDate#baafe5e0`.
+// Author and date of creation of article
+//
+// See https://core.telegram.org/constructor/pageBlockAuthorDate for reference.
 type PageBlockAuthorDate struct {
-	// Author field of PageBlockAuthorDate.
+	// Author name
 	Author RichTextClass
-	// PublishedDate field of PageBlockAuthorDate.
+	// Date of publication
 	PublishedDate int
 }
 
@@ -569,8 +581,11 @@ func (p *PageBlockAuthorDate) GetPublishedDate() (value int) {
 }
 
 // PageBlockHeader represents TL type `pageBlockHeader#bfd064ec`.
+// Page header
+//
+// See https://core.telegram.org/constructor/pageBlockHeader for reference.
 type PageBlockHeader struct {
-	// Text field of PageBlockHeader.
+	// Contents
 	Text RichTextClass
 }
 
@@ -706,8 +721,11 @@ func (p *PageBlockHeader) GetText() (value RichTextClass) {
 }
 
 // PageBlockSubheader represents TL type `pageBlockSubheader#f12bb6e1`.
+// Subheader
+//
+// See https://core.telegram.org/constructor/pageBlockSubheader for reference.
 type PageBlockSubheader struct {
-	// Text field of PageBlockSubheader.
+	// Subheader
 	Text RichTextClass
 }
 
@@ -843,8 +861,11 @@ func (p *PageBlockSubheader) GetText() (value RichTextClass) {
 }
 
 // PageBlockParagraph represents TL type `pageBlockParagraph#467a0766`.
+// A paragraph
+//
+// See https://core.telegram.org/constructor/pageBlockParagraph for reference.
 type PageBlockParagraph struct {
-	// Text field of PageBlockParagraph.
+	// Text
 	Text RichTextClass
 }
 
@@ -980,10 +1001,13 @@ func (p *PageBlockParagraph) GetText() (value RichTextClass) {
 }
 
 // PageBlockPreformatted represents TL type `pageBlockPreformatted#c070d93e`.
+// Preformatted (<pre> text)
+//
+// See https://core.telegram.org/constructor/pageBlockPreformatted for reference.
 type PageBlockPreformatted struct {
-	// Text field of PageBlockPreformatted.
+	// Text
 	Text RichTextClass
-	// Language field of PageBlockPreformatted.
+	// Programming language of preformatted text
 	Language string
 }
 
@@ -1144,8 +1168,11 @@ func (p *PageBlockPreformatted) GetLanguage() (value string) {
 }
 
 // PageBlockFooter represents TL type `pageBlockFooter#48870999`.
+// Page footer
+//
+// See https://core.telegram.org/constructor/pageBlockFooter for reference.
 type PageBlockFooter struct {
-	// Text field of PageBlockFooter.
+	// Contents
 	Text RichTextClass
 }
 
@@ -1281,6 +1308,9 @@ func (p *PageBlockFooter) GetText() (value RichTextClass) {
 }
 
 // PageBlockDivider represents TL type `pageBlockDivider#db20b188`.
+// An empty block separating a page
+//
+// See https://core.telegram.org/constructor/pageBlockDivider for reference.
 type PageBlockDivider struct {
 }
 
@@ -1380,8 +1410,11 @@ func (p *PageBlockDivider) DecodeBare(b *bin.Buffer) error {
 }
 
 // PageBlockAnchor represents TL type `pageBlockAnchor#ce0d37b0`.
+// Link to section within the page itself (like <a href="#target">anchor</a>)
+//
+// See https://core.telegram.org/constructor/pageBlockAnchor for reference.
 type PageBlockAnchor struct {
-	// Name field of PageBlockAnchor.
+	// Name of target section
 	Name string
 }
 
@@ -1512,8 +1545,11 @@ func (p *PageBlockAnchor) GetName() (value string) {
 }
 
 // PageBlockList represents TL type `pageBlockList#e4e88011`.
+// Unordered list of IV blocks
+//
+// See https://core.telegram.org/constructor/pageBlockList for reference.
 type PageBlockList struct {
-	// Items field of PageBlockList.
+	// List of blocks in an IV page
 	Items []PageListItemClass
 }
 
@@ -1667,14 +1703,17 @@ func (p *PageBlockList) MapItems() (value PageListItemClassArray) {
 }
 
 // PageBlockBlockquote represents TL type `pageBlockBlockquote#66d1670b`.
+// Quote (equivalent to the HTML <blockquote>)
+//
+// See https://core.telegram.org/constructor/pageBlockBlockquote for reference.
 type PageBlockBlockquote struct {
 	// Flags field of PageBlockBlockquote.
 	Flags bin.Fields
 	// Collapsed field of PageBlockBlockquote.
 	Collapsed bool
-	// Text field of PageBlockBlockquote.
+	// Quote contents
 	Text RichTextClass
-	// Caption field of PageBlockBlockquote.
+	// Caption
 	Caption RichTextClass
 }
 
@@ -1889,10 +1928,13 @@ func (p *PageBlockBlockquote) GetCaption() (value RichTextClass) {
 }
 
 // PageBlockPullquote represents TL type `pageBlockPullquote#4f4456d3`.
+// Pullquote
+//
+// See https://core.telegram.org/constructor/pageBlockPullquote for reference.
 type PageBlockPullquote struct {
-	// Text field of PageBlockPullquote.
+	// Text
 	Text RichTextClass
-	// Caption field of PageBlockPullquote.
+	// Caption
 	Caption RichTextClass
 }
 
@@ -2058,20 +2100,26 @@ func (p *PageBlockPullquote) GetCaption() (value RichTextClass) {
 }
 
 // PageBlockPhoto represents TL type `pageBlockPhoto#1759c560`.
+// A photo
+//
+// See https://core.telegram.org/constructor/pageBlockPhoto for reference.
 type PageBlockPhoto struct {
-	// Flags field of PageBlockPhoto.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
 	// Spoiler field of PageBlockPhoto.
 	Spoiler bool
-	// PhotoID field of PageBlockPhoto.
+	// Photo ID
 	PhotoID int64
-	// Caption field of PageBlockPhoto.
+	// Caption
 	Caption PageCaption
-	// URL field of PageBlockPhoto.
+	// HTTP URL of page the photo leads to when clicked
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
-	// WebpageID field of PageBlockPhoto.
+	// ID of preview of the page the photo leads to when clicked
 	//
 	// Use SetWebpageID and GetWebpageID helpers.
 	WebpageID int64
@@ -2366,18 +2414,24 @@ func (p *PageBlockPhoto) GetWebpageID() (value int64, ok bool) {
 }
 
 // PageBlockVideo represents TL type `pageBlockVideo#7c8fe7b6`.
+// Video
+//
+// See https://core.telegram.org/constructor/pageBlockVideo for reference.
 type PageBlockVideo struct {
-	// Flags field of PageBlockVideo.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Autoplay field of PageBlockVideo.
+	// Whether the video is set to autoplay
 	Autoplay bool
-	// Loop field of PageBlockVideo.
+	// Whether the video is set to loop
 	Loop bool
 	// Spoiler field of PageBlockVideo.
 	Spoiler bool
-	// VideoID field of PageBlockVideo.
+	// Video ID
 	VideoID int64
-	// Caption field of PageBlockVideo.
+	// Caption
 	Caption PageCaption
 }
 
@@ -2648,8 +2702,11 @@ func (p *PageBlockVideo) GetCaption() (value PageCaption) {
 }
 
 // PageBlockCover represents TL type `pageBlockCover#39f23300`.
+// A page cover
+//
+// See https://core.telegram.org/constructor/pageBlockCover for reference.
 type PageBlockCover struct {
-	// Cover field of PageBlockCover.
+	// Cover
 	Cover PageBlockClass
 }
 
@@ -2785,34 +2842,40 @@ func (p *PageBlockCover) GetCover() (value PageBlockClass) {
 }
 
 // PageBlockEmbed represents TL type `pageBlockEmbed#a8718dc5`.
+// An embedded webpage
+//
+// See https://core.telegram.org/constructor/pageBlockEmbed for reference.
 type PageBlockEmbed struct {
-	// Flags field of PageBlockEmbed.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// FullWidth field of PageBlockEmbed.
+	// Whether the block should be full width
 	FullWidth bool
-	// AllowScrolling field of PageBlockEmbed.
+	// Whether scrolling should be allowed
 	AllowScrolling bool
-	// URL field of PageBlockEmbed.
+	// Web page URL, if available
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
-	// HTML field of PageBlockEmbed.
+	// HTML-markup of the embedded page
 	//
 	// Use SetHTML and GetHTML helpers.
 	HTML string
-	// PosterPhotoID field of PageBlockEmbed.
+	// Poster photo, if available
 	//
 	// Use SetPosterPhotoID and GetPosterPhotoID helpers.
 	PosterPhotoID int64
-	// W field of PageBlockEmbed.
+	// Block width, if known
 	//
 	// Use SetW and GetW helpers.
 	W int
-	// H field of PageBlockEmbed.
+	// Block height, if known
 	//
 	// Use SetH and GetH helpers.
 	H int
-	// Caption field of PageBlockEmbed.
+	// Caption
 	Caption PageCaption
 }
 
@@ -3245,20 +3308,23 @@ func (p *PageBlockEmbed) GetCaption() (value PageCaption) {
 }
 
 // PageBlockEmbedPost represents TL type `pageBlockEmbedPost#f259a80b`.
+// An embedded post
+//
+// See https://core.telegram.org/constructor/pageBlockEmbedPost for reference.
 type PageBlockEmbedPost struct {
-	// URL field of PageBlockEmbedPost.
+	// Web page URL
 	URL string
-	// WebpageID field of PageBlockEmbedPost.
+	// ID of generated webpage preview
 	WebpageID int64
-	// AuthorPhotoID field of PageBlockEmbedPost.
+	// ID of the author's photo
 	AuthorPhotoID int64
-	// Author field of PageBlockEmbedPost.
+	// Author name
 	Author string
-	// Date field of PageBlockEmbedPost.
+	// Creation date
 	Date int
-	// Blocks field of PageBlockEmbedPost.
+	// Post contents
 	Blocks []PageBlockClass
-	// Caption field of PageBlockEmbedPost.
+	// Caption
 	Caption PageCaption
 }
 
@@ -3562,10 +3628,13 @@ func (p *PageBlockEmbedPost) MapBlocks() (value PageBlockClassArray) {
 }
 
 // PageBlockCollage represents TL type `pageBlockCollage#65a0fa4d`.
+// Collage of media
+//
+// See https://core.telegram.org/constructor/pageBlockCollage for reference.
 type PageBlockCollage struct {
-	// Items field of PageBlockCollage.
+	// Media elements
 	Items []PageBlockClass
-	// Caption field of PageBlockCollage.
+	// Caption
 	Caption PageCaption
 }
 
@@ -3744,10 +3813,13 @@ func (p *PageBlockCollage) MapItems() (value PageBlockClassArray) {
 }
 
 // PageBlockSlideshow represents TL type `pageBlockSlideshow#31f9590`.
+// Slideshow
+//
+// See https://core.telegram.org/constructor/pageBlockSlideshow for reference.
 type PageBlockSlideshow struct {
-	// Items field of PageBlockSlideshow.
+	// Slideshow items
 	Items []PageBlockClass
-	// Caption field of PageBlockSlideshow.
+	// Caption
 	Caption PageCaption
 }
 
@@ -3926,8 +3998,11 @@ func (p *PageBlockSlideshow) MapItems() (value PageBlockClassArray) {
 }
 
 // PageBlockChannel represents TL type `pageBlockChannel#ef1751b5`.
+// Reference to a telegram channel
+//
+// See https://core.telegram.org/constructor/pageBlockChannel for reference.
 type PageBlockChannel struct {
-	// Channel field of PageBlockChannel.
+	// The channel/supergroup/chat
 	Channel ChatClass
 }
 
@@ -4063,10 +4138,16 @@ func (p *PageBlockChannel) GetChannel() (value ChatClass) {
 }
 
 // PageBlockAudio represents TL type `pageBlockAudio#804361ea`.
+// Audio
+//
+// See https://core.telegram.org/constructor/pageBlockAudio for reference.
 type PageBlockAudio struct {
-	// AudioID field of PageBlockAudio.
+	// Audio ID (to be fetched from the container page¹ constructor
+	//
+	// Links:
+	//  1) https://core.telegram.org/constructor/page
 	AudioID int64
-	// Caption field of PageBlockAudio.
+	// Audio caption
 	Caption PageCaption
 }
 
@@ -4222,8 +4303,11 @@ func (p *PageBlockAudio) GetCaption() (value PageCaption) {
 }
 
 // PageBlockKicker represents TL type `pageBlockKicker#1e148390`.
+// Kicker
+//
+// See https://core.telegram.org/constructor/pageBlockKicker for reference.
 type PageBlockKicker struct {
-	// Text field of PageBlockKicker.
+	// Contents
 	Text RichTextClass
 }
 
@@ -4359,18 +4443,24 @@ func (p *PageBlockKicker) GetText() (value RichTextClass) {
 }
 
 // PageBlockTable represents TL type `pageBlockTable#bf4dea82`.
+// Table
+//
+// See https://core.telegram.org/constructor/pageBlockTable for reference.
 type PageBlockTable struct {
-	// Flags field of PageBlockTable.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Bordered field of PageBlockTable.
+	// Does the table have a visible border?
 	Bordered bool
-	// Striped field of PageBlockTable.
+	// Is the table striped?
 	Striped bool
 	// Compact field of PageBlockTable.
 	Compact bool
-	// Title field of PageBlockTable.
+	// Title
 	Title RichTextClass
-	// Rows field of PageBlockTable.
+	// Table rows
 	Rows []PageTableRow
 }
 
@@ -4661,12 +4751,15 @@ func (p *PageBlockTable) GetRows() (value []PageTableRow) {
 }
 
 // PageBlockOrderedList represents TL type `pageBlockOrderedList#1fd6f6c1`.
+// Ordered list of IV blocks
+//
+// See https://core.telegram.org/constructor/pageBlockOrderedList for reference.
 type PageBlockOrderedList struct {
 	// Flags field of PageBlockOrderedList.
 	Flags bin.Fields
 	// Reversed field of PageBlockOrderedList.
 	Reversed bool
-	// Items field of PageBlockOrderedList.
+	// List items
 	Items []PageListOrderedItemClass
 	// Start field of PageBlockOrderedList.
 	//
@@ -4965,14 +5058,20 @@ func (p *PageBlockOrderedList) MapItems() (value PageListOrderedItemClassArray) 
 }
 
 // PageBlockDetails represents TL type `pageBlockDetails#76768bed`.
+// A collapsible details block
+//
+// See https://core.telegram.org/constructor/pageBlockDetails for reference.
 type PageBlockDetails struct {
-	// Flags field of PageBlockDetails.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Open field of PageBlockDetails.
+	// Whether the block is open by default
 	Open bool
-	// Blocks field of PageBlockDetails.
+	// Block contents
 	Blocks []PageBlockClass
-	// Title field of PageBlockDetails.
+	// Always visible heading for the block
 	Title RichTextClass
 }
 
@@ -5205,10 +5304,13 @@ func (p *PageBlockDetails) MapBlocks() (value PageBlockClassArray) {
 }
 
 // PageBlockRelatedArticles represents TL type `pageBlockRelatedArticles#16115a96`.
+// Related articles
+//
+// See https://core.telegram.org/constructor/pageBlockRelatedArticles for reference.
 type PageBlockRelatedArticles struct {
-	// Title field of PageBlockRelatedArticles.
+	// Title
 	Title RichTextClass
-	// Articles field of PageBlockRelatedArticles.
+	// Related articles
 	Articles []PageRelatedArticle
 }
 
@@ -5384,16 +5486,19 @@ func (p *PageBlockRelatedArticles) GetArticles() (value []PageRelatedArticle) {
 }
 
 // PageBlockMap represents TL type `pageBlockMap#a44f3ef6`.
+// A map
+//
+// See https://core.telegram.org/constructor/pageBlockMap for reference.
 type PageBlockMap struct {
-	// Geo field of PageBlockMap.
+	// Location of the map center
 	Geo GeoPointClass
-	// Zoom field of PageBlockMap.
+	// Map zoom level; 13-20
 	Zoom int
-	// W field of PageBlockMap.
+	// Map width in pixels before applying scale; 16-102
 	W int
-	// H field of PageBlockMap.
+	// Map height in pixels before applying scale; 16-1024
 	H int
-	// Caption field of PageBlockMap.
+	// Caption
 	Caption PageCaption
 }
 
@@ -5629,6 +5734,8 @@ func (p *PageBlockMap) GetCaption() (value PageCaption) {
 }
 
 // PageBlockHeading1 represents TL type `pageBlockHeading1#baff072f`.
+//
+// See https://core.telegram.org/constructor/pageBlockHeading1 for reference.
 type PageBlockHeading1 struct {
 	// Text field of PageBlockHeading1.
 	Text RichTextClass
@@ -5766,6 +5873,8 @@ func (p *PageBlockHeading1) GetText() (value RichTextClass) {
 }
 
 // PageBlockHeading2 represents TL type `pageBlockHeading2#96b2aec`.
+//
+// See https://core.telegram.org/constructor/pageBlockHeading2 for reference.
 type PageBlockHeading2 struct {
 	// Text field of PageBlockHeading2.
 	Text RichTextClass
@@ -5903,6 +6012,8 @@ func (p *PageBlockHeading2) GetText() (value RichTextClass) {
 }
 
 // PageBlockHeading3 represents TL type `pageBlockHeading3#67e731ad`.
+//
+// See https://core.telegram.org/constructor/pageBlockHeading3 for reference.
 type PageBlockHeading3 struct {
 	// Text field of PageBlockHeading3.
 	Text RichTextClass
@@ -6040,6 +6151,8 @@ func (p *PageBlockHeading3) GetText() (value RichTextClass) {
 }
 
 // PageBlockHeading4 represents TL type `pageBlockHeading4#b532772b`.
+//
+// See https://core.telegram.org/constructor/pageBlockHeading4 for reference.
 type PageBlockHeading4 struct {
 	// Text field of PageBlockHeading4.
 	Text RichTextClass
@@ -6177,6 +6290,8 @@ func (p *PageBlockHeading4) GetText() (value RichTextClass) {
 }
 
 // PageBlockHeading5 represents TL type `pageBlockHeading5#dbbe6c6a`.
+//
+// See https://core.telegram.org/constructor/pageBlockHeading5 for reference.
 type PageBlockHeading5 struct {
 	// Text field of PageBlockHeading5.
 	Text RichTextClass
@@ -6314,6 +6429,8 @@ func (p *PageBlockHeading5) GetText() (value RichTextClass) {
 }
 
 // PageBlockHeading6 represents TL type `pageBlockHeading6#682a41a9`.
+//
+// See https://core.telegram.org/constructor/pageBlockHeading6 for reference.
 type PageBlockHeading6 struct {
 	// Text field of PageBlockHeading6.
 	Text RichTextClass
@@ -6451,6 +6568,8 @@ func (p *PageBlockHeading6) GetText() (value RichTextClass) {
 }
 
 // PageBlockMath represents TL type `pageBlockMath#59080c20`.
+//
+// See https://core.telegram.org/constructor/pageBlockMath for reference.
 type PageBlockMath struct {
 	// Source field of PageBlockMath.
 	Source string
@@ -6583,6 +6702,8 @@ func (p *PageBlockMath) GetSource() (value string) {
 }
 
 // PageBlockThinking represents TL type `pageBlockThinking#3c29a3e2`.
+//
+// See https://core.telegram.org/constructor/pageBlockThinking for reference.
 type PageBlockThinking struct {
 	// Text field of PageBlockThinking.
 	Text RichTextClass
@@ -6720,6 +6841,8 @@ func (p *PageBlockThinking) GetText() (value RichTextClass) {
 }
 
 // InputPageBlockMap represents TL type `inputPageBlockMap#574b617f`.
+//
+// See https://core.telegram.org/constructor/inputPageBlockMap for reference.
 type InputPageBlockMap struct {
 	// Geo field of InputPageBlockMap.
 	Geo InputGeoPointClass
@@ -6965,6 +7088,8 @@ func (i *InputPageBlockMap) GetCaption() (value PageCaption) {
 }
 
 // PageBlockBlockquoteBlocks represents TL type `pageBlockBlockquoteBlocks#e6e47c4`.
+//
+// See https://core.telegram.org/constructor/pageBlockBlockquoteBlocks for reference.
 type PageBlockBlockquoteBlocks struct {
 	// Blocks field of PageBlockBlockquoteBlocks.
 	Blocks []PageBlockClass
@@ -7152,6 +7277,8 @@ func (p *PageBlockBlockquoteBlocks) MapBlocks() (value PageBlockClassArray) {
 }
 
 // PageBlockButtonRow represents TL type `pageBlockButtonRow#6d640318`.
+//
+// See https://core.telegram.org/constructor/pageBlockButtonRow for reference.
 type PageBlockButtonRow struct {
 	// Flags field of PageBlockButtonRow.
 	Flags bin.Fields
@@ -7422,6 +7549,8 @@ func (p *PageBlockButtonRow) GetButtons() (value []PageButton) {
 }
 
 // PageBlockDocument represents TL type `pageBlockDocument#38fa3ba3`.
+//
+// See https://core.telegram.org/constructor/pageBlockDocument for reference.
 type PageBlockDocument struct {
 	// DocumentID field of PageBlockDocument.
 	DocumentID int64
@@ -7584,6 +7713,8 @@ func (p *PageBlockDocument) GetCaption() (value PageCaption) {
 const PageBlockClassName = "PageBlock"
 
 // PageBlockClass represents PageBlock generic type.
+//
+// See https://core.telegram.org/type/PageBlock for reference.
 //
 // Constructors:
 //   - [PageBlockUnsupported]

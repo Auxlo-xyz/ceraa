@@ -32,14 +32,25 @@ var (
 )
 
 // ReactionsNotifySettings represents TL type `reactionsNotifySettings#71e4ea58`.
+// Reaction notification settings, see here »¹ for more info.
+//
+// Links:
+//  1. https://core.telegram.org/api/reactions#notifications-about-reactions
+//
+// See https://core.telegram.org/constructor/reactionsNotifySettings for reference.
 type ReactionsNotifySettings struct {
-	// Flags field of ReactionsNotifySettings.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// MessagesNotifyFrom field of ReactionsNotifySettings.
+	// Message reaction notification settings, if not set completely disables
+	// notifications/updates about message reactions.
 	//
 	// Use SetMessagesNotifyFrom and GetMessagesNotifyFrom helpers.
 	MessagesNotifyFrom ReactionNotificationsFromClass
-	// StoriesNotifyFrom field of ReactionsNotifySettings.
+	// Story reaction notification settings, if not set completely disables
+	// notifications/updates about reactions to stories.
 	//
 	// Use SetStoriesNotifyFrom and GetStoriesNotifyFrom helpers.
 	StoriesNotifyFrom ReactionNotificationsFromClass
@@ -47,9 +58,17 @@ type ReactionsNotifySettings struct {
 	//
 	// Use SetPollVotesNotifyFrom and GetPollVotesNotifyFrom helpers.
 	PollVotesNotifyFrom ReactionNotificationsFromClass
-	// Sound field of ReactionsNotifySettings.
+	// Notification sound for reactions »¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/ringtones
 	Sound NotificationSoundClass
-	// ShowPreviews field of ReactionsNotifySettings.
+	// If false, push notifications »¹ about message/story reactions will only be of type
+	// REACT_HIDDEN/REACT_STORY_HIDDEN, without any information about the reacted-to story or
+	// the reaction itself.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/push-updates
 	ShowPreviews bool
 }
 

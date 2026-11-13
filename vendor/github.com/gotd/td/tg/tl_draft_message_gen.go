@@ -32,10 +32,16 @@ var (
 )
 
 // DraftMessageEmpty represents TL type `draftMessageEmpty#1b0c841a`.
+// Empty draft
+//
+// See https://core.telegram.org/constructor/draftMessageEmpty for reference.
 type DraftMessageEmpty struct {
-	// Flags field of DraftMessageEmpty.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Date field of DraftMessageEmpty.
+	// When was the draft last updated
 	//
 	// Use SetDate and GetDate helpers.
 	Date int
@@ -203,34 +209,54 @@ func (d *DraftMessageEmpty) GetDate() (value int, ok bool) {
 }
 
 // DraftMessage represents TL type `draftMessage#60fe3294`.
+// Represents a message draft¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/drafts
+//
+// See https://core.telegram.org/constructor/draftMessage for reference.
 type DraftMessage struct {
-	// Flags field of DraftMessage.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// NoWebpage field of DraftMessage.
+	// Whether no webpage preview will be generated
 	NoWebpage bool
-	// InvertMedia field of DraftMessage.
+	// If set, any eventual webpage preview will be shown on top of the message instead of at
+	// the bottom.
 	InvertMedia bool
-	// ReplyTo field of DraftMessage.
+	// If set, indicates that the message should be sent in reply to the specified message or
+	// story.
 	//
 	// Use SetReplyTo and GetReplyTo helpers.
 	ReplyTo InputReplyToClass
-	// Message field of DraftMessage.
+	// The draft
 	Message string
-	// Entities field of DraftMessage.
+	// Message entities¹ for styled text.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/entities
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Media field of DraftMessage.
+	// Media.
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media InputMediaClass
-	// Date field of DraftMessage.
+	// Date of last update of the draft.
 	Date int
-	// Effect field of DraftMessage.
+	// A message effect that should be played as specified here »¹.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/effects
 	//
 	// Use SetEffect and GetEffect helpers.
 	Effect int64
-	// SuggestedPost field of DraftMessage.
+	// Used to suggest a post to a channel, see here »¹ for more info on the full flow.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/suggested-posts
 	//
 	// Use SetSuggestedPost and GetSuggestedPost helpers.
 	SuggestedPost SuggestedPost
@@ -777,6 +803,8 @@ func (d *DraftMessage) MapEntities() (value MessageEntityClassArray, ok bool) {
 const DraftMessageClassName = "DraftMessage"
 
 // DraftMessageClass represents DraftMessage generic type.
+//
+// See https://core.telegram.org/type/DraftMessage for reference.
 //
 // Constructors:
 //   - [DraftMessageEmpty]

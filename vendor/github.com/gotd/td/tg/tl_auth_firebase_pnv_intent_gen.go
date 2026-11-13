@@ -32,6 +32,8 @@ var (
 )
 
 // AuthFirebasePnvIntent represents TL type `auth.firebasePnvIntent#df5ac00c`.
+//
+// See https://core.telegram.org/constructor/auth.firebasePnvIntent for reference.
 type AuthFirebasePnvIntent struct {
 	// Nonce field of AuthFirebasePnvIntent.
 	Nonce string

@@ -32,6 +32,8 @@ var (
 )
 
 // EphemeralSendMessageRequest represents TL type `ephemeral.sendMessage#ba8d5f35`.
+//
+// See https://core.telegram.org/method/ephemeral.sendMessage for reference.
 type EphemeralSendMessageRequest struct {
 	// Flags field of EphemeralSendMessageRequest.
 	Flags bin.Fields
@@ -763,6 +765,8 @@ func (s *EphemeralSendMessageRequest) MapEntities() (value MessageEntityClassArr
 }
 
 // EphemeralSendMessage invokes method ephemeral.sendMessage#ba8d5f35 returning error if any.
+//
+// See https://core.telegram.org/method/ephemeral.sendMessage for reference.
 func (c *Client) EphemeralSendMessage(ctx context.Context, request *EphemeralSendMessageRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

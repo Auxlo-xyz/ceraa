@@ -32,20 +32,38 @@ var (
 )
 
 // PhoneCreateGroupCallRequest represents TL type `phone.createGroupCall#48cdc6d8`.
+// Create a group call or livestream¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#video-chats-livestreams
+//
+// See https://core.telegram.org/method/phone.createGroupCall for reference.
 type PhoneCreateGroupCallRequest struct {
-	// Flags field of PhoneCreateGroupCallRequest.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// RtmpStream field of PhoneCreateGroupCallRequest.
+	// Whether RTMP stream support should be enabled: only the group/supergroup/channel¹
+	// owner can use this flag.
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	RtmpStream bool
-	// Peer field of PhoneCreateGroupCallRequest.
+	// Associate the group call or livestream to the provided group/supergroup/channel¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/api/channel
 	Peer InputPeerClass
-	// RandomID field of PhoneCreateGroupCallRequest.
+	// Unique client message ID required to prevent creation of duplicate group calls
 	RandomID int
-	// Title field of PhoneCreateGroupCallRequest.
+	// Call title, if not set defaults to the group/channel's name.
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// ScheduleDate field of PhoneCreateGroupCallRequest.
+	// For scheduled group call or livestreams, the absolute date (unixtime) when the group
+	// call is expected to start: the date must be at least 10 seconds and at most 8 days in
+	// the future.
 	//
 	// Use SetScheduleDate and GetScheduleDate helpers.
 	ScheduleDate int
@@ -340,6 +358,21 @@ func (c *PhoneCreateGroupCallRequest) GetScheduleDate() (value int, ok bool) {
 }
 
 // PhoneCreateGroupCall invokes method phone.createGroupCall#48cdc6d8 returning error if any.
+// Create a group call or livestream¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/group-calls#video-chats-livestreams
+//
+// Possible errors:
+//
+//	400 CHANNEL_PRIVATE: You haven't joined this channel/supergroup.
+//	400 CHAT_ADMIN_REQUIRED: You must be an admin in this chat to do this.
+//	400 CREATE_CALL_FAILED: An error occurred while creating the call.
+//	400 GROUPCALL_ALREADY_DISCARDED: The group call was already discarded.
+//	400 PEER_ID_INVALID: The provided peer id is invalid.
+//	400 SCHEDULE_DATE_INVALID: Invalid schedule date provided.
+//
+// See https://core.telegram.org/method/phone.createGroupCall for reference.
 func (c *Client) PhoneCreateGroupCall(ctx context.Context, request *PhoneCreateGroupCallRequest) (UpdatesClass, error) {
 	var result UpdatesBox
 

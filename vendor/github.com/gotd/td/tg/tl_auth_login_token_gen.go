@@ -32,10 +32,16 @@ var (
 )
 
 // AuthLoginToken represents TL type `auth.loginToken#629f1980`.
+// Login token (for QR code login¹)
+//
+// Links:
+//  1. https://core.telegram.org/api/qr-login
+//
+// See https://core.telegram.org/constructor/auth.loginToken for reference.
 type AuthLoginToken struct {
-	// Expires field of AuthLoginToken.
+	// Expiration date of QR code
 	Expires int
-	// Token field of AuthLoginToken.
+	// Token to render in QR code
 	Token []byte
 }
 
@@ -191,10 +197,13 @@ func (l *AuthLoginToken) GetToken() (value []byte) {
 }
 
 // AuthLoginTokenMigrateTo represents TL type `auth.loginTokenMigrateTo#68e9916`.
+// Repeat the query to the specified DC
+//
+// See https://core.telegram.org/constructor/auth.loginTokenMigrateTo for reference.
 type AuthLoginTokenMigrateTo struct {
-	// DCID field of AuthLoginTokenMigrateTo.
+	// DC ID
 	DCID int
-	// Token field of AuthLoginTokenMigrateTo.
+	// Token to use for login
 	Token []byte
 }
 
@@ -350,8 +359,11 @@ func (l *AuthLoginTokenMigrateTo) GetToken() (value []byte) {
 }
 
 // AuthLoginTokenSuccess represents TL type `auth.loginTokenSuccess#390d5c5e`.
+// Login via token (QR code) succeeded!
+//
+// See https://core.telegram.org/constructor/auth.loginTokenSuccess for reference.
 type AuthLoginTokenSuccess struct {
-	// Authorization field of AuthLoginTokenSuccess.
+	// Authorization info
 	Authorization AuthAuthorizationClass
 }
 
@@ -490,6 +502,8 @@ func (l *AuthLoginTokenSuccess) GetAuthorization() (value AuthAuthorizationClass
 const AuthLoginTokenClassName = "auth.LoginToken"
 
 // AuthLoginTokenClass represents auth.LoginToken generic type.
+//
+// See https://core.telegram.org/type/auth.LoginToken for reference.
 //
 // Constructors:
 //   - [AuthLoginToken]

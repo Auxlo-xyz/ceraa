@@ -32,20 +32,27 @@ var (
 )
 
 // PhoneConnection represents TL type `phoneConnection#9cc123c7`.
+// DEPRECATED (libtgvoip): Identifies an endpoint that can be used to connect to the
+// other user in a phone call
+//
+// See https://core.telegram.org/constructor/phoneConnection for reference.
 type PhoneConnection struct {
-	// Flags field of PhoneConnection.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// TCP field of PhoneConnection.
+	// Whether TCP should be used
 	TCP bool
-	// ID field of PhoneConnection.
+	// Endpoint ID
 	ID int64
-	// IP field of PhoneConnection.
+	// IP address of endpoint
 	IP string
-	// Ipv6 field of PhoneConnection.
+	// IPv6 address of endpoint
 	Ipv6 string
-	// Port field of PhoneConnection.
+	// Port ID
 	Port int
-	// PeerTag field of PhoneConnection.
+	// Our peer tag
 	PeerTag []byte
 }
 
@@ -325,24 +332,33 @@ func (p *PhoneConnection) GetPeerTag() (value []byte) {
 }
 
 // PhoneConnectionWebrtc represents TL type `phoneConnectionWebrtc#635fe375`.
+// WebRTC connection parameters for a phone call¹.
+//
+// Links:
+//  1. https://core.telegram.org/api/calls
+//
+// See https://core.telegram.org/constructor/phoneConnectionWebrtc for reference.
 type PhoneConnectionWebrtc struct {
-	// Flags field of PhoneConnectionWebrtc.
+	// Flags, see TL conditional fields¹
+	//
+	// Links:
+	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
 	Flags bin.Fields
-	// Turn field of PhoneConnectionWebrtc.
+	// Whether this is a TURN endpoint
 	Turn bool
-	// Stun field of PhoneConnectionWebrtc.
+	// Whether this is a STUN endpoint
 	Stun bool
-	// ID field of PhoneConnectionWebrtc.
+	// Endpoint ID
 	ID int64
-	// IP field of PhoneConnectionWebrtc.
+	// IP address
 	IP string
-	// Ipv6 field of PhoneConnectionWebrtc.
+	// IPv6 address
 	Ipv6 string
-	// Port field of PhoneConnectionWebrtc.
+	// Port
 	Port int
-	// Username field of PhoneConnectionWebrtc.
+	// Username
 	Username string
-	// Password field of PhoneConnectionWebrtc.
+	// Password
 	Password string
 }
 
@@ -684,6 +700,8 @@ const PhoneConnectionClassName = "PhoneConnection"
 
 // PhoneConnectionClass represents PhoneConnection generic type.
 //
+// See https://core.telegram.org/type/PhoneConnection for reference.
+//
 // Constructors:
 //   - [PhoneConnection]
 //   - [PhoneConnectionWebrtc]
@@ -717,16 +735,16 @@ type PhoneConnectionClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID field of PhoneConnection.
+	// Endpoint ID
 	GetID() (value int64)
 
-	// IP field of PhoneConnection.
+	// IP address of endpoint
 	GetIP() (value string)
 
-	// Ipv6 field of PhoneConnection.
+	// IPv6 address of endpoint
 	GetIpv6() (value string)
 
-	// Port field of PhoneConnection.
+	// Port ID
 	GetPort() (value int)
 }
 

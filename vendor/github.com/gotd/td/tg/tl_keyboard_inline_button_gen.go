@@ -32,6 +32,8 @@ var (
 )
 
 // KeyboardInlineButton represents TL type `keyboardInlineButton#11c1a322`.
+//
+// See https://core.telegram.org/constructor/keyboardInlineButton for reference.
 type KeyboardInlineButton struct {
 	// Flags field of KeyboardInlineButton.
 	Flags bin.Fields

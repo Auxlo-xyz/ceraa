@@ -32,12 +32,19 @@ var (
 )
 
 // MessagesRequestEncryptionRequest represents TL type `messages.requestEncryption#f64daf43`.
+// Sends a request to start a secret chat to the user.
+//
+// See https://core.telegram.org/method/messages.requestEncryption for reference.
 type MessagesRequestEncryptionRequest struct {
-	// UserID field of MessagesRequestEncryptionRequest.
+	// User ID
 	UserID InputUserClass
-	// RandomID field of MessagesRequestEncryptionRequest.
+	// Unique client request ID required to prevent resending. This also doubles as the chat
+	// ID.
 	RandomID int
-	// GA field of MessagesRequestEncryptionRequest.
+	// A = g ^ a mod p, see Wikipedia¹
+	//
+	// Links:
+	//  1) https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
 	GA []byte
 }
 
@@ -218,6 +225,16 @@ func (r *MessagesRequestEncryptionRequest) GetGA() (value []byte) {
 }
 
 // MessagesRequestEncryption invokes method messages.requestEncryption#f64daf43 returning error if any.
+// Sends a request to start a secret chat to the user.
+//
+// Possible errors:
+//
+//	400 DH_G_A_INVALID: g_a invalid.
+//	400 INPUT_USER_DEACTIVATED: The specified user was deleted.
+//	400 USER_ID_INVALID: The provided user ID is invalid.
+//	403 USER_IS_BLOCKED: You were blocked by this user.
+//
+// See https://core.telegram.org/method/messages.requestEncryption for reference.
 func (c *Client) MessagesRequestEncryption(ctx context.Context, request *MessagesRequestEncryptionRequest) (EncryptedChatClass, error) {
 	var result EncryptedChatBox
 
