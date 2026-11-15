@@ -86,7 +86,7 @@ func (d *DB) applyRetention(rule *RetentionRule) error {
 	}
 	end := prefixEnd(rule.Prefix)
 	now := time.Now().UnixNano()
-	it := d.NewIterator(rule.Prefix, end)
+	it := d.NewKeyIterator(rule.Prefix, end)
 	defer it.Close()
 	type kv struct {
 		key []byte
@@ -147,9 +147,11 @@ func (d *DB) DeleteRange(start, end []byte) (int, error) {
 		return 0, ErrClosed
 	}
 	it := d.newIteratorAt(start, end, d.visibleSeq.Load())
+	it.keysOnly = true // only the keys are tombstoned; values are never read
 	d.snapMu.Lock()
 	d.snaps = append(d.snaps, it.at)
 	d.snapMu.Unlock()
+	it.pinned = true // Close must remove it.at from d.snaps even at seq 0
 	defer it.Close()
 	n := 0
 	var chunk [][]byte
@@ -244,6 +246,7 @@ func (d *DB) dropEmptySSTs() {
 			kept = append(kept, f)
 		}
 		d.levels[lv] = kept
+		d.bumpLevelGen(lv)
 	}
 	if len(removed) == 0 {
 		return
@@ -254,6 +257,9 @@ func (d *DB) dropEmptySSTs() {
 		// leave the files alone; the next sweep will retry.
 		d.levels = orig
 		d.manifest.Levels = orig
+		for lv := 1; lv < len(d.levels); lv++ {
+			d.bumpLevelGen(lv)
+		}
 		d.logf("open: empty-sst cleanup: manifest: %v", err)
 		return
 	}

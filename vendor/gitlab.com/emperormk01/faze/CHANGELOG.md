@@ -1,5 +1,95 @@
 # Changelog
 
+## 1.2.0 (2026-11-15)
+- Added `DB.Has(key)` for existence checks: it walks mem/immutable/L0/deeper levels and stops at the winning entry's header, with no value copy and no value-log deref (a vlog pointer proves existence). faze-server's EXISTS/SETNX/DEL path (`keyExists`) now uses it instead of `Get`. Benched on 100k keys: Has ~2.9-3.0 us/op, 21-22 B/op, 2 allocs/op vs Get 3.0-3.5 us/op, 28 B/op, 2 allocs/op.
+
+- wal: default pending-buffer cap 32 -> 4 MiB (SetFlushThreshold still lifts it to twice its threshold); buffers parked for reuse are capped (256 KiB, or twice the flush threshold in buffered mode) so RAM snaps back after a burst instead of holding an oversized scratch until close; the per-cycle group-commit slice is reused; ReplayEach streams the log record by record during Open and Recover so a large WAL never materializes in RAM (Replay stays as the materializing wrapper for tests and Verify)
+
+- reads: block decode borrows the block's bytes instead of copying every entry (audit item 3); get copies only the winning value (key is discarded by every caller); keys-only walks never materialize values; scan rows pack key and value into one allocation; first-key spans decode once and race-free; txn scan merges two sorted streams instead of parking rows in a map
+
+Perf/memory audit round: 14 items from a targeted audit, implemented one at a time with a
+same-day old-vs-new bench on each. Bench numbers move several-fold with machine state (GC
+pressure), so only back-to-back comparisons are quoted.
+
+Memory:
+
+- Shrunk the out-of-the-box caps now that accounting is honest: Options.MemTableSize 4 -> 2 MiB (the arena memtable counts real bytes, so the threshold holds what it says), Options.BlockCacheBytes 32 -> 2 MiB, Options.MaxOpenReaders 512 -> 64 (-94% and -88% default footprint; ProfileBalanced and the other presets are untouched). Back-to-back benches: growth recipe parity (peak heap 35.0 MB both, peak RSS 126.5 -> 119.8 MB), root Put/Get parity within noise, cached SST walk parity at that working set (188 us with the 2 MiB cache vs 185-210 us at 32 MiB). A working set larger than the cache now evicts where it used to fit; ProfileHotReads raises the cache for read-heavy stores.
+- Memtable rewritten on a full arena: nodes are 48-byte records in pooled 512-node blocks, keys and values append into byte slabs, higher skiplist levels are uint32 towers, all published atomically before a node becomes reachable. An entry used to be 3-4 separate heap objects (~160-208 B overhead, all GC-scanned) and SizeBytes counted only key+value+16, so the memtable overshot its flush threshold; now one object serves a few hundred entries and the threshold means what it says. Back-to-back: memtable Put/Get/walk parity (3.06 vs 3.08 us, 1.57 vs 1.53 us, 4.7 vs 4.8 ms/50k), root PutNoSync 3526 -> 2479 ns/op, growth recipe parity (peak heap 35.0 vs 34.9 MB, RSS 128 vs 125 MB). Honest accounting flushes earlier: the root Get bench, whose 100k-key setup used to ride the undercount and never flush, now crosses the 4 MiB threshold and pays the SST read path, 1329 -> 3154 ns/op; raise Options.MemTableSize if you want that residency back.
+- Fixed three leaks: iterator Close skipped removing the read point when the read sequence
+  was 0 and DeleteRange never released its pin at all (minActiveSeq froze, reads pinned
+  everything); the conflict map only grew and never pruned (now pruned on snapshot advance,
+  dropped whole in O(1) once snapshots pass the highest claimed sequence); writeSST leaked
+  vlog references for skipped older versions. Growth recipe: peak heap 68.2 -> 34.9 MB,
+  peak RSS 145 -> 128 MB, wall 21 s.
+- Added one shared bounded block cache (Options.BlockCacheBytes, default 32 MiB, sharded
+  LRU keyed by file id + block offset, negative disables) replacing per-reader 4 MiB
+  private caches, and Options.MaxOpenReaders (default 512, negative disables) capping open
+  SST readers with eviction on insert and on release. Structural win on many-file stores:
+  100 open files used to mean ~400 MiB of private caches, now one 32 MiB pool. ProfileLowMemory
+  sets a 4 MiB cache, 256 MiB GOMEMLIMIT, 128 readers.
+- Copy elimination: vlog-bound values pass straight through Put/Append; the iterator has a
+  key-only mode used by DeleteRange, retention and streamSweep; Get/scanRange stop
+  double-copying dereferenced vlog values; new db.Keys walk that never materializes values;
+  Restore streams with io.Copy. With 100 keys of 2 MiB vlog values: SCAN 419 -> 210 MB/op,
+  637 -> 537 allocs, 419 -> 178 ms (2.4x faster).
+- Memtable Put is zero-alloc (reused search-path scratch); the WAL releases oversized swap
+  buffers instead of parking them for process lifetime; the SST index decodes lastKey in
+  place (one alloc per open file instead of one per index entry).
+- Replaced the debug.FreeOSMemory flush hook with Options.MemoryLimitBytes
+  (debug.SetMemoryLimit at Open, process-wide; 0 or negative disables; ProfileLowMemory
+  sets 256 MiB). Options.ReturnMemoryBytes is now a deprecated no-op.
+
+Correctness:
+
+- sst.Writer.Add now checks entry order against the last written key AND sequence, so
+  multi-version flushes (an older version of a key arriving after its newer version) no
+  longer slip past the order check.
+- Encrypted WAL records keep WriteTime: 8 bytes per entry under a v4 flag; pre-v4 encrypted
+  files still decode unchanged.
+
+Read path:
+
+- Reader releases are lock-free (the retired bit rides in the reference count) and get
+  releases each reader inside its loop; eviction only runs when the cache is over cap.
+  Deep-store get miss 594/585/617 -> 588/419/458 ns (~25-30% faster, 32 B/1 alloc -> 0 B/
+  0 allocs); hit allocs 6 -> 4 with wall time flat; narrow scan flat.
+- sst decodeGet compares raw key bytes in place before decoding (core.Entry.CompareKey is
+  bytes.Compare; sst.bytesEqual is bytes.Equal), so a non-matching entry skips header and
+  value without touching scratch buffers, and a truncated unrelated entry later in a block
+  no longer discards an earlier match. Deep-store get hit 2630/2660/2765 -> 1614/1771/1958
+  ns (~40% faster); miss and scan within noise.
+- Txn.Get now shares DB.Get's getEntry path (the duplicate getEntryBelow walk is deleted):
+  txn get miss 1910/1612/1876 -> 524/709/718 ns (~2.6x faster, 33 B/3 allocs -> 9 B/1 alloc);
+  hit flat. Also fixes memtable hits returning a raw 16-byte vlog pointer instead of the
+  value.
+
+Write path:
+
+- Flushing moved to a background goroutine: commit hands the rotated memtable to a flusher
+  and the writer stalls only when the backlog reaches two memtables (the oldest flushes
+  synchronously first). Compaction follows flushes, and Close drains the flusher before
+  stopping compaction and runs one final synchronous pass so nothing lands uncompacted.
+  PutRotating (2 MiB values) 84.2/88.1/85.6 -> 79.4/83.8/79.3 us; PutNoSync parity.
+- The SST writer reuses one output buffer (was a fresh allocation per 4 KiB block) and
+  Finish passes the last key it already holds instead of decoding the trailing block a
+  second time (the double-pass lastKeyInBlock is gone). WriterAdd single-version
+  1051/977 -> 806/824 ns, 183 -> 80 B/op; multi-version flat, 159 -> 57 B/op.
+
+Query and server:
+
+- Streaming query.Plan.Run over the iterator was implemented, benched, and rejected: wall
+  time regressed (1.03-1.06 -> 1.17-1.50 ms/op on a ~667-row tenant scan), allocations rose
+  (7392 -> 8057/op), bytes only ~8% lower, and the 30k-row bench stalled the streaming build
+  past 60 s while the materializing build finished 30 reps in seconds. The materializing
+  path stays; a borrowed-entry iterator mode (skip the per-entry key copy for engine-internal
+  immediate-decode users) is the cheap route to the memory win if it is ever wanted.
+- faze-server SCAN/KEYS/DBSIZE walk the key iterator directly instead of materializing the
+  keyspace per call; SCAN keeps its numeric cursor and exact semantics (next is the position
+  of the first unconsumed matching key when a page fills, 0 at end of walk). At 10k keys:
+  SCAN page-100 memory 2.25-2.29 -> 0.07-0.10 MB (22-32x less), allocs 30.6-31.9k ->
+  2.1-3.2k; DBSIZE 2.24-2.28 -> 1.01-1.05 MB; KEYS 3.23-3.27 -> 2.00-2.03 MB (output still
+  buffers all matches for the RESP array header).
+
 ## 1.1.0 (2026-11-12)
 - Added the value log (`internal/vlog`, WiscKey-style value separation). With the default `Options.ValueLogThreshold` (4 MiB), a `Put` or stream write whose value is at or above the threshold is written once to an append-only log file beside the LSM tree, straight from the caller's bytes for plaintext stores (one sealed frame for encrypted stores), and the memtable, WAL and SSTables carry a 16-byte pointer instead of the bytes. Reads take one extra pread and verify the frame checksum before handing bytes out; compaction drops dead references, and a log file whose every record is unreferenced is deleted whole (files roll at 32 MiB so dead bytes stay bounded; a file an in-flight read still borrows is deleted on the sweeper's next tick). The memtable rotates on vlog bytes too, so pointer-only memtables still flush on schedule. On the growth recipe (200 turns of a ~17 MB record): peak heap 243 -> 35 MB, peak RSS 313 -> 130 MB, steady directory 96 -> 0 MB, GC pauses 585 -> 134 ms, and the run got faster, 34 -> 21 s (big values are no longer rewritten through the index). The streams recipe is unchanged (small values never touch the log). New tests cover roundtrip, reopen, torn-tail recovery, rollover, reclaim after overwrite, backup/restore, deletion and the encrypted path; `Stats` gained `VlogFiles` and `VlogBytes`.
 
