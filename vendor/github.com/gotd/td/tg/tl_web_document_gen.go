@@ -32,19 +32,16 @@ var (
 )
 
 // WebDocument represents TL type `webDocument#1c570ed1`.
-// Remote document
-//
-// See https://core.telegram.org/constructor/webDocument for reference.
 type WebDocument struct {
-	// Document URL
+	// URL field of WebDocument.
 	URL string
-	// Access hash
+	// AccessHash field of WebDocument.
 	AccessHash int64
-	// File size
+	// Size field of WebDocument.
 	Size int
-	// MIME type
+	// MimeType field of WebDocument.
 	MimeType string
-	// Attributes for media types
+	// Attributes field of WebDocument.
 	Attributes []DocumentAttributeClass
 }
 
@@ -298,20 +295,14 @@ func (w *WebDocument) MapAttributes() (value DocumentAttributeClassArray) {
 }
 
 // WebDocumentNoProxy represents TL type `webDocumentNoProxy#f9c8bcc6`.
-// Remote document that can be downloaded without proxying through telegram¹
-//
-// Links:
-//  1. https://core.telegram.org/api/files
-//
-// See https://core.telegram.org/constructor/webDocumentNoProxy for reference.
 type WebDocumentNoProxy struct {
-	// Document URL
+	// URL field of WebDocumentNoProxy.
 	URL string
-	// File size
+	// Size field of WebDocumentNoProxy.
 	Size int
-	// MIME type
+	// MimeType field of WebDocumentNoProxy.
 	MimeType string
-	// Attributes for media types
+	// Attributes field of WebDocumentNoProxy.
 	Attributes []DocumentAttributeClass
 }
 
@@ -544,8 +535,6 @@ const WebDocumentClassName = "WebDocument"
 
 // WebDocumentClass represents WebDocument generic type.
 //
-// See https://core.telegram.org/type/WebDocument for reference.
-//
 // Constructors:
 //   - [WebDocument]
 //   - [WebDocumentNoProxy]
@@ -579,18 +568,18 @@ type WebDocumentClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Document URL
+	// URL field of WebDocument.
 	GetURL() (value string)
 
-	// File size
+	// Size field of WebDocument.
 	GetSize() (value int)
 
-	// MIME type
+	// MimeType field of WebDocument.
 	GetMimeType() (value string)
 
-	// Attributes for media types
+	// Attributes field of WebDocument.
 	GetAttributes() (value []DocumentAttributeClass)
-	// Attributes for media types
+	// Attributes field of WebDocument.
 	MapAttributes() (value DocumentAttributeClassArray)
 }
 

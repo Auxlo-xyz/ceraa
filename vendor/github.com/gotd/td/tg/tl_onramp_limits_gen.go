@@ -32,8 +32,6 @@ var (
 )
 
 // OnrampLimits represents TL type `onrampLimits#7be2677e`.
-//
-// See https://core.telegram.org/constructor/onrampLimits for reference.
 type OnrampLimits struct {
 	// BaseCurrency field of OnrampLimits.
 	BaseCurrency string

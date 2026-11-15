@@ -32,13 +32,10 @@ var (
 )
 
 // AccountTmpPassword represents TL type `account.tmpPassword#db64fd34`.
-// Temporary payment password
-//
-// See https://core.telegram.org/constructor/account.tmpPassword for reference.
 type AccountTmpPassword struct {
-	// Temporary password
+	// TmpPassword field of AccountTmpPassword.
 	TmpPassword []byte
-	// Validity period
+	// ValidUntil field of AccountTmpPassword.
 	ValidUntil int
 }
 

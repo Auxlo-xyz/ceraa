@@ -32,23 +32,14 @@ var (
 )
 
 // SavedDialog represents TL type `savedDialog#bd87cb6c`.
-// Represents a saved dialog »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/saved-messages
-//
-// See https://core.telegram.org/constructor/savedDialog for reference.
 type SavedDialog struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of SavedDialog.
 	Flags bin.Fields
-	// Is the dialog pinned
+	// Pinned field of SavedDialog.
 	Pinned bool
-	// The dialog
+	// Peer field of SavedDialog.
 	Peer PeerClass
-	// The latest message ID
+	// TopMessage field of SavedDialog.
 	TopMessage int
 }
 
@@ -258,48 +249,29 @@ func (s *SavedDialog) GetTopMessage() (value int) {
 }
 
 // MonoForumDialog represents TL type `monoForumDialog#64407ea7`.
-// Represents a monoforum topic »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/monoforum
-//
-// See https://core.telegram.org/constructor/monoForumDialog for reference.
 type MonoForumDialog struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MonoForumDialog.
 	Flags bin.Fields
-	// Whether this topic has a manually set (with messages.markDialogUnread¹) unread mark.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.markDialogUnread
+	// UnreadMark field of MonoForumDialog.
 	UnreadMark bool
-	// If set, an admin has exempted this peer from payment to send messages using account
-	// toggleNoPaidMessagesException¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/account.toggleNoPaidMessagesException
+	// NopaidMessagesException field of MonoForumDialog.
 	NopaidMessagesException bool
-	// The peer associated to the topic, AKA the topic ID.
+	// Peer field of MonoForumDialog.
 	Peer PeerClass
-	// The latest message ID
+	// TopMessage field of MonoForumDialog.
 	TopMessage int
-	// Position up to which all incoming messages are read.
+	// ReadInboxMaxID field of MonoForumDialog.
 	ReadInboxMaxID int
-	// Position up to which all outgoing messages are read.
+	// ReadOutboxMaxID field of MonoForumDialog.
 	ReadOutboxMaxID int
-	// Number of unread messages.
+	// UnreadCount field of MonoForumDialog.
 	UnreadCount int
-	// Number of unread reactions.
+	// UnreadReactionsCount field of MonoForumDialog.
 	UnreadReactionsCount int
-	// A pending message draft¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/drafts
+	// Draft field of MonoForumDialog.
 	//
 	// Use SetDraft and GetDraft helpers.
-	Draft DraftMessageClass
+	Draft DraftMessageEmpty
 }
 
 // MonoForumDialogTypeID is TL type id of MonoForumDialog.
@@ -349,7 +321,7 @@ func (m *MonoForumDialog) Zero() bool {
 	if !(m.UnreadReactionsCount == 0) {
 		return false
 	}
-	if !(m.Draft == nil) {
+	if !(m.Draft.Zero()) {
 		return false
 	}
 
@@ -375,7 +347,7 @@ func (m *MonoForumDialog) FillFrom(from interface {
 	GetReadOutboxMaxID() (value int)
 	GetUnreadCount() (value int)
 	GetUnreadReactionsCount() (value int)
-	GetDraft() (value DraftMessageClass, ok bool)
+	GetDraft() (value DraftMessageEmpty, ok bool)
 }) {
 	m.UnreadMark = from.GetUnreadMark()
 	m.NopaidMessagesException = from.GetNopaidMessagesException()
@@ -465,7 +437,7 @@ func (m *MonoForumDialog) SetFlags() {
 	if !(m.NopaidMessagesException == false) {
 		m.Flags.Set(4)
 	}
-	if !(m.Draft == nil) {
+	if !(m.Draft.Zero()) {
 		m.Flags.Set(1)
 	}
 }
@@ -500,9 +472,6 @@ func (m *MonoForumDialog) EncodeBare(b *bin.Buffer) error {
 	b.PutInt(m.UnreadCount)
 	b.PutInt(m.UnreadReactionsCount)
 	if m.Flags.Has(1) {
-		if m.Draft == nil {
-			return fmt.Errorf("unable to encode monoForumDialog#64407ea7: field draft is nil")
-		}
 		if err := m.Draft.Encode(b); err != nil {
 			return fmt.Errorf("unable to encode monoForumDialog#64407ea7: field draft: %w", err)
 		}
@@ -576,11 +545,9 @@ func (m *MonoForumDialog) DecodeBare(b *bin.Buffer) error {
 		m.UnreadReactionsCount = value
 	}
 	if m.Flags.Has(1) {
-		value, err := DecodeDraftMessage(b)
-		if err != nil {
+		if err := m.Draft.Decode(b); err != nil {
 			return fmt.Errorf("unable to decode monoForumDialog#64407ea7: field draft: %w", err)
 		}
-		m.Draft = value
 	}
 	return nil
 }
@@ -672,14 +639,14 @@ func (m *MonoForumDialog) GetUnreadReactionsCount() (value int) {
 }
 
 // SetDraft sets value of Draft conditional field.
-func (m *MonoForumDialog) SetDraft(value DraftMessageClass) {
+func (m *MonoForumDialog) SetDraft(value DraftMessageEmpty) {
 	m.Flags.Set(1)
 	m.Draft = value
 }
 
 // GetDraft returns value of Draft conditional field and
 // boolean which is true if field was set.
-func (m *MonoForumDialog) GetDraft() (value DraftMessageClass, ok bool) {
+func (m *MonoForumDialog) GetDraft() (value DraftMessageEmpty, ok bool) {
 	if m == nil {
 		return
 	}
@@ -693,8 +660,6 @@ func (m *MonoForumDialog) GetDraft() (value DraftMessageClass, ok bool) {
 const SavedDialogClassName = "SavedDialog"
 
 // SavedDialogClass represents SavedDialog generic type.
-//
-// See https://core.telegram.org/type/SavedDialog for reference.
 //
 // Constructors:
 //   - [SavedDialog]
@@ -729,10 +694,10 @@ type SavedDialogClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// The dialog
+	// Peer field of SavedDialog.
 	GetPeer() (value PeerClass)
 
-	// The latest message ID
+	// TopMessage field of SavedDialog.
 	GetTopMessage() (value int)
 }
 

@@ -32,49 +32,22 @@ var (
 )
 
 // MessageReactions represents TL type `messageReactions#a339f0b`.
-// Message reactions »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/reactions
-//
-// See https://core.telegram.org/constructor/messageReactions for reference.
 type MessageReactions struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessageReactions.
 	Flags bin.Fields
-	// Similar to min¹ objects, used for message reaction »² constructors that are the
-	// same for all users so they don't have the reactions sent by the current user (you can
-	// use messages.getMessagesReactions³ to get the full reaction info).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/min
-	//  2) https://core.telegram.org/api/reactions
-	//  3) https://core.telegram.org/method/messages.getMessagesReactions
+	// Min field of MessageReactions.
 	Min bool
-	// Whether messages.getMessageReactionsList¹ can be used to see how each specific peer
-	// reacted to the message
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getMessageReactionsList
+	// CanSeeList field of MessageReactions.
 	CanSeeList bool
-	// If set or if there are no reactions, all present and future reactions should be
-	// treated as message tags, see here » for more info¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/saved-messages#tags
+	// ReactionsAsTags field of MessageReactions.
 	ReactionsAsTags bool
-	// Reactions
+	// Results field of MessageReactions.
 	Results []ReactionCount
-	// List of recent peers and their reactions
+	// RecentReactions field of MessageReactions.
 	//
 	// Use SetRecentReactions and GetRecentReactions helpers.
 	RecentReactions []MessagePeerReaction
-	// Paid Telegram Star reactions leaderboard »¹ for this message.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/reactions#paid-reactions
+	// TopReactors field of MessageReactions.
 	//
 	// Use SetTopReactors and GetTopReactors helpers.
 	TopReactors []MessageReactor

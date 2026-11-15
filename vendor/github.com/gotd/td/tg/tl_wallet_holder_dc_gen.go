@@ -32,8 +32,6 @@ var (
 )
 
 // WalletHolderDC represents TL type `wallet.holderDc#f9d612ef`.
-//
-// See https://core.telegram.org/constructor/wallet.holderDc for reference.
 type WalletHolderDC struct {
 	// DC field of WalletHolderDC.
 	DC int

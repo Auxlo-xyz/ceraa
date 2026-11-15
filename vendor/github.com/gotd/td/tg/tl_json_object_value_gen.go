@@ -32,13 +32,10 @@ var (
 )
 
 // JSONObjectValue represents TL type `jsonObjectValue#c0de1bd9`.
-// JSON key: value pair
-//
-// See https://core.telegram.org/constructor/jsonObjectValue for reference.
 type JSONObjectValue struct {
-	// Key
+	// Key field of JSONObjectValue.
 	Key string
-	// Value
+	// Value field of JSONObjectValue.
 	Value JSONValueClass
 }
 

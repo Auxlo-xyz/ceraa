@@ -32,8 +32,6 @@ var (
 )
 
 // PaymentsStarGiftDepositPayload represents TL type `payments.starGiftDepositPayload#725bb4eb`.
-//
-// See https://core.telegram.org/constructor/payments.starGiftDepositPayload for reference.
 type PaymentsStarGiftDepositPayload struct {
 	// NftAddress field of PaymentsStarGiftDepositPayload.
 	NftAddress string

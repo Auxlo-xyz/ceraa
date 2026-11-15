@@ -32,9 +32,6 @@ var (
 )
 
 // BotAppNotModified represents TL type `botAppNotModified#5da674b7`.
-// Bot app info hasn't changed.
-//
-// See https://core.telegram.org/constructor/botAppNotModified for reference.
 type BotAppNotModified struct {
 }
 
@@ -134,42 +131,26 @@ func (b *BotAppNotModified) DecodeBare(buf *bin.Buffer) error {
 }
 
 // BotApp represents TL type `botApp#95fcd1d6`.
-// Contains information about a direct link Mini App¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/webapps#direct-link-mini-apps
-//
-// See https://core.telegram.org/constructor/botApp for reference.
 type BotApp struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of BotApp.
 	Flags bin.Fields
-	// bot mini app ID
+	// ID field of BotApp.
 	ID int64
-	// bot mini app access hash
+	// AccessHash field of BotApp.
 	AccessHash int64
-	// bot mini app short name, used to generate Direct Mini App deep links¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#direct-mini-app-links
+	// ShortName field of BotApp.
 	ShortName string
-	// bot mini app title.
+	// Title field of BotApp.
 	Title string
-	// bot mini app description.
+	// Description field of BotApp.
 	Description string
-	// bot mini app photo.
+	// Photo field of BotApp.
 	Photo PhotoClass
-	// bot mini app animation.
+	// Document field of BotApp.
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass
-	// Hash to pass to messages.getBotApp¹, to avoid refetching bot app info if it hasn't
-	// changed.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getBotApp
+	// Hash field of BotApp.
 	Hash int64
 }
 
@@ -523,8 +504,6 @@ func (b *BotApp) GetHash() (value int64) {
 const BotAppClassName = "BotApp"
 
 // BotAppClass represents BotApp generic type.
-//
-// See https://core.telegram.org/type/BotApp for reference.
 //
 // Constructors:
 //   - [BotAppNotModified]

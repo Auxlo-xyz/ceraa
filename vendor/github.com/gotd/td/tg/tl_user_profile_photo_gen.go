@@ -32,9 +32,6 @@ var (
 )
 
 // UserProfilePhotoEmpty represents TL type `userProfilePhotoEmpty#4f11bae1`.
-// Profile photo has not been set, or was hidden.
-//
-// See https://core.telegram.org/constructor/userProfilePhotoEmpty for reference.
 type UserProfilePhotoEmpty struct {
 }
 
@@ -134,36 +131,20 @@ func (u *UserProfilePhotoEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // UserProfilePhoto represents TL type `userProfilePhoto#82d1f706`.
-// User profile photo.
-//
-// See https://core.telegram.org/constructor/userProfilePhoto for reference.
 type UserProfilePhoto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of UserProfilePhoto.
 	Flags bin.Fields
-	// Whether an animated profile picture¹ is available for this user
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files#animated-profile-pictures
+	// HasVideo field of UserProfilePhoto.
 	HasVideo bool
-	// Whether this profile photo is only visible to us (i.e. it was set using photos
-	// uploadContactProfilePhoto¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/photos.uploadContactProfilePhoto
+	// Personal field of UserProfilePhoto.
 	Personal bool
-	// Identifier of the respective photo
+	// PhotoID field of UserProfilePhoto.
 	PhotoID int64
-	// Stripped thumbnail¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files#stripped-thumbnails
+	// StrippedThumb field of UserProfilePhoto.
 	//
 	// Use SetStrippedThumb and GetStrippedThumb helpers.
 	StrippedThumb []byte
-	// DC ID where the photo is stored
+	// DCID field of UserProfilePhoto.
 	DCID int
 }
 
@@ -448,8 +429,6 @@ func (u *UserProfilePhoto) GetDCID() (value int) {
 const UserProfilePhotoClassName = "UserProfilePhoto"
 
 // UserProfilePhotoClass represents UserProfilePhoto generic type.
-//
-// See https://core.telegram.org/type/UserProfilePhoto for reference.
 //
 // Constructors:
 //   - [UserProfilePhotoEmpty]

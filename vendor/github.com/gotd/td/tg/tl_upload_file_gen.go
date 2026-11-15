@@ -32,15 +32,12 @@ var (
 )
 
 // UploadFile represents TL type `upload.file#96a18d5`.
-// File content.
-//
-// See https://core.telegram.org/constructor/upload.file for reference.
 type UploadFile struct {
-	// File type
+	// Type field of UploadFile.
 	Type StorageFileTypeClass
-	// Modification time
+	// Mtime field of UploadFile.
 	Mtime int
-	// Binary data, file content
+	// Bytes field of UploadFile.
 	Bytes []byte
 }
 
@@ -226,37 +223,16 @@ func (f *UploadFile) GetBytes() (value []byte) {
 }
 
 // UploadFileCDNRedirect represents TL type `upload.fileCdnRedirect#f18cda44`.
-// The file must be downloaded from a CDN DC¹.
-//
-// Links:
-//  1. https://core.telegram.org/cdn
-//
-// See https://core.telegram.org/constructor/upload.fileCdnRedirect for reference.
 type UploadFileCDNRedirect struct {
-	// CDN DC¹ ID
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// DCID field of UploadFileCDNRedirect.
 	DCID int
-	// File token (see CDN files¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// FileToken field of UploadFileCDNRedirect.
 	FileToken []byte
-	// Encryption key (see CDN files¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// EncryptionKey field of UploadFileCDNRedirect.
 	EncryptionKey []byte
-	// Encryption IV (see CDN files¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// EncryptionIv field of UploadFileCDNRedirect.
 	EncryptionIv []byte
-	// File hashes (see CDN files¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// FileHashes field of UploadFileCDNRedirect.
 	FileHashes []FileHash
 }
 
@@ -505,8 +481,6 @@ func (f *UploadFileCDNRedirect) GetFileHashes() (value []FileHash) {
 const UploadFileClassName = "upload.File"
 
 // UploadFileClass represents upload.File generic type.
-//
-// See https://core.telegram.org/type/upload.File for reference.
 //
 // Constructors:
 //   - [UploadFile]

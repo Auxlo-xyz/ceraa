@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesFavedStickersNotModified represents TL type `messages.favedStickersNotModified#9e8fa6d3`.
-// No new favorited stickers were found
-//
-// See https://core.telegram.org/constructor/messages.favedStickersNotModified for reference.
 type MessagesFavedStickersNotModified struct {
 }
 
@@ -134,18 +131,12 @@ func (f *MessagesFavedStickersNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesFavedStickers represents TL type `messages.favedStickers#2cb51097`.
-// Favorited stickers
-//
-// See https://core.telegram.org/constructor/messages.favedStickers for reference.
 type MessagesFavedStickers struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesFavedStickers.
 	Hash int64
-	// Emojis associated to stickers
+	// Packs field of MessagesFavedStickers.
 	Packs []StickerPack
-	// Favorited stickers
+	// Stickers field of MessagesFavedStickers.
 	Stickers []DocumentClass
 }
 
@@ -367,8 +358,6 @@ func (f *MessagesFavedStickers) MapStickers() (value DocumentClassArray) {
 const MessagesFavedStickersClassName = "messages.FavedStickers"
 
 // MessagesFavedStickersClass represents messages.FavedStickers generic type.
-//
-// See https://core.telegram.org/type/messages.FavedStickers for reference.
 //
 // Constructors:
 //   - [MessagesFavedStickersNotModified]

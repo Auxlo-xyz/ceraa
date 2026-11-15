@@ -32,15 +32,12 @@ var (
 )
 
 // AccountPrivacyRules represents TL type `account.privacyRules#50a04e45`.
-// Privacy rules
-//
-// See https://core.telegram.org/constructor/account.privacyRules for reference.
 type AccountPrivacyRules struct {
-	// Privacy rules
+	// Rules field of AccountPrivacyRules.
 	Rules []PrivacyRuleClass
-	// Chats to which the rules apply
+	// Chats field of AccountPrivacyRules.
 	Chats []ChatClass
-	// Users to which the rules apply
+	// Users field of AccountPrivacyRules.
 	Users []UserClass
 }
 

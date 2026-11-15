@@ -32,15 +32,12 @@ var (
 )
 
 // MessagesPeerSettings represents TL type `messages.peerSettings#6880b94d`.
-// Peer settings
-//
-// See https://core.telegram.org/constructor/messages.peerSettings for reference.
 type MessagesPeerSettings struct {
-	// Peer settings
+	// Settings field of MessagesPeerSettings.
 	Settings PeerSettings
-	// Mentioned chats
+	// Chats field of MessagesPeerSettings.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of MessagesPeerSettings.
 	Users []UserClass
 }
 

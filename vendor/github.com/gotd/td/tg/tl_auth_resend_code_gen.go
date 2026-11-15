@@ -32,32 +32,14 @@ var (
 )
 
 // AuthResendCodeRequest represents TL type `auth.resendCode#cae47523`.
-// Resend the login code via another medium, the phone code type is determined by the
-// return value of the previous auth.sendCode/auth.resendCode: see login¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/auth
-//
-// See https://core.telegram.org/method/auth.resendCode for reference.
 type AuthResendCodeRequest struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AuthResendCodeRequest.
 	Flags bin.Fields
-	// The phone number
+	// PhoneNumber field of AuthResendCodeRequest.
 	PhoneNumber string
-	// The phone code hash obtained from auth.sendCode¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/auth.sendCode
+	// PhoneCodeHash field of AuthResendCodeRequest.
 	PhoneCodeHash string
-	// Official clients only, used if the device integrity verification failed, and no secret
-	// could be obtained to invoke auth.requestFirebaseSms¹: in this case, the device
-	// integrity verification failure reason must be passed here.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/auth.requestFirebaseSms
+	// Reason field of AuthResendCodeRequest.
 	//
 	// Use SetReason and GetReason helpers.
 	Reason string
@@ -270,22 +252,6 @@ func (r *AuthResendCodeRequest) GetReason() (value string, ok bool) {
 }
 
 // AuthResendCode invokes method auth.resendCode#cae47523 returning error if any.
-// Resend the login code via another medium, the phone code type is determined by the
-// return value of the previous auth.sendCode/auth.resendCode: see login¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/auth
-//
-// Possible errors:
-//
-//	400 EMAIL_INSTALL_MISSING:
-//	400 PHONE_CODE_EMPTY: phone_code is missing.
-//	400 PHONE_CODE_EXPIRED: The phone code you provided has expired.
-//	400 PHONE_CODE_HASH_EMPTY: phone_code_hash is missing.
-//	406 PHONE_NUMBER_INVALID: The phone number is invalid.
-//	406 SEND_CODE_UNAVAILABLE: Returned when all available options for this type of number were already used (e.g. flash-call, then SMS, then this error might be returned to trigger a second resend).
-//
-// See https://core.telegram.org/method/auth.resendCode for reference.
 func (c *Client) AuthResendCode(ctx context.Context, request *AuthResendCodeRequest) (AuthSentCodeClass, error) {
 	var result AuthSentCodeBox
 

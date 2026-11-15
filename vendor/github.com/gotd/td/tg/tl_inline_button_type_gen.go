@@ -32,8 +32,6 @@ var (
 )
 
 // InlineButtonTypeURL represents TL type `inlineButtonTypeUrl#eca4f8d4`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeUrl for reference.
 type InlineButtonTypeURL struct {
 	// URL field of InlineButtonTypeURL.
 	URL string
@@ -166,8 +164,6 @@ func (i *InlineButtonTypeURL) GetURL() (value string) {
 }
 
 // InlineButtonTypeURLAuth represents TL type `inlineButtonTypeUrlAuth#bfd02da2`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeUrlAuth for reference.
 type InlineButtonTypeURLAuth struct {
 	// Flags field of InlineButtonTypeURLAuth.
 	Flags bin.Fields
@@ -393,8 +389,6 @@ func (i *InlineButtonTypeURLAuth) GetButtonID() (value int) {
 }
 
 // InputInlineButtonTypeURLAuth represents TL type `inputInlineButtonTypeUrlAuth#9961bcb4`.
-//
-// See https://core.telegram.org/constructor/inputInlineButtonTypeUrlAuth for reference.
 type InputInlineButtonTypeURLAuth struct {
 	// Flags field of InputInlineButtonTypeURLAuth.
 	Flags bin.Fields
@@ -681,8 +675,6 @@ func (i *InputInlineButtonTypeURLAuth) GetBot() (value InputUserClass, ok bool) 
 }
 
 // InlineButtonTypeWebView represents TL type `inlineButtonTypeWebView#3bcab5b4`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeWebView for reference.
 type InlineButtonTypeWebView struct {
 	// URL field of InlineButtonTypeWebView.
 	URL string
@@ -815,8 +807,6 @@ func (i *InlineButtonTypeWebView) GetURL() (value string) {
 }
 
 // InlineButtonTypeCallback represents TL type `inlineButtonTypeCallback#2955bc38`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeCallback for reference.
 type InlineButtonTypeCallback struct {
 	// Flags field of InlineButtonTypeCallback.
 	Flags bin.Fields
@@ -1002,8 +992,6 @@ func (i *InlineButtonTypeCallback) GetData() (value []byte) {
 }
 
 // InlineButtonTypeGame represents TL type `inlineButtonTypeGame#5cd3709d`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeGame for reference.
 type InlineButtonTypeGame struct {
 }
 
@@ -1103,8 +1091,6 @@ func (i *InlineButtonTypeGame) DecodeBare(b *bin.Buffer) error {
 }
 
 // InlineButtonTypeBuy represents TL type `inlineButtonTypeBuy#48bad7a5`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeBuy for reference.
 type InlineButtonTypeBuy struct {
 }
 
@@ -1204,8 +1190,6 @@ func (i *InlineButtonTypeBuy) DecodeBare(b *bin.Buffer) error {
 }
 
 // InlineButtonTypeSwitchInline represents TL type `inlineButtonTypeSwitchInline#93773ff5`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeSwitchInline for reference.
 type InlineButtonTypeSwitchInline struct {
 	// Flags field of InlineButtonTypeSwitchInline.
 	Flags bin.Fields
@@ -1465,8 +1449,6 @@ func (i *InlineButtonTypeSwitchInline) MapPeerTypes() (value InlineQueryPeerType
 }
 
 // InlineButtonTypeUserProfile represents TL type `inlineButtonTypeUserProfile#3fa33fcf`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeUserProfile for reference.
 type InlineButtonTypeUserProfile struct {
 	// UserID field of InlineButtonTypeUserProfile.
 	UserID int64
@@ -1599,8 +1581,6 @@ func (i *InlineButtonTypeUserProfile) GetUserID() (value int64) {
 }
 
 // InputInlineButtonTypeUserProfile represents TL type `inputInlineButtonTypeUserProfile#53f3ce5a`.
-//
-// See https://core.telegram.org/constructor/inputInlineButtonTypeUserProfile for reference.
 type InputInlineButtonTypeUserProfile struct {
 	// UserID field of InputInlineButtonTypeUserProfile.
 	UserID InputUserClass
@@ -1738,8 +1718,6 @@ func (i *InputInlineButtonTypeUserProfile) GetUserID() (value InputUserClass) {
 }
 
 // InlineButtonTypeCopy represents TL type `inlineButtonTypeCopy#b41d3272`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeCopy for reference.
 type InlineButtonTypeCopy struct {
 	// CopyText field of InlineButtonTypeCopy.
 	CopyText string
@@ -1872,8 +1850,6 @@ func (i *InlineButtonTypeCopy) GetCopyText() (value string) {
 }
 
 // InlineButtonTypeDisabled represents TL type `inlineButtonTypeDisabled#a438619d`.
-//
-// See https://core.telegram.org/constructor/inlineButtonTypeDisabled for reference.
 type InlineButtonTypeDisabled struct {
 }
 
@@ -1976,8 +1952,6 @@ func (i *InlineButtonTypeDisabled) DecodeBare(b *bin.Buffer) error {
 const InlineButtonTypeClassName = "InlineButtonType"
 
 // InlineButtonTypeClass represents InlineButtonType generic type.
-//
-// See https://core.telegram.org/type/InlineButtonType for reference.
 //
 // Constructors:
 //   - [InlineButtonTypeURL]

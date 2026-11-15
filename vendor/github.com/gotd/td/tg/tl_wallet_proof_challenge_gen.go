@@ -32,8 +32,6 @@ var (
 )
 
 // WalletProofChallenge represents TL type `wallet.proofChallenge#99e41707`.
-//
-// See https://core.telegram.org/constructor/wallet.proofChallenge for reference.
 type WalletProofChallenge struct {
 	// Payload field of WalletProofChallenge.
 	Payload string

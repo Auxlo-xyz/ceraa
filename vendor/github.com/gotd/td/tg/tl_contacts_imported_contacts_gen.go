@@ -32,18 +32,14 @@ var (
 )
 
 // ContactsImportedContacts represents TL type `contacts.importedContacts#77d01c3b`.
-// Info on successfully imported contacts.
-//
-// See https://core.telegram.org/constructor/contacts.importedContacts for reference.
 type ContactsImportedContacts struct {
-	// List of successfully imported contacts
+	// Imported field of ContactsImportedContacts.
 	Imported []ImportedContact
-	// Popular contacts
+	// PopularInvites field of ContactsImportedContacts.
 	PopularInvites []PopularContact
-	// List of contact ids that could not be imported due to system limitation and will need
-	// to be imported at a later date.
+	// RetryContacts field of ContactsImportedContacts.
 	RetryContacts []int64
-	// List of users
+	// Users field of ContactsImportedContacts.
 	Users []UserClass
 }
 

@@ -32,26 +32,12 @@ var (
 )
 
 // PollAnswer represents TL type `pollAnswer#4b7d786a`.
-// A possible answer of a poll
-//
-// See https://core.telegram.org/constructor/pollAnswer for reference.
 type PollAnswer struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PollAnswer.
 	Flags bin.Fields
-	// Textual representation of the answer (only Premium¹ users can use custom emoji
-	// entities² here).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
-	//  2) https://core.telegram.org/api/custom-emoji
+	// Text field of PollAnswer.
 	Text TextWithEntities
-	// The param that has to be passed to messages.sendVote¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.sendVote
+	// Option field of PollAnswer.
 	Option []byte
 	// Media field of PollAnswer.
 	//
@@ -377,8 +363,6 @@ func (p *PollAnswer) GetDate() (value int, ok bool) {
 }
 
 // InputPollAnswer represents TL type `inputPollAnswer#199fed96`.
-//
-// See https://core.telegram.org/constructor/inputPollAnswer for reference.
 type InputPollAnswer struct {
 	// Flags field of InputPollAnswer.
 	Flags bin.Fields
@@ -586,8 +570,6 @@ const PollAnswerClassName = "PollAnswer"
 
 // PollAnswerClass represents PollAnswer generic type.
 //
-// See https://core.telegram.org/type/PollAnswer for reference.
-//
 // Constructors:
 //   - [PollAnswer]
 //   - [InputPollAnswer]
@@ -621,12 +603,7 @@ type PollAnswerClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Textual representation of the answer (only Premium¹ users can use custom emoji
-	// entities² here).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
-	//  2) https://core.telegram.org/api/custom-emoji
+	// Text field of PollAnswer.
 	GetText() (value TextWithEntities)
 }
 

@@ -32,13 +32,10 @@ var (
 )
 
 // LangPackString represents TL type `langPackString#cad181f6`.
-// Translated localization string
-//
-// See https://core.telegram.org/constructor/langPackString for reference.
 type LangPackString struct {
-	// Language key
+	// Key field of LangPackString.
 	Key string
-	// Value
+	// Value field of LangPackString.
 	Value string
 }
 
@@ -194,43 +191,32 @@ func (l *LangPackString) GetValue() (value string) {
 }
 
 // LangPackStringPluralized represents TL type `langPackStringPluralized#6c47ac9f`.
-// A language pack string which has different forms based on the number of some object it
-// mentions. See https://www.unicode
-// org/cldr/charts/latest/supplemental/language_plural_rules.html¹ for more info
-//
-// Links:
-//  1. https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html
-//
-// See https://core.telegram.org/constructor/langPackStringPluralized for reference.
 type LangPackStringPluralized struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of LangPackStringPluralized.
 	Flags bin.Fields
-	// Localization key
+	// Key field of LangPackStringPluralized.
 	Key string
-	// Value for zero objects
+	// ZeroValue field of LangPackStringPluralized.
 	//
 	// Use SetZeroValue and GetZeroValue helpers.
 	ZeroValue string
-	// Value for one object
+	// OneValue field of LangPackStringPluralized.
 	//
 	// Use SetOneValue and GetOneValue helpers.
 	OneValue string
-	// Value for two objects
+	// TwoValue field of LangPackStringPluralized.
 	//
 	// Use SetTwoValue and GetTwoValue helpers.
 	TwoValue string
-	// Value for a few objects
+	// FewValue field of LangPackStringPluralized.
 	//
 	// Use SetFewValue and GetFewValue helpers.
 	FewValue string
-	// Value for many objects
+	// ManyValue field of LangPackStringPluralized.
 	//
 	// Use SetManyValue and GetManyValue helpers.
 	ManyValue string
-	// Default value
+	// OtherValue field of LangPackStringPluralized.
 	OtherValue string
 }
 
@@ -622,11 +608,8 @@ func (l *LangPackStringPluralized) GetOtherValue() (value string) {
 }
 
 // LangPackStringDeleted represents TL type `langPackStringDeleted#2979eeb2`.
-// Deleted localization string
-//
-// See https://core.telegram.org/constructor/langPackStringDeleted for reference.
 type LangPackStringDeleted struct {
-	// Localization key
+	// Key field of LangPackStringDeleted.
 	Key string
 }
 
@@ -761,8 +744,6 @@ const LangPackStringClassName = "LangPackString"
 
 // LangPackStringClass represents LangPackString generic type.
 //
-// See https://core.telegram.org/type/LangPackString for reference.
-//
 // Constructors:
 //   - [LangPackString]
 //   - [LangPackStringPluralized]
@@ -798,7 +779,7 @@ type LangPackStringClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Language key
+	// Key field of LangPackString.
 	GetKey() (value string)
 }
 

@@ -32,8 +32,6 @@ var (
 )
 
 // RichMessage represents TL type `richMessage#baf39d8b`.
-//
-// See https://core.telegram.org/constructor/richMessage for reference.
 type RichMessage struct {
 	// Flags field of RichMessage.
 	Flags bin.Fields
@@ -42,7 +40,7 @@ type RichMessage struct {
 	// Part field of RichMessage.
 	Part bool
 	// Blocks field of RichMessage.
-	Blocks []PageBlockClass
+	Blocks []PageBlockUnsupported
 	// Photos field of RichMessage.
 	Photos []PhotoClass
 	// Documents field of RichMessage.
@@ -99,7 +97,7 @@ func (r *RichMessage) String() string {
 func (r *RichMessage) FillFrom(from interface {
 	GetRtl() (value bool)
 	GetPart() (value bool)
-	GetBlocks() (value []PageBlockClass)
+	GetBlocks() (value []PageBlockUnsupported)
 	GetPhotos() (value []PhotoClass)
 	GetDocuments() (value []DocumentClass)
 }) {
@@ -189,9 +187,6 @@ func (r *RichMessage) EncodeBare(b *bin.Buffer) error {
 	}
 	b.PutVectorHeader(len(r.Blocks))
 	for idx, v := range r.Blocks {
-		if v == nil {
-			return fmt.Errorf("unable to encode richMessage#baf39d8b: field blocks element with index %d is nil", idx)
-		}
 		if err := v.Encode(b); err != nil {
 			return fmt.Errorf("unable to encode richMessage#baf39d8b: field blocks element with index %d: %w", idx, err)
 		}
@@ -247,11 +242,11 @@ func (r *RichMessage) DecodeBare(b *bin.Buffer) error {
 		}
 
 		if headerLen > 0 {
-			r.Blocks = make([]PageBlockClass, 0, headerLen%bin.PreallocateLimit)
+			r.Blocks = make([]PageBlockUnsupported, 0, headerLen%bin.PreallocateLimit)
 		}
 		for idx := 0; idx < headerLen; idx++ {
-			value, err := DecodePageBlock(b)
-			if err != nil {
+			var value PageBlockUnsupported
+			if err := value.Decode(b); err != nil {
 				return fmt.Errorf("unable to decode richMessage#baf39d8b: field blocks: %w", err)
 			}
 			r.Blocks = append(r.Blocks, value)
@@ -333,7 +328,7 @@ func (r *RichMessage) GetPart() (value bool) {
 }
 
 // GetBlocks returns value of Blocks field.
-func (r *RichMessage) GetBlocks() (value []PageBlockClass) {
+func (r *RichMessage) GetBlocks() (value []PageBlockUnsupported) {
 	if r == nil {
 		return
 	}
@@ -354,11 +349,6 @@ func (r *RichMessage) GetDocuments() (value []DocumentClass) {
 		return
 	}
 	return r.Documents
-}
-
-// MapBlocks returns field Blocks wrapped in PageBlockClassArray helper.
-func (r *RichMessage) MapBlocks() (value PageBlockClassArray) {
-	return PageBlockClassArray(r.Blocks)
 }
 
 // MapPhotos returns field Photos wrapped in PhotoClassArray helper.

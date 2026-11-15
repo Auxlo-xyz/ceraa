@@ -32,68 +32,44 @@ var (
 )
 
 // Invoice represents TL type `invoice#49ee584`.
-// Invoice
-//
-// See https://core.telegram.org/constructor/invoice for reference.
 type Invoice struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Invoice.
 	Flags bin.Fields
-	// Test invoice
+	// Test field of Invoice.
 	Test bool
-	// Set this flag if you require the user's full name to complete the order
+	// NameRequested field of Invoice.
 	NameRequested bool
-	// Set this flag if you require the user's phone number to complete the order
+	// PhoneRequested field of Invoice.
 	PhoneRequested bool
-	// Set this flag if you require the user's email address to complete the order
+	// EmailRequested field of Invoice.
 	EmailRequested bool
-	// Set this flag if you require the user's shipping address to complete the order
+	// ShippingAddressRequested field of Invoice.
 	ShippingAddressRequested bool
-	// Set this flag if the final price depends on the shipping method
+	// Flexible field of Invoice.
 	Flexible bool
-	// Set this flag if user's phone number should be sent to provider
+	// PhoneToProvider field of Invoice.
 	PhoneToProvider bool
-	// Set this flag if user's email address should be sent to provider
+	// EmailToProvider field of Invoice.
 	EmailToProvider bool
-	// Whether this is a recurring payment
+	// Recurring field of Invoice.
 	Recurring bool
-	// Three-letter ISO 4217 currency¹ code, or XTR for Telegram Stars².
-	//
-	// Links:
-	//  1) https://core.telegram.org/bots/payments#supported-currencies
-	//  2) https://core.telegram.org/api/stars
+	// Currency field of Invoice.
 	Currency string
-	// Price breakdown, a list of components (e.g. product price, tax, discount, delivery
-	// cost, delivery tax, bonus, etc.)
+	// Prices field of Invoice.
 	Prices []LabeledPrice
-	// The maximum accepted amount for tips in the smallest units of the currency (integer,
-	// not float/double). For example, for a price of US$ 1.45 pass amount = 145. See the exp
-	// parameter in currencies.json¹, it shows the number of digits past the decimal point
-	// for each currency (2 for the majority of currencies).
-	//
-	// Links:
-	//  1) https://core.telegram.org/bots/payments/currencies.json
+	// MaxTipAmount field of Invoice.
 	//
 	// Use SetMaxTipAmount and GetMaxTipAmount helpers.
 	MaxTipAmount int64
-	// A vector of suggested amounts of tips in the smallest units of the currency (integer,
-	// not float/double). At most 4 suggested tip amounts can be specified. The suggested tip
-	// amounts must be positive, passed in a strictly increased order and must not exceed
-	// max_tip_amount.
+	// SuggestedTipAmounts field of Invoice.
 	//
 	// Use SetSuggestedTipAmounts and GetSuggestedTipAmounts helpers.
 	SuggestedTipAmounts []int64
-	// Terms of service URL
+	// TermsURL field of Invoice.
 	//
 	// Use SetTermsURL and GetTermsURL helpers.
 	TermsURL string
-	// The number of seconds between consecutive Telegram Star debiting for bot
-	// subscription¹ invoices
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/subscriptions#bot-subscriptions
+	// SubscriptionPeriod field of Invoice.
 	//
 	// Use SetSubscriptionPeriod and GetSubscriptionPeriod helpers.
 	SubscriptionPeriod int

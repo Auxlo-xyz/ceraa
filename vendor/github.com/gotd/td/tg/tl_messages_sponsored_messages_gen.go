@@ -32,41 +32,26 @@ var (
 )
 
 // MessagesSponsoredMessages represents TL type `messages.sponsoredMessages#ffda656d`.
-// A set of sponsored messages associated to a channel
-//
-// See https://core.telegram.org/constructor/messages.sponsoredMessages for reference.
 type MessagesSponsoredMessages struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesSponsoredMessages.
 	Flags bin.Fields
-	// If set, specifies the minimum number of messages between shown sponsored messages;
-	// otherwise, only one sponsored message must be shown after all ordinary messages.
+	// PostsBetween field of MessagesSponsoredMessages.
 	//
 	// Use SetPostsBetween and GetPostsBetween helpers.
 	PostsBetween int
-	// For sponsored messages to show on channel videos »¹, the number of seconds to wait
-	// before showing the first ad.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/sponsored-messages#getting-sponsored-video-advertisements
+	// StartDelay field of MessagesSponsoredMessages.
 	//
 	// Use SetStartDelay and GetStartDelay helpers.
 	StartDelay int
-	// For sponsored messages to show on channel videos »¹, the number of seconds to wait
-	// after the previous ad is hidden, before showing the next ad.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/sponsored-messages#getting-sponsored-video-advertisements
+	// BetweenDelay field of MessagesSponsoredMessages.
 	//
 	// Use SetBetweenDelay and GetBetweenDelay helpers.
 	BetweenDelay int
-	// Sponsored messages
+	// Messages field of MessagesSponsoredMessages.
 	Messages []SponsoredMessage
-	// Chats mentioned in the sponsored messages
+	// Chats field of MessagesSponsoredMessages.
 	Chats []ChatClass
-	// Users mentioned in the sponsored messages
+	// Users field of MessagesSponsoredMessages.
 	Users []UserClass
 }
 
@@ -456,9 +441,6 @@ func (s *MessagesSponsoredMessages) MapUsers() (value UserClassArray) {
 }
 
 // MessagesSponsoredMessagesEmpty represents TL type `messages.sponsoredMessagesEmpty#1839490f`.
-// No sponsored messages are available.
-//
-// See https://core.telegram.org/constructor/messages.sponsoredMessagesEmpty for reference.
 type MessagesSponsoredMessagesEmpty struct {
 }
 
@@ -561,8 +543,6 @@ func (s *MessagesSponsoredMessagesEmpty) DecodeBare(b *bin.Buffer) error {
 const MessagesSponsoredMessagesClassName = "messages.SponsoredMessages"
 
 // MessagesSponsoredMessagesClass represents messages.SponsoredMessages generic type.
-//
-// See https://core.telegram.org/type/messages.SponsoredMessages for reference.
 //
 // Constructors:
 //   - [MessagesSponsoredMessages]

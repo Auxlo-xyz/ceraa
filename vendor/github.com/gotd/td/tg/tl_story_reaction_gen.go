@@ -32,15 +32,12 @@ var (
 )
 
 // StoryReaction represents TL type `storyReaction#6090d6d5`.
-// How a certain peer reacted to a story
-//
-// See https://core.telegram.org/constructor/storyReaction for reference.
 type StoryReaction struct {
-	// The peer
+	// PeerID field of StoryReaction.
 	PeerID PeerClass
-	// Reaction date
+	// Date field of StoryReaction.
 	Date int
-	// The reaction
+	// Reaction field of StoryReaction.
 	Reaction ReactionClass
 }
 
@@ -231,11 +228,8 @@ func (s *StoryReaction) GetReaction() (value ReactionClass) {
 }
 
 // StoryReactionPublicForward represents TL type `storyReactionPublicForward#bbab2643`.
-// A certain peer has forwarded the story as a message to a public chat or channel.
-//
-// See https://core.telegram.org/constructor/storyReactionPublicForward for reference.
 type StoryReactionPublicForward struct {
-	// The message with the forwarded story.
+	// Message field of StoryReactionPublicForward.
 	Message MessageClass
 }
 
@@ -371,13 +365,10 @@ func (s *StoryReactionPublicForward) GetMessage() (value MessageClass) {
 }
 
 // StoryReactionPublicRepost represents TL type `storyReactionPublicRepost#cfcd0f13`.
-// A certain peer has reposted the story.
-//
-// See https://core.telegram.org/constructor/storyReactionPublicRepost for reference.
 type StoryReactionPublicRepost struct {
-	// The peer that reposted the story.
+	// PeerID field of StoryReactionPublicRepost.
 	PeerID PeerClass
-	// The reposted story.
+	// Story field of StoryReactionPublicRepost.
 	Story StoryItemClass
 }
 
@@ -546,8 +537,6 @@ func (s *StoryReactionPublicRepost) GetStory() (value StoryItemClass) {
 const StoryReactionClassName = "StoryReaction"
 
 // StoryReactionClass represents StoryReaction generic type.
-//
-// See https://core.telegram.org/type/StoryReaction for reference.
 //
 // Constructors:
 //   - [StoryReaction]

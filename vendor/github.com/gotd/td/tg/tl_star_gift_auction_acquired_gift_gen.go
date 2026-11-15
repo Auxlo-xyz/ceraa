@@ -32,36 +32,26 @@ var (
 )
 
 // StarGiftAuctionAcquiredGift represents TL type `starGiftAuctionAcquiredGift#42b00348`.
-// Describes a gift that the current user won in an auction.
-//
-// See https://core.telegram.org/constructor/starGiftAuctionAcquiredGift for reference.
 type StarGiftAuctionAcquiredGift struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarGiftAuctionAcquiredGift.
 	Flags bin.Fields
-	// If set, your name will be hidden if the destination peer decides to display the gift
-	// on their profile (they will still see that you sent the gift).
+	// NameHidden field of StarGiftAuctionAcquiredGift.
 	NameHidden bool
-	// The peer that received the gift.
+	// Peer field of StarGiftAuctionAcquiredGift.
 	Peer PeerClass
-	// When was the gift obtained.
+	// Date field of StarGiftAuctionAcquiredGift.
 	Date int
-	// The amount in Telegram Stars¹ that was bid in order to obtain the gift.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
+	// BidAmount field of StarGiftAuctionAcquiredGift.
 	BidAmount int64
-	// The round number where the gift was obtained.
+	// Round field of StarGiftAuctionAcquiredGift.
 	Round int
-	// The position of the gift in the auction.
+	// Pos field of StarGiftAuctionAcquiredGift.
 	Pos int
-	// Optional message that attached with the gift, passed when making the bid.
+	// Message field of StarGiftAuctionAcquiredGift.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
-	// If set, the collectible number of the won gift among all collectibles of the same type.
+	// GiftNum field of StarGiftAuctionAcquiredGift.
 	//
 	// Use SetGiftNum and GetGiftNum helpers.
 	GiftNum int

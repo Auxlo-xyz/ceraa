@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesAllStickersNotModified represents TL type `messages.allStickersNotModified#e86602c3`.
-// Info about all installed stickers hasn't changed
-//
-// See https://core.telegram.org/constructor/messages.allStickersNotModified for reference.
 type MessagesAllStickersNotModified struct {
 }
 
@@ -134,16 +131,10 @@ func (a *MessagesAllStickersNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesAllStickers represents TL type `messages.allStickers#cdbbcebb`.
-// Info about all installed stickers
-//
-// See https://core.telegram.org/constructor/messages.allStickers for reference.
 type MessagesAllStickers struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesAllStickers.
 	Hash int64
-	// All stickersets
+	// Sets field of MessagesAllStickers.
 	Sets []StickerSet
 }
 
@@ -317,8 +308,6 @@ func (a *MessagesAllStickers) GetSets() (value []StickerSet) {
 const MessagesAllStickersClassName = "messages.AllStickers"
 
 // MessagesAllStickersClass represents messages.AllStickers generic type.
-//
-// See https://core.telegram.org/type/messages.AllStickers for reference.
 //
 // Constructors:
 //   - [MessagesAllStickersNotModified]

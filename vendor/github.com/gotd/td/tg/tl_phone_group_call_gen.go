@@ -32,23 +32,16 @@ var (
 )
 
 // PhoneGroupCall represents TL type `phone.groupCall#9e727aad`.
-// Contains info about a group call, and partial info about its participants.
-//
-// See https://core.telegram.org/constructor/phone.groupCall for reference.
 type PhoneGroupCall struct {
-	// Info about the group call
+	// Call field of PhoneGroupCall.
 	Call GroupCallClass
-	// A partial list of participants.
+	// Participants field of PhoneGroupCall.
 	Participants []GroupCallParticipant
-	// Next offset to use when fetching the remaining participants using phone
-	// getGroupParticipants¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/phone.getGroupParticipants
+	// ParticipantsNextOffset field of PhoneGroupCall.
 	ParticipantsNextOffset string
-	// Chats mentioned in the participants vector
+	// Chats field of PhoneGroupCall.
 	Chats []ChatClass
-	// Users mentioned in the participants vector
+	// Users field of PhoneGroupCall.
 	Users []UserClass
 }
 

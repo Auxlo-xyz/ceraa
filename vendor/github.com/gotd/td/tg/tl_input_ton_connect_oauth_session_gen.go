@@ -32,8 +32,6 @@ var (
 )
 
 // InputTonConnectOauthSession represents TL type `inputTonConnectOauthSession#629f66ce`.
-//
-// See https://core.telegram.org/constructor/inputTonConnectOauthSession for reference.
 type InputTonConnectOauthSession struct {
 	// SessionID field of InputTonConnectOauthSession.
 	SessionID int64

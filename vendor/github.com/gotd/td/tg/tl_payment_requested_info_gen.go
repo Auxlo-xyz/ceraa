@@ -32,28 +32,22 @@ var (
 )
 
 // PaymentRequestedInfo represents TL type `paymentRequestedInfo#909c3f94`.
-// Order info provided by the user
-//
-// See https://core.telegram.org/constructor/paymentRequestedInfo for reference.
 type PaymentRequestedInfo struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentRequestedInfo.
 	Flags bin.Fields
-	// User's full name
+	// Name field of PaymentRequestedInfo.
 	//
 	// Use SetName and GetName helpers.
 	Name string
-	// User's phone number
+	// Phone field of PaymentRequestedInfo.
 	//
 	// Use SetPhone and GetPhone helpers.
 	Phone string
-	// User's email address
+	// Email field of PaymentRequestedInfo.
 	//
 	// Use SetEmail and GetEmail helpers.
 	Email string
-	// User's shipping address
+	// ShippingAddress field of PaymentRequestedInfo.
 	//
 	// Use SetShippingAddress and GetShippingAddress helpers.
 	ShippingAddress PostAddress

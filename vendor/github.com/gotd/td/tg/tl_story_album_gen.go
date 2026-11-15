@@ -32,27 +32,18 @@ var (
 )
 
 // StoryAlbum represents TL type `storyAlbum#9325705a`.
-// Represents a story album »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#story-albums
-//
-// See https://core.telegram.org/constructor/storyAlbum for reference.
 type StoryAlbum struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoryAlbum.
 	Flags bin.Fields
-	// ID of the album.
+	// AlbumID field of StoryAlbum.
 	AlbumID int
-	// Name of the album.
+	// Title field of StoryAlbum.
 	Title string
-	// Photo from the first story of the album, if it's a photo.
+	// IconPhoto field of StoryAlbum.
 	//
 	// Use SetIconPhoto and GetIconPhoto helpers.
 	IconPhoto PhotoClass
-	// Video from the first story of the album, if it's a video.
+	// IconVideo field of StoryAlbum.
 	//
 	// Use SetIconVideo and GetIconVideo helpers.
 	IconVideo DocumentClass

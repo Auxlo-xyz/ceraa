@@ -32,16 +32,10 @@ var (
 )
 
 // MessagesMessageEditData represents TL type `messages.messageEditData#26b5dde6`.
-// Message edit data for media
-//
-// See https://core.telegram.org/constructor/messages.messageEditData for reference.
 type MessagesMessageEditData struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesMessageEditData.
 	Flags bin.Fields
-	// Media caption, if the specified media's caption can be edited
+	// Caption field of MessagesMessageEditData.
 	Caption bool
 }
 

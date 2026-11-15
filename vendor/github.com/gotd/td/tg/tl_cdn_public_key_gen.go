@@ -32,19 +32,10 @@ var (
 )
 
 // CDNPublicKey represents TL type `cdnPublicKey#c982eaba`.
-// Public key to use only during handshakes to CDN¹ DCs.
-//
-// Links:
-//  1. https://core.telegram.org/cdn
-//
-// See https://core.telegram.org/constructor/cdnPublicKey for reference.
 type CDNPublicKey struct {
-	// CDN DC¹ ID
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// DCID field of CDNPublicKey.
 	DCID int
-	// RSA public key
+	// PublicKey field of CDNPublicKey.
 	PublicKey string
 }
 

@@ -32,21 +32,10 @@ var (
 )
 
 // ReplyKeyboardHide represents TL type `replyKeyboardHide#a03e5b85`.
-// Hide sent bot keyboard
-//
-// See https://core.telegram.org/constructor/replyKeyboardHide for reference.
 type ReplyKeyboardHide struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ReplyKeyboardHide.
 	Flags bin.Fields
-	// Use this flag if you want to remove the keyboard for specific users only. Targets: 1)
-	// users that are @mentioned in the text of the Message object; 2) if the bot's message
-	// is a reply (has reply_to_message_id), sender of the original message.Example: A user
-	// votes in a poll, bot returns confirmation message in reply to the vote and removes the
-	// keyboard for that user, while still showing the keyboard with poll options to users
-	// who haven't voted yet
+	// Selective field of ReplyKeyboardHide.
 	Selective bool
 }
 
@@ -201,28 +190,14 @@ func (r *ReplyKeyboardHide) GetSelective() (value bool) {
 }
 
 // ReplyKeyboardForceReply represents TL type `replyKeyboardForceReply#86b40b08`.
-// Force the user to send a reply
-//
-// See https://core.telegram.org/constructor/replyKeyboardForceReply for reference.
 type ReplyKeyboardForceReply struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ReplyKeyboardForceReply.
 	Flags bin.Fields
-	// Requests clients to hide the keyboard as soon as it's been used. The keyboard will
-	// still be available, but clients will automatically display the usual letter-keyboard
-	// in the chat – the user can press a special button in the input field to see the
-	// custom keyboard again.
+	// SingleUse field of ReplyKeyboardForceReply.
 	SingleUse bool
-	// Use this parameter if you want to show the keyboard to specific users only. Targets:
-	// 1) users that are @mentioned in the text of the Message object; 2) if the bot's
-	// message is a reply (has reply_to_message_id), sender of the original message. Example:
-	// A user requests to change the bot's language, bot replies to the request with a
-	// keyboard to select the new language. Other users in the group don't see the keyboard.
+	// Selective field of ReplyKeyboardForceReply.
 	Selective bool
-	// The placeholder to be shown in the input field when the keyboard is active; 1-64
-	// characters.
+	// Placeholder field of ReplyKeyboardForceReply.
 	//
 	// Use SetPlaceholder and GetPlaceholder helpers.
 	Placeholder string
@@ -456,38 +431,22 @@ func (r *ReplyKeyboardForceReply) GetPlaceholder() (value string, ok bool) {
 }
 
 // ReplyKeyboardMarkup represents TL type `replyKeyboardMarkup#85dd99d1`.
-// Bot keyboard
-//
-// See https://core.telegram.org/constructor/replyKeyboardMarkup for reference.
 type ReplyKeyboardMarkup struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ReplyKeyboardMarkup.
 	Flags bin.Fields
-	// Requests clients to resize the keyboard vertically for optimal fit (e.g., make the
-	// keyboard smaller if there are just two rows of buttons). If not set, the custom
-	// keyboard is always of the same height as the app's standard keyboard.
+	// Resize field of ReplyKeyboardMarkup.
 	Resize bool
-	// Requests clients to hide the keyboard as soon as it's been used. The keyboard will
-	// still be available, but clients will automatically display the usual letter-keyboard
-	// in the chat – the user can press a special button in the input field to see the
-	// custom keyboard again.
+	// SingleUse field of ReplyKeyboardMarkup.
 	SingleUse bool
-	// Use this parameter if you want to show the keyboard to specific users only. Targets:
-	// 1) users that are @mentioned in the text of the Message object; 2) if the bot's
-	// message is a reply (has reply_to_message_id), sender of the original message.Example:
-	// A user requests to change the bot's language, bot replies to the request with a
-	// keyboard to select the new language. Other users in the group don't see the keyboard.
+	// Selective field of ReplyKeyboardMarkup.
 	Selective bool
-	// Requests clients to always show the keyboard when the regular keyboard is hidden.
+	// Persistent field of ReplyKeyboardMarkup.
 	Persistent bool
 	// ForceReply field of ReplyKeyboardMarkup.
 	ForceReply bool
-	// Button row
+	// Rows field of ReplyKeyboardMarkup.
 	Rows []KeyboardButtonRow
-	// The placeholder to be shown in the input field when the keyboard is active; 1-64
-	// characters.
+	// Placeholder field of ReplyKeyboardMarkup.
 	//
 	// Use SetPlaceholder and GetPlaceholder helpers.
 	Placeholder string
@@ -860,15 +819,12 @@ func (r *ReplyKeyboardMarkup) GetPlaceholder() (value string, ok bool) {
 }
 
 // ReplyInlineMarkup represents TL type `replyInlineMarkup#b2b15770`.
-// Bot or inline keyboard
-//
-// See https://core.telegram.org/constructor/replyInlineMarkup for reference.
 type ReplyInlineMarkup struct {
 	// Flags field of ReplyInlineMarkup.
 	Flags bin.Fields
 	// ForceReply field of ReplyInlineMarkup.
 	ForceReply bool
-	// Bot or inline keyboard rows
+	// Rows field of ReplyInlineMarkup.
 	Rows []KeyboardInlineButtonRow
 }
 
@@ -1066,8 +1022,6 @@ func (r *ReplyInlineMarkup) GetRows() (value []KeyboardInlineButtonRow) {
 const ReplyMarkupClassName = "ReplyMarkup"
 
 // ReplyMarkupClass represents ReplyMarkup generic type.
-//
-// See https://core.telegram.org/type/ReplyMarkup for reference.
 //
 // Constructors:
 //   - [ReplyKeyboardHide]

@@ -32,9 +32,6 @@ var (
 )
 
 // AttachMenuBotsNotModified represents TL type `attachMenuBotsNotModified#f1d88a5c`.
-// The list of bot mini apps hasn't changed
-//
-// See https://core.telegram.org/constructor/attachMenuBotsNotModified for reference.
 type AttachMenuBotsNotModified struct {
 }
 
@@ -134,24 +131,12 @@ func (a *AttachMenuBotsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AttachMenuBots represents TL type `attachMenuBots#3c4301c0`.
-// Represents a list of bot mini apps that can be launched from the attachment menu »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/attach
-//
-// See https://core.telegram.org/constructor/attachMenuBots for reference.
 type AttachMenuBots struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of AttachMenuBots.
 	Hash int64
-	// List of bot mini apps that can be launched from the attachment menu »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/attach
+	// Bots field of AttachMenuBots.
 	Bots []AttachMenuBot
-	// Info about related users/bots
+	// Users field of AttachMenuBots.
 	Users []UserClass
 }
 
@@ -373,8 +358,6 @@ func (a *AttachMenuBots) MapUsers() (value UserClassArray) {
 const AttachMenuBotsClassName = "AttachMenuBots"
 
 // AttachMenuBotsClass represents AttachMenuBots generic type.
-//
-// See https://core.telegram.org/type/AttachMenuBots for reference.
 //
 // Constructors:
 //   - [AttachMenuBotsNotModified]

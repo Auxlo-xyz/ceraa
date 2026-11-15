@@ -32,22 +32,6 @@ var (
 )
 
 // PrivacyKeyStatusTimestamp represents TL type `privacyKeyStatusTimestamp#bc2eab30`.
-// Whether we can see the last online timestamp of this user.
-// Note that if we decide to hide our exact last online timestamp to someone (i.e., users
-// A, B, C, or all users) and we do not have a Premium¹ subscription, we won't be able
-// to see the exact last online timestamp of those users (A, B, C, or all users), even if
-// those users do share it with us.
-// If those users do share their exact online status with us, but we can't see it due to
-// the reason mentioned above, the by_me flag of userStatusRecently¹,
-// userStatusLastWeek², userStatusLastMonth³ will be set.
-//
-// Links:
-//  1. https://core.telegram.org/api/premium
-//  2. https://core.telegram.org/constructor/userStatusRecently
-//  3. https://core.telegram.org/constructor/userStatusLastWeek
-//  4. https://core.telegram.org/constructor/userStatusLastMonth
-//
-// See https://core.telegram.org/constructor/privacyKeyStatusTimestamp for reference.
 type PrivacyKeyStatusTimestamp struct {
 }
 
@@ -147,9 +131,6 @@ func (p *PrivacyKeyStatusTimestamp) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyChatInvite represents TL type `privacyKeyChatInvite#500e6dfa`.
-// Whether the user can be invited to chats
-//
-// See https://core.telegram.org/constructor/privacyKeyChatInvite for reference.
 type PrivacyKeyChatInvite struct {
 }
 
@@ -249,9 +230,6 @@ func (p *PrivacyKeyChatInvite) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyPhoneCall represents TL type `privacyKeyPhoneCall#3d662b7b`.
-// Whether the user accepts phone calls
-//
-// See https://core.telegram.org/constructor/privacyKeyPhoneCall for reference.
 type PrivacyKeyPhoneCall struct {
 }
 
@@ -351,9 +329,6 @@ func (p *PrivacyKeyPhoneCall) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyPhoneP2P represents TL type `privacyKeyPhoneP2P#39491cc8`.
-// Whether P2P connections in phone calls with this user are allowed
-//
-// See https://core.telegram.org/constructor/privacyKeyPhoneP2P for reference.
 type PrivacyKeyPhoneP2P struct {
 }
 
@@ -453,12 +428,6 @@ func (p *PrivacyKeyPhoneP2P) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyForwards represents TL type `privacyKeyForwards#69ec56a3`.
-// Whether messages forwarded from the user will be anonymously forwarded¹
-//
-// Links:
-//  1. https://telegram.org/blog/unsend-privacy-emoji#anonymous-forwarding
-//
-// See https://core.telegram.org/constructor/privacyKeyForwards for reference.
 type PrivacyKeyForwards struct {
 }
 
@@ -558,9 +527,6 @@ func (p *PrivacyKeyForwards) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyProfilePhoto represents TL type `privacyKeyProfilePhoto#96151fed`.
-// Whether the profile picture of the user is visible
-//
-// See https://core.telegram.org/constructor/privacyKeyProfilePhoto for reference.
 type PrivacyKeyProfilePhoto struct {
 }
 
@@ -660,9 +626,6 @@ func (p *PrivacyKeyProfilePhoto) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyPhoneNumber represents TL type `privacyKeyPhoneNumber#d19ae46d`.
-// Whether the user allows us to see his phone number
-//
-// See https://core.telegram.org/constructor/privacyKeyPhoneNumber for reference.
 type PrivacyKeyPhoneNumber struct {
 }
 
@@ -762,9 +725,6 @@ func (p *PrivacyKeyPhoneNumber) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyAddedByPhone represents TL type `privacyKeyAddedByPhone#42ffd42b`.
-// Whether this user can be added to our contact list by their phone number
-//
-// See https://core.telegram.org/constructor/privacyKeyAddedByPhone for reference.
 type PrivacyKeyAddedByPhone struct {
 }
 
@@ -864,9 +824,6 @@ func (p *PrivacyKeyAddedByPhone) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyVoiceMessages represents TL type `privacyKeyVoiceMessages#697f414`.
-// Whether the user accepts voice messages
-//
-// See https://core.telegram.org/constructor/privacyKeyVoiceMessages for reference.
 type PrivacyKeyVoiceMessages struct {
 }
 
@@ -966,9 +923,6 @@ func (p *PrivacyKeyVoiceMessages) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyAbout represents TL type `privacyKeyAbout#a486b761`.
-// Whether people can see your bio
-//
-// See https://core.telegram.org/constructor/privacyKeyAbout for reference.
 type PrivacyKeyAbout struct {
 }
 
@@ -1068,9 +1022,6 @@ func (p *PrivacyKeyAbout) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeyBirthday represents TL type `privacyKeyBirthday#2000a518`.
-// Whether the user can see our birthday.
-//
-// See https://core.telegram.org/constructor/privacyKeyBirthday for reference.
 type PrivacyKeyBirthday struct {
 }
 
@@ -1169,118 +1120,7 @@ func (p *PrivacyKeyBirthday) DecodeBare(b *bin.Buffer) error {
 	return nil
 }
 
-// PrivacyKeyStarGiftsAutoSave represents TL type `privacyKeyStarGiftsAutoSave#2ca4fdf8`.
-// Whether received gifts¹ will be automatically displayed on our profile
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/privacyKeyStarGiftsAutoSave for reference.
-type PrivacyKeyStarGiftsAutoSave struct {
-}
-
-// PrivacyKeyStarGiftsAutoSaveTypeID is TL type id of PrivacyKeyStarGiftsAutoSave.
-const PrivacyKeyStarGiftsAutoSaveTypeID = 0x2ca4fdf8
-
-// construct implements constructor of PrivacyKeyClass.
-func (p PrivacyKeyStarGiftsAutoSave) construct() PrivacyKeyClass { return &p }
-
-// Ensuring interfaces in compile-time for PrivacyKeyStarGiftsAutoSave.
-var (
-	_ bin.Encoder     = &PrivacyKeyStarGiftsAutoSave{}
-	_ bin.Decoder     = &PrivacyKeyStarGiftsAutoSave{}
-	_ bin.BareEncoder = &PrivacyKeyStarGiftsAutoSave{}
-	_ bin.BareDecoder = &PrivacyKeyStarGiftsAutoSave{}
-
-	_ PrivacyKeyClass = &PrivacyKeyStarGiftsAutoSave{}
-)
-
-func (p *PrivacyKeyStarGiftsAutoSave) Zero() bool {
-	if p == nil {
-		return true
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (p *PrivacyKeyStarGiftsAutoSave) String() string {
-	if p == nil {
-		return "PrivacyKeyStarGiftsAutoSave(nil)"
-	}
-	type Alias PrivacyKeyStarGiftsAutoSave
-	return fmt.Sprintf("PrivacyKeyStarGiftsAutoSave%+v", Alias(*p))
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*PrivacyKeyStarGiftsAutoSave) TypeID() uint32 {
-	return PrivacyKeyStarGiftsAutoSaveTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*PrivacyKeyStarGiftsAutoSave) TypeName() string {
-	return "privacyKeyStarGiftsAutoSave"
-}
-
-// TypeInfo returns info about TL type.
-func (p *PrivacyKeyStarGiftsAutoSave) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "privacyKeyStarGiftsAutoSave",
-		ID:   PrivacyKeyStarGiftsAutoSaveTypeID,
-	}
-	if p == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (p *PrivacyKeyStarGiftsAutoSave) Encode(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't encode privacyKeyStarGiftsAutoSave#2ca4fdf8 as nil")
-	}
-	b.PutID(PrivacyKeyStarGiftsAutoSaveTypeID)
-	return p.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (p *PrivacyKeyStarGiftsAutoSave) EncodeBare(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't encode privacyKeyStarGiftsAutoSave#2ca4fdf8 as nil")
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (p *PrivacyKeyStarGiftsAutoSave) Decode(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't decode privacyKeyStarGiftsAutoSave#2ca4fdf8 to nil")
-	}
-	if err := b.ConsumeID(PrivacyKeyStarGiftsAutoSaveTypeID); err != nil {
-		return fmt.Errorf("unable to decode privacyKeyStarGiftsAutoSave#2ca4fdf8: %w", err)
-	}
-	return p.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (p *PrivacyKeyStarGiftsAutoSave) DecodeBare(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't decode privacyKeyStarGiftsAutoSave#2ca4fdf8 to nil")
-	}
-	return nil
-}
-
 // PrivacyKeyNoPaidMessages represents TL type `privacyKeyNoPaidMessages#17d348d2`.
-// Who can send you messages without paying, if paid messages »¹ are enabled.
-//
-// Links:
-//  1. https://core.telegram.org/api/paid-messages
-//
-// See https://core.telegram.org/constructor/privacyKeyNoPaidMessages for reference.
 type PrivacyKeyNoPaidMessages struct {
 }
 
@@ -1380,12 +1220,6 @@ func (p *PrivacyKeyNoPaidMessages) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyKeySavedMusic represents TL type `privacyKeySavedMusic#ff7a571b`.
-// Whether the user can see the songs we pinned to our profile »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/profile#music
-//
-// See https://core.telegram.org/constructor/privacyKeySavedMusic for reference.
 type PrivacyKeySavedMusic struct {
 }
 
@@ -1489,8 +1323,6 @@ const PrivacyKeyClassName = "PrivacyKey"
 
 // PrivacyKeyClass represents PrivacyKey generic type.
 //
-// See https://core.telegram.org/type/PrivacyKey for reference.
-//
 // Constructors:
 //   - [PrivacyKeyStatusTimestamp]
 //   - [PrivacyKeyChatInvite]
@@ -1503,7 +1335,6 @@ const PrivacyKeyClassName = "PrivacyKey"
 //   - [PrivacyKeyVoiceMessages]
 //   - [PrivacyKeyAbout]
 //   - [PrivacyKeyBirthday]
-//   - [PrivacyKeyStarGiftsAutoSave]
 //   - [PrivacyKeyNoPaidMessages]
 //   - [PrivacyKeySavedMusic]
 //
@@ -1525,7 +1356,6 @@ const PrivacyKeyClassName = "PrivacyKey"
 //	case *tg.PrivacyKeyVoiceMessages: // privacyKeyVoiceMessages#697f414
 //	case *tg.PrivacyKeyAbout: // privacyKeyAbout#a486b761
 //	case *tg.PrivacyKeyBirthday: // privacyKeyBirthday#2000a518
-//	case *tg.PrivacyKeyStarGiftsAutoSave: // privacyKeyStarGiftsAutoSave#2ca4fdf8
 //	case *tg.PrivacyKeyNoPaidMessages: // privacyKeyNoPaidMessages#17d348d2
 //	case *tg.PrivacyKeySavedMusic: // privacyKeySavedMusic#ff7a571b
 //	default: panic(v)
@@ -1629,13 +1459,6 @@ func DecodePrivacyKey(buf *bin.Buffer) (PrivacyKeyClass, error) {
 	case PrivacyKeyBirthdayTypeID:
 		// Decoding privacyKeyBirthday#2000a518.
 		v := PrivacyKeyBirthday{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode PrivacyKeyClass: %w", err)
-		}
-		return &v, nil
-	case PrivacyKeyStarGiftsAutoSaveTypeID:
-		// Decoding privacyKeyStarGiftsAutoSave#2ca4fdf8.
-		v := PrivacyKeyStarGiftsAutoSave{}
 		if err := v.Decode(buf); err != nil {
 			return nil, fmt.Errorf("unable to decode PrivacyKeyClass: %w", err)
 		}

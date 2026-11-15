@@ -32,32 +32,20 @@ var (
 )
 
 // AccountResolvedBusinessChatLinks represents TL type `account.resolvedBusinessChatLinks#9a23af21`.
-// Contains info about a single resolved business chat deep link »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#business-chat-links
-//
-// See https://core.telegram.org/constructor/account.resolvedBusinessChatLinks for reference.
 type AccountResolvedBusinessChatLinks struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AccountResolvedBusinessChatLinks.
 	Flags bin.Fields
-	// Destination peer
+	// Peer field of AccountResolvedBusinessChatLinks.
 	Peer PeerClass
-	// Message to pre-fill in the message input field.
+	// Message field of AccountResolvedBusinessChatLinks.
 	Message string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of AccountResolvedBusinessChatLinks.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Mentioned chats
+	// Chats field of AccountResolvedBusinessChatLinks.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of AccountResolvedBusinessChatLinks.
 	Users []UserClass
 }
 

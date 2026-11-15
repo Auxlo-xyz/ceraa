@@ -32,20 +32,10 @@ var (
 )
 
 // StarGiftAuctionRound represents TL type `starGiftAuctionRound#3aae0528`.
-// Describes one or more collectible gift auction rounds »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/starGiftAuctionRound for reference.
 type StarGiftAuctionRound struct {
-	// This object describes all rounds starting from num up until next.num-1 inclusively
-	// (next is the next StarGiftAuctionRound¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/StarGiftAuctionRound
+	// Num field of StarGiftAuctionRound.
 	Num int
-	// Duration in seconds of the round(s).
+	// Duration field of StarGiftAuctionRound.
 	Duration int
 }
 
@@ -201,26 +191,14 @@ func (s *StarGiftAuctionRound) GetDuration() (value int) {
 }
 
 // StarGiftAuctionRoundExtendable represents TL type `starGiftAuctionRoundExtendable#aa021e5`.
-// Describes one or more extendable collectible gift auction rounds »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/starGiftAuctionRoundExtendable for reference.
 type StarGiftAuctionRoundExtendable struct {
-	// This object describes all rounds starting from num up until next.num-1 inclusively
-	// (next is the next StarGiftAuctionRound¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/StarGiftAuctionRound
+	// Num field of StarGiftAuctionRoundExtendable.
 	Num int
-	// Duration in seconds of the round(s).
+	// Duration field of StarGiftAuctionRoundExtendable.
 	Duration int
-	// The round(s) will be extended by extend_window if a bid changes the composition/order
-	// of the top extend_top bidders.
+	// ExtendTop field of StarGiftAuctionRoundExtendable.
 	ExtendTop int
-	// The round(s) will be extended by this many seconds if a bid changes the
-	// composition/order of the top extend_top bidders.
+	// ExtendWindow field of StarGiftAuctionRoundExtendable.
 	ExtendWindow int
 }
 
@@ -430,8 +408,6 @@ const StarGiftAuctionRoundClassName = "StarGiftAuctionRound"
 
 // StarGiftAuctionRoundClass represents StarGiftAuctionRound generic type.
 //
-// See https://core.telegram.org/type/StarGiftAuctionRound for reference.
-//
 // Constructors:
 //   - [StarGiftAuctionRound]
 //   - [StarGiftAuctionRoundExtendable]
@@ -465,14 +441,10 @@ type StarGiftAuctionRoundClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// This object describes all rounds starting from num up until next.num-1 inclusively
-	// (next is the next StarGiftAuctionRound¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/StarGiftAuctionRound
+	// Num field of StarGiftAuctionRound.
 	GetNum() (value int)
 
-	// Duration in seconds of the round(s).
+	// Duration field of StarGiftAuctionRound.
 	GetDuration() (value int)
 }
 

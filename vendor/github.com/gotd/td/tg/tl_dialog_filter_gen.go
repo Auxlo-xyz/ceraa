@@ -32,96 +32,44 @@ var (
 )
 
 // DialogFilter represents TL type `dialogFilter#aa472651`.
-// Dialog filter AKA folder¹
-//
-// Links:
-//  1. https://core.telegram.org/api/folders
-//
-// See https://core.telegram.org/constructor/dialogFilter for reference.
 type DialogFilter struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of DialogFilter.
 	Flags bin.Fields
-	// Whether to include all contacts in this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Contacts field of DialogFilter.
 	Contacts bool
-	// Whether to include all non-contacts in this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// NonContacts field of DialogFilter.
 	NonContacts bool
-	// Whether to include all groups in this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Groups field of DialogFilter.
 	Groups bool
-	// Whether to include all channels in this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Broadcasts field of DialogFilter.
 	Broadcasts bool
-	// Whether to include all bots in this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Bots field of DialogFilter.
 	Bots bool
-	// Whether to exclude muted chats from this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// ExcludeMuted field of DialogFilter.
 	ExcludeMuted bool
-	// Whether to exclude read chats from this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// ExcludeRead field of DialogFilter.
 	ExcludeRead bool
-	// Whether to exclude archived chats from this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// ExcludeArchived field of DialogFilter.
 	ExcludeArchived bool
-	// If set, any animated emojis present in title should not be animated and should be
-	// instead frozen on the first frame.
+	// TitleNoanimate field of DialogFilter.
 	TitleNoanimate bool
-	// Folder¹ ID
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// ID field of DialogFilter.
 	ID int
-	// Folder¹ name (max 12 UTF-8 chars)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Title field of DialogFilter.
 	Title TextWithEntities
-	// Emoji to use as icon for the folder.
+	// Emoticon field of DialogFilter.
 	//
 	// Use SetEmoticon and GetEmoticon helpers.
 	Emoticon string
-	// A color ID for the folder tag associated to this folder, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#folder-tags
+	// Color field of DialogFilter.
 	//
 	// Use SetColor and GetColor helpers.
 	Color int
-	// Pinned chats, folders¹ can have unlimited pinned chats
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// PinnedPeers field of DialogFilter.
 	PinnedPeers []InputPeerClass
-	// Include the following chats in this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// IncludePeers field of DialogFilter.
 	IncludePeers []InputPeerClass
-	// Exclude the following chats from this folder¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// ExcludePeers field of DialogFilter.
 	ExcludePeers []InputPeerClass
 }
 
@@ -822,9 +770,6 @@ func (d *DialogFilter) MapExcludePeers() (value InputPeerClassArray) {
 }
 
 // DialogFilterDefault represents TL type `dialogFilterDefault#363293ae`.
-// Used only when reordering folders to indicate the default (all chats) folder.
-//
-// See https://core.telegram.org/constructor/dialogFilterDefault for reference.
 type DialogFilterDefault struct {
 }
 
@@ -924,48 +869,28 @@ func (d *DialogFilterDefault) DecodeBare(b *bin.Buffer) error {
 }
 
 // DialogFilterChatlist represents TL type `dialogFilterChatlist#96537bd7`.
-// A folder imported using a chat folder deep link »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#chat-folder-links
-//
-// See https://core.telegram.org/constructor/dialogFilterChatlist for reference.
 type DialogFilterChatlist struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of DialogFilterChatlist.
 	Flags bin.Fields
-	// Whether the current user has created some chat folder deep links »¹ to share the
-	// folder as well.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#chat-folder-links
+	// HasMyInvites field of DialogFilterChatlist.
 	HasMyInvites bool
-	// If set, any animated emojis present in title should not be animated and should be
-	// instead frozen on the first frame.
+	// TitleNoanimate field of DialogFilterChatlist.
 	TitleNoanimate bool
-	// ID of the folder
+	// ID field of DialogFilterChatlist.
 	ID int
-	// Name of the folder (max 12 UTF-8 chars)
+	// Title field of DialogFilterChatlist.
 	Title TextWithEntities
-	// Emoji to use as icon for the folder.
+	// Emoticon field of DialogFilterChatlist.
 	//
 	// Use SetEmoticon and GetEmoticon helpers.
 	Emoticon string
-	// A color ID for the folder tag associated to this folder, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#folder-tags
+	// Color field of DialogFilterChatlist.
 	//
 	// Use SetColor and GetColor helpers.
 	Color int
-	// Pinned chats, folders¹ can have unlimited pinned chats
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// PinnedPeers field of DialogFilterChatlist.
 	PinnedPeers []InputPeerClass
-	// Chats to include in the folder
+	// IncludePeers field of DialogFilterChatlist.
 	IncludePeers []InputPeerClass
 }
 
@@ -1390,8 +1315,6 @@ func (d *DialogFilterChatlist) MapIncludePeers() (value InputPeerClassArray) {
 const DialogFilterClassName = "DialogFilter"
 
 // DialogFilterClass represents DialogFilter generic type.
-//
-// See https://core.telegram.org/type/DialogFilter for reference.
 //
 // Constructors:
 //   - [DialogFilter]

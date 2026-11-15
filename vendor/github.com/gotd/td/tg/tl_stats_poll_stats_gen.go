@@ -32,8 +32,6 @@ var (
 )
 
 // StatsPollStats represents TL type `stats.pollStats#2999beed`.
-//
-// See https://core.telegram.org/constructor/stats.pollStats for reference.
 type StatsPollStats struct {
 	// VotesGraph field of StatsPollStats.
 	VotesGraph StatsGraphClass

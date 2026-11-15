@@ -32,41 +32,18 @@ var (
 )
 
 // DisallowedGiftsSettings represents TL type `disallowedGiftsSettings#71f276c4`.
-// Disallow the reception of specific gift¹ types.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/disallowedGiftsSettings for reference.
 type DisallowedGiftsSettings struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of DisallowedGiftsSettings.
 	Flags bin.Fields
-	// Disallow the reception of gifts with an unlimited supply (those with the starGift¹
-	// limited flag not set).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGift
+	// DisallowUnlimitedStargifts field of DisallowedGiftsSettings.
 	DisallowUnlimitedStargifts bool
-	// Disallow the reception of limited-supply gifts (those with the starGift¹.limited flag
-	// set).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGift
+	// DisallowLimitedStargifts field of DisallowedGiftsSettings.
 	DisallowLimitedStargifts bool
-	// Disallow the reception of collectible gifts »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// DisallowUniqueStargifts field of DisallowedGiftsSettings.
 	DisallowUniqueStargifts bool
-	// Disallow the reception of gifted Telegram Premium subscriptions »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// DisallowPremiumGifts field of DisallowedGiftsSettings.
 	DisallowPremiumGifts bool
-	// Disallow the reception of gifts sent by channels.
+	// DisallowStargiftsFromChannels field of DisallowedGiftsSettings.
 	DisallowStargiftsFromChannels bool
 }
 

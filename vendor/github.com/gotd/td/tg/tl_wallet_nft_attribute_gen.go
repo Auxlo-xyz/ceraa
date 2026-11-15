@@ -32,8 +32,6 @@ var (
 )
 
 // WalletNftAttribute represents TL type `wallet.nftAttribute#4c1ef10e`.
-//
-// See https://core.telegram.org/constructor/wallet.nftAttribute for reference.
 type WalletNftAttribute struct {
 	// TraitType field of WalletNftAttribute.
 	TraitType string

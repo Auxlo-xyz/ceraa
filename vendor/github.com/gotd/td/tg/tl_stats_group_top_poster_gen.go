@@ -32,18 +32,12 @@ var (
 )
 
 // StatsGroupTopPoster represents TL type `statsGroupTopPoster#9d04af9b`.
-// Information about an active user in a supergroup
-//
-// See https://core.telegram.org/constructor/statsGroupTopPoster for reference.
 type StatsGroupTopPoster struct {
-	// User ID
+	// UserID field of StatsGroupTopPoster.
 	UserID int64
-	// Number of messages for statistics¹ period in consideration
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stats
+	// Messages field of StatsGroupTopPoster.
 	Messages int
-	// Average number of characters per message
+	// AvgChars field of StatsGroupTopPoster.
 	AvgChars int
 }
 

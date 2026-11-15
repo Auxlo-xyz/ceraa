@@ -32,32 +32,18 @@ var (
 )
 
 // MessagesVotesList represents TL type `messages.votesList#4899484e`.
-// How users voted in a poll
-//
-// See https://core.telegram.org/constructor/messages.votesList for reference.
 type MessagesVotesList struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesVotesList.
 	Flags bin.Fields
-	// Total number of votes for all options (or only for the chosen option, if provided to
-	// messages.getPollVotes¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getPollVotes
+	// Count field of MessagesVotesList.
 	Count int
-	// Vote info for each user
+	// Votes field of MessagesVotesList.
 	Votes []MessagePeerVoteClass
-	// Mentioned chats
+	// Chats field of MessagesVotesList.
 	Chats []ChatClass
-	// Info about users that voted in the poll
+	// Users field of MessagesVotesList.
 	Users []UserClass
-	// Offset to use with the next messages.getPollVotes¹ request, empty string if no more
-	// results are available.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getPollVotes
+	// NextOffset field of MessagesVotesList.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string

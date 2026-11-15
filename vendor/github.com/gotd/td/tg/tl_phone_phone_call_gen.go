@@ -32,13 +32,10 @@ var (
 )
 
 // PhonePhoneCall represents TL type `phone.phoneCall#ec82e140`.
-// A VoIP phone call
-//
-// See https://core.telegram.org/constructor/phone.phoneCall for reference.
 type PhonePhoneCall struct {
-	// The VoIP phone call
+	// PhoneCall field of PhonePhoneCall.
 	PhoneCall PhoneCallClass
-	// VoIP phone call participants
+	// Users field of PhonePhoneCall.
 	Users []UserClass
 }
 

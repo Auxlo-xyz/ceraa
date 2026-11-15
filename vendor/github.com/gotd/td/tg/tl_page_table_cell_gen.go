@@ -32,34 +32,28 @@ var (
 )
 
 // PageTableCell represents TL type `pageTableCell#34566b6a`.
-// Table cell
-//
-// See https://core.telegram.org/constructor/pageTableCell for reference.
 type PageTableCell struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PageTableCell.
 	Flags bin.Fields
-	// Is this element part of the column header
+	// Header field of PageTableCell.
 	Header bool
-	// Horizontally centered block
+	// AlignCenter field of PageTableCell.
 	AlignCenter bool
-	// Right-aligned block
+	// AlignRight field of PageTableCell.
 	AlignRight bool
-	// Vertically centered block
+	// ValignMiddle field of PageTableCell.
 	ValignMiddle bool
-	// Block vertically-aligned to the bottom
+	// ValignBottom field of PageTableCell.
 	ValignBottom bool
-	// Content
+	// Text field of PageTableCell.
 	//
 	// Use SetText and GetText helpers.
 	Text RichTextClass
-	// For how many columns should this cell extend
+	// Colspan field of PageTableCell.
 	//
 	// Use SetColspan and GetColspan helpers.
 	Colspan int
-	// For how many rows should this cell extend
+	// Rowspan field of PageTableCell.
 	//
 	// Use SetRowspan and GetRowspan helpers.
 	Rowspan int

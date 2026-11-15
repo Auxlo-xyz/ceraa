@@ -32,16 +32,10 @@ var (
 )
 
 // StatsDateRangeDays represents TL type `statsDateRangeDays#b637edaf`.
-// Channel statistics¹ date range
-//
-// Links:
-//  1. https://core.telegram.org/api/stats
-//
-// See https://core.telegram.org/constructor/statsDateRangeDays for reference.
 type StatsDateRangeDays struct {
-	// Initial date
+	// MinDate field of StatsDateRangeDays.
 	MinDate int
-	// Final date
+	// MaxDate field of StatsDateRangeDays.
 	MaxDate int
 }
 

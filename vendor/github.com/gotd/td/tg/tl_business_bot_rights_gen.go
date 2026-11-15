@@ -32,50 +32,36 @@ var (
 )
 
 // BusinessBotRights represents TL type `businessBotRights#a0624cf7`.
-// Business bot rights¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/connected-business-bots
-//
-// See https://core.telegram.org/constructor/businessBotRights for reference.
 type BusinessBotRights struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of BusinessBotRights.
 	Flags bin.Fields
-	// Whether the bot can send and edit messages in private chats that had incoming messages
-	// in the last 24 hours.
+	// Reply field of BusinessBotRights.
 	Reply bool
-	// Whether the bot can mark incoming private messages as read.
+	// ReadMessages field of BusinessBotRights.
 	ReadMessages bool
-	// Whether the bot can delete messages sent by the bot.
+	// DeleteSentMessages field of BusinessBotRights.
 	DeleteSentMessages bool
-	// Whether the bot can delete received private messages in managed chats.
+	// DeleteReceivedMessages field of BusinessBotRights.
 	DeleteReceivedMessages bool
-	// Whether the bot can edit the first and last name of the business account.
+	// EditName field of BusinessBotRights.
 	EditName bool
-	// Whether the bot can edit the bio of the business account.
+	// EditBio field of BusinessBotRights.
 	EditBio bool
-	// Whether the bot can edit the profile photo of the business account.
+	// EditProfilePhoto field of BusinessBotRights.
 	EditProfilePhoto bool
-	// Whether the bot can edit the username of the business account.
+	// EditUsername field of BusinessBotRights.
 	EditUsername bool
-	// Whether the bot can view gifts and the amount of Telegram Stars owned by the business
-	// account.
+	// ViewGifts field of BusinessBotRights.
 	ViewGifts bool
-	// Whether the bot can convert regular gifts owned by the business account to Telegram
-	// Stars.
+	// SellGifts field of BusinessBotRights.
 	SellGifts bool
-	// Whether the bot can change the privacy settings pertaining to gifts for the business
-	// account.
+	// ChangeGiftSettings field of BusinessBotRights.
 	ChangeGiftSettings bool
-	// Whether the bot can transfer and upgrade gifts owned by the business account.
+	// TransferAndUpgradeGifts field of BusinessBotRights.
 	TransferAndUpgradeGifts bool
-	// Whether the bot can transfer Telegram Stars received by the business account to its
-	// own account, or use them to upgrade and transfer gifts.
+	// TransferStars field of BusinessBotRights.
 	TransferStars bool
-	// Whether the bot can post, edit and delete stories on behalf of the business account.
+	// ManageStories field of BusinessBotRights.
 	ManageStories bool
 }
 

@@ -32,36 +32,18 @@ var (
 )
 
 // PhoneCallProtocol represents TL type `phoneCallProtocol#fc878fc8`.
-// Protocol info for the VoIP library, see here »¹ for details on how to populate it.
-//
-// Links:
-//  1. https://core.telegram.org/api/calls#populating-phonecallprotocol
-//
-// See https://core.telegram.org/constructor/phoneCallProtocol for reference.
 type PhoneCallProtocol struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PhoneCallProtocol.
 	Flags bin.Fields
-	// Whether to allow P2P connection to the other participant
+	// UDPP2P field of PhoneCallProtocol.
 	UDPP2P bool
-	// Whether to allow connection to the other participants through the reflector servers
+	// UDPReflector field of PhoneCallProtocol.
 	UDPReflector bool
-	// Minimum layer for remote libtgvoip
+	// MinLayer field of PhoneCallProtocol.
 	MinLayer int
-	// Maximum layer for remote libtgvoip
+	// MaxLayer field of PhoneCallProtocol.
 	MaxLayer int
-	// When using phone.requestCall¹ and phone.acceptCall², specify all library versions
-	// supported by the client. The server will merge and choose the best library version
-	// supported by both peers, returning only the best value in the result of the callee's
-	// phone.acceptCall³ and in the phoneCallAccepted⁴ update received by the caller.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/phone.requestCall
-	//  2) https://core.telegram.org/method/phone.acceptCall
-	//  3) https://core.telegram.org/method/phone.acceptCall
-	//  4) https://core.telegram.org/constructor/phoneCallAccepted
+	// LibraryVersions field of PhoneCallProtocol.
 	LibraryVersions []string
 }
 

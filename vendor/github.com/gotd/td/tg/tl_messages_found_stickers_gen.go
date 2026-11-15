@@ -32,19 +32,10 @@ var (
 )
 
 // MessagesFoundStickersNotModified represents TL type `messages.foundStickersNotModified#6010c534`.
-// No new stickers were found for the specified query
-//
-// See https://core.telegram.org/constructor/messages.foundStickersNotModified for reference.
 type MessagesFoundStickersNotModified struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesFoundStickersNotModified.
 	Flags bin.Fields
-	// Offset for pagination¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets
+	// NextOffset field of MessagesFoundStickersNotModified.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset int
@@ -212,28 +203,16 @@ func (f *MessagesFoundStickersNotModified) GetNextOffset() (value int, ok bool) 
 }
 
 // MessagesFoundStickers represents TL type `messages.foundStickers#82c9e290`.
-// Found stickers
-//
-// See https://core.telegram.org/constructor/messages.foundStickers for reference.
 type MessagesFoundStickers struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesFoundStickers.
 	Flags bin.Fields
-	// Offset for pagination¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets
+	// NextOffset field of MessagesFoundStickers.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset int
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesFoundStickers.
 	Hash int64
-	// Found stickers
+	// Stickers field of MessagesFoundStickers.
 	Stickers []DocumentClass
 }
 
@@ -476,8 +455,6 @@ const MessagesFoundStickersClassName = "messages.FoundStickers"
 
 // MessagesFoundStickersClass represents messages.FoundStickers generic type.
 //
-// See https://core.telegram.org/type/messages.FoundStickers for reference.
-//
 // Constructors:
 //   - [MessagesFoundStickersNotModified]
 //   - [MessagesFoundStickers]
@@ -511,10 +488,7 @@ type MessagesFoundStickersClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Offset for pagination¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets
+	// NextOffset field of MessagesFoundStickersNotModified.
 	GetNextOffset() (value int, ok bool)
 
 	// AsModified tries to map MessagesFoundStickersClass to MessagesFoundStickers.

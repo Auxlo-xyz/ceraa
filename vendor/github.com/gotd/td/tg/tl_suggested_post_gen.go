@@ -32,27 +32,18 @@ var (
 )
 
 // SuggestedPost represents TL type `suggestedPost#e8e37e5`.
-// Contains info about a suggested post »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/suggested-posts
-//
-// See https://core.telegram.org/constructor/suggestedPost for reference.
 type SuggestedPost struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of SuggestedPost.
 	Flags bin.Fields
-	// Whether the suggested post was accepted.
+	// Accepted field of SuggestedPost.
 	Accepted bool
-	// Whether the suggested post was rejected.
+	// Rejected field of SuggestedPost.
 	Rejected bool
-	// Price of the suggested post.
+	// Price field of SuggestedPost.
 	//
 	// Use SetPrice and GetPrice helpers.
 	Price StarsAmountClass
-	// Scheduling date.
+	// ScheduleDate field of SuggestedPost.
 	//
 	// Use SetScheduleDate and GetScheduleDate helpers.
 	ScheduleDate int

@@ -32,15 +32,12 @@ var (
 )
 
 // MessagesInactiveChats represents TL type `messages.inactiveChats#a927fec5`.
-// Inactive chat list
-//
-// See https://core.telegram.org/constructor/messages.inactiveChats for reference.
 type MessagesInactiveChats struct {
-	// When was the chat last active
+	// Dates field of MessagesInactiveChats.
 	Dates []int
-	// Chat list
+	// Chats field of MessagesInactiveChats.
 	Chats []ChatClass
-	// Users mentioned in the chat list
+	// Users field of MessagesInactiveChats.
 	Users []UserClass
 }
 

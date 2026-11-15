@@ -32,9 +32,6 @@ var (
 )
 
 // ChannelLocationEmpty represents TL type `channelLocationEmpty#bfb5ad8b`.
-// No location (normal supergroup)
-//
-// See https://core.telegram.org/constructor/channelLocationEmpty for reference.
 type ChannelLocationEmpty struct {
 }
 
@@ -134,13 +131,10 @@ func (c *ChannelLocationEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // ChannelLocation represents TL type `channelLocation#209b82db`.
-// Geographical location of supergroup (geogroups)
-//
-// See https://core.telegram.org/constructor/channelLocation for reference.
 type ChannelLocation struct {
-	// Geographical location of supergroup
+	// GeoPoint field of ChannelLocation.
 	GeoPoint GeoPointClass
-	// Textual description of the address
+	// Address field of ChannelLocation.
 	Address string
 }
 
@@ -304,8 +298,6 @@ func (c *ChannelLocation) GetAddress() (value string) {
 const ChannelLocationClassName = "ChannelLocation"
 
 // ChannelLocationClass represents ChannelLocation generic type.
-//
-// See https://core.telegram.org/type/ChannelLocation for reference.
 //
 // Constructors:
 //   - [ChannelLocationEmpty]

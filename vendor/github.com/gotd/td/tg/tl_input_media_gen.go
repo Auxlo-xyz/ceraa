@@ -32,9 +32,6 @@ var (
 )
 
 // InputMediaEmpty represents TL type `inputMediaEmpty#9664f57f`.
-// Empty media content of a message.
-//
-// See https://core.telegram.org/constructor/inputMediaEmpty for reference.
 type InputMediaEmpty struct {
 }
 
@@ -134,29 +131,20 @@ func (i *InputMediaEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputMediaUploadedPhoto represents TL type `inputMediaUploadedPhoto#7d8375da`.
-// Photo
-//
-// See https://core.telegram.org/constructor/inputMediaUploadedPhoto for reference.
 type InputMediaUploadedPhoto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaUploadedPhoto.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaUploadedPhoto.
 	Spoiler bool
 	// LivePhoto field of InputMediaUploadedPhoto.
 	LivePhoto bool
-	// The uploaded file¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files
+	// File field of InputMediaUploadedPhoto.
 	File InputFileClass
-	// Attached mask stickers
+	// Stickers field of InputMediaUploadedPhoto.
 	//
 	// Use SetStickers and GetStickers helpers.
 	Stickers []InputDocumentClass
-	// Time to live in seconds of self-destructing photo
+	// TTLSeconds field of InputMediaUploadedPhoto.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -543,22 +531,16 @@ func (i *InputMediaUploadedPhoto) MapStickers() (value InputDocumentClassArray, 
 }
 
 // InputMediaPhoto represents TL type `inputMediaPhoto#e3af4434`.
-// Forwarded photo
-//
-// See https://core.telegram.org/constructor/inputMediaPhoto for reference.
 type InputMediaPhoto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaPhoto.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaPhoto.
 	Spoiler bool
 	// LivePhoto field of InputMediaPhoto.
 	LivePhoto bool
-	// Photo to be forwarded
+	// ID field of InputMediaPhoto.
 	ID InputPhotoClass
-	// Time to live in seconds of self-destructing photo
+	// TTLSeconds field of InputMediaPhoto.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -875,11 +857,8 @@ func (i *InputMediaPhoto) GetVideo() (value InputDocumentClass, ok bool) {
 }
 
 // InputMediaGeoPoint represents TL type `inputMediaGeoPoint#f9c44144`.
-// Map.
-//
-// See https://core.telegram.org/constructor/inputMediaGeoPoint for reference.
 type InputMediaGeoPoint struct {
-	// GeoPoint
+	// GeoPoint field of InputMediaGeoPoint.
 	GeoPoint InputGeoPointClass
 }
 
@@ -1015,17 +994,14 @@ func (i *InputMediaGeoPoint) GetGeoPoint() (value InputGeoPointClass) {
 }
 
 // InputMediaContact represents TL type `inputMediaContact#f8ab7dfb`.
-// Phone book contact
-//
-// See https://core.telegram.org/constructor/inputMediaContact for reference.
 type InputMediaContact struct {
-	// Phone number
+	// PhoneNumber field of InputMediaContact.
 	PhoneNumber string
-	// Contact's first name
+	// FirstName field of InputMediaContact.
 	FirstName string
-	// Contact's last name
+	// LastName field of InputMediaContact.
 	LastName string
-	// Contact vcard
+	// Vcard field of InputMediaContact.
 	Vcard string
 }
 
@@ -1231,52 +1207,38 @@ func (i *InputMediaContact) GetVcard() (value string) {
 }
 
 // InputMediaUploadedDocument represents TL type `inputMediaUploadedDocument#37c9330`.
-// New document
-//
-// See https://core.telegram.org/constructor/inputMediaUploadedDocument for reference.
 type InputMediaUploadedDocument struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaUploadedDocument.
 	Flags bin.Fields
-	// Whether to send the file as a video even if it doesn't have an audio track (i.e. if
-	// set, the documentAttributeAnimated¹ attribute will not be set even for videos without
-	// audio)
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/documentAttributeAnimated
+	// NosoundVideo field of InputMediaUploadedDocument.
 	NosoundVideo bool
-	// Force the media file to be uploaded as document
+	// ForceFile field of InputMediaUploadedDocument.
 	ForceFile bool
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaUploadedDocument.
 	Spoiler bool
-	// The uploaded file¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files
+	// File field of InputMediaUploadedDocument.
 	File InputFileClass
-	// Thumbnail of the document, uploaded as for the file
+	// Thumb field of InputMediaUploadedDocument.
 	//
 	// Use SetThumb and GetThumb helpers.
 	Thumb InputFileClass
-	// MIME type of document
+	// MimeType field of InputMediaUploadedDocument.
 	MimeType string
-	// Attributes that specify the type of the document (video, audio, voice, sticker, etc.)
+	// Attributes field of InputMediaUploadedDocument.
 	Attributes []DocumentAttributeClass
-	// Attached stickers
+	// Stickers field of InputMediaUploadedDocument.
 	//
 	// Use SetStickers and GetStickers helpers.
 	Stickers []InputDocumentClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoCover field of InputMediaUploadedDocument.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover InputPhotoClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoTimestamp field of InputMediaUploadedDocument.
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
-	// Time to live in seconds of self-destructing document
+	// TTLSeconds field of InputMediaUploadedDocument.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -1858,33 +1820,26 @@ func (i *InputMediaUploadedDocument) MapStickers() (value InputDocumentClassArra
 }
 
 // InputMediaDocument represents TL type `inputMediaDocument#a8763ab5`.
-// Forwarded document
-//
-// See https://core.telegram.org/constructor/inputMediaDocument for reference.
 type InputMediaDocument struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaDocument.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaDocument.
 	Spoiler bool
-	// The document to be forwarded.
+	// ID field of InputMediaDocument.
 	ID InputDocumentClass
-	// Custom video cover.
+	// VideoCover field of InputMediaDocument.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover InputPhotoClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoTimestamp field of InputMediaDocument.
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
-	// Time to live of self-destructing document
+	// TTLSeconds field of InputMediaDocument.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
-	// Text query or emoji that was used by the user to find this sticker or GIF: used to
-	// improve search result relevance.
+	// Query field of InputMediaDocument.
 	//
 	// Use SetQuery and GetQuery helpers.
 	Query string
@@ -2252,22 +2207,18 @@ func (i *InputMediaDocument) GetQuery() (value string, ok bool) {
 }
 
 // InputMediaVenue represents TL type `inputMediaVenue#c13d1c11`.
-// Can be used to send a venue geolocation.
-//
-// See https://core.telegram.org/constructor/inputMediaVenue for reference.
 type InputMediaVenue struct {
-	// Geolocation
+	// GeoPoint field of InputMediaVenue.
 	GeoPoint InputGeoPointClass
-	// Venue name
+	// Title field of InputMediaVenue.
 	Title string
-	// Physical address of the venue
+	// Address field of InputMediaVenue.
 	Address string
-	// Venue provider: currently only "foursquare" and "gplaces" (Google Places) need to be
-	// supported
+	// Provider field of InputMediaVenue.
 	Provider string
-	// Venue ID in the provider's database
+	// VenueID field of InputMediaVenue.
 	VenueID string
-	// Venue type in the provider's database
+	// VenueType field of InputMediaVenue.
 	VenueType string
 }
 
@@ -2528,20 +2479,14 @@ func (i *InputMediaVenue) GetVenueType() (value string) {
 }
 
 // InputMediaPhotoExternal represents TL type `inputMediaPhotoExternal#e5bbfe1a`.
-// New photo that will be uploaded by the server using the specified URL
-//
-// See https://core.telegram.org/constructor/inputMediaPhotoExternal for reference.
 type InputMediaPhotoExternal struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaPhotoExternal.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaPhotoExternal.
 	Spoiler bool
-	// URL of the photo
+	// URL field of InputMediaPhotoExternal.
 	URL string
-	// Self-destruct time to live of photo
+	// TTLSeconds field of InputMediaPhotoExternal.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -2767,28 +2712,22 @@ func (i *InputMediaPhotoExternal) GetTTLSeconds() (value int, ok bool) {
 }
 
 // InputMediaDocumentExternal represents TL type `inputMediaDocumentExternal#779600f9`.
-// Document that will be downloaded by the telegram servers
-//
-// See https://core.telegram.org/constructor/inputMediaDocumentExternal for reference.
 type InputMediaDocumentExternal struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaDocumentExternal.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaDocumentExternal.
 	Spoiler bool
-	// URL of the document
+	// URL field of InputMediaDocumentExternal.
 	URL string
-	// Self-destruct time to live of document
+	// TTLSeconds field of InputMediaDocumentExternal.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
-	// Custom video cover.
+	// VideoCover field of InputMediaDocumentExternal.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover InputPhotoClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoTimestamp field of InputMediaDocumentExternal.
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
@@ -3106,657 +3045,23 @@ func (i *InputMediaDocumentExternal) GetVideoTimestamp() (value int, ok bool) {
 	return i.VideoTimestamp, true
 }
 
-// InputMediaGame represents TL type `inputMediaGame#d33f43f3`.
-// A game
-//
-// See https://core.telegram.org/constructor/inputMediaGame for reference.
-type InputMediaGame struct {
-	// The game to forward
-	ID InputGameClass
-}
-
-// InputMediaGameTypeID is TL type id of InputMediaGame.
-const InputMediaGameTypeID = 0xd33f43f3
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaGame) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaGame.
-var (
-	_ bin.Encoder     = &InputMediaGame{}
-	_ bin.Decoder     = &InputMediaGame{}
-	_ bin.BareEncoder = &InputMediaGame{}
-	_ bin.BareDecoder = &InputMediaGame{}
-
-	_ InputMediaClass = &InputMediaGame{}
-)
-
-func (i *InputMediaGame) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.ID == nil) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaGame) String() string {
-	if i == nil {
-		return "InputMediaGame(nil)"
-	}
-	type Alias InputMediaGame
-	return fmt.Sprintf("InputMediaGame%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaGame from given interface.
-func (i *InputMediaGame) FillFrom(from interface {
-	GetID() (value InputGameClass)
-}) {
-	i.ID = from.GetID()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaGame) TypeID() uint32 {
-	return InputMediaGameTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaGame) TypeName() string {
-	return "inputMediaGame"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaGame) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaGame",
-		ID:   InputMediaGameTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "ID",
-			SchemaName: "id",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaGame) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaGame#d33f43f3 as nil")
-	}
-	b.PutID(InputMediaGameTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaGame) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaGame#d33f43f3 as nil")
-	}
-	if i.ID == nil {
-		return fmt.Errorf("unable to encode inputMediaGame#d33f43f3: field id is nil")
-	}
-	if err := i.ID.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaGame#d33f43f3: field id: %w", err)
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaGame) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaGame#d33f43f3 to nil")
-	}
-	if err := b.ConsumeID(InputMediaGameTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaGame#d33f43f3: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaGame) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaGame#d33f43f3 to nil")
-	}
-	{
-		value, err := DecodeInputGame(b)
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaGame#d33f43f3: field id: %w", err)
-		}
-		i.ID = value
-	}
-	return nil
-}
-
-// GetID returns value of ID field.
-func (i *InputMediaGame) GetID() (value InputGameClass) {
-	if i == nil {
-		return
-	}
-	return i.ID
-}
-
-// InputMediaInvoice represents TL type `inputMediaInvoice#405fef0d`.
-// Generated invoice of a bot payment¹
-//
-// Links:
-//  1. https://core.telegram.org/bots/payments
-//
-// See https://core.telegram.org/constructor/inputMediaInvoice for reference.
-type InputMediaInvoice struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
-	Flags bin.Fields
-	// Product name, 1-32 characters
-	Title string
-	// Product description, 1-255 characters
-	Description string
-	// URL of the product photo for the invoice. Can be a photo of the goods or a marketing
-	// image for a service. People like it better when they see what they are paying for.
-	//
-	// Use SetPhoto and GetPhoto helpers.
-	Photo InputWebDocument
-	// The actual invoice
-	Invoice Invoice
-	// Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use
-	// for your internal processes.
-	Payload []byte
-	// Payments provider token, obtained via Botfather¹
-	//
-	// Links:
-	//  1) https://t.me/botfather
-	//
-	// Use SetProvider and GetProvider helpers.
-	Provider string
-	// JSON-encoded data about the invoice, which will be shared with the payment provider. A
-	// detailed description of required fields should be provided by the payment provider.
-	ProviderData DataJSON
-	// Unique bot deep links start parameter¹. If present, forwarded copies of the sent
-	// message will have a URL button with a deep link² to the bot (instead of a Pay button)
-	// with the value used as the start parameter. If absent, forwarded copies of the sent
-	// message will have a Pay button, allowing multiple users to pay directly from the
-	// forwarded message, using the same invoice.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#bot-links
-	//  2) https://core.telegram.org/api/links#bot-links
-	//
-	// Use SetStartParam and GetStartParam helpers.
-	StartParam string
-	// Deprecated
-	//
-	// Use SetExtendedMedia and GetExtendedMedia helpers.
-	ExtendedMedia InputMediaClass
-}
-
-// InputMediaInvoiceTypeID is TL type id of InputMediaInvoice.
-const InputMediaInvoiceTypeID = 0x405fef0d
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaInvoice) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaInvoice.
-var (
-	_ bin.Encoder     = &InputMediaInvoice{}
-	_ bin.Decoder     = &InputMediaInvoice{}
-	_ bin.BareEncoder = &InputMediaInvoice{}
-	_ bin.BareDecoder = &InputMediaInvoice{}
-
-	_ InputMediaClass = &InputMediaInvoice{}
-)
-
-func (i *InputMediaInvoice) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Flags.Zero()) {
-		return false
-	}
-	if !(i.Title == "") {
-		return false
-	}
-	if !(i.Description == "") {
-		return false
-	}
-	if !(i.Photo.Zero()) {
-		return false
-	}
-	if !(i.Invoice.Zero()) {
-		return false
-	}
-	if !(i.Payload == nil) {
-		return false
-	}
-	if !(i.Provider == "") {
-		return false
-	}
-	if !(i.ProviderData.Zero()) {
-		return false
-	}
-	if !(i.StartParam == "") {
-		return false
-	}
-	if !(i.ExtendedMedia == nil) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaInvoice) String() string {
-	if i == nil {
-		return "InputMediaInvoice(nil)"
-	}
-	type Alias InputMediaInvoice
-	return fmt.Sprintf("InputMediaInvoice%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaInvoice from given interface.
-func (i *InputMediaInvoice) FillFrom(from interface {
-	GetTitle() (value string)
-	GetDescription() (value string)
-	GetPhoto() (value InputWebDocument, ok bool)
-	GetInvoice() (value Invoice)
-	GetPayload() (value []byte)
-	GetProvider() (value string, ok bool)
-	GetProviderData() (value DataJSON)
-	GetStartParam() (value string, ok bool)
-	GetExtendedMedia() (value InputMediaClass, ok bool)
-}) {
-	i.Title = from.GetTitle()
-	i.Description = from.GetDescription()
-	if val, ok := from.GetPhoto(); ok {
-		i.Photo = val
-	}
-
-	i.Invoice = from.GetInvoice()
-	i.Payload = from.GetPayload()
-	if val, ok := from.GetProvider(); ok {
-		i.Provider = val
-	}
-
-	i.ProviderData = from.GetProviderData()
-	if val, ok := from.GetStartParam(); ok {
-		i.StartParam = val
-	}
-
-	if val, ok := from.GetExtendedMedia(); ok {
-		i.ExtendedMedia = val
-	}
-
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaInvoice) TypeID() uint32 {
-	return InputMediaInvoiceTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaInvoice) TypeName() string {
-	return "inputMediaInvoice"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaInvoice) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaInvoice",
-		ID:   InputMediaInvoiceTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Title",
-			SchemaName: "title",
-		},
-		{
-			Name:       "Description",
-			SchemaName: "description",
-		},
-		{
-			Name:       "Photo",
-			SchemaName: "photo",
-			Null:       !i.Flags.Has(0),
-		},
-		{
-			Name:       "Invoice",
-			SchemaName: "invoice",
-		},
-		{
-			Name:       "Payload",
-			SchemaName: "payload",
-		},
-		{
-			Name:       "Provider",
-			SchemaName: "provider",
-			Null:       !i.Flags.Has(3),
-		},
-		{
-			Name:       "ProviderData",
-			SchemaName: "provider_data",
-		},
-		{
-			Name:       "StartParam",
-			SchemaName: "start_param",
-			Null:       !i.Flags.Has(1),
-		},
-		{
-			Name:       "ExtendedMedia",
-			SchemaName: "extended_media",
-			Null:       !i.Flags.Has(2),
-		},
-	}
-	return typ
-}
-
-// SetFlags sets flags for non-zero fields.
-func (i *InputMediaInvoice) SetFlags() {
-	if !(i.Photo.Zero()) {
-		i.Flags.Set(0)
-	}
-	if !(i.Provider == "") {
-		i.Flags.Set(3)
-	}
-	if !(i.StartParam == "") {
-		i.Flags.Set(1)
-	}
-	if !(i.ExtendedMedia == nil) {
-		i.Flags.Set(2)
-	}
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaInvoice) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaInvoice#405fef0d as nil")
-	}
-	b.PutID(InputMediaInvoiceTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaInvoice) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaInvoice#405fef0d as nil")
-	}
-	i.SetFlags()
-	if err := i.Flags.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaInvoice#405fef0d: field flags: %w", err)
-	}
-	b.PutString(i.Title)
-	b.PutString(i.Description)
-	if i.Flags.Has(0) {
-		if err := i.Photo.Encode(b); err != nil {
-			return fmt.Errorf("unable to encode inputMediaInvoice#405fef0d: field photo: %w", err)
-		}
-	}
-	if err := i.Invoice.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaInvoice#405fef0d: field invoice: %w", err)
-	}
-	b.PutBytes(i.Payload)
-	if i.Flags.Has(3) {
-		b.PutString(i.Provider)
-	}
-	if err := i.ProviderData.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaInvoice#405fef0d: field provider_data: %w", err)
-	}
-	if i.Flags.Has(1) {
-		b.PutString(i.StartParam)
-	}
-	if i.Flags.Has(2) {
-		if i.ExtendedMedia == nil {
-			return fmt.Errorf("unable to encode inputMediaInvoice#405fef0d: field extended_media is nil")
-		}
-		if err := i.ExtendedMedia.Encode(b); err != nil {
-			return fmt.Errorf("unable to encode inputMediaInvoice#405fef0d: field extended_media: %w", err)
-		}
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaInvoice) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaInvoice#405fef0d to nil")
-	}
-	if err := b.ConsumeID(InputMediaInvoiceTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaInvoice) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaInvoice#405fef0d to nil")
-	}
-	{
-		if err := i.Flags.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field flags: %w", err)
-		}
-	}
-	{
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field title: %w", err)
-		}
-		i.Title = value
-	}
-	{
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field description: %w", err)
-		}
-		i.Description = value
-	}
-	if i.Flags.Has(0) {
-		if err := i.Photo.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field photo: %w", err)
-		}
-	}
-	{
-		if err := i.Invoice.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field invoice: %w", err)
-		}
-	}
-	{
-		value, err := b.Bytes()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field payload: %w", err)
-		}
-		i.Payload = value
-	}
-	if i.Flags.Has(3) {
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field provider: %w", err)
-		}
-		i.Provider = value
-	}
-	{
-		if err := i.ProviderData.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field provider_data: %w", err)
-		}
-	}
-	if i.Flags.Has(1) {
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field start_param: %w", err)
-		}
-		i.StartParam = value
-	}
-	if i.Flags.Has(2) {
-		value, err := DecodeInputMedia(b)
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaInvoice#405fef0d: field extended_media: %w", err)
-		}
-		i.ExtendedMedia = value
-	}
-	return nil
-}
-
-// GetTitle returns value of Title field.
-func (i *InputMediaInvoice) GetTitle() (value string) {
-	if i == nil {
-		return
-	}
-	return i.Title
-}
-
-// GetDescription returns value of Description field.
-func (i *InputMediaInvoice) GetDescription() (value string) {
-	if i == nil {
-		return
-	}
-	return i.Description
-}
-
-// SetPhoto sets value of Photo conditional field.
-func (i *InputMediaInvoice) SetPhoto(value InputWebDocument) {
-	i.Flags.Set(0)
-	i.Photo = value
-}
-
-// GetPhoto returns value of Photo conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaInvoice) GetPhoto() (value InputWebDocument, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(0) {
-		return value, false
-	}
-	return i.Photo, true
-}
-
-// GetInvoice returns value of Invoice field.
-func (i *InputMediaInvoice) GetInvoice() (value Invoice) {
-	if i == nil {
-		return
-	}
-	return i.Invoice
-}
-
-// GetPayload returns value of Payload field.
-func (i *InputMediaInvoice) GetPayload() (value []byte) {
-	if i == nil {
-		return
-	}
-	return i.Payload
-}
-
-// SetProvider sets value of Provider conditional field.
-func (i *InputMediaInvoice) SetProvider(value string) {
-	i.Flags.Set(3)
-	i.Provider = value
-}
-
-// GetProvider returns value of Provider conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaInvoice) GetProvider() (value string, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(3) {
-		return value, false
-	}
-	return i.Provider, true
-}
-
-// GetProviderData returns value of ProviderData field.
-func (i *InputMediaInvoice) GetProviderData() (value DataJSON) {
-	if i == nil {
-		return
-	}
-	return i.ProviderData
-}
-
-// SetStartParam sets value of StartParam conditional field.
-func (i *InputMediaInvoice) SetStartParam(value string) {
-	i.Flags.Set(1)
-	i.StartParam = value
-}
-
-// GetStartParam returns value of StartParam conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaInvoice) GetStartParam() (value string, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(1) {
-		return value, false
-	}
-	return i.StartParam, true
-}
-
-// SetExtendedMedia sets value of ExtendedMedia conditional field.
-func (i *InputMediaInvoice) SetExtendedMedia(value InputMediaClass) {
-	i.Flags.Set(2)
-	i.ExtendedMedia = value
-}
-
-// GetExtendedMedia returns value of ExtendedMedia conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaInvoice) GetExtendedMedia() (value InputMediaClass, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(2) {
-		return value, false
-	}
-	return i.ExtendedMedia, true
-}
-
 // InputMediaGeoLive represents TL type `inputMediaGeoLive#971fa843`.
-// Live geolocation¹
-//
-// Links:
-//  1. https://core.telegram.org/api/live-location
-//
-// See https://core.telegram.org/constructor/inputMediaGeoLive for reference.
 type InputMediaGeoLive struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaGeoLive.
 	Flags bin.Fields
-	// Whether sending of the geolocation was stopped
+	// Stopped field of InputMediaGeoLive.
 	Stopped bool
-	// Current geolocation
+	// GeoPoint field of InputMediaGeoLive.
 	GeoPoint InputGeoPointClass
-	// For live locations¹, a direction in which the location moves, in degrees; 1-360.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/live-location
+	// Heading field of InputMediaGeoLive.
 	//
 	// Use SetHeading and GetHeading helpers.
 	Heading int
-	// Validity period of the current location
+	// Period field of InputMediaGeoLive.
 	//
 	// Use SetPeriod and GetPeriod helpers.
 	Period int
-	// For live locations¹, a maximum distance to another chat member for proximity alerts,
-	// in meters (0-100000)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/live-location
+	// ProximityNotificationRadius field of InputMediaGeoLive.
 	//
 	// Use SetProximityNotificationRadius and GetProximityNotificationRadius helpers.
 	ProximityNotificationRadius int
@@ -4074,463 +3379,9 @@ func (i *InputMediaGeoLive) GetProximityNotificationRadius() (value int, ok bool
 	return i.ProximityNotificationRadius, true
 }
 
-// InputMediaPoll represents TL type `inputMediaPoll#883a4108`.
-// A poll
-//
-// See https://core.telegram.org/constructor/inputMediaPoll for reference.
-type InputMediaPoll struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
-	Flags bin.Fields
-	// The poll to send
-	Poll Poll
-	// Correct answer IDs (for quiz polls)
-	//
-	// Use SetCorrectAnswers and GetCorrectAnswers helpers.
-	CorrectAnswers []int
-	// AttachedMedia field of InputMediaPoll.
-	//
-	// Use SetAttachedMedia and GetAttachedMedia helpers.
-	AttachedMedia InputMediaClass
-	// Explanation of quiz solution
-	//
-	// Use SetSolution and GetSolution helpers.
-	Solution string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
-	//
-	// Use SetSolutionEntities and GetSolutionEntities helpers.
-	SolutionEntities []MessageEntityClass
-	// SolutionMedia field of InputMediaPoll.
-	//
-	// Use SetSolutionMedia and GetSolutionMedia helpers.
-	SolutionMedia InputMediaClass
-}
-
-// InputMediaPollTypeID is TL type id of InputMediaPoll.
-const InputMediaPollTypeID = 0x883a4108
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaPoll) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaPoll.
-var (
-	_ bin.Encoder     = &InputMediaPoll{}
-	_ bin.Decoder     = &InputMediaPoll{}
-	_ bin.BareEncoder = &InputMediaPoll{}
-	_ bin.BareDecoder = &InputMediaPoll{}
-
-	_ InputMediaClass = &InputMediaPoll{}
-)
-
-func (i *InputMediaPoll) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Flags.Zero()) {
-		return false
-	}
-	if !(i.Poll.Zero()) {
-		return false
-	}
-	if !(i.CorrectAnswers == nil) {
-		return false
-	}
-	if !(i.AttachedMedia == nil) {
-		return false
-	}
-	if !(i.Solution == "") {
-		return false
-	}
-	if !(i.SolutionEntities == nil) {
-		return false
-	}
-	if !(i.SolutionMedia == nil) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaPoll) String() string {
-	if i == nil {
-		return "InputMediaPoll(nil)"
-	}
-	type Alias InputMediaPoll
-	return fmt.Sprintf("InputMediaPoll%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaPoll from given interface.
-func (i *InputMediaPoll) FillFrom(from interface {
-	GetPoll() (value Poll)
-	GetCorrectAnswers() (value []int, ok bool)
-	GetAttachedMedia() (value InputMediaClass, ok bool)
-	GetSolution() (value string, ok bool)
-	GetSolutionEntities() (value []MessageEntityClass, ok bool)
-	GetSolutionMedia() (value InputMediaClass, ok bool)
-}) {
-	i.Poll = from.GetPoll()
-	if val, ok := from.GetCorrectAnswers(); ok {
-		i.CorrectAnswers = val
-	}
-
-	if val, ok := from.GetAttachedMedia(); ok {
-		i.AttachedMedia = val
-	}
-
-	if val, ok := from.GetSolution(); ok {
-		i.Solution = val
-	}
-
-	if val, ok := from.GetSolutionEntities(); ok {
-		i.SolutionEntities = val
-	}
-
-	if val, ok := from.GetSolutionMedia(); ok {
-		i.SolutionMedia = val
-	}
-
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaPoll) TypeID() uint32 {
-	return InputMediaPollTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaPoll) TypeName() string {
-	return "inputMediaPoll"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaPoll) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaPoll",
-		ID:   InputMediaPollTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Poll",
-			SchemaName: "poll",
-		},
-		{
-			Name:       "CorrectAnswers",
-			SchemaName: "correct_answers",
-			Null:       !i.Flags.Has(0),
-		},
-		{
-			Name:       "AttachedMedia",
-			SchemaName: "attached_media",
-			Null:       !i.Flags.Has(3),
-		},
-		{
-			Name:       "Solution",
-			SchemaName: "solution",
-			Null:       !i.Flags.Has(1),
-		},
-		{
-			Name:       "SolutionEntities",
-			SchemaName: "solution_entities",
-			Null:       !i.Flags.Has(1),
-		},
-		{
-			Name:       "SolutionMedia",
-			SchemaName: "solution_media",
-			Null:       !i.Flags.Has(2),
-		},
-	}
-	return typ
-}
-
-// SetFlags sets flags for non-zero fields.
-func (i *InputMediaPoll) SetFlags() {
-	if !(i.CorrectAnswers == nil) {
-		i.Flags.Set(0)
-	}
-	if !(i.AttachedMedia == nil) {
-		i.Flags.Set(3)
-	}
-	if !(i.Solution == "") {
-		i.Flags.Set(1)
-	}
-	if !(i.SolutionEntities == nil) {
-		i.Flags.Set(1)
-	}
-	if !(i.SolutionMedia == nil) {
-		i.Flags.Set(2)
-	}
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaPoll) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaPoll#883a4108 as nil")
-	}
-	b.PutID(InputMediaPollTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaPoll) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaPoll#883a4108 as nil")
-	}
-	i.SetFlags()
-	if err := i.Flags.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field flags: %w", err)
-	}
-	if err := i.Poll.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field poll: %w", err)
-	}
-	if i.Flags.Has(0) {
-		b.PutVectorHeader(len(i.CorrectAnswers))
-		for _, v := range i.CorrectAnswers {
-			b.PutInt(v)
-		}
-	}
-	if i.Flags.Has(3) {
-		if i.AttachedMedia == nil {
-			return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field attached_media is nil")
-		}
-		if err := i.AttachedMedia.Encode(b); err != nil {
-			return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field attached_media: %w", err)
-		}
-	}
-	if i.Flags.Has(1) {
-		b.PutString(i.Solution)
-	}
-	if i.Flags.Has(1) {
-		b.PutVectorHeader(len(i.SolutionEntities))
-		for idx, v := range i.SolutionEntities {
-			if v == nil {
-				return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field solution_entities element with index %d is nil", idx)
-			}
-			if err := v.Encode(b); err != nil {
-				return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field solution_entities element with index %d: %w", idx, err)
-			}
-		}
-	}
-	if i.Flags.Has(2) {
-		if i.SolutionMedia == nil {
-			return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field solution_media is nil")
-		}
-		if err := i.SolutionMedia.Encode(b); err != nil {
-			return fmt.Errorf("unable to encode inputMediaPoll#883a4108: field solution_media: %w", err)
-		}
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaPoll) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaPoll#883a4108 to nil")
-	}
-	if err := b.ConsumeID(InputMediaPollTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaPoll#883a4108: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaPoll) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaPoll#883a4108 to nil")
-	}
-	{
-		if err := i.Flags.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field flags: %w", err)
-		}
-	}
-	{
-		if err := i.Poll.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field poll: %w", err)
-		}
-	}
-	if i.Flags.Has(0) {
-		headerLen, err := b.VectorHeader()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field correct_answers: %w", err)
-		}
-
-		if headerLen > 0 {
-			i.CorrectAnswers = make([]int, 0, headerLen%bin.PreallocateLimit)
-		}
-		for idx := 0; idx < headerLen; idx++ {
-			value, err := b.Int()
-			if err != nil {
-				return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field correct_answers: %w", err)
-			}
-			i.CorrectAnswers = append(i.CorrectAnswers, value)
-		}
-	}
-	if i.Flags.Has(3) {
-		value, err := DecodeInputMedia(b)
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field attached_media: %w", err)
-		}
-		i.AttachedMedia = value
-	}
-	if i.Flags.Has(1) {
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field solution: %w", err)
-		}
-		i.Solution = value
-	}
-	if i.Flags.Has(1) {
-		headerLen, err := b.VectorHeader()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field solution_entities: %w", err)
-		}
-
-		if headerLen > 0 {
-			i.SolutionEntities = make([]MessageEntityClass, 0, headerLen%bin.PreallocateLimit)
-		}
-		for idx := 0; idx < headerLen; idx++ {
-			value, err := DecodeMessageEntity(b)
-			if err != nil {
-				return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field solution_entities: %w", err)
-			}
-			i.SolutionEntities = append(i.SolutionEntities, value)
-		}
-	}
-	if i.Flags.Has(2) {
-		value, err := DecodeInputMedia(b)
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPoll#883a4108: field solution_media: %w", err)
-		}
-		i.SolutionMedia = value
-	}
-	return nil
-}
-
-// GetPoll returns value of Poll field.
-func (i *InputMediaPoll) GetPoll() (value Poll) {
-	if i == nil {
-		return
-	}
-	return i.Poll
-}
-
-// SetCorrectAnswers sets value of CorrectAnswers conditional field.
-func (i *InputMediaPoll) SetCorrectAnswers(value []int) {
-	i.Flags.Set(0)
-	i.CorrectAnswers = value
-}
-
-// GetCorrectAnswers returns value of CorrectAnswers conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaPoll) GetCorrectAnswers() (value []int, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(0) {
-		return value, false
-	}
-	return i.CorrectAnswers, true
-}
-
-// SetAttachedMedia sets value of AttachedMedia conditional field.
-func (i *InputMediaPoll) SetAttachedMedia(value InputMediaClass) {
-	i.Flags.Set(3)
-	i.AttachedMedia = value
-}
-
-// GetAttachedMedia returns value of AttachedMedia conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaPoll) GetAttachedMedia() (value InputMediaClass, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(3) {
-		return value, false
-	}
-	return i.AttachedMedia, true
-}
-
-// SetSolution sets value of Solution conditional field.
-func (i *InputMediaPoll) SetSolution(value string) {
-	i.Flags.Set(1)
-	i.Solution = value
-}
-
-// GetSolution returns value of Solution conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaPoll) GetSolution() (value string, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(1) {
-		return value, false
-	}
-	return i.Solution, true
-}
-
-// SetSolutionEntities sets value of SolutionEntities conditional field.
-func (i *InputMediaPoll) SetSolutionEntities(value []MessageEntityClass) {
-	i.Flags.Set(1)
-	i.SolutionEntities = value
-}
-
-// GetSolutionEntities returns value of SolutionEntities conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaPoll) GetSolutionEntities() (value []MessageEntityClass, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(1) {
-		return value, false
-	}
-	return i.SolutionEntities, true
-}
-
-// SetSolutionMedia sets value of SolutionMedia conditional field.
-func (i *InputMediaPoll) SetSolutionMedia(value InputMediaClass) {
-	i.Flags.Set(2)
-	i.SolutionMedia = value
-}
-
-// GetSolutionMedia returns value of SolutionMedia conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaPoll) GetSolutionMedia() (value InputMediaClass, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(2) {
-		return value, false
-	}
-	return i.SolutionMedia, true
-}
-
-// MapSolutionEntities returns field SolutionEntities wrapped in MessageEntityClassArray helper.
-func (i *InputMediaPoll) MapSolutionEntities() (value MessageEntityClassArray, ok bool) {
-	if !i.Flags.Has(1) {
-		return value, false
-	}
-	return MessageEntityClassArray(i.SolutionEntities), true
-}
-
 // InputMediaDice represents TL type `inputMediaDice#e66fbf7b`.
-// Send a dice-based animated sticker¹
-//
-// Links:
-//  1. https://core.telegram.org/api/dice
-//
-// See https://core.telegram.org/constructor/inputMediaDice for reference.
 type InputMediaDice struct {
-	// The emoji, for now ,  and  are supported
+	// Emoticon field of InputMediaDice.
 	Emoticon string
 }
 
@@ -4660,1035 +3511,10 @@ func (i *InputMediaDice) GetEmoticon() (value string) {
 	return i.Emoticon
 }
 
-// InputMediaStory represents TL type `inputMediaStory#89fdd778`.
-// Forwarded story
-//
-// See https://core.telegram.org/constructor/inputMediaStory for reference.
-type InputMediaStory struct {
-	// Peer where the story was posted
-	Peer InputPeerClass
-	// Story ID
-	ID int
-}
-
-// InputMediaStoryTypeID is TL type id of InputMediaStory.
-const InputMediaStoryTypeID = 0x89fdd778
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaStory) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaStory.
-var (
-	_ bin.Encoder     = &InputMediaStory{}
-	_ bin.Decoder     = &InputMediaStory{}
-	_ bin.BareEncoder = &InputMediaStory{}
-	_ bin.BareDecoder = &InputMediaStory{}
-
-	_ InputMediaClass = &InputMediaStory{}
-)
-
-func (i *InputMediaStory) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Peer == nil) {
-		return false
-	}
-	if !(i.ID == 0) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaStory) String() string {
-	if i == nil {
-		return "InputMediaStory(nil)"
-	}
-	type Alias InputMediaStory
-	return fmt.Sprintf("InputMediaStory%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaStory from given interface.
-func (i *InputMediaStory) FillFrom(from interface {
-	GetPeer() (value InputPeerClass)
-	GetID() (value int)
-}) {
-	i.Peer = from.GetPeer()
-	i.ID = from.GetID()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaStory) TypeID() uint32 {
-	return InputMediaStoryTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaStory) TypeName() string {
-	return "inputMediaStory"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaStory) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaStory",
-		ID:   InputMediaStoryTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Peer",
-			SchemaName: "peer",
-		},
-		{
-			Name:       "ID",
-			SchemaName: "id",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaStory) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaStory#89fdd778 as nil")
-	}
-	b.PutID(InputMediaStoryTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaStory) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaStory#89fdd778 as nil")
-	}
-	if i.Peer == nil {
-		return fmt.Errorf("unable to encode inputMediaStory#89fdd778: field peer is nil")
-	}
-	if err := i.Peer.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaStory#89fdd778: field peer: %w", err)
-	}
-	b.PutInt(i.ID)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaStory) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaStory#89fdd778 to nil")
-	}
-	if err := b.ConsumeID(InputMediaStoryTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaStory#89fdd778: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaStory) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaStory#89fdd778 to nil")
-	}
-	{
-		value, err := DecodeInputPeer(b)
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaStory#89fdd778: field peer: %w", err)
-		}
-		i.Peer = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaStory#89fdd778: field id: %w", err)
-		}
-		i.ID = value
-	}
-	return nil
-}
-
-// GetPeer returns value of Peer field.
-func (i *InputMediaStory) GetPeer() (value InputPeerClass) {
-	if i == nil {
-		return
-	}
-	return i.Peer
-}
-
-// GetID returns value of ID field.
-func (i *InputMediaStory) GetID() (value int) {
-	if i == nil {
-		return
-	}
-	return i.ID
-}
-
-// InputMediaWebPage represents TL type `inputMediaWebPage#c21b8849`.
-// Specifies options that will be used to generate the link preview for the caption, or
-// even a standalone link preview without an attached message.
-//
-// See https://core.telegram.org/constructor/inputMediaWebPage for reference.
-type InputMediaWebPage struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
-	Flags bin.Fields
-	// If set, specifies that a large media preview should be used.
-	ForceLargeMedia bool
-	// If set, specifies that a small media preview should be used.
-	ForceSmallMedia bool
-	// If not set, a WEBPAGE_NOT_FOUND RPC error will be emitted if a webpage preview cannot
-	// be generated for the specified url; otherwise, no error will be emitted (unless the
-	// provided message is also empty, in which case a MESSAGE_EMPTY will be emitted,
-	// instead).
-	Optional bool
-	// The URL to use for the link preview.
-	URL string
-}
-
-// InputMediaWebPageTypeID is TL type id of InputMediaWebPage.
-const InputMediaWebPageTypeID = 0xc21b8849
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaWebPage) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaWebPage.
-var (
-	_ bin.Encoder     = &InputMediaWebPage{}
-	_ bin.Decoder     = &InputMediaWebPage{}
-	_ bin.BareEncoder = &InputMediaWebPage{}
-	_ bin.BareDecoder = &InputMediaWebPage{}
-
-	_ InputMediaClass = &InputMediaWebPage{}
-)
-
-func (i *InputMediaWebPage) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Flags.Zero()) {
-		return false
-	}
-	if !(i.ForceLargeMedia == false) {
-		return false
-	}
-	if !(i.ForceSmallMedia == false) {
-		return false
-	}
-	if !(i.Optional == false) {
-		return false
-	}
-	if !(i.URL == "") {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaWebPage) String() string {
-	if i == nil {
-		return "InputMediaWebPage(nil)"
-	}
-	type Alias InputMediaWebPage
-	return fmt.Sprintf("InputMediaWebPage%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaWebPage from given interface.
-func (i *InputMediaWebPage) FillFrom(from interface {
-	GetForceLargeMedia() (value bool)
-	GetForceSmallMedia() (value bool)
-	GetOptional() (value bool)
-	GetURL() (value string)
-}) {
-	i.ForceLargeMedia = from.GetForceLargeMedia()
-	i.ForceSmallMedia = from.GetForceSmallMedia()
-	i.Optional = from.GetOptional()
-	i.URL = from.GetURL()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaWebPage) TypeID() uint32 {
-	return InputMediaWebPageTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaWebPage) TypeName() string {
-	return "inputMediaWebPage"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaWebPage) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaWebPage",
-		ID:   InputMediaWebPageTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "ForceLargeMedia",
-			SchemaName: "force_large_media",
-			Null:       !i.Flags.Has(0),
-		},
-		{
-			Name:       "ForceSmallMedia",
-			SchemaName: "force_small_media",
-			Null:       !i.Flags.Has(1),
-		},
-		{
-			Name:       "Optional",
-			SchemaName: "optional",
-			Null:       !i.Flags.Has(2),
-		},
-		{
-			Name:       "URL",
-			SchemaName: "url",
-		},
-	}
-	return typ
-}
-
-// SetFlags sets flags for non-zero fields.
-func (i *InputMediaWebPage) SetFlags() {
-	if !(i.ForceLargeMedia == false) {
-		i.Flags.Set(0)
-	}
-	if !(i.ForceSmallMedia == false) {
-		i.Flags.Set(1)
-	}
-	if !(i.Optional == false) {
-		i.Flags.Set(2)
-	}
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaWebPage) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaWebPage#c21b8849 as nil")
-	}
-	b.PutID(InputMediaWebPageTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaWebPage) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaWebPage#c21b8849 as nil")
-	}
-	i.SetFlags()
-	if err := i.Flags.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaWebPage#c21b8849: field flags: %w", err)
-	}
-	b.PutString(i.URL)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaWebPage) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaWebPage#c21b8849 to nil")
-	}
-	if err := b.ConsumeID(InputMediaWebPageTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaWebPage#c21b8849: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaWebPage) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaWebPage#c21b8849 to nil")
-	}
-	{
-		if err := i.Flags.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaWebPage#c21b8849: field flags: %w", err)
-		}
-	}
-	i.ForceLargeMedia = i.Flags.Has(0)
-	i.ForceSmallMedia = i.Flags.Has(1)
-	i.Optional = i.Flags.Has(2)
-	{
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaWebPage#c21b8849: field url: %w", err)
-		}
-		i.URL = value
-	}
-	return nil
-}
-
-// SetForceLargeMedia sets value of ForceLargeMedia conditional field.
-func (i *InputMediaWebPage) SetForceLargeMedia(value bool) {
-	if value {
-		i.Flags.Set(0)
-		i.ForceLargeMedia = true
-	} else {
-		i.Flags.Unset(0)
-		i.ForceLargeMedia = false
-	}
-}
-
-// GetForceLargeMedia returns value of ForceLargeMedia conditional field.
-func (i *InputMediaWebPage) GetForceLargeMedia() (value bool) {
-	if i == nil {
-		return
-	}
-	return i.Flags.Has(0)
-}
-
-// SetForceSmallMedia sets value of ForceSmallMedia conditional field.
-func (i *InputMediaWebPage) SetForceSmallMedia(value bool) {
-	if value {
-		i.Flags.Set(1)
-		i.ForceSmallMedia = true
-	} else {
-		i.Flags.Unset(1)
-		i.ForceSmallMedia = false
-	}
-}
-
-// GetForceSmallMedia returns value of ForceSmallMedia conditional field.
-func (i *InputMediaWebPage) GetForceSmallMedia() (value bool) {
-	if i == nil {
-		return
-	}
-	return i.Flags.Has(1)
-}
-
-// SetOptional sets value of Optional conditional field.
-func (i *InputMediaWebPage) SetOptional(value bool) {
-	if value {
-		i.Flags.Set(2)
-		i.Optional = true
-	} else {
-		i.Flags.Unset(2)
-		i.Optional = false
-	}
-}
-
-// GetOptional returns value of Optional conditional field.
-func (i *InputMediaWebPage) GetOptional() (value bool) {
-	if i == nil {
-		return
-	}
-	return i.Flags.Has(2)
-}
-
-// GetURL returns value of URL field.
-func (i *InputMediaWebPage) GetURL() (value string) {
-	if i == nil {
-		return
-	}
-	return i.URL
-}
-
-// InputMediaPaidMedia represents TL type `inputMediaPaidMedia#c4103386`.
-// Paid media, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/paid-media
-//
-// See https://core.telegram.org/constructor/inputMediaPaidMedia for reference.
-type InputMediaPaidMedia struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
-	Flags bin.Fields
-	// The price of the media in Telegram Stars¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
-	StarsAmount int64
-	// Photos or videos.
-	ExtendedMedia []InputMediaClass
-	// Bots only, specifies a custom payload that will then be passed in
-	// updateBotPurchasedPaidMedia¹ when a payment is made (this field will not be visible
-	// to the user)
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/updateBotPurchasedPaidMedia
-	//
-	// Use SetPayload and GetPayload helpers.
-	Payload string
-}
-
-// InputMediaPaidMediaTypeID is TL type id of InputMediaPaidMedia.
-const InputMediaPaidMediaTypeID = 0xc4103386
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaPaidMedia) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaPaidMedia.
-var (
-	_ bin.Encoder     = &InputMediaPaidMedia{}
-	_ bin.Decoder     = &InputMediaPaidMedia{}
-	_ bin.BareEncoder = &InputMediaPaidMedia{}
-	_ bin.BareDecoder = &InputMediaPaidMedia{}
-
-	_ InputMediaClass = &InputMediaPaidMedia{}
-)
-
-func (i *InputMediaPaidMedia) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Flags.Zero()) {
-		return false
-	}
-	if !(i.StarsAmount == 0) {
-		return false
-	}
-	if !(i.ExtendedMedia == nil) {
-		return false
-	}
-	if !(i.Payload == "") {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaPaidMedia) String() string {
-	if i == nil {
-		return "InputMediaPaidMedia(nil)"
-	}
-	type Alias InputMediaPaidMedia
-	return fmt.Sprintf("InputMediaPaidMedia%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaPaidMedia from given interface.
-func (i *InputMediaPaidMedia) FillFrom(from interface {
-	GetStarsAmount() (value int64)
-	GetExtendedMedia() (value []InputMediaClass)
-	GetPayload() (value string, ok bool)
-}) {
-	i.StarsAmount = from.GetStarsAmount()
-	i.ExtendedMedia = from.GetExtendedMedia()
-	if val, ok := from.GetPayload(); ok {
-		i.Payload = val
-	}
-
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaPaidMedia) TypeID() uint32 {
-	return InputMediaPaidMediaTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaPaidMedia) TypeName() string {
-	return "inputMediaPaidMedia"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaPaidMedia) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaPaidMedia",
-		ID:   InputMediaPaidMediaTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "StarsAmount",
-			SchemaName: "stars_amount",
-		},
-		{
-			Name:       "ExtendedMedia",
-			SchemaName: "extended_media",
-		},
-		{
-			Name:       "Payload",
-			SchemaName: "payload",
-			Null:       !i.Flags.Has(0),
-		},
-	}
-	return typ
-}
-
-// SetFlags sets flags for non-zero fields.
-func (i *InputMediaPaidMedia) SetFlags() {
-	if !(i.Payload == "") {
-		i.Flags.Set(0)
-	}
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaPaidMedia) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaPaidMedia#c4103386 as nil")
-	}
-	b.PutID(InputMediaPaidMediaTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaPaidMedia) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaPaidMedia#c4103386 as nil")
-	}
-	i.SetFlags()
-	if err := i.Flags.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaPaidMedia#c4103386: field flags: %w", err)
-	}
-	b.PutLong(i.StarsAmount)
-	b.PutVectorHeader(len(i.ExtendedMedia))
-	for idx, v := range i.ExtendedMedia {
-		if v == nil {
-			return fmt.Errorf("unable to encode inputMediaPaidMedia#c4103386: field extended_media element with index %d is nil", idx)
-		}
-		if err := v.Encode(b); err != nil {
-			return fmt.Errorf("unable to encode inputMediaPaidMedia#c4103386: field extended_media element with index %d: %w", idx, err)
-		}
-	}
-	if i.Flags.Has(0) {
-		b.PutString(i.Payload)
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaPaidMedia) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaPaidMedia#c4103386 to nil")
-	}
-	if err := b.ConsumeID(InputMediaPaidMediaTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaPaidMedia#c4103386: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaPaidMedia) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaPaidMedia#c4103386 to nil")
-	}
-	{
-		if err := i.Flags.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaPaidMedia#c4103386: field flags: %w", err)
-		}
-	}
-	{
-		value, err := b.Long()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPaidMedia#c4103386: field stars_amount: %w", err)
-		}
-		i.StarsAmount = value
-	}
-	{
-		headerLen, err := b.VectorHeader()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPaidMedia#c4103386: field extended_media: %w", err)
-		}
-
-		if headerLen > 0 {
-			i.ExtendedMedia = make([]InputMediaClass, 0, headerLen%bin.PreallocateLimit)
-		}
-		for idx := 0; idx < headerLen; idx++ {
-			value, err := DecodeInputMedia(b)
-			if err != nil {
-				return fmt.Errorf("unable to decode inputMediaPaidMedia#c4103386: field extended_media: %w", err)
-			}
-			i.ExtendedMedia = append(i.ExtendedMedia, value)
-		}
-	}
-	if i.Flags.Has(0) {
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaPaidMedia#c4103386: field payload: %w", err)
-		}
-		i.Payload = value
-	}
-	return nil
-}
-
-// GetStarsAmount returns value of StarsAmount field.
-func (i *InputMediaPaidMedia) GetStarsAmount() (value int64) {
-	if i == nil {
-		return
-	}
-	return i.StarsAmount
-}
-
-// GetExtendedMedia returns value of ExtendedMedia field.
-func (i *InputMediaPaidMedia) GetExtendedMedia() (value []InputMediaClass) {
-	if i == nil {
-		return
-	}
-	return i.ExtendedMedia
-}
-
-// SetPayload sets value of Payload conditional field.
-func (i *InputMediaPaidMedia) SetPayload(value string) {
-	i.Flags.Set(0)
-	i.Payload = value
-}
-
-// GetPayload returns value of Payload conditional field and
-// boolean which is true if field was set.
-func (i *InputMediaPaidMedia) GetPayload() (value string, ok bool) {
-	if i == nil {
-		return
-	}
-	if !i.Flags.Has(0) {
-		return value, false
-	}
-	return i.Payload, true
-}
-
-// MapExtendedMedia returns field ExtendedMedia wrapped in InputMediaClassArray helper.
-func (i *InputMediaPaidMedia) MapExtendedMedia() (value InputMediaClassArray) {
-	return InputMediaClassArray(i.ExtendedMedia)
-}
-
-// InputMediaTodo represents TL type `inputMediaTodo#9fc55fde`.
-// Creates a todo list »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/todo
-//
-// See https://core.telegram.org/constructor/inputMediaTodo for reference.
-type InputMediaTodo struct {
-	// The todo list.
-	Todo TodoList
-}
-
-// InputMediaTodoTypeID is TL type id of InputMediaTodo.
-const InputMediaTodoTypeID = 0x9fc55fde
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaTodo) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaTodo.
-var (
-	_ bin.Encoder     = &InputMediaTodo{}
-	_ bin.Decoder     = &InputMediaTodo{}
-	_ bin.BareEncoder = &InputMediaTodo{}
-	_ bin.BareDecoder = &InputMediaTodo{}
-
-	_ InputMediaClass = &InputMediaTodo{}
-)
-
-func (i *InputMediaTodo) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Todo.Zero()) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaTodo) String() string {
-	if i == nil {
-		return "InputMediaTodo(nil)"
-	}
-	type Alias InputMediaTodo
-	return fmt.Sprintf("InputMediaTodo%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaTodo from given interface.
-func (i *InputMediaTodo) FillFrom(from interface {
-	GetTodo() (value TodoList)
-}) {
-	i.Todo = from.GetTodo()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaTodo) TypeID() uint32 {
-	return InputMediaTodoTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaTodo) TypeName() string {
-	return "inputMediaTodo"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaTodo) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaTodo",
-		ID:   InputMediaTodoTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Todo",
-			SchemaName: "todo",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaTodo) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaTodo#9fc55fde as nil")
-	}
-	b.PutID(InputMediaTodoTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaTodo) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaTodo#9fc55fde as nil")
-	}
-	if err := i.Todo.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputMediaTodo#9fc55fde: field todo: %w", err)
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaTodo) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaTodo#9fc55fde to nil")
-	}
-	if err := b.ConsumeID(InputMediaTodoTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaTodo#9fc55fde: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaTodo) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaTodo#9fc55fde to nil")
-	}
-	{
-		if err := i.Todo.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode inputMediaTodo#9fc55fde: field todo: %w", err)
-		}
-	}
-	return nil
-}
-
-// GetTodo returns value of Todo field.
-func (i *InputMediaTodo) GetTodo() (value TodoList) {
-	if i == nil {
-		return
-	}
-	return i.Todo
-}
-
-// InputMediaStakeDice represents TL type `inputMediaStakeDice#f3a9244a`.
-//
-// See https://core.telegram.org/constructor/inputMediaStakeDice for reference.
-type InputMediaStakeDice struct {
-	// GameHash field of InputMediaStakeDice.
-	GameHash string
-	// TonAmount field of InputMediaStakeDice.
-	TonAmount int64
-	// ClientSeed field of InputMediaStakeDice.
-	ClientSeed []byte
-}
-
-// InputMediaStakeDiceTypeID is TL type id of InputMediaStakeDice.
-const InputMediaStakeDiceTypeID = 0xf3a9244a
-
-// construct implements constructor of InputMediaClass.
-func (i InputMediaStakeDice) construct() InputMediaClass { return &i }
-
-// Ensuring interfaces in compile-time for InputMediaStakeDice.
-var (
-	_ bin.Encoder     = &InputMediaStakeDice{}
-	_ bin.Decoder     = &InputMediaStakeDice{}
-	_ bin.BareEncoder = &InputMediaStakeDice{}
-	_ bin.BareDecoder = &InputMediaStakeDice{}
-
-	_ InputMediaClass = &InputMediaStakeDice{}
-)
-
-func (i *InputMediaStakeDice) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.GameHash == "") {
-		return false
-	}
-	if !(i.TonAmount == 0) {
-		return false
-	}
-	if !(i.ClientSeed == nil) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputMediaStakeDice) String() string {
-	if i == nil {
-		return "InputMediaStakeDice(nil)"
-	}
-	type Alias InputMediaStakeDice
-	return fmt.Sprintf("InputMediaStakeDice%+v", Alias(*i))
-}
-
-// FillFrom fills InputMediaStakeDice from given interface.
-func (i *InputMediaStakeDice) FillFrom(from interface {
-	GetGameHash() (value string)
-	GetTonAmount() (value int64)
-	GetClientSeed() (value []byte)
-}) {
-	i.GameHash = from.GetGameHash()
-	i.TonAmount = from.GetTonAmount()
-	i.ClientSeed = from.GetClientSeed()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputMediaStakeDice) TypeID() uint32 {
-	return InputMediaStakeDiceTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputMediaStakeDice) TypeName() string {
-	return "inputMediaStakeDice"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputMediaStakeDice) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputMediaStakeDice",
-		ID:   InputMediaStakeDiceTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "GameHash",
-			SchemaName: "game_hash",
-		},
-		{
-			Name:       "TonAmount",
-			SchemaName: "ton_amount",
-		},
-		{
-			Name:       "ClientSeed",
-			SchemaName: "client_seed",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (i *InputMediaStakeDice) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaStakeDice#f3a9244a as nil")
-	}
-	b.PutID(InputMediaStakeDiceTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputMediaStakeDice) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputMediaStakeDice#f3a9244a as nil")
-	}
-	b.PutString(i.GameHash)
-	b.PutLong(i.TonAmount)
-	b.PutBytes(i.ClientSeed)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputMediaStakeDice) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaStakeDice#f3a9244a to nil")
-	}
-	if err := b.ConsumeID(InputMediaStakeDiceTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputMediaStakeDice#f3a9244a: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputMediaStakeDice) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputMediaStakeDice#f3a9244a to nil")
-	}
-	{
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaStakeDice#f3a9244a: field game_hash: %w", err)
-		}
-		i.GameHash = value
-	}
-	{
-		value, err := b.Long()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaStakeDice#f3a9244a: field ton_amount: %w", err)
-		}
-		i.TonAmount = value
-	}
-	{
-		value, err := b.Bytes()
-		if err != nil {
-			return fmt.Errorf("unable to decode inputMediaStakeDice#f3a9244a: field client_seed: %w", err)
-		}
-		i.ClientSeed = value
-	}
-	return nil
-}
-
-// GetGameHash returns value of GameHash field.
-func (i *InputMediaStakeDice) GetGameHash() (value string) {
-	if i == nil {
-		return
-	}
-	return i.GameHash
-}
-
-// GetTonAmount returns value of TonAmount field.
-func (i *InputMediaStakeDice) GetTonAmount() (value int64) {
-	if i == nil {
-		return
-	}
-	return i.TonAmount
-}
-
-// GetClientSeed returns value of ClientSeed field.
-func (i *InputMediaStakeDice) GetClientSeed() (value []byte) {
-	if i == nil {
-		return
-	}
-	return i.ClientSeed
-}
-
 // InputMediaClassName is schema name of InputMediaClass.
 const InputMediaClassName = "InputMedia"
 
 // InputMediaClass represents InputMedia generic type.
-//
-// See https://core.telegram.org/type/InputMedia for reference.
 //
 // Constructors:
 //   - [InputMediaEmpty]
@@ -5701,16 +3527,8 @@ const InputMediaClassName = "InputMedia"
 //   - [InputMediaVenue]
 //   - [InputMediaPhotoExternal]
 //   - [InputMediaDocumentExternal]
-//   - [InputMediaGame]
-//   - [InputMediaInvoice]
 //   - [InputMediaGeoLive]
-//   - [InputMediaPoll]
 //   - [InputMediaDice]
-//   - [InputMediaStory]
-//   - [InputMediaWebPage]
-//   - [InputMediaPaidMedia]
-//   - [InputMediaTodo]
-//   - [InputMediaStakeDice]
 //
 // Example:
 //
@@ -5729,16 +3547,8 @@ const InputMediaClassName = "InputMedia"
 //	case *tg.InputMediaVenue: // inputMediaVenue#c13d1c11
 //	case *tg.InputMediaPhotoExternal: // inputMediaPhotoExternal#e5bbfe1a
 //	case *tg.InputMediaDocumentExternal: // inputMediaDocumentExternal#779600f9
-//	case *tg.InputMediaGame: // inputMediaGame#d33f43f3
-//	case *tg.InputMediaInvoice: // inputMediaInvoice#405fef0d
 //	case *tg.InputMediaGeoLive: // inputMediaGeoLive#971fa843
-//	case *tg.InputMediaPoll: // inputMediaPoll#883a4108
 //	case *tg.InputMediaDice: // inputMediaDice#e66fbf7b
-//	case *tg.InputMediaStory: // inputMediaStory#89fdd778
-//	case *tg.InputMediaWebPage: // inputMediaWebPage#c21b8849
-//	case *tg.InputMediaPaidMedia: // inputMediaPaidMedia#c4103386
-//	case *tg.InputMediaTodo: // inputMediaTodo#9fc55fde
-//	case *tg.InputMediaStakeDice: // inputMediaStakeDice#f3a9244a
 //	default: panic(v)
 //	}
 type InputMediaClass interface {
@@ -5837,20 +3647,6 @@ func DecodeInputMedia(buf *bin.Buffer) (InputMediaClass, error) {
 			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
 		}
 		return &v, nil
-	case InputMediaGameTypeID:
-		// Decoding inputMediaGame#d33f43f3.
-		v := InputMediaGame{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
-	case InputMediaInvoiceTypeID:
-		// Decoding inputMediaInvoice#405fef0d.
-		v := InputMediaInvoice{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
 	case InputMediaGeoLiveTypeID:
 		// Decoding inputMediaGeoLive#971fa843.
 		v := InputMediaGeoLive{}
@@ -5858,51 +3654,9 @@ func DecodeInputMedia(buf *bin.Buffer) (InputMediaClass, error) {
 			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
 		}
 		return &v, nil
-	case InputMediaPollTypeID:
-		// Decoding inputMediaPoll#883a4108.
-		v := InputMediaPoll{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
 	case InputMediaDiceTypeID:
 		// Decoding inputMediaDice#e66fbf7b.
 		v := InputMediaDice{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
-	case InputMediaStoryTypeID:
-		// Decoding inputMediaStory#89fdd778.
-		v := InputMediaStory{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
-	case InputMediaWebPageTypeID:
-		// Decoding inputMediaWebPage#c21b8849.
-		v := InputMediaWebPage{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
-	case InputMediaPaidMediaTypeID:
-		// Decoding inputMediaPaidMedia#c4103386.
-		v := InputMediaPaidMedia{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
-	case InputMediaTodoTypeID:
-		// Decoding inputMediaTodo#9fc55fde.
-		v := InputMediaTodo{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
-		}
-		return &v, nil
-	case InputMediaStakeDiceTypeID:
-		// Decoding inputMediaStakeDice#f3a9244a.
-		v := InputMediaStakeDice{}
 		if err := v.Decode(buf); err != nil {
 			return nil, fmt.Errorf("unable to decode InputMediaClass: %w", err)
 		}

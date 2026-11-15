@@ -32,13 +32,10 @@ var (
 )
 
 // PopularContact represents TL type `popularContact#5ce14175`.
-// Popular contact
-//
-// See https://core.telegram.org/constructor/popularContact for reference.
 type PopularContact struct {
-	// Contact identifier
+	// ClientID field of PopularContact.
 	ClientID int64
-	// How many people imported this contact
+	// Importers field of PopularContact.
 	Importers int
 }
 

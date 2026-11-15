@@ -32,11 +32,8 @@ var (
 )
 
 // EmojiLanguage represents TL type `emojiLanguage#b3fb5361`.
-// Emoji language
-//
-// See https://core.telegram.org/constructor/emojiLanguage for reference.
 type EmojiLanguage struct {
-	// Language code
+	// LangCode field of EmojiLanguage.
 	LangCode string
 }
 

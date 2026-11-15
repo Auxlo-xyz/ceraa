@@ -32,8 +32,6 @@ var (
 )
 
 // TonConnectRequest represents TL type `tonConnectRequest#a15f8513`.
-//
-// See https://core.telegram.org/constructor/tonConnectRequest for reference.
 type TonConnectRequest struct {
 	// Flags field of TonConnectRequest.
 	Flags bin.Fields

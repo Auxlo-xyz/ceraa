@@ -32,12 +32,6 @@ var (
 )
 
 // AccountWallPapersNotModified represents TL type `account.wallPapersNotModified#1c199183`.
-// No new wallpapers¹ were found
-//
-// Links:
-//  1. https://core.telegram.org/api/wallpapers
-//
-// See https://core.telegram.org/constructor/account.wallPapersNotModified for reference.
 type AccountWallPapersNotModified struct {
 }
 
@@ -137,22 +131,10 @@ func (w *AccountWallPapersNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AccountWallPapers represents TL type `account.wallPapers#cdc3858c`.
-// Installed wallpapers¹
-//
-// Links:
-//  1. https://core.telegram.org/api/wallpapers
-//
-// See https://core.telegram.org/constructor/account.wallPapers for reference.
 type AccountWallPapers struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of AccountWallPapers.
 	Hash int64
-	// Wallpapers¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/wallpapers
+	// Wallpapers field of AccountWallPapers.
 	Wallpapers []WallPaperClass
 }
 
@@ -334,8 +316,6 @@ func (w *AccountWallPapers) MapWallpapers() (value WallPaperClassArray) {
 const AccountWallPapersClassName = "account.WallPapers"
 
 // AccountWallPapersClass represents account.WallPapers generic type.
-//
-// See https://core.telegram.org/type/account.WallPapers for reference.
 //
 // Constructors:
 //   - [AccountWallPapersNotModified]

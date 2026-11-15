@@ -32,16 +32,10 @@ var (
 )
 
 // StatsGroupTopInviter represents TL type `statsGroupTopInviter#535f779d`.
-// Information about an active supergroup inviter
-//
-// See https://core.telegram.org/constructor/statsGroupTopInviter for reference.
 type StatsGroupTopInviter struct {
-	// User ID
+	// UserID field of StatsGroupTopInviter.
 	UserID int64
-	// Number of invitations for statistics¹ period in consideration
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stats
+	// Invitations field of StatsGroupTopInviter.
 	Invitations int
 }
 

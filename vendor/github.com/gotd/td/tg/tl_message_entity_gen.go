@@ -32,19 +32,10 @@ var (
 )
 
 // MessageEntityUnknown represents TL type `messageEntityUnknown#bb92ba95`.
-// Unknown message entity
-//
-// See https://core.telegram.org/constructor/messageEntityUnknown for reference.
 type MessageEntityUnknown struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityUnknown.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityUnknown.
 	Length int
 }
 
@@ -200,24 +191,10 @@ func (m *MessageEntityUnknown) GetLength() (value int) {
 }
 
 // MessageEntityMention represents TL type `messageEntityMention#fa04579d`.
-// Message entity mentioning¹ a user by @username; messageEntityMentionName² can also
-// be used to mention users by their ID.
-//
-// Links:
-//  1. https://core.telegram.org/api/mentions
-//  2. https://core.telegram.org/constructor/messageEntityMentionName
-//
-// See https://core.telegram.org/constructor/messageEntityMention for reference.
 type MessageEntityMention struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityMention.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityMention.
 	Length int
 }
 
@@ -373,19 +350,10 @@ func (m *MessageEntityMention) GetLength() (value int) {
 }
 
 // MessageEntityHashtag represents TL type `messageEntityHashtag#6f635b0d`.
-// #hashtag message entity
-//
-// See https://core.telegram.org/constructor/messageEntityHashtag for reference.
 type MessageEntityHashtag struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityHashtag.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityHashtag.
 	Length int
 }
 
@@ -541,19 +509,10 @@ func (m *MessageEntityHashtag) GetLength() (value int) {
 }
 
 // MessageEntityBotCommand represents TL type `messageEntityBotCommand#6cef8ac7`.
-// Message entity representing a bot /command
-//
-// See https://core.telegram.org/constructor/messageEntityBotCommand for reference.
 type MessageEntityBotCommand struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityBotCommand.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityBotCommand.
 	Length int
 }
 
@@ -709,25 +668,10 @@ func (m *MessageEntityBotCommand) GetLength() (value int) {
 }
 
 // MessageEntityURL represents TL type `messageEntityUrl#6ed02538`.
-// Message entity representing an in-text url: https://google.com¹; for text urls², use
-// messageEntityTextUrl³.
-//
-// Links:
-//  1. https://google.com
-//  2. https://google.com
-//  3. https://core.telegram.org/constructor/messageEntityTextUrl
-//
-// See https://core.telegram.org/constructor/messageEntityUrl for reference.
 type MessageEntityURL struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityURL.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityURL.
 	Length int
 }
 
@@ -883,22 +827,10 @@ func (m *MessageEntityURL) GetLength() (value int) {
 }
 
 // MessageEntityEmail represents TL type `messageEntityEmail#64e475c2`.
-// Message entity representing an email@example.com¹.
-//
-// Links:
-//  1. https://core.telegram.orgmailto:email@example.com
-//
-// See https://core.telegram.org/constructor/messageEntityEmail for reference.
 type MessageEntityEmail struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityEmail.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityEmail.
 	Length int
 }
 
@@ -1054,19 +986,10 @@ func (m *MessageEntityEmail) GetLength() (value int) {
 }
 
 // MessageEntityBold represents TL type `messageEntityBold#bd610bc9`.
-// Message entity representing bold text.
-//
-// See https://core.telegram.org/constructor/messageEntityBold for reference.
 type MessageEntityBold struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityBold.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityBold.
 	Length int
 }
 
@@ -1222,19 +1145,10 @@ func (m *MessageEntityBold) GetLength() (value int) {
 }
 
 // MessageEntityItalic represents TL type `messageEntityItalic#826f8b60`.
-// Message entity representing italic text.
-//
-// See https://core.telegram.org/constructor/messageEntityItalic for reference.
 type MessageEntityItalic struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityItalic.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityItalic.
 	Length int
 }
 
@@ -1390,19 +1304,10 @@ func (m *MessageEntityItalic) GetLength() (value int) {
 }
 
 // MessageEntityCode represents TL type `messageEntityCode#28a20571`.
-// Message entity representing a codeblock.
-//
-// See https://core.telegram.org/constructor/messageEntityCode for reference.
 type MessageEntityCode struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityCode.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityCode.
 	Length int
 }
 
@@ -1558,22 +1463,12 @@ func (m *MessageEntityCode) GetLength() (value int) {
 }
 
 // MessageEntityPre represents TL type `messageEntityPre#73924be0`.
-// Message entity representing a preformatted codeblock, allowing the user to specify a
-// programming language for the codeblock.
-//
-// See https://core.telegram.org/constructor/messageEntityPre for reference.
 type MessageEntityPre struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityPre.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityPre.
 	Length int
-	// Programming language of the code
+	// Language field of MessageEntityPre.
 	Language string
 }
 
@@ -1754,31 +1649,12 @@ func (m *MessageEntityPre) GetLanguage() (value string) {
 }
 
 // MessageEntityTextURL represents TL type `messageEntityTextUrl#76a6d327`.
-// Message entity representing a text url¹: for in-text urls like https://google.com²
-// use messageEntityUrl³.
-// Note that an additional confirmation popup with the full URL must be displayed to the
-// user before opening this link, unless the domain satisfies the conditions specified in
-// the domain whitelist documentation »¹.
-//
-// Links:
-//  1. https://google.com
-//  2. https://google.com
-//  3. https://core.telegram.org/constructor/messageEntityUrl
-//  4. https://core.telegram.org/api/config#whitelisted-domains
-//
-// See https://core.telegram.org/constructor/messageEntityTextUrl for reference.
 type MessageEntityTextURL struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityTextURL.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityTextURL.
 	Length int
-	// The actual URL
+	// URL field of MessageEntityTextURL.
 	URL string
 }
 
@@ -1959,26 +1835,12 @@ func (m *MessageEntityTextURL) GetURL() (value string) {
 }
 
 // MessageEntityMentionName represents TL type `messageEntityMentionName#dc7b1140`.
-// Message entity representing a user mention¹: for creating a mention use
-// inputMessageEntityMentionName².
-//
-// Links:
-//  1. https://core.telegram.org/api/mentions
-//  2. https://core.telegram.org/constructor/inputMessageEntityMentionName
-//
-// See https://core.telegram.org/constructor/messageEntityMentionName for reference.
 type MessageEntityMentionName struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityMentionName.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityMentionName.
 	Length int
-	// Identifier of the user that was mentioned
+	// UserID field of MessageEntityMentionName.
 	UserID int64
 }
 
@@ -2159,26 +2021,12 @@ func (m *MessageEntityMentionName) GetUserID() (value int64) {
 }
 
 // InputMessageEntityMentionName represents TL type `inputMessageEntityMentionName#208e68c9`.
-// Message entity that can be used to create a user user mention¹: received mentions use
-// the messageEntityMentionName² constructor, instead.
-//
-// Links:
-//  1. https://core.telegram.org/api/mentions
-//  2. https://core.telegram.org/constructor/messageEntityMentionName
-//
-// See https://core.telegram.org/constructor/inputMessageEntityMentionName for reference.
 type InputMessageEntityMentionName struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of InputMessageEntityMentionName.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of InputMessageEntityMentionName.
 	Length int
-	// Identifier of the user that was mentioned
+	// UserID field of InputMessageEntityMentionName.
 	UserID InputUserClass
 }
 
@@ -2364,19 +2212,10 @@ func (i *InputMessageEntityMentionName) GetUserID() (value InputUserClass) {
 }
 
 // MessageEntityPhone represents TL type `messageEntityPhone#9b69e34b`.
-// Message entity representing a phone number.
-//
-// See https://core.telegram.org/constructor/messageEntityPhone for reference.
 type MessageEntityPhone struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityPhone.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityPhone.
 	Length int
 }
 
@@ -2532,19 +2371,10 @@ func (m *MessageEntityPhone) GetLength() (value int) {
 }
 
 // MessageEntityCashtag represents TL type `messageEntityCashtag#4c4e743f`.
-// Message entity representing a $cashtag.
-//
-// See https://core.telegram.org/constructor/messageEntityCashtag for reference.
 type MessageEntityCashtag struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityCashtag.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityCashtag.
 	Length int
 }
 
@@ -2700,19 +2530,10 @@ func (m *MessageEntityCashtag) GetLength() (value int) {
 }
 
 // MessageEntityUnderline represents TL type `messageEntityUnderline#9c4e7e8b`.
-// Message entity representing underlined text.
-//
-// See https://core.telegram.org/constructor/messageEntityUnderline for reference.
 type MessageEntityUnderline struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityUnderline.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityUnderline.
 	Length int
 }
 
@@ -2868,19 +2689,10 @@ func (m *MessageEntityUnderline) GetLength() (value int) {
 }
 
 // MessageEntityStrike represents TL type `messageEntityStrike#bf0693d4`.
-// Message entity representing strikethrough text.
-//
-// See https://core.telegram.org/constructor/messageEntityStrike for reference.
 type MessageEntityStrike struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityStrike.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityStrike.
 	Length int
 }
 
@@ -3035,188 +2847,11 @@ func (m *MessageEntityStrike) GetLength() (value int) {
 	return m.Length
 }
 
-// MessageEntityBankCard represents TL type `messageEntityBankCard#761e6af4`.
-// Indicates a credit card number
-//
-// See https://core.telegram.org/constructor/messageEntityBankCard for reference.
-type MessageEntityBankCard struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
-	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
-	Length int
-}
-
-// MessageEntityBankCardTypeID is TL type id of MessageEntityBankCard.
-const MessageEntityBankCardTypeID = 0x761e6af4
-
-// construct implements constructor of MessageEntityClass.
-func (m MessageEntityBankCard) construct() MessageEntityClass { return &m }
-
-// Ensuring interfaces in compile-time for MessageEntityBankCard.
-var (
-	_ bin.Encoder     = &MessageEntityBankCard{}
-	_ bin.Decoder     = &MessageEntityBankCard{}
-	_ bin.BareEncoder = &MessageEntityBankCard{}
-	_ bin.BareDecoder = &MessageEntityBankCard{}
-
-	_ MessageEntityClass = &MessageEntityBankCard{}
-)
-
-func (m *MessageEntityBankCard) Zero() bool {
-	if m == nil {
-		return true
-	}
-	if !(m.Offset == 0) {
-		return false
-	}
-	if !(m.Length == 0) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (m *MessageEntityBankCard) String() string {
-	if m == nil {
-		return "MessageEntityBankCard(nil)"
-	}
-	type Alias MessageEntityBankCard
-	return fmt.Sprintf("MessageEntityBankCard%+v", Alias(*m))
-}
-
-// FillFrom fills MessageEntityBankCard from given interface.
-func (m *MessageEntityBankCard) FillFrom(from interface {
-	GetOffset() (value int)
-	GetLength() (value int)
-}) {
-	m.Offset = from.GetOffset()
-	m.Length = from.GetLength()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*MessageEntityBankCard) TypeID() uint32 {
-	return MessageEntityBankCardTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*MessageEntityBankCard) TypeName() string {
-	return "messageEntityBankCard"
-}
-
-// TypeInfo returns info about TL type.
-func (m *MessageEntityBankCard) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "messageEntityBankCard",
-		ID:   MessageEntityBankCardTypeID,
-	}
-	if m == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Offset",
-			SchemaName: "offset",
-		},
-		{
-			Name:       "Length",
-			SchemaName: "length",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (m *MessageEntityBankCard) Encode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityBankCard#761e6af4 as nil")
-	}
-	b.PutID(MessageEntityBankCardTypeID)
-	return m.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (m *MessageEntityBankCard) EncodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityBankCard#761e6af4 as nil")
-	}
-	b.PutInt(m.Offset)
-	b.PutInt(m.Length)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (m *MessageEntityBankCard) Decode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityBankCard#761e6af4 to nil")
-	}
-	if err := b.ConsumeID(MessageEntityBankCardTypeID); err != nil {
-		return fmt.Errorf("unable to decode messageEntityBankCard#761e6af4: %w", err)
-	}
-	return m.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (m *MessageEntityBankCard) DecodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityBankCard#761e6af4 to nil")
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityBankCard#761e6af4: field offset: %w", err)
-		}
-		m.Offset = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityBankCard#761e6af4: field length: %w", err)
-		}
-		m.Length = value
-	}
-	return nil
-}
-
-// GetOffset returns value of Offset field.
-func (m *MessageEntityBankCard) GetOffset() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Offset
-}
-
-// GetLength returns value of Length field.
-func (m *MessageEntityBankCard) GetLength() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Length
-}
-
 // MessageEntitySpoiler represents TL type `messageEntitySpoiler#32ca960f`.
-// Message entity representing a spoiler
-//
-// See https://core.telegram.org/constructor/messageEntitySpoiler for reference.
 type MessageEntitySpoiler struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntitySpoiler.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntitySpoiler.
 	Length int
 }
 
@@ -3372,32 +3007,12 @@ func (m *MessageEntitySpoiler) GetLength() (value int) {
 }
 
 // MessageEntityCustomEmoji represents TL type `messageEntityCustomEmoji#c8cf05f8`.
-// Represents a custom emoji.
-// Note that this entity must wrap exactly one regular emoji (the one contained in
-// documentAttributeCustomEmoji¹.alt) in the related text, otherwise the server will
-// ignore it.
-//
-// Links:
-//  1. https://core.telegram.org/constructor/documentAttributeCustomEmoji
-//
-// See https://core.telegram.org/constructor/messageEntityCustomEmoji for reference.
 type MessageEntityCustomEmoji struct {
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityCustomEmoji.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityCustomEmoji.
 	Length int
-	// Document ID of the custom emoji¹, use messages.getCustomEmojiDocuments² to fetch the
-	// emoji animation and the actual emoji it represents.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
-	//  2) https://core.telegram.org/method/messages.getCustomEmojiDocuments
+	// DocumentID field of MessageEntityCustomEmoji.
 	DocumentID int64
 }
 
@@ -3578,26 +3193,14 @@ func (m *MessageEntityCustomEmoji) GetDocumentID() (value int64) {
 }
 
 // MessageEntityBlockquote represents TL type `messageEntityBlockquote#f1ccaaac`.
-// Message entity representing a block quote.
-//
-// See https://core.telegram.org/constructor/messageEntityBlockquote for reference.
 type MessageEntityBlockquote struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessageEntityBlockquote.
 	Flags bin.Fields
-	// Whether the quote is collapsed by default.
+	// Collapsed field of MessageEntityBlockquote.
 	Collapsed bool
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityBlockquote.
 	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityBlockquote.
 	Length int
 }
 
@@ -3801,1124 +3404,10 @@ func (m *MessageEntityBlockquote) GetLength() (value int) {
 	return m.Length
 }
 
-// MessageEntityFormattedDate represents TL type `messageEntityFormattedDate#904ac7c7`.
-// Represents a specific point in time, rendered as specified here »¹
-// All flags are optional, with the following limitations:
-// If any of the flags are combined, their rendering order in the text is the following:
-//
-// Links:
-//  1. https://core.telegram.org/api/entities#date-entities
-//
-// See https://core.telegram.org/constructor/messageEntityFormattedDate for reference.
-type MessageEntityFormattedDate struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
-	Flags bin.Fields
-	// If set, render a relative date, see here »¹ for more info. Cannot be combined with
-	// any of the other flags.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#date-entities
-	Relative bool
-	// Renders the time in short format: hours and minutes, according to the user's locale
-	// settings; cannot be combined with long_time.
-	ShortTime bool
-	// Renders the time in long format: hours, minutes, seconds and maybe timezone, according
-	// to the user's locale settings; cannot be combined with short_time.
-	LongTime bool
-	// Renders the time in short format: month, date, (and year, if different from the
-	// current one), all according the user's locale settings; cannot be combined with
-	// long_date.
-	ShortDate bool
-	// Renders the time in long format: always month, date and year, all according the user's
-	// locale settings; cannot be combined with short_date.
-	LongDate bool
-	// Renders the day of the week according to the user's locale settings.
-	DayOfWeek bool
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
-	Offset int
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
-	Length int
-	// The date as a UNIX timestamp: the allowed value ranges from 0 to the current date plus
-	// 1098 days (time()+1098*86400).
-	Date int
-}
-
-// MessageEntityFormattedDateTypeID is TL type id of MessageEntityFormattedDate.
-const MessageEntityFormattedDateTypeID = 0x904ac7c7
-
-// construct implements constructor of MessageEntityClass.
-func (m MessageEntityFormattedDate) construct() MessageEntityClass { return &m }
-
-// Ensuring interfaces in compile-time for MessageEntityFormattedDate.
-var (
-	_ bin.Encoder     = &MessageEntityFormattedDate{}
-	_ bin.Decoder     = &MessageEntityFormattedDate{}
-	_ bin.BareEncoder = &MessageEntityFormattedDate{}
-	_ bin.BareDecoder = &MessageEntityFormattedDate{}
-
-	_ MessageEntityClass = &MessageEntityFormattedDate{}
-)
-
-func (m *MessageEntityFormattedDate) Zero() bool {
-	if m == nil {
-		return true
-	}
-	if !(m.Flags.Zero()) {
-		return false
-	}
-	if !(m.Relative == false) {
-		return false
-	}
-	if !(m.ShortTime == false) {
-		return false
-	}
-	if !(m.LongTime == false) {
-		return false
-	}
-	if !(m.ShortDate == false) {
-		return false
-	}
-	if !(m.LongDate == false) {
-		return false
-	}
-	if !(m.DayOfWeek == false) {
-		return false
-	}
-	if !(m.Offset == 0) {
-		return false
-	}
-	if !(m.Length == 0) {
-		return false
-	}
-	if !(m.Date == 0) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (m *MessageEntityFormattedDate) String() string {
-	if m == nil {
-		return "MessageEntityFormattedDate(nil)"
-	}
-	type Alias MessageEntityFormattedDate
-	return fmt.Sprintf("MessageEntityFormattedDate%+v", Alias(*m))
-}
-
-// FillFrom fills MessageEntityFormattedDate from given interface.
-func (m *MessageEntityFormattedDate) FillFrom(from interface {
-	GetRelative() (value bool)
-	GetShortTime() (value bool)
-	GetLongTime() (value bool)
-	GetShortDate() (value bool)
-	GetLongDate() (value bool)
-	GetDayOfWeek() (value bool)
-	GetOffset() (value int)
-	GetLength() (value int)
-	GetDate() (value int)
-}) {
-	m.Relative = from.GetRelative()
-	m.ShortTime = from.GetShortTime()
-	m.LongTime = from.GetLongTime()
-	m.ShortDate = from.GetShortDate()
-	m.LongDate = from.GetLongDate()
-	m.DayOfWeek = from.GetDayOfWeek()
-	m.Offset = from.GetOffset()
-	m.Length = from.GetLength()
-	m.Date = from.GetDate()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*MessageEntityFormattedDate) TypeID() uint32 {
-	return MessageEntityFormattedDateTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*MessageEntityFormattedDate) TypeName() string {
-	return "messageEntityFormattedDate"
-}
-
-// TypeInfo returns info about TL type.
-func (m *MessageEntityFormattedDate) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "messageEntityFormattedDate",
-		ID:   MessageEntityFormattedDateTypeID,
-	}
-	if m == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Relative",
-			SchemaName: "relative",
-			Null:       !m.Flags.Has(0),
-		},
-		{
-			Name:       "ShortTime",
-			SchemaName: "short_time",
-			Null:       !m.Flags.Has(1),
-		},
-		{
-			Name:       "LongTime",
-			SchemaName: "long_time",
-			Null:       !m.Flags.Has(2),
-		},
-		{
-			Name:       "ShortDate",
-			SchemaName: "short_date",
-			Null:       !m.Flags.Has(3),
-		},
-		{
-			Name:       "LongDate",
-			SchemaName: "long_date",
-			Null:       !m.Flags.Has(4),
-		},
-		{
-			Name:       "DayOfWeek",
-			SchemaName: "day_of_week",
-			Null:       !m.Flags.Has(5),
-		},
-		{
-			Name:       "Offset",
-			SchemaName: "offset",
-		},
-		{
-			Name:       "Length",
-			SchemaName: "length",
-		},
-		{
-			Name:       "Date",
-			SchemaName: "date",
-		},
-	}
-	return typ
-}
-
-// SetFlags sets flags for non-zero fields.
-func (m *MessageEntityFormattedDate) SetFlags() {
-	if !(m.Relative == false) {
-		m.Flags.Set(0)
-	}
-	if !(m.ShortTime == false) {
-		m.Flags.Set(1)
-	}
-	if !(m.LongTime == false) {
-		m.Flags.Set(2)
-	}
-	if !(m.ShortDate == false) {
-		m.Flags.Set(3)
-	}
-	if !(m.LongDate == false) {
-		m.Flags.Set(4)
-	}
-	if !(m.DayOfWeek == false) {
-		m.Flags.Set(5)
-	}
-}
-
-// Encode implements bin.Encoder.
-func (m *MessageEntityFormattedDate) Encode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityFormattedDate#904ac7c7 as nil")
-	}
-	b.PutID(MessageEntityFormattedDateTypeID)
-	return m.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (m *MessageEntityFormattedDate) EncodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityFormattedDate#904ac7c7 as nil")
-	}
-	m.SetFlags()
-	if err := m.Flags.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode messageEntityFormattedDate#904ac7c7: field flags: %w", err)
-	}
-	b.PutInt(m.Offset)
-	b.PutInt(m.Length)
-	b.PutInt(m.Date)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (m *MessageEntityFormattedDate) Decode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityFormattedDate#904ac7c7 to nil")
-	}
-	if err := b.ConsumeID(MessageEntityFormattedDateTypeID); err != nil {
-		return fmt.Errorf("unable to decode messageEntityFormattedDate#904ac7c7: %w", err)
-	}
-	return m.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (m *MessageEntityFormattedDate) DecodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityFormattedDate#904ac7c7 to nil")
-	}
-	{
-		if err := m.Flags.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode messageEntityFormattedDate#904ac7c7: field flags: %w", err)
-		}
-	}
-	m.Relative = m.Flags.Has(0)
-	m.ShortTime = m.Flags.Has(1)
-	m.LongTime = m.Flags.Has(2)
-	m.ShortDate = m.Flags.Has(3)
-	m.LongDate = m.Flags.Has(4)
-	m.DayOfWeek = m.Flags.Has(5)
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityFormattedDate#904ac7c7: field offset: %w", err)
-		}
-		m.Offset = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityFormattedDate#904ac7c7: field length: %w", err)
-		}
-		m.Length = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityFormattedDate#904ac7c7: field date: %w", err)
-		}
-		m.Date = value
-	}
-	return nil
-}
-
-// SetRelative sets value of Relative conditional field.
-func (m *MessageEntityFormattedDate) SetRelative(value bool) {
-	if value {
-		m.Flags.Set(0)
-		m.Relative = true
-	} else {
-		m.Flags.Unset(0)
-		m.Relative = false
-	}
-}
-
-// GetRelative returns value of Relative conditional field.
-func (m *MessageEntityFormattedDate) GetRelative() (value bool) {
-	if m == nil {
-		return
-	}
-	return m.Flags.Has(0)
-}
-
-// SetShortTime sets value of ShortTime conditional field.
-func (m *MessageEntityFormattedDate) SetShortTime(value bool) {
-	if value {
-		m.Flags.Set(1)
-		m.ShortTime = true
-	} else {
-		m.Flags.Unset(1)
-		m.ShortTime = false
-	}
-}
-
-// GetShortTime returns value of ShortTime conditional field.
-func (m *MessageEntityFormattedDate) GetShortTime() (value bool) {
-	if m == nil {
-		return
-	}
-	return m.Flags.Has(1)
-}
-
-// SetLongTime sets value of LongTime conditional field.
-func (m *MessageEntityFormattedDate) SetLongTime(value bool) {
-	if value {
-		m.Flags.Set(2)
-		m.LongTime = true
-	} else {
-		m.Flags.Unset(2)
-		m.LongTime = false
-	}
-}
-
-// GetLongTime returns value of LongTime conditional field.
-func (m *MessageEntityFormattedDate) GetLongTime() (value bool) {
-	if m == nil {
-		return
-	}
-	return m.Flags.Has(2)
-}
-
-// SetShortDate sets value of ShortDate conditional field.
-func (m *MessageEntityFormattedDate) SetShortDate(value bool) {
-	if value {
-		m.Flags.Set(3)
-		m.ShortDate = true
-	} else {
-		m.Flags.Unset(3)
-		m.ShortDate = false
-	}
-}
-
-// GetShortDate returns value of ShortDate conditional field.
-func (m *MessageEntityFormattedDate) GetShortDate() (value bool) {
-	if m == nil {
-		return
-	}
-	return m.Flags.Has(3)
-}
-
-// SetLongDate sets value of LongDate conditional field.
-func (m *MessageEntityFormattedDate) SetLongDate(value bool) {
-	if value {
-		m.Flags.Set(4)
-		m.LongDate = true
-	} else {
-		m.Flags.Unset(4)
-		m.LongDate = false
-	}
-}
-
-// GetLongDate returns value of LongDate conditional field.
-func (m *MessageEntityFormattedDate) GetLongDate() (value bool) {
-	if m == nil {
-		return
-	}
-	return m.Flags.Has(4)
-}
-
-// SetDayOfWeek sets value of DayOfWeek conditional field.
-func (m *MessageEntityFormattedDate) SetDayOfWeek(value bool) {
-	if value {
-		m.Flags.Set(5)
-		m.DayOfWeek = true
-	} else {
-		m.Flags.Unset(5)
-		m.DayOfWeek = false
-	}
-}
-
-// GetDayOfWeek returns value of DayOfWeek conditional field.
-func (m *MessageEntityFormattedDate) GetDayOfWeek() (value bool) {
-	if m == nil {
-		return
-	}
-	return m.Flags.Has(5)
-}
-
-// GetOffset returns value of Offset field.
-func (m *MessageEntityFormattedDate) GetOffset() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Offset
-}
-
-// GetLength returns value of Length field.
-func (m *MessageEntityFormattedDate) GetLength() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Length
-}
-
-// GetDate returns value of Date field.
-func (m *MessageEntityFormattedDate) GetDate() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Date
-}
-
-// MessageEntityDiffInsert represents TL type `messageEntityDiffInsert#71777116`.
-//
-// See https://core.telegram.org/constructor/messageEntityDiffInsert for reference.
-type MessageEntityDiffInsert struct {
-	// Offset field of MessageEntityDiffInsert.
-	Offset int
-	// Length field of MessageEntityDiffInsert.
-	Length int
-}
-
-// MessageEntityDiffInsertTypeID is TL type id of MessageEntityDiffInsert.
-const MessageEntityDiffInsertTypeID = 0x71777116
-
-// construct implements constructor of MessageEntityClass.
-func (m MessageEntityDiffInsert) construct() MessageEntityClass { return &m }
-
-// Ensuring interfaces in compile-time for MessageEntityDiffInsert.
-var (
-	_ bin.Encoder     = &MessageEntityDiffInsert{}
-	_ bin.Decoder     = &MessageEntityDiffInsert{}
-	_ bin.BareEncoder = &MessageEntityDiffInsert{}
-	_ bin.BareDecoder = &MessageEntityDiffInsert{}
-
-	_ MessageEntityClass = &MessageEntityDiffInsert{}
-)
-
-func (m *MessageEntityDiffInsert) Zero() bool {
-	if m == nil {
-		return true
-	}
-	if !(m.Offset == 0) {
-		return false
-	}
-	if !(m.Length == 0) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (m *MessageEntityDiffInsert) String() string {
-	if m == nil {
-		return "MessageEntityDiffInsert(nil)"
-	}
-	type Alias MessageEntityDiffInsert
-	return fmt.Sprintf("MessageEntityDiffInsert%+v", Alias(*m))
-}
-
-// FillFrom fills MessageEntityDiffInsert from given interface.
-func (m *MessageEntityDiffInsert) FillFrom(from interface {
-	GetOffset() (value int)
-	GetLength() (value int)
-}) {
-	m.Offset = from.GetOffset()
-	m.Length = from.GetLength()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*MessageEntityDiffInsert) TypeID() uint32 {
-	return MessageEntityDiffInsertTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*MessageEntityDiffInsert) TypeName() string {
-	return "messageEntityDiffInsert"
-}
-
-// TypeInfo returns info about TL type.
-func (m *MessageEntityDiffInsert) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "messageEntityDiffInsert",
-		ID:   MessageEntityDiffInsertTypeID,
-	}
-	if m == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Offset",
-			SchemaName: "offset",
-		},
-		{
-			Name:       "Length",
-			SchemaName: "length",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (m *MessageEntityDiffInsert) Encode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityDiffInsert#71777116 as nil")
-	}
-	b.PutID(MessageEntityDiffInsertTypeID)
-	return m.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (m *MessageEntityDiffInsert) EncodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityDiffInsert#71777116 as nil")
-	}
-	b.PutInt(m.Offset)
-	b.PutInt(m.Length)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (m *MessageEntityDiffInsert) Decode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityDiffInsert#71777116 to nil")
-	}
-	if err := b.ConsumeID(MessageEntityDiffInsertTypeID); err != nil {
-		return fmt.Errorf("unable to decode messageEntityDiffInsert#71777116: %w", err)
-	}
-	return m.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (m *MessageEntityDiffInsert) DecodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityDiffInsert#71777116 to nil")
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffInsert#71777116: field offset: %w", err)
-		}
-		m.Offset = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffInsert#71777116: field length: %w", err)
-		}
-		m.Length = value
-	}
-	return nil
-}
-
-// GetOffset returns value of Offset field.
-func (m *MessageEntityDiffInsert) GetOffset() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Offset
-}
-
-// GetLength returns value of Length field.
-func (m *MessageEntityDiffInsert) GetLength() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Length
-}
-
-// MessageEntityDiffReplace represents TL type `messageEntityDiffReplace#c6c1e5a7`.
-//
-// See https://core.telegram.org/constructor/messageEntityDiffReplace for reference.
-type MessageEntityDiffReplace struct {
-	// Offset field of MessageEntityDiffReplace.
-	Offset int
-	// Length field of MessageEntityDiffReplace.
-	Length int
-	// OldText field of MessageEntityDiffReplace.
-	OldText string
-}
-
-// MessageEntityDiffReplaceTypeID is TL type id of MessageEntityDiffReplace.
-const MessageEntityDiffReplaceTypeID = 0xc6c1e5a7
-
-// construct implements constructor of MessageEntityClass.
-func (m MessageEntityDiffReplace) construct() MessageEntityClass { return &m }
-
-// Ensuring interfaces in compile-time for MessageEntityDiffReplace.
-var (
-	_ bin.Encoder     = &MessageEntityDiffReplace{}
-	_ bin.Decoder     = &MessageEntityDiffReplace{}
-	_ bin.BareEncoder = &MessageEntityDiffReplace{}
-	_ bin.BareDecoder = &MessageEntityDiffReplace{}
-
-	_ MessageEntityClass = &MessageEntityDiffReplace{}
-)
-
-func (m *MessageEntityDiffReplace) Zero() bool {
-	if m == nil {
-		return true
-	}
-	if !(m.Offset == 0) {
-		return false
-	}
-	if !(m.Length == 0) {
-		return false
-	}
-	if !(m.OldText == "") {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (m *MessageEntityDiffReplace) String() string {
-	if m == nil {
-		return "MessageEntityDiffReplace(nil)"
-	}
-	type Alias MessageEntityDiffReplace
-	return fmt.Sprintf("MessageEntityDiffReplace%+v", Alias(*m))
-}
-
-// FillFrom fills MessageEntityDiffReplace from given interface.
-func (m *MessageEntityDiffReplace) FillFrom(from interface {
-	GetOffset() (value int)
-	GetLength() (value int)
-	GetOldText() (value string)
-}) {
-	m.Offset = from.GetOffset()
-	m.Length = from.GetLength()
-	m.OldText = from.GetOldText()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*MessageEntityDiffReplace) TypeID() uint32 {
-	return MessageEntityDiffReplaceTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*MessageEntityDiffReplace) TypeName() string {
-	return "messageEntityDiffReplace"
-}
-
-// TypeInfo returns info about TL type.
-func (m *MessageEntityDiffReplace) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "messageEntityDiffReplace",
-		ID:   MessageEntityDiffReplaceTypeID,
-	}
-	if m == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Offset",
-			SchemaName: "offset",
-		},
-		{
-			Name:       "Length",
-			SchemaName: "length",
-		},
-		{
-			Name:       "OldText",
-			SchemaName: "old_text",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (m *MessageEntityDiffReplace) Encode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityDiffReplace#c6c1e5a7 as nil")
-	}
-	b.PutID(MessageEntityDiffReplaceTypeID)
-	return m.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (m *MessageEntityDiffReplace) EncodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityDiffReplace#c6c1e5a7 as nil")
-	}
-	b.PutInt(m.Offset)
-	b.PutInt(m.Length)
-	b.PutString(m.OldText)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (m *MessageEntityDiffReplace) Decode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityDiffReplace#c6c1e5a7 to nil")
-	}
-	if err := b.ConsumeID(MessageEntityDiffReplaceTypeID); err != nil {
-		return fmt.Errorf("unable to decode messageEntityDiffReplace#c6c1e5a7: %w", err)
-	}
-	return m.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (m *MessageEntityDiffReplace) DecodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityDiffReplace#c6c1e5a7 to nil")
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffReplace#c6c1e5a7: field offset: %w", err)
-		}
-		m.Offset = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffReplace#c6c1e5a7: field length: %w", err)
-		}
-		m.Length = value
-	}
-	{
-		value, err := b.String()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffReplace#c6c1e5a7: field old_text: %w", err)
-		}
-		m.OldText = value
-	}
-	return nil
-}
-
-// GetOffset returns value of Offset field.
-func (m *MessageEntityDiffReplace) GetOffset() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Offset
-}
-
-// GetLength returns value of Length field.
-func (m *MessageEntityDiffReplace) GetLength() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Length
-}
-
-// GetOldText returns value of OldText field.
-func (m *MessageEntityDiffReplace) GetOldText() (value string) {
-	if m == nil {
-		return
-	}
-	return m.OldText
-}
-
-// MessageEntityDiffDelete represents TL type `messageEntityDiffDelete#652c1c5`.
-//
-// See https://core.telegram.org/constructor/messageEntityDiffDelete for reference.
-type MessageEntityDiffDelete struct {
-	// Offset field of MessageEntityDiffDelete.
-	Offset int
-	// Length field of MessageEntityDiffDelete.
-	Length int
-}
-
-// MessageEntityDiffDeleteTypeID is TL type id of MessageEntityDiffDelete.
-const MessageEntityDiffDeleteTypeID = 0x652c1c5
-
-// construct implements constructor of MessageEntityClass.
-func (m MessageEntityDiffDelete) construct() MessageEntityClass { return &m }
-
-// Ensuring interfaces in compile-time for MessageEntityDiffDelete.
-var (
-	_ bin.Encoder     = &MessageEntityDiffDelete{}
-	_ bin.Decoder     = &MessageEntityDiffDelete{}
-	_ bin.BareEncoder = &MessageEntityDiffDelete{}
-	_ bin.BareDecoder = &MessageEntityDiffDelete{}
-
-	_ MessageEntityClass = &MessageEntityDiffDelete{}
-)
-
-func (m *MessageEntityDiffDelete) Zero() bool {
-	if m == nil {
-		return true
-	}
-	if !(m.Offset == 0) {
-		return false
-	}
-	if !(m.Length == 0) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (m *MessageEntityDiffDelete) String() string {
-	if m == nil {
-		return "MessageEntityDiffDelete(nil)"
-	}
-	type Alias MessageEntityDiffDelete
-	return fmt.Sprintf("MessageEntityDiffDelete%+v", Alias(*m))
-}
-
-// FillFrom fills MessageEntityDiffDelete from given interface.
-func (m *MessageEntityDiffDelete) FillFrom(from interface {
-	GetOffset() (value int)
-	GetLength() (value int)
-}) {
-	m.Offset = from.GetOffset()
-	m.Length = from.GetLength()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*MessageEntityDiffDelete) TypeID() uint32 {
-	return MessageEntityDiffDeleteTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*MessageEntityDiffDelete) TypeName() string {
-	return "messageEntityDiffDelete"
-}
-
-// TypeInfo returns info about TL type.
-func (m *MessageEntityDiffDelete) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "messageEntityDiffDelete",
-		ID:   MessageEntityDiffDeleteTypeID,
-	}
-	if m == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Offset",
-			SchemaName: "offset",
-		},
-		{
-			Name:       "Length",
-			SchemaName: "length",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (m *MessageEntityDiffDelete) Encode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityDiffDelete#652c1c5 as nil")
-	}
-	b.PutID(MessageEntityDiffDeleteTypeID)
-	return m.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (m *MessageEntityDiffDelete) EncodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityDiffDelete#652c1c5 as nil")
-	}
-	b.PutInt(m.Offset)
-	b.PutInt(m.Length)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (m *MessageEntityDiffDelete) Decode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityDiffDelete#652c1c5 to nil")
-	}
-	if err := b.ConsumeID(MessageEntityDiffDeleteTypeID); err != nil {
-		return fmt.Errorf("unable to decode messageEntityDiffDelete#652c1c5: %w", err)
-	}
-	return m.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (m *MessageEntityDiffDelete) DecodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityDiffDelete#652c1c5 to nil")
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffDelete#652c1c5: field offset: %w", err)
-		}
-		m.Offset = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityDiffDelete#652c1c5: field length: %w", err)
-		}
-		m.Length = value
-	}
-	return nil
-}
-
-// GetOffset returns value of Offset field.
-func (m *MessageEntityDiffDelete) GetOffset() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Offset
-}
-
-// GetLength returns value of Length field.
-func (m *MessageEntityDiffDelete) GetLength() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Length
-}
-
-// MessageEntityTonAddress represents TL type `messageEntityTonAddress#fdabbfcd`.
-//
-// See https://core.telegram.org/constructor/messageEntityTonAddress for reference.
-type MessageEntityTonAddress struct {
-	// Offset field of MessageEntityTonAddress.
-	Offset int
-	// Length field of MessageEntityTonAddress.
-	Length int
-}
-
-// MessageEntityTonAddressTypeID is TL type id of MessageEntityTonAddress.
-const MessageEntityTonAddressTypeID = 0xfdabbfcd
-
-// construct implements constructor of MessageEntityClass.
-func (m MessageEntityTonAddress) construct() MessageEntityClass { return &m }
-
-// Ensuring interfaces in compile-time for MessageEntityTonAddress.
-var (
-	_ bin.Encoder     = &MessageEntityTonAddress{}
-	_ bin.Decoder     = &MessageEntityTonAddress{}
-	_ bin.BareEncoder = &MessageEntityTonAddress{}
-	_ bin.BareDecoder = &MessageEntityTonAddress{}
-
-	_ MessageEntityClass = &MessageEntityTonAddress{}
-)
-
-func (m *MessageEntityTonAddress) Zero() bool {
-	if m == nil {
-		return true
-	}
-	if !(m.Offset == 0) {
-		return false
-	}
-	if !(m.Length == 0) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (m *MessageEntityTonAddress) String() string {
-	if m == nil {
-		return "MessageEntityTonAddress(nil)"
-	}
-	type Alias MessageEntityTonAddress
-	return fmt.Sprintf("MessageEntityTonAddress%+v", Alias(*m))
-}
-
-// FillFrom fills MessageEntityTonAddress from given interface.
-func (m *MessageEntityTonAddress) FillFrom(from interface {
-	GetOffset() (value int)
-	GetLength() (value int)
-}) {
-	m.Offset = from.GetOffset()
-	m.Length = from.GetLength()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*MessageEntityTonAddress) TypeID() uint32 {
-	return MessageEntityTonAddressTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*MessageEntityTonAddress) TypeName() string {
-	return "messageEntityTonAddress"
-}
-
-// TypeInfo returns info about TL type.
-func (m *MessageEntityTonAddress) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "messageEntityTonAddress",
-		ID:   MessageEntityTonAddressTypeID,
-	}
-	if m == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Offset",
-			SchemaName: "offset",
-		},
-		{
-			Name:       "Length",
-			SchemaName: "length",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (m *MessageEntityTonAddress) Encode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityTonAddress#fdabbfcd as nil")
-	}
-	b.PutID(MessageEntityTonAddressTypeID)
-	return m.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (m *MessageEntityTonAddress) EncodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't encode messageEntityTonAddress#fdabbfcd as nil")
-	}
-	b.PutInt(m.Offset)
-	b.PutInt(m.Length)
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (m *MessageEntityTonAddress) Decode(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityTonAddress#fdabbfcd to nil")
-	}
-	if err := b.ConsumeID(MessageEntityTonAddressTypeID); err != nil {
-		return fmt.Errorf("unable to decode messageEntityTonAddress#fdabbfcd: %w", err)
-	}
-	return m.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (m *MessageEntityTonAddress) DecodeBare(b *bin.Buffer) error {
-	if m == nil {
-		return fmt.Errorf("can't decode messageEntityTonAddress#fdabbfcd to nil")
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityTonAddress#fdabbfcd: field offset: %w", err)
-		}
-		m.Offset = value
-	}
-	{
-		value, err := b.Int()
-		if err != nil {
-			return fmt.Errorf("unable to decode messageEntityTonAddress#fdabbfcd: field length: %w", err)
-		}
-		m.Length = value
-	}
-	return nil
-}
-
-// GetOffset returns value of Offset field.
-func (m *MessageEntityTonAddress) GetOffset() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Offset
-}
-
-// GetLength returns value of Length field.
-func (m *MessageEntityTonAddress) GetLength() (value int) {
-	if m == nil {
-		return
-	}
-	return m.Length
-}
-
 // MessageEntityClassName is schema name of MessageEntityClass.
 const MessageEntityClassName = "MessageEntity"
 
 // MessageEntityClass represents MessageEntity generic type.
-//
-// See https://core.telegram.org/type/MessageEntity for reference.
 //
 // Constructors:
 //   - [MessageEntityUnknown]
@@ -4938,15 +3427,9 @@ const MessageEntityClassName = "MessageEntity"
 //   - [MessageEntityCashtag]
 //   - [MessageEntityUnderline]
 //   - [MessageEntityStrike]
-//   - [MessageEntityBankCard]
 //   - [MessageEntitySpoiler]
 //   - [MessageEntityCustomEmoji]
 //   - [MessageEntityBlockquote]
-//   - [MessageEntityFormattedDate]
-//   - [MessageEntityDiffInsert]
-//   - [MessageEntityDiffReplace]
-//   - [MessageEntityDiffDelete]
-//   - [MessageEntityTonAddress]
 //
 // Example:
 //
@@ -4972,15 +3455,9 @@ const MessageEntityClassName = "MessageEntity"
 //	case *tg.MessageEntityCashtag: // messageEntityCashtag#4c4e743f
 //	case *tg.MessageEntityUnderline: // messageEntityUnderline#9c4e7e8b
 //	case *tg.MessageEntityStrike: // messageEntityStrike#bf0693d4
-//	case *tg.MessageEntityBankCard: // messageEntityBankCard#761e6af4
 //	case *tg.MessageEntitySpoiler: // messageEntitySpoiler#32ca960f
 //	case *tg.MessageEntityCustomEmoji: // messageEntityCustomEmoji#c8cf05f8
 //	case *tg.MessageEntityBlockquote: // messageEntityBlockquote#f1ccaaac
-//	case *tg.MessageEntityFormattedDate: // messageEntityFormattedDate#904ac7c7
-//	case *tg.MessageEntityDiffInsert: // messageEntityDiffInsert#71777116
-//	case *tg.MessageEntityDiffReplace: // messageEntityDiffReplace#c6c1e5a7
-//	case *tg.MessageEntityDiffDelete: // messageEntityDiffDelete#652c1c5
-//	case *tg.MessageEntityTonAddress: // messageEntityTonAddress#fdabbfcd
 //	default: panic(v)
 //	}
 type MessageEntityClass interface {
@@ -5001,16 +3478,10 @@ type MessageEntityClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Offset of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Offset field of MessageEntityUnknown.
 	GetOffset() (value int)
 
-	// Length of message entity within message (in UTF-16 code units¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// Length field of MessageEntityUnknown.
 	GetLength() (value int)
 }
 
@@ -5140,13 +3611,6 @@ func DecodeMessageEntity(buf *bin.Buffer) (MessageEntityClass, error) {
 			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
 		}
 		return &v, nil
-	case MessageEntityBankCardTypeID:
-		// Decoding messageEntityBankCard#761e6af4.
-		v := MessageEntityBankCard{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
-		}
-		return &v, nil
 	case MessageEntitySpoilerTypeID:
 		// Decoding messageEntitySpoiler#32ca960f.
 		v := MessageEntitySpoiler{}
@@ -5164,41 +3628,6 @@ func DecodeMessageEntity(buf *bin.Buffer) (MessageEntityClass, error) {
 	case MessageEntityBlockquoteTypeID:
 		// Decoding messageEntityBlockquote#f1ccaaac.
 		v := MessageEntityBlockquote{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
-		}
-		return &v, nil
-	case MessageEntityFormattedDateTypeID:
-		// Decoding messageEntityFormattedDate#904ac7c7.
-		v := MessageEntityFormattedDate{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
-		}
-		return &v, nil
-	case MessageEntityDiffInsertTypeID:
-		// Decoding messageEntityDiffInsert#71777116.
-		v := MessageEntityDiffInsert{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
-		}
-		return &v, nil
-	case MessageEntityDiffReplaceTypeID:
-		// Decoding messageEntityDiffReplace#c6c1e5a7.
-		v := MessageEntityDiffReplace{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
-		}
-		return &v, nil
-	case MessageEntityDiffDeleteTypeID:
-		// Decoding messageEntityDiffDelete#652c1c5.
-		v := MessageEntityDiffDelete{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
-		}
-		return &v, nil
-	case MessageEntityTonAddressTypeID:
-		// Decoding messageEntityTonAddress#fdabbfcd.
-		v := MessageEntityTonAddress{}
 		if err := v.Decode(buf); err != nil {
 			return nil, fmt.Errorf("unable to decode MessageEntityClass: %w", err)
 		}

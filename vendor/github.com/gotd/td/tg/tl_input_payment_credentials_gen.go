@@ -32,13 +32,10 @@ var (
 )
 
 // InputPaymentCredentialsSaved represents TL type `inputPaymentCredentialsSaved#c10eb2cf`.
-// Saved payment credentials
-//
-// See https://core.telegram.org/constructor/inputPaymentCredentialsSaved for reference.
 type InputPaymentCredentialsSaved struct {
-	// Credential ID
+	// ID field of InputPaymentCredentialsSaved.
 	ID string
-	// Temporary password
+	// TmpPassword field of InputPaymentCredentialsSaved.
 	TmpPassword []byte
 }
 
@@ -194,18 +191,12 @@ func (i *InputPaymentCredentialsSaved) GetTmpPassword() (value []byte) {
 }
 
 // InputPaymentCredentials represents TL type `inputPaymentCredentials#3417d728`.
-// Payment credentials
-//
-// See https://core.telegram.org/constructor/inputPaymentCredentials for reference.
 type InputPaymentCredentials struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputPaymentCredentials.
 	Flags bin.Fields
-	// Save payment credential for future use
+	// Save field of InputPaymentCredentials.
 	Save bool
-	// Payment credentials
+	// Data field of InputPaymentCredentials.
 	Data DataJSON
 }
 
@@ -385,11 +376,8 @@ func (i *InputPaymentCredentials) GetData() (value DataJSON) {
 }
 
 // InputPaymentCredentialsApplePay represents TL type `inputPaymentCredentialsApplePay#aa1c39f`.
-// Apple pay payment credentials
-//
-// See https://core.telegram.org/constructor/inputPaymentCredentialsApplePay for reference.
 type InputPaymentCredentialsApplePay struct {
-	// Payment data
+	// PaymentData field of InputPaymentCredentialsApplePay.
 	PaymentData DataJSON
 }
 
@@ -520,11 +508,8 @@ func (i *InputPaymentCredentialsApplePay) GetPaymentData() (value DataJSON) {
 }
 
 // InputPaymentCredentialsGooglePay represents TL type `inputPaymentCredentialsGooglePay#8ac32801`.
-// Google Pay payment credentials
-//
-// See https://core.telegram.org/constructor/inputPaymentCredentialsGooglePay for reference.
 type InputPaymentCredentialsGooglePay struct {
-	// Payment token
+	// PaymentToken field of InputPaymentCredentialsGooglePay.
 	PaymentToken DataJSON
 }
 
@@ -658,8 +643,6 @@ func (i *InputPaymentCredentialsGooglePay) GetPaymentToken() (value DataJSON) {
 const InputPaymentCredentialsClassName = "InputPaymentCredentials"
 
 // InputPaymentCredentialsClass represents InputPaymentCredentials generic type.
-//
-// See https://core.telegram.org/type/InputPaymentCredentials for reference.
 //
 // Constructors:
 //   - [InputPaymentCredentialsSaved]

@@ -32,8 +32,6 @@ var (
 )
 
 // MessagesComposedMessageWithAI represents TL type `messages.composedMessageWithAI#90d7adfa`.
-//
-// See https://core.telegram.org/constructor/messages.composedMessageWithAI for reference.
 type MessagesComposedMessageWithAI struct {
 	// Flags field of MessagesComposedMessageWithAI.
 	Flags bin.Fields

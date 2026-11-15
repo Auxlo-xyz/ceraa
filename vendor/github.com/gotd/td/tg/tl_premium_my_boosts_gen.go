@@ -32,19 +32,12 @@ var (
 )
 
 // PremiumMyBoosts represents TL type `premium.myBoosts#9ae228e2`.
-// A list of peers we are currently boosting¹, and how many boost slots² we have left.
-//
-// Links:
-//  1. https://core.telegram.org/api/boost
-//  2. https://core.telegram.org/api/boost
-//
-// See https://core.telegram.org/constructor/premium.myBoosts for reference.
 type PremiumMyBoosts struct {
-	// Info about boosted peers and remaining boost slots.
+	// MyBoosts field of PremiumMyBoosts.
 	MyBoosts []MyBoost
-	// Referenced chats
+	// Chats field of PremiumMyBoosts.
 	Chats []ChatClass
-	// Referenced users
+	// Users field of PremiumMyBoosts.
 	Users []UserClass
 }
 

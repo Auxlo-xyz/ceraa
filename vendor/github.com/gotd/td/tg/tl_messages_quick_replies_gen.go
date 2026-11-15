@@ -32,20 +32,14 @@ var (
 )
 
 // MessagesQuickReplies represents TL type `messages.quickReplies#c68d6695`.
-// Info about quick reply shortcuts »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
-//
-// See https://core.telegram.org/constructor/messages.quickReplies for reference.
 type MessagesQuickReplies struct {
-	// Quick reply shortcuts.
+	// QuickReplies field of MessagesQuickReplies.
 	QuickReplies []QuickReply
-	// Messages mentioned in quick_replies.
+	// Messages field of MessagesQuickReplies.
 	Messages []MessageClass
-	// Mentioned chats
+	// Chats field of MessagesQuickReplies.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of MessagesQuickReplies.
 	Users []UserClass
 }
 
@@ -335,12 +329,6 @@ func (q *MessagesQuickReplies) MapUsers() (value UserClassArray) {
 }
 
 // MessagesQuickRepliesNotModified represents TL type `messages.quickRepliesNotModified#5f91eb5b`.
-// Info about quick reply shortcuts »¹ hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
-//
-// See https://core.telegram.org/constructor/messages.quickRepliesNotModified for reference.
 type MessagesQuickRepliesNotModified struct {
 }
 
@@ -443,8 +431,6 @@ func (q *MessagesQuickRepliesNotModified) DecodeBare(b *bin.Buffer) error {
 const MessagesQuickRepliesClassName = "messages.QuickReplies"
 
 // MessagesQuickRepliesClass represents messages.QuickReplies generic type.
-//
-// See https://core.telegram.org/type/messages.QuickReplies for reference.
 //
 // Constructors:
 //   - [MessagesQuickReplies]

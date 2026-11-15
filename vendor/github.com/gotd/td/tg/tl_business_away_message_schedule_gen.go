@@ -32,12 +32,6 @@ var (
 )
 
 // BusinessAwayMessageScheduleAlways represents TL type `businessAwayMessageScheduleAlways#c9b9e2b9`.
-// Always send Telegram Business away messages¹ to users writing to us in private.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#away-messages
-//
-// See https://core.telegram.org/constructor/businessAwayMessageScheduleAlways for reference.
 type BusinessAwayMessageScheduleAlways struct {
 }
 
@@ -137,14 +131,6 @@ func (b *BusinessAwayMessageScheduleAlways) DecodeBare(buf *bin.Buffer) error {
 }
 
 // BusinessAwayMessageScheduleOutsideWorkHours represents TL type `businessAwayMessageScheduleOutsideWorkHours#c3f2f501`.
-// Send Telegram Business away messages¹ to users writing to us in private outside of
-// the configured Telegram Business working hours².
-//
-// Links:
-//  1. https://core.telegram.org/api/business#away-messages
-//  2. https://core.telegram.org/api/business#opening-hours
-//
-// See https://core.telegram.org/constructor/businessAwayMessageScheduleOutsideWorkHours for reference.
 type BusinessAwayMessageScheduleOutsideWorkHours struct {
 }
 
@@ -246,17 +232,10 @@ func (b *BusinessAwayMessageScheduleOutsideWorkHours) DecodeBare(buf *bin.Buffer
 }
 
 // BusinessAwayMessageScheduleCustom represents TL type `businessAwayMessageScheduleCustom#cc4d9ecc`.
-// Send Telegram Business away messages¹ to users writing to us in private in the
-// specified time span.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#away-messages
-//
-// See https://core.telegram.org/constructor/businessAwayMessageScheduleCustom for reference.
 type BusinessAwayMessageScheduleCustom struct {
-	// Start date (UNIX timestamp).
+	// StartDate field of BusinessAwayMessageScheduleCustom.
 	StartDate int
-	// End date (UNIX timestamp).
+	// EndDate field of BusinessAwayMessageScheduleCustom.
 	EndDate int
 }
 
@@ -415,8 +394,6 @@ func (b *BusinessAwayMessageScheduleCustom) GetEndDate() (value int) {
 const BusinessAwayMessageScheduleClassName = "BusinessAwayMessageSchedule"
 
 // BusinessAwayMessageScheduleClass represents BusinessAwayMessageSchedule generic type.
-//
-// See https://core.telegram.org/type/BusinessAwayMessageSchedule for reference.
 //
 // Constructors:
 //   - [BusinessAwayMessageScheduleAlways]

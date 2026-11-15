@@ -32,11 +32,8 @@ var (
 )
 
 // ChatInviteAlready represents TL type `chatInviteAlready#5a686d7c`.
-// The user has already joined this chat
-//
-// See https://core.telegram.org/constructor/chatInviteAlready for reference.
 type ChatInviteAlready struct {
-	// The chat connected to the invite
+	// Chat field of ChatInviteAlready.
 	Chat ChatClass
 }
 
@@ -172,94 +169,52 @@ func (c *ChatInviteAlready) GetChat() (value ChatClass) {
 }
 
 // ChatInvite represents TL type `chatInvite#5c9d3702`.
-// Chat invite info
-//
-// See https://core.telegram.org/constructor/chatInvite for reference.
 type ChatInvite struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatInvite.
 	Flags bin.Fields
-	// Whether this is a channel/supergroup¹ or a normal group²
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
-	//  2) https://core.telegram.org/api/channel
+	// Channel field of ChatInvite.
 	Channel bool
-	// Whether this is a channel¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// Broadcast field of ChatInvite.
 	Broadcast bool
-	// Whether this is a public channel/supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// Public field of ChatInvite.
 	Public bool
-	// Whether this is a supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// Megagroup field of ChatInvite.
 	Megagroup bool
-	// Whether the join request »¹ must be first approved by an administrator
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/invites#join-requests
+	// RequestNeeded field of ChatInvite.
 	RequestNeeded bool
-	// Is this chat or channel verified by Telegram?
+	// Verified field of ChatInvite.
 	Verified bool
-	// This chat is probably a scam
+	// Scam field of ChatInvite.
 	Scam bool
-	// If set, this chat was reported by many users as a fake or scam: be careful when
-	// interacting with it.
+	// Fake field of ChatInvite.
 	Fake bool
-	// If set, indicates that the user has already paid for the associated Telegram Star
-	// subscriptions »¹ and it hasn't expired yet, so they may re-join the channel using
-	// messages.importChatInvite² without repeating the payment.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-subscriptions
-	//  2) https://core.telegram.org/method/messages.importChatInvite
+	// CanRefulfillSubscription field of ChatInvite.
 	CanRefulfillSubscription bool
-	// Chat/supergroup/channel title
+	// Title field of ChatInvite.
 	Title string
-	// Description of the group of channel
+	// About field of ChatInvite.
 	//
 	// Use SetAbout and GetAbout helpers.
 	About string
-	// Chat/supergroup/channel photo
+	// Photo field of ChatInvite.
 	Photo PhotoClass
-	// Participant count
+	// ParticipantsCount field of ChatInvite.
 	ParticipantsCount int
-	// A few of the participants that are in the group
+	// Participants field of ChatInvite.
 	//
 	// Use SetParticipants and GetParticipants helpers.
 	Participants []UserClass
-	// Profile color palette ID¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/colors
+	// Color field of ChatInvite.
 	Color int
-	// For Telegram Star subscriptions »¹, contains the pricing of the subscription the
-	// user must activate to join the private channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-subscriptions
+	// SubscriptionPricing field of ChatInvite.
 	//
 	// Use SetSubscriptionPricing and GetSubscriptionPricing helpers.
 	SubscriptionPricing StarsSubscriptionPricing
-	// For Telegram Star subscriptions »¹, the ID of the payment form for the subscription.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-subscriptions
+	// SubscriptionFormID field of ChatInvite.
 	//
 	// Use SetSubscriptionFormID and GetSubscriptionFormID helpers.
 	SubscriptionFormID int64
-	// Describes a bot verification icon »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/verification
+	// BotVerification field of ChatInvite.
 	//
 	// Use SetBotVerification and GetBotVerification helpers.
 	BotVerification BotVerification
@@ -1031,14 +986,10 @@ func (c *ChatInvite) MapParticipants() (value UserClassArray, ok bool) {
 }
 
 // ChatInvitePeek represents TL type `chatInvitePeek#61695cb0`.
-// A chat invitation that also allows peeking into the group to read messages without
-// joining it.
-//
-// See https://core.telegram.org/constructor/chatInvitePeek for reference.
 type ChatInvitePeek struct {
-	// Chat information
+	// Chat field of ChatInvitePeek.
 	Chat ChatClass
-	// Read-only anonymous access to this group will be revoked at this date
+	// Expires field of ChatInvitePeek.
 	Expires int
 }
 
@@ -1202,8 +1153,6 @@ func (c *ChatInvitePeek) GetExpires() (value int) {
 const ChatInviteClassName = "ChatInvite"
 
 // ChatInviteClass represents ChatInvite generic type.
-//
-// See https://core.telegram.org/type/ChatInvite for reference.
 //
 // Constructors:
 //   - [ChatInviteAlready]

@@ -32,64 +32,36 @@ var (
 )
 
 // InputReplyToMessage represents TL type `inputReplyToMessage#75c1ad70`.
-// Reply to a message.
-//
-// See https://core.telegram.org/constructor/inputReplyToMessage for reference.
 type InputReplyToMessage struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputReplyToMessage.
 	Flags bin.Fields
-	// The message ID to reply to.
+	// ReplyToMsgID field of InputReplyToMessage.
 	ReplyToMsgID int
-	// This field must contain the topic ID only when replying to messages in forum topics
-	// different from the "General" topic (i.e. reply_to_msg_id is set and reply_to_msg_id !=
-	// topicID and topicID != 1).  If the replied-to message is deleted before the method
-	// finishes execution, the value in this field will be used to send the message to the
-	// correct topic, instead of the "General" topic.
+	// TopMsgID field of InputReplyToMessage.
 	//
 	// Use SetTopMsgID and GetTopMsgID helpers.
 	TopMsgID int
-	// Used to reply to messages sent to another chat (specified here), can only be used for
-	// non-protected chats and messages.
+	// ReplyToPeerID field of InputReplyToMessage.
 	//
 	// Use SetReplyToPeerID and GetReplyToPeerID helpers.
 	ReplyToPeerID InputPeerClass
-	// Used to quote-reply to only a certain section (specified here) of the original message
-	// The maximum UTF-8 length for quotes is specified in the quote_length_max¹ config key.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#quote-length-max
+	// QuoteText field of InputReplyToMessage.
 	//
 	// Use SetQuoteText and GetQuoteText helpers.
 	QuoteText string
-	// Message entities for styled text¹ from the quote_text field.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// QuoteEntities field of InputReplyToMessage.
 	//
 	// Use SetQuoteEntities and GetQuoteEntities helpers.
 	QuoteEntities []MessageEntityClass
-	// Offset of the message quote_text within the original message (in UTF-16 code units¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// QuoteOffset field of InputReplyToMessage.
 	//
 	// Use SetQuoteOffset and GetQuoteOffset helpers.
 	QuoteOffset int
-	// Must be set to the ID of the topic when replying to a message within a monoforum
-	// topic¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/monoforum
+	// MonoforumPeerID field of InputReplyToMessage.
 	//
 	// Use SetMonoforumPeerID and GetMonoforumPeerID helpers.
 	MonoforumPeerID InputPeerClass
-	// Can be set to reply to the specified item of a todo list »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/todo
+	// TodoItemID field of InputReplyToMessage.
 	//
 	// Use SetTodoItemID and GetTodoItemID helpers.
 	TodoItemID int
@@ -704,13 +676,10 @@ func (i *InputReplyToMessage) MapQuoteRich() (value RichTextClassArray, ok bool)
 }
 
 // InputReplyToStory represents TL type `inputReplyToStory#5881323a`.
-// Reply to a story.
-//
-// See https://core.telegram.org/constructor/inputReplyToStory for reference.
 type InputReplyToStory struct {
-	// Sender of the story
+	// Peer field of InputReplyToStory.
 	Peer InputPeerClass
-	// ID of the story to reply to.
+	// StoryID field of InputReplyToStory.
 	StoryID int
 }
 
@@ -871,14 +840,8 @@ func (i *InputReplyToStory) GetStoryID() (value int) {
 }
 
 // InputReplyToMonoForum represents TL type `inputReplyToMonoForum#69d66c45`.
-// Used to send messages to a monoforum topic¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/monoforum
-//
-// See https://core.telegram.org/constructor/inputReplyToMonoForum for reference.
 type InputReplyToMonoForum struct {
-	// The topic ID.
+	// MonoforumPeerID field of InputReplyToMonoForum.
 	MonoforumPeerID InputPeerClass
 }
 
@@ -1014,8 +977,6 @@ func (i *InputReplyToMonoForum) GetMonoforumPeerID() (value InputPeerClass) {
 }
 
 // InputReplyToEphemeralMessage represents TL type `inputReplyToEphemeralMessage#4119b95e`.
-//
-// See https://core.telegram.org/constructor/inputReplyToEphemeralMessage for reference.
 type InputReplyToEphemeralMessage struct {
 	// ID field of InputReplyToEphemeralMessage.
 	ID int
@@ -1151,8 +1112,6 @@ func (i *InputReplyToEphemeralMessage) GetID() (value int) {
 const InputReplyToClassName = "InputReplyTo"
 
 // InputReplyToClass represents InputReplyTo generic type.
-//
-// See https://core.telegram.org/type/InputReplyTo for reference.
 //
 // Constructors:
 //   - [InputReplyToMessage]

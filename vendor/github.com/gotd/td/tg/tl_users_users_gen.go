@@ -32,11 +32,8 @@ var (
 )
 
 // UsersUsers represents TL type `users.users#62d706b8`.
-// Describes a list of users (or bots).
-//
-// See https://core.telegram.org/constructor/users.users for reference.
 type UsersUsers struct {
-	// Users
+	// Users field of UsersUsers.
 	Users []UserClass
 }
 
@@ -190,13 +187,10 @@ func (u *UsersUsers) MapUsers() (value UserClassArray) {
 }
 
 // UsersUsersSlice represents TL type `users.usersSlice#315a4974`.
-// Describes a partial list of users.
-//
-// See https://core.telegram.org/constructor/users.usersSlice for reference.
 type UsersUsersSlice struct {
-	// Total number of users (bigger than the users specified in users)
+	// Count field of UsersUsersSlice.
 	Count int
-	// Subset of users.
+	// Users field of UsersUsersSlice.
 	Users []UserClass
 }
 
@@ -379,8 +373,6 @@ const UsersUsersClassName = "users.Users"
 
 // UsersUsersClass represents users.Users generic type.
 //
-// See https://core.telegram.org/type/users.Users for reference.
-//
 // Constructors:
 //   - [UsersUsers]
 //   - [UsersUsersSlice]
@@ -414,9 +406,9 @@ type UsersUsersClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Users
+	// Users field of UsersUsers.
 	GetUsers() (value []UserClass)
-	// Users
+	// Users field of UsersUsers.
 	MapUsers() (value UserClassArray)
 }
 

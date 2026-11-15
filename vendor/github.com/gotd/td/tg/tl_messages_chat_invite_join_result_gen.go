@@ -32,8 +32,6 @@ var (
 )
 
 // MessagesChatInviteJoinResultOk represents TL type `messages.chatInviteJoinResultOk#445663a7`.
-//
-// See https://core.telegram.org/constructor/messages.chatInviteJoinResultOk for reference.
 type MessagesChatInviteJoinResultOk struct {
 	// Updates field of MessagesChatInviteJoinResultOk.
 	Updates UpdatesClass
@@ -171,8 +169,6 @@ func (c *MessagesChatInviteJoinResultOk) GetUpdates() (value UpdatesClass) {
 }
 
 // MessagesChatInviteJoinResultWebView represents TL type `messages.chatInviteJoinResultWebView#61ca29d3`.
-//
-// See https://core.telegram.org/constructor/messages.chatInviteJoinResultWebView for reference.
 type MessagesChatInviteJoinResultWebView struct {
 	// BotID field of MessagesChatInviteJoinResultWebView.
 	BotID int64
@@ -385,8 +381,6 @@ func (c *MessagesChatInviteJoinResultWebView) MapUsers() (value UserClassArray) 
 const MessagesChatInviteJoinResultClassName = "messages.ChatInviteJoinResult"
 
 // MessagesChatInviteJoinResultClass represents messages.ChatInviteJoinResult generic type.
-//
-// See https://core.telegram.org/type/messages.ChatInviteJoinResult for reference.
 //
 // Constructors:
 //   - [MessagesChatInviteJoinResultOk]

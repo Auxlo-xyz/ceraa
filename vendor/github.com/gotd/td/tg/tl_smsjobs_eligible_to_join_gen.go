@@ -32,13 +32,10 @@ var (
 )
 
 // SMSJobsEligibleToJoin represents TL type `smsjobs.eligibleToJoin#dc8b44cf`.
-// SMS jobs eligibility
-//
-// See https://core.telegram.org/constructor/smsjobs.eligibleToJoin for reference.
 type SMSJobsEligibleToJoin struct {
-	// Terms of service URL
+	// TermsURL field of SMSJobsEligibleToJoin.
 	TermsURL string
-	// Monthly sent SMSes
+	// MonthlySentSMS field of SMSJobsEligibleToJoin.
 	MonthlySentSMS int
 }
 

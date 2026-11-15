@@ -32,16 +32,10 @@ var (
 )
 
 // MessagesMyStickers represents TL type `messages.myStickers#faff629d`.
-// The list of stickersets owned by the current account »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stickers
-//
-// See https://core.telegram.org/constructor/messages.myStickers for reference.
 type MessagesMyStickers struct {
-	// Total number of owned stickersets.
+	// Count field of MessagesMyStickers.
 	Count int
-	// Stickersets
+	// Sets field of MessagesMyStickers.
 	Sets []StickerSetCoveredClass
 }
 

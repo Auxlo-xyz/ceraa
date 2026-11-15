@@ -32,11 +32,8 @@ var (
 )
 
 // PhotoEmpty represents TL type `photoEmpty#2331b22d`.
-// Empty constructor, non-existent photo
-//
-// See https://core.telegram.org/constructor/photoEmpty for reference.
 type PhotoEmpty struct {
-	// Photo identifier
+	// ID field of PhotoEmpty.
 	ID int64
 }
 
@@ -167,38 +164,26 @@ func (p *PhotoEmpty) GetID() (value int64) {
 }
 
 // Photo represents TL type `photo#fb197a65`.
-// Photo
-//
-// See https://core.telegram.org/constructor/photo for reference.
 type Photo struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Photo.
 	Flags bin.Fields
-	// Whether the photo has mask stickers attached to it
+	// HasStickers field of Photo.
 	HasStickers bool
-	// ID
+	// ID field of Photo.
 	ID int64
-	// Access hash
+	// AccessHash field of Photo.
 	AccessHash int64
-	// file reference¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/file-references
+	// FileReference field of Photo.
 	FileReference []byte
-	// Date of upload
+	// Date field of Photo.
 	Date int
-	// Available sizes for download
+	// Sizes field of Photo.
 	Sizes []PhotoSizeClass
-	// For animated profiles¹, the MPEG4 videos
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files#animated-profile-pictures
+	// VideoSizes field of Photo.
 	//
 	// Use SetVideoSizes and GetVideoSizes helpers.
 	VideoSizes []VideoSizeClass
-	// DC ID to use for download
+	// DCID field of Photo.
 	DCID int
 }
 
@@ -600,8 +585,6 @@ const PhotoClassName = "Photo"
 
 // PhotoClass represents Photo generic type.
 //
-// See https://core.telegram.org/type/Photo for reference.
-//
 // Constructors:
 //   - [PhotoEmpty]
 //   - [Photo]
@@ -635,7 +618,7 @@ type PhotoClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Photo identifier
+	// ID field of PhotoEmpty.
 	GetID() (value int64)
 
 	// AsNotEmpty tries to map PhotoClass to Photo.

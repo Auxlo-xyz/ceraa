@@ -32,13 +32,10 @@ var (
 )
 
 // AutoSaveException represents TL type `autoSaveException#81602d47`.
-// Peer-specific media autosave settings
-//
-// See https://core.telegram.org/constructor/autoSaveException for reference.
 type AutoSaveException struct {
-	// The peer
+	// Peer field of AutoSaveException.
 	Peer PeerClass
-	// Media autosave settings
+	// Settings field of AutoSaveException.
 	Settings AutoSaveSettings
 }
 

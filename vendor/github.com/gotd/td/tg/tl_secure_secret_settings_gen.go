@@ -32,15 +32,12 @@ var (
 )
 
 // SecureSecretSettings represents TL type `secureSecretSettings#1527bcac`.
-// Secure settings
-//
-// See https://core.telegram.org/constructor/secureSecretSettings for reference.
 type SecureSecretSettings struct {
-	// Secure KDF algo
+	// SecureAlgo field of SecureSecretSettings.
 	SecureAlgo SecurePasswordKdfAlgoClass
-	// Secure secret
+	// SecureSecret field of SecureSecretSettings.
 	SecureSecret []byte
-	// Secret ID
+	// SecureSecretID field of SecureSecretSettings.
 	SecureSecretID int64
 }
 

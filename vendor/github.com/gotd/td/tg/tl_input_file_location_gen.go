@@ -32,20 +32,14 @@ var (
 )
 
 // InputFileLocation represents TL type `inputFileLocation#dfdaabe1`.
-// DEPRECATED location of a photo
-//
-// See https://core.telegram.org/constructor/inputFileLocation for reference.
 type InputFileLocation struct {
-	// Server volume
+	// VolumeID field of InputFileLocation.
 	VolumeID int64
-	// File identifier
+	// LocalID field of InputFileLocation.
 	LocalID int
-	// Check sum to access the file
+	// Secret field of InputFileLocation.
 	Secret int64
-	// File reference¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/file-references
+	// FileReference field of InputFileLocation.
 	FileReference []byte
 }
 
@@ -251,19 +245,10 @@ func (i *InputFileLocation) GetFileReference() (value []byte) {
 }
 
 // InputEncryptedFileLocation represents TL type `inputEncryptedFileLocation#f5235d55`.
-// Location of encrypted secret chat file.
-//
-// See https://core.telegram.org/constructor/inputEncryptedFileLocation for reference.
 type InputEncryptedFileLocation struct {
-	// File ID, id parameter value from encryptedFile¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/encryptedFile
+	// ID field of InputEncryptedFileLocation.
 	ID int64
-	// Checksum, access_hash parameter value from encryptedFile¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/encryptedFile
+	// AccessHash field of InputEncryptedFileLocation.
 	AccessHash int64
 }
 
@@ -419,23 +404,14 @@ func (i *InputEncryptedFileLocation) GetAccessHash() (value int64) {
 }
 
 // InputDocumentFileLocation represents TL type `inputDocumentFileLocation#bad07584`.
-// Document location (video, voice, audio, basically every type except photo)
-//
-// See https://core.telegram.org/constructor/inputDocumentFileLocation for reference.
 type InputDocumentFileLocation struct {
-	// Document ID
+	// ID field of InputDocumentFileLocation.
 	ID int64
-	// access_hash parameter from the document¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/document
+	// AccessHash field of InputDocumentFileLocation.
 	AccessHash int64
-	// File reference¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/file-references
+	// FileReference field of InputDocumentFileLocation.
 	FileReference []byte
-	// Thumbnail size to download the thumbnail
+	// ThumbSize field of InputDocumentFileLocation.
 	ThumbSize string
 }
 
@@ -641,22 +617,10 @@ func (i *InputDocumentFileLocation) GetThumbSize() (value string) {
 }
 
 // InputSecureFileLocation represents TL type `inputSecureFileLocation#cbc7ee28`.
-// Location of encrypted telegram passport¹ file.
-//
-// Links:
-//  1. https://core.telegram.org/passport
-//
-// See https://core.telegram.org/constructor/inputSecureFileLocation for reference.
 type InputSecureFileLocation struct {
-	// File ID, id parameter value from secureFile¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/secureFile
+	// ID field of InputSecureFileLocation.
 	ID int64
-	// Checksum, access_hash parameter value from secureFile¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/secureFile
+	// AccessHash field of InputSecureFileLocation.
 	AccessHash int64
 }
 
@@ -812,15 +776,6 @@ func (i *InputSecureFileLocation) GetAccessHash() (value int64) {
 }
 
 // InputTakeoutFileLocation represents TL type `inputTakeoutFileLocation#29be5899`.
-// Used to download a JSON file that will contain all personal data related to features
-// that do not have a specialized takeout method¹ yet, see here »² for more info on
-// the takeout API.
-//
-// Links:
-//  1. https://core.telegram.org/api/takeout
-//  2. https://core.telegram.org/api/takeout
-//
-// See https://core.telegram.org/constructor/inputTakeoutFileLocation for reference.
 type InputTakeoutFileLocation struct {
 }
 
@@ -920,34 +875,14 @@ func (i *InputTakeoutFileLocation) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputPhotoFileLocation represents TL type `inputPhotoFileLocation#40181ffe`.
-// Use this object to download a photo with upload.getFile¹ method
-//
-// Links:
-//  1. https://core.telegram.org/method/upload.getFile
-//
-// See https://core.telegram.org/constructor/inputPhotoFileLocation for reference.
 type InputPhotoFileLocation struct {
-	// Photo ID, obtained from the photo¹ object
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/photo
+	// ID field of InputPhotoFileLocation.
 	ID int64
-	// Photo's access hash, obtained from the photo¹ object
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/photo
+	// AccessHash field of InputPhotoFileLocation.
 	AccessHash int64
-	// File reference¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/file-references
+	// FileReference field of InputPhotoFileLocation.
 	FileReference []byte
-	// The PhotoSize¹ to download: must be set to the type field of the desired PhotoSize
-	// object of the photo²
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/PhotoSize
-	//  2) https://core.telegram.org/constructor/photo
+	// ThumbSize field of InputPhotoFileLocation.
 	ThumbSize string
 }
 
@@ -1153,21 +1088,18 @@ func (i *InputPhotoFileLocation) GetThumbSize() (value string) {
 }
 
 // InputPhotoLegacyFileLocation represents TL type `inputPhotoLegacyFileLocation#d83466f3`.
-// DEPRECATED legacy photo file location
-//
-// See https://core.telegram.org/constructor/inputPhotoLegacyFileLocation for reference.
 type InputPhotoLegacyFileLocation struct {
-	// Photo ID
+	// ID field of InputPhotoLegacyFileLocation.
 	ID int64
-	// Access hash
+	// AccessHash field of InputPhotoLegacyFileLocation.
 	AccessHash int64
-	// File reference
+	// FileReference field of InputPhotoLegacyFileLocation.
 	FileReference []byte
-	// Volume ID
+	// VolumeID field of InputPhotoLegacyFileLocation.
 	VolumeID int64
-	// Local ID
+	// LocalID field of InputPhotoLegacyFileLocation.
 	LocalID int
-	// Secret
+	// Secret field of InputPhotoLegacyFileLocation.
 	Secret int64
 }
 
@@ -1423,20 +1355,14 @@ func (i *InputPhotoLegacyFileLocation) GetSecret() (value int64) {
 }
 
 // InputPeerPhotoFileLocation represents TL type `inputPeerPhotoFileLocation#37257e99`.
-// Location of profile photo of channel/group/supergroup/user
-//
-// See https://core.telegram.org/constructor/inputPeerPhotoFileLocation for reference.
 type InputPeerPhotoFileLocation struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputPeerPhotoFileLocation.
 	Flags bin.Fields
-	// Whether to download the high-quality version of the picture
+	// Big field of InputPeerPhotoFileLocation.
 	Big bool
-	// The peer whose profile picture should be downloaded
+	// Peer field of InputPeerPhotoFileLocation.
 	Peer InputPeerClass
-	// Photo ID
+	// PhotoID field of InputPeerPhotoFileLocation.
 	PhotoID int64
 }
 
@@ -1646,16 +1572,10 @@ func (i *InputPeerPhotoFileLocation) GetPhotoID() (value int64) {
 }
 
 // InputStickerSetThumb represents TL type `inputStickerSetThumb#9d84f3db`.
-// Location of stickerset thumbnail (see files¹)
-//
-// Links:
-//  1. https://core.telegram.org/api/files
-//
-// See https://core.telegram.org/constructor/inputStickerSetThumb for reference.
 type InputStickerSetThumb struct {
-	// Sticker set
+	// Stickerset field of InputStickerSetThumb.
 	Stickerset InputStickerSetClass
-	// Thumbnail version
+	// ThumbVersion field of InputStickerSetThumb.
 	ThumbVersion int
 }
 
@@ -1816,27 +1736,20 @@ func (i *InputStickerSetThumb) GetThumbVersion() (value int) {
 }
 
 // InputGroupCallStream represents TL type `inputGroupCallStream#598a92a`.
-// Chunk of a livestream
-//
-// See https://core.telegram.org/constructor/inputGroupCallStream for reference.
 type InputGroupCallStream struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputGroupCallStream.
 	Flags bin.Fields
-	// Livestream info
+	// Call field of InputGroupCallStream.
 	Call InputGroupCallClass
-	// Timestamp in milliseconds
+	// TimeMs field of InputGroupCallStream.
 	TimeMs int64
-	// Specifies the duration of the video segment to fetch in milliseconds, by bitshifting
-	// 1000 to the right scale times: duration_ms := 1000 >> scale
+	// Scale field of InputGroupCallStream.
 	Scale int
-	// Selected video channel
+	// VideoChannel field of InputGroupCallStream.
 	//
 	// Use SetVideoChannel and GetVideoChannel helpers.
 	VideoChannel int
-	// Selected video quality (0 = lowest, 1 = medium, 2 = best)
+	// VideoQuality field of InputGroupCallStream.
 	//
 	// Use SetVideoQuality and GetVideoQuality helpers.
 	VideoQuality int
@@ -2128,8 +2041,6 @@ func (i *InputGroupCallStream) GetVideoQuality() (value int, ok bool) {
 }
 
 // InputPeerPhotoFileLocationLegacy represents TL type `inputPeerPhotoFileLocationLegacy#27d69997`.
-//
-// See https://core.telegram.org/constructor/inputPeerPhotoFileLocationLegacy for reference.
 type InputPeerPhotoFileLocationLegacy struct {
 	// Flags field of InputPeerPhotoFileLocationLegacy.
 	Flags bin.Fields
@@ -2374,8 +2285,6 @@ func (i *InputPeerPhotoFileLocationLegacy) GetLocalID() (value int) {
 }
 
 // InputStickerSetThumbLegacy represents TL type `inputStickerSetThumbLegacy#dbaeae9`.
-//
-// See https://core.telegram.org/constructor/inputStickerSetThumbLegacy for reference.
 type InputStickerSetThumbLegacy struct {
 	// Stickerset field of InputStickerSetThumbLegacy.
 	Stickerset InputStickerSetClass
@@ -2570,8 +2479,6 @@ func (i *InputStickerSetThumbLegacy) GetLocalID() (value int) {
 const InputFileLocationClassName = "InputFileLocation"
 
 // InputFileLocationClass represents InputFileLocation generic type.
-//
-// See https://core.telegram.org/type/InputFileLocation for reference.
 //
 // Constructors:
 //   - [InputFileLocation]

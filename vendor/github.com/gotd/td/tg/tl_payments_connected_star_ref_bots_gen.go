@@ -32,18 +32,12 @@ var (
 )
 
 // PaymentsConnectedStarRefBots represents TL type `payments.connectedStarRefBots#98d5ea1d`.
-// Active affiliations¹
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/referrals#becoming-an-affiliate
-//
-// See https://core.telegram.org/constructor/payments.connectedStarRefBots for reference.
 type PaymentsConnectedStarRefBots struct {
-	// Total number of active affiliations
+	// Count field of PaymentsConnectedStarRefBots.
 	Count int
-	// The affiliations
+	// ConnectedBots field of PaymentsConnectedStarRefBots.
 	ConnectedBots []ConnectedBotStarRef
-	// Peers mentioned in connected_bots
+	// Users field of PaymentsConnectedStarRefBots.
 	Users []UserClass
 }
 

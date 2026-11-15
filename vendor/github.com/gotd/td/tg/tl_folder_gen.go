@@ -32,26 +32,20 @@ var (
 )
 
 // Folder represents TL type `folder#ff544e65`.
-// Folder
-//
-// See https://core.telegram.org/constructor/folder for reference.
 type Folder struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Folder.
 	Flags bin.Fields
-	// Automatically add new channels to this folder
+	// AutofillNewBroadcasts field of Folder.
 	AutofillNewBroadcasts bool
-	// Automatically add joined new public supergroups to this folder
+	// AutofillPublicGroups field of Folder.
 	AutofillPublicGroups bool
-	// Automatically add new private chats to this folder
+	// AutofillNewCorrespondents field of Folder.
 	AutofillNewCorrespondents bool
-	// Folder ID
+	// ID field of Folder.
 	ID int
-	// Folder title
+	// Title field of Folder.
 	Title string
-	// Folder picture
+	// Photo field of Folder.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo ChatPhotoClass

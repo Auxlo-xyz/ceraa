@@ -32,14 +32,10 @@ var (
 )
 
 // StatsAbsValueAndPrev represents TL type `statsAbsValueAndPrev#cb43acde`.
-// Statistics value couple; initial and final value for period of time currently in
-// consideration
-//
-// See https://core.telegram.org/constructor/statsAbsValueAndPrev for reference.
 type StatsAbsValueAndPrev struct {
-	// Current value
+	// Current field of StatsAbsValueAndPrev.
 	Current float64
-	// Previous value
+	// Previous field of StatsAbsValueAndPrev.
 	Previous float64
 }
 

@@ -32,13 +32,10 @@ var (
 )
 
 // PhotosPhoto represents TL type `photos.photo#20212ca8`.
-// Photo with auxiliary data.
-//
-// See https://core.telegram.org/constructor/photos.photo for reference.
 type PhotosPhoto struct {
-	// Photo
+	// Photo field of PhotosPhoto.
 	Photo PhotoClass
-	// Users
+	// Users field of PhotosPhoto.
 	Users []UserClass
 }
 

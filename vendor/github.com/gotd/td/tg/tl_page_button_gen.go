@@ -32,8 +32,6 @@ var (
 )
 
 // PageButton represents TL type `pageButton#692a5488`.
-//
-// See https://core.telegram.org/constructor/pageButton for reference.
 type PageButton struct {
 	// Flags field of PageButton.
 	Flags bin.Fields

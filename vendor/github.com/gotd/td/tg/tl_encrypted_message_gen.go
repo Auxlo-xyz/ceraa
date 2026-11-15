@@ -32,23 +32,16 @@ var (
 )
 
 // EncryptedMessage represents TL type `encryptedMessage#ed18c118`.
-// Encrypted message.
-//
-// See https://core.telegram.org/constructor/encryptedMessage for reference.
 type EncryptedMessage struct {
-	// Random message ID, assigned by the author of message
+	// RandomID field of EncryptedMessage.
 	RandomID int64
-	// ID of encrypted chat
+	// ChatID field of EncryptedMessage.
 	ChatID int
-	// Date of sending
+	// Date field of EncryptedMessage.
 	Date int
-	// TL-serialization of DecryptedMessage¹ type, encrypted with the key created at chat
-	// initialization
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/DecryptedMessage
+	// Bytes field of EncryptedMessage.
 	Bytes []byte
-	// Attached encrypted file
+	// File field of EncryptedMessage.
 	File EncryptedFileClass
 }
 
@@ -284,21 +277,14 @@ func (e *EncryptedMessage) GetFile() (value EncryptedFileClass) {
 }
 
 // EncryptedMessageService represents TL type `encryptedMessageService#23734b06`.
-// Encrypted service message
-//
-// See https://core.telegram.org/constructor/encryptedMessageService for reference.
 type EncryptedMessageService struct {
-	// Random message ID, assigned by the author of message
+	// RandomID field of EncryptedMessageService.
 	RandomID int64
-	// ID of encrypted chat
+	// ChatID field of EncryptedMessageService.
 	ChatID int
-	// Date of sending
+	// Date field of EncryptedMessageService.
 	Date int
-	// TL-serialization of the DecryptedMessage¹ type, encrypted with the key created at
-	// chat initialization
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/DecryptedMessage
+	// Bytes field of EncryptedMessageService.
 	Bytes []byte
 }
 
@@ -508,8 +494,6 @@ const EncryptedMessageClassName = "EncryptedMessage"
 
 // EncryptedMessageClass represents EncryptedMessage generic type.
 //
-// See https://core.telegram.org/type/EncryptedMessage for reference.
-//
 // Constructors:
 //   - [EncryptedMessage]
 //   - [EncryptedMessageService]
@@ -543,20 +527,16 @@ type EncryptedMessageClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Random message ID, assigned by the author of message
+	// RandomID field of EncryptedMessage.
 	GetRandomID() (value int64)
 
-	// ID of encrypted chat
+	// ChatID field of EncryptedMessage.
 	GetChatID() (value int)
 
-	// Date of sending
+	// Date field of EncryptedMessage.
 	GetDate() (value int)
 
-	// TL-serialization of DecryptedMessage¹ type, encrypted with the key created at chat
-	// initialization
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/DecryptedMessage
+	// Bytes field of EncryptedMessage.
 	GetBytes() (value []byte)
 }
 

@@ -32,19 +32,8 @@ var (
 )
 
 // AuthAcceptLoginTokenRequest represents TL type `auth.acceptLoginToken#e894ad4d`.
-// Accept QR code login token, logging in the app that generated it.
-// Returns info about the new session.
-// For more info, see login via QR code¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/qr-login
-//
-// See https://core.telegram.org/method/auth.acceptLoginToken for reference.
 type AuthAcceptLoginTokenRequest struct {
-	// Login token embedded in QR code, for more info, see login via QR code¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/qr-login
+	// Token field of AuthAcceptLoginTokenRequest.
 	Token []byte
 }
 
@@ -170,21 +159,6 @@ func (a *AuthAcceptLoginTokenRequest) GetToken() (value []byte) {
 }
 
 // AuthAcceptLoginToken invokes method auth.acceptLoginToken#e894ad4d returning error if any.
-// Accept QR code login token, logging in the app that generated it.
-// Returns info about the new session.
-// For more info, see login via QR code¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/qr-login
-//
-// Possible errors:
-//
-//	400 AUTH_TOKEN_ALREADY_ACCEPTED: The specified auth token was already accepted.
-//	400 AUTH_TOKEN_EXCEPTION: An error occurred while importing the auth token.
-//	400 AUTH_TOKEN_EXPIRED: The authorization token has expired.
-//	400 AUTH_TOKEN_INVALIDX: The specified auth token is invalid.
-//
-// See https://core.telegram.org/method/auth.acceptLoginToken for reference.
 func (c *Client) AuthAcceptLoginToken(ctx context.Context, token []byte) (*Authorization, error) {
 	var result Authorization
 

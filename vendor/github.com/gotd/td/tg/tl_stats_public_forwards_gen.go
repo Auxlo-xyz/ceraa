@@ -32,33 +32,20 @@ var (
 )
 
 // StatsPublicForwards represents TL type `stats.publicForwards#93037e20`.
-// Contains info about the forwards of a story¹ as a message to public chats and reposts
-// by public channels.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/stats.publicForwards for reference.
 type StatsPublicForwards struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StatsPublicForwards.
 	Flags bin.Fields
-	// Total number of results
+	// Count field of StatsPublicForwards.
 	Count int
-	// Info about the forwards of a story.
+	// Forwards field of StatsPublicForwards.
 	Forwards []PublicForwardClass
-	// Offset used for pagination¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets
+	// NextOffset field of StatsPublicForwards.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string
-	// Mentioned chats
+	// Chats field of StatsPublicForwards.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StatsPublicForwards.
 	Users []UserClass
 }
 

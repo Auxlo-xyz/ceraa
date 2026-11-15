@@ -32,9 +32,6 @@ var (
 )
 
 // InputCheckPasswordEmpty represents TL type `inputCheckPasswordEmpty#9880f658`.
-// There is no password
-//
-// See https://core.telegram.org/constructor/inputCheckPasswordEmpty for reference.
 type InputCheckPasswordEmpty struct {
 }
 
@@ -134,27 +131,12 @@ func (i *InputCheckPasswordEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputCheckPasswordSRP represents TL type `inputCheckPasswordSRP#d27ff082`.
-// Constructor for checking the validity of a 2FA SRP password (see SRP¹)
-//
-// Links:
-//  1. https://core.telegram.org/api/srp
-//
-// See https://core.telegram.org/constructor/inputCheckPasswordSRP for reference.
 type InputCheckPasswordSRP struct {
-	// SRP ID¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// SRPID field of InputCheckPasswordSRP.
 	SRPID int64
-	// A parameter (see SRP¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// A field of InputCheckPasswordSRP.
 	A []byte
-	// M1 parameter (see SRP¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// M1 field of InputCheckPasswordSRP.
 	M1 []byte
 }
 
@@ -338,8 +320,6 @@ func (i *InputCheckPasswordSRP) GetM1() (value []byte) {
 const InputCheckPasswordSRPClassName = "InputCheckPasswordSRP"
 
 // InputCheckPasswordSRPClass represents InputCheckPasswordSRP generic type.
-//
-// See https://core.telegram.org/type/InputCheckPasswordSRP for reference.
 //
 // Constructors:
 //   - [InputCheckPasswordEmpty]

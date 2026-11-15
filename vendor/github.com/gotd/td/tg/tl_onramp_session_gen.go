@@ -32,8 +32,6 @@ var (
 )
 
 // OnrampSession represents TL type `onrampSession#d1e42e24`.
-//
-// See https://core.telegram.org/constructor/onrampSession for reference.
 type OnrampSession struct {
 	// Provider field of OnrampSession.
 	Provider string

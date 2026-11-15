@@ -32,70 +32,40 @@ var (
 )
 
 // SecureValue represents TL type `secureValue#187fa0ca`.
-// Secure value
-//
-// See https://core.telegram.org/constructor/secureValue for reference.
 type SecureValue struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of SecureValue.
 	Flags bin.Fields
-	// Secure passport¹ value type
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// Type field of SecureValue.
 	Type SecureValueTypeClass
-	// Encrypted Telegram Passport¹ element data
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// Data field of SecureValue.
 	//
 	// Use SetData and GetData helpers.
 	Data SecureData
-	// Encrypted passport¹ file with the front side of the document
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// FrontSide field of SecureValue.
 	//
 	// Use SetFrontSide and GetFrontSide helpers.
 	FrontSide SecureFileClass
-	// Encrypted passport¹ file with the reverse side of the document
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// ReverseSide field of SecureValue.
 	//
 	// Use SetReverseSide and GetReverseSide helpers.
 	ReverseSide SecureFileClass
-	// Encrypted passport¹ file with a selfie of the user holding the document
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// Selfie field of SecureValue.
 	//
 	// Use SetSelfie and GetSelfie helpers.
 	Selfie SecureFileClass
-	// Array of encrypted passport¹ files with translated versions of the provided documents
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// Translation field of SecureValue.
 	//
 	// Use SetTranslation and GetTranslation helpers.
 	Translation []SecureFileClass
-	// Array of encrypted passport¹ files with photos the of the documents
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// Files field of SecureValue.
 	//
 	// Use SetFiles and GetFiles helpers.
 	Files []SecureFileClass
-	// Plaintext verified passport¹ data
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// PlainData field of SecureValue.
 	//
 	// Use SetPlainData and GetPlainData helpers.
 	PlainData SecurePlainDataClass
-	// Data hash
+	// Hash field of SecureValue.
 	Hash []byte
 }
 

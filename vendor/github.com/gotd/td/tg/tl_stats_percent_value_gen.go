@@ -32,17 +32,10 @@ var (
 )
 
 // StatsPercentValue represents TL type `statsPercentValue#cbce2fe0`.
-// Channel statistics percentage¹.
-// Compute the percentage simply by doing part * total / 100
-//
-// Links:
-//  1. https://core.telegram.org/api/stats
-//
-// See https://core.telegram.org/constructor/statsPercentValue for reference.
 type StatsPercentValue struct {
-	// Partial value
+	// Part field of StatsPercentValue.
 	Part float64
-	// Total value
+	// Total field of StatsPercentValue.
 	Total float64
 }
 

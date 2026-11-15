@@ -32,11 +32,8 @@ var (
 )
 
 // MessagesDhConfigNotModified represents TL type `messages.dhConfigNotModified#c0e24635`.
-// Configuring parameters did not change.
-//
-// See https://core.telegram.org/constructor/messages.dhConfigNotModified for reference.
 type MessagesDhConfigNotModified struct {
-	// Random sequence of bytes of assigned length
+	// Random field of MessagesDhConfigNotModified.
 	Random []byte
 }
 
@@ -167,23 +164,14 @@ func (d *MessagesDhConfigNotModified) GetRandom() (value []byte) {
 }
 
 // MessagesDhConfig represents TL type `messages.dhConfig#2c221edd`.
-// New set of configuring parameters.
-//
-// See https://core.telegram.org/constructor/messages.dhConfig for reference.
 type MessagesDhConfig struct {
-	// New value prime, see Wikipedia¹
-	//
-	// Links:
-	//  1) https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
+	// G field of MessagesDhConfig.
 	G int
-	// New value primitive root, see Wikipedia¹
-	//
-	// Links:
-	//  1) https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
+	// P field of MessagesDhConfig.
 	P []byte
-	// Version of set of parameters
+	// Version field of MessagesDhConfig.
 	Version int
-	// Random sequence of bytes of assigned length
+	// Random field of MessagesDhConfig.
 	Random []byte
 }
 
@@ -393,8 +381,6 @@ const MessagesDhConfigClassName = "messages.DhConfig"
 
 // MessagesDhConfigClass represents messages.DhConfig generic type.
 //
-// See https://core.telegram.org/type/messages.DhConfig for reference.
-//
 // Constructors:
 //   - [MessagesDhConfigNotModified]
 //   - [MessagesDhConfig]
@@ -428,7 +414,7 @@ type MessagesDhConfigClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Random sequence of bytes of assigned length
+	// Random field of MessagesDhConfigNotModified.
 	GetRandom() (value []byte)
 	// AsModified tries to map MessagesDhConfigClass to MessagesDhConfig.
 	AsModified() (*MessagesDhConfig, bool)

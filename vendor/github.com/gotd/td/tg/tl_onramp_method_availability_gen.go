@@ -32,8 +32,6 @@ var (
 )
 
 // OnrampMethodAvailability represents TL type `onrampMethodAvailability#9ec8c6a8`.
-//
-// See https://core.telegram.org/constructor/onrampMethodAvailability for reference.
 type OnrampMethodAvailability struct {
 	// Flags field of OnrampMethodAvailability.
 	Flags bin.Fields

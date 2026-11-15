@@ -32,8 +32,6 @@ var (
 )
 
 // InputRichFilePhoto represents TL type `inputRichFilePhoto#9b00622b`.
-//
-// See https://core.telegram.org/constructor/inputRichFilePhoto for reference.
 type InputRichFilePhoto struct {
 	// ID field of InputRichFilePhoto.
 	ID string
@@ -198,8 +196,6 @@ func (i *InputRichFilePhoto) GetPhoto() (value InputPhotoClass) {
 }
 
 // InputRichFileDocument represents TL type `inputRichFileDocument#83281dbd`.
-//
-// See https://core.telegram.org/constructor/inputRichFileDocument for reference.
 type InputRichFileDocument struct {
 	// ID field of InputRichFileDocument.
 	ID string
@@ -367,8 +363,6 @@ func (i *InputRichFileDocument) GetDocument() (value InputDocumentClass) {
 const InputRichFileClassName = "InputRichFile"
 
 // InputRichFileClass represents InputRichFile generic type.
-//
-// See https://core.telegram.org/type/InputRichFile for reference.
 //
 // Constructors:
 //   - [InputRichFilePhoto]

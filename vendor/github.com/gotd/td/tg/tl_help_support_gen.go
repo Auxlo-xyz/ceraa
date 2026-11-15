@@ -32,13 +32,10 @@ var (
 )
 
 // HelpSupport represents TL type `help.support#17c6b5f6`.
-// Info on support user.
-//
-// See https://core.telegram.org/constructor/help.support for reference.
 type HelpSupport struct {
-	// Phone number
+	// PhoneNumber field of HelpSupport.
 	PhoneNumber string
-	// User
+	// User field of HelpSupport.
 	User UserClass
 }
 

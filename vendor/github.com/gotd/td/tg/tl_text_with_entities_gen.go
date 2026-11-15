@@ -32,19 +32,10 @@ var (
 )
 
 // TextWithEntities represents TL type `textWithEntities#751f3146`.
-// Styled text with message entities¹
-//
-// Links:
-//  1. https://core.telegram.org/api/entities
-//
-// See https://core.telegram.org/constructor/textWithEntities for reference.
 type TextWithEntities struct {
-	// Text
+	// Text field of TextWithEntities.
 	Text string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of TextWithEntities.
 	Entities []MessageEntityClass
 }
 

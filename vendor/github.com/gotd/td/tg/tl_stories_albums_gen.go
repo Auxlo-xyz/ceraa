@@ -32,12 +32,6 @@ var (
 )
 
 // StoriesAlbumsNotModified represents TL type `stories.albumsNotModified#564edaeb`.
-// The story album list »¹ hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#story-albums
-//
-// See https://core.telegram.org/constructor/stories.albumsNotModified for reference.
 type StoriesAlbumsNotModified struct {
 }
 
@@ -137,20 +131,10 @@ func (a *StoriesAlbumsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // StoriesAlbums represents TL type `stories.albums#c3987a3a`.
-// Story albums »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#story-albums
-//
-// See https://core.telegram.org/constructor/stories.albums for reference.
 type StoriesAlbums struct {
-	// Hash to pass to stories.getAlbums¹ to avoid returning any results if they haven't
-	// changed.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/stories.getAlbums
+	// Hash field of StoriesAlbums.
 	Hash int64
-	// The albums.
+	// Albums field of StoriesAlbums.
 	Albums []StoryAlbum
 }
 
@@ -324,8 +308,6 @@ func (a *StoriesAlbums) GetAlbums() (value []StoryAlbum) {
 const StoriesAlbumsClassName = "stories.Albums"
 
 // StoriesAlbumsClass represents stories.Albums generic type.
-//
-// See https://core.telegram.org/type/stories.Albums for reference.
 //
 // Constructors:
 //   - [StoriesAlbumsNotModified]

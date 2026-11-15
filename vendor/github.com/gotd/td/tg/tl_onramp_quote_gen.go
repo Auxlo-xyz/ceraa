@@ -32,8 +32,6 @@ var (
 )
 
 // OnrampQuote represents TL type `onrampQuote#7a8011e9`.
-//
-// See https://core.telegram.org/constructor/onrampQuote for reference.
 type OnrampQuote struct {
 	// BaseCurrency field of OnrampQuote.
 	BaseCurrency string

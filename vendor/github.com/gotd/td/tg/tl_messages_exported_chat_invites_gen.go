@@ -32,15 +32,12 @@ var (
 )
 
 // MessagesExportedChatInvites represents TL type `messages.exportedChatInvites#bdc62dcc`.
-// Info about chat invites exported by a certain admin.
-//
-// See https://core.telegram.org/constructor/messages.exportedChatInvites for reference.
 type MessagesExportedChatInvites struct {
-	// Number of invites exported by the admin
+	// Count field of MessagesExportedChatInvites.
 	Count int
-	// Exported invites
+	// Invites field of MessagesExportedChatInvites.
 	Invites []ExportedChatInviteClass
-	// Info about the admin
+	// Users field of MessagesExportedChatInvites.
 	Users []UserClass
 }
 

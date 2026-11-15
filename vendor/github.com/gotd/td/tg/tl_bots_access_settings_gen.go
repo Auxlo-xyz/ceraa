@@ -32,8 +32,6 @@ var (
 )
 
 // BotsAccessSettings represents TL type `bots.accessSettings#dd1fbf93`.
-//
-// See https://core.telegram.org/constructor/bots.accessSettings for reference.
 type BotsAccessSettings struct {
 	// Flags field of BotsAccessSettings.
 	Flags bin.Fields

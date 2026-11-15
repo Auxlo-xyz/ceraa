@@ -32,13 +32,10 @@ var (
 )
 
 // MessagesHighScores represents TL type `messages.highScores#9a3bfd99`.
-// Highscores in a game
-//
-// See https://core.telegram.org/constructor/messages.highScores for reference.
 type MessagesHighScores struct {
-	// Highscores
+	// Scores field of MessagesHighScores.
 	Scores []HighScore
-	// Users, associated to the highscores
+	// Users field of MessagesHighScores.
 	Users []UserClass
 }
 

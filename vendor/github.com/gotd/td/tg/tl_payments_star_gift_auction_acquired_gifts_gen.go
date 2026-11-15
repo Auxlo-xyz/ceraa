@@ -32,18 +32,12 @@ var (
 )
 
 // PaymentsStarGiftAuctionAcquiredGifts represents TL type `payments.starGiftAuctionAcquiredGifts#7d5bd1f0`.
-// Describes all the gifts that the current user won in an auction¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/payments.starGiftAuctionAcquiredGifts for reference.
 type PaymentsStarGiftAuctionAcquiredGifts struct {
-	// The gifts
+	// Gifts field of PaymentsStarGiftAuctionAcquiredGifts.
 	Gifts []StarGiftAuctionAcquiredGift
-	// Mentioned users
+	// Users field of PaymentsStarGiftAuctionAcquiredGifts.
 	Users []UserClass
-	// Mentioned chats
+	// Chats field of PaymentsStarGiftAuctionAcquiredGifts.
 	Chats []ChatClass
 }
 

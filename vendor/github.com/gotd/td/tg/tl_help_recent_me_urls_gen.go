@@ -32,15 +32,12 @@ var (
 )
 
 // HelpRecentMeURLs represents TL type `help.recentMeUrls#e0310d7`.
-// Recent t.me URLs
-//
-// See https://core.telegram.org/constructor/help.recentMeUrls for reference.
 type HelpRecentMeURLs struct {
-	// URLs
+	// URLs field of HelpRecentMeURLs.
 	URLs []RecentMeURLClass
-	// Chats
+	// Chats field of HelpRecentMeURLs.
 	Chats []ChatClass
-	// Users
+	// Users field of HelpRecentMeURLs.
 	Users []UserClass
 }
 

@@ -32,11 +32,8 @@ var (
 )
 
 // ForumTopicDeleted represents TL type `forumTopicDeleted#23f109b`.
-// Represents a deleted forum topic.
-//
-// See https://core.telegram.org/constructor/forumTopicDeleted for reference.
 type ForumTopicDeleted struct {
-	// The ID of the deleted forum topic.
+	// ID field of ForumTopicDeleted.
 	ID int
 }
 
@@ -167,88 +164,57 @@ func (f *ForumTopicDeleted) GetID() (value int) {
 }
 
 // ForumTopic represents TL type `forumTopic#fcdad815`.
-// Represents a forum topic¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/forum#forum-topics
-//
-// See https://core.telegram.org/constructor/forumTopic for reference.
 type ForumTopic struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ForumTopic.
 	Flags bin.Fields
-	// Whether the topic was created by the current user
+	// My field of ForumTopic.
 	My bool
-	// Whether the topic is closed (no messages can be sent to it)
+	// Closed field of ForumTopic.
 	Closed bool
-	// Whether the topic is pinned
+	// Pinned field of ForumTopic.
 	Pinned bool
-	// Whether this constructor is a reduced version of the full topic information. If set,
-	// only the my, closed, id, date, title, icon_color, icon_emoji_id and from_id parameters
-	// will contain valid information. Reduced info is usually only returned in topic-related
-	// admin log events »¹ and in the messages.channelMessages² constructor: if needed,
-	// full information can be fetched using messages.getForumTopicsByID³.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/recent-actions
-	//  2) https://core.telegram.org/constructor/messages.channelMessages
-	//  3) https://core.telegram.org/method/messages.getForumTopicsByID
+	// Short field of ForumTopic.
 	Short bool
-	// Whether the topic is hidden (only valid for the "General" topic, id=1)
+	// Hidden field of ForumTopic.
 	Hidden bool
 	// TitleMissing field of ForumTopic.
 	TitleMissing bool
-	// Topic ID¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum#forum-topics
+	// ID field of ForumTopic.
 	ID int
-	// Topic creation date
+	// Date field of ForumTopic.
 	Date int
-	// Contains the supergroup/private chat where the topic is located.
+	// Peer field of ForumTopic.
 	Peer PeerClass
-	// Topic title
+	// Title field of ForumTopic.
 	Title string
-	// If no custom emoji icon is specified, specifies the color of the fallback topic icon
-	// (RGB), one of 0x6FB9F0, 0xFFD67E, 0xCB86DB, 0x8EEE98, 0xFF93B2, or 0xFB6F5F.
+	// IconColor field of ForumTopic.
 	IconColor int
-	// ID of the custom emoji¹ used as topic icon.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
+	// IconEmojiID field of ForumTopic.
 	//
 	// Use SetIconEmojiID and GetIconEmojiID helpers.
 	IconEmojiID int64
-	// ID of the last message that was sent to this topic
+	// TopMessage field of ForumTopic.
 	TopMessage int
-	// Position up to which all incoming messages are read.
+	// ReadInboxMaxID field of ForumTopic.
 	ReadInboxMaxID int
-	// Position up to which all outgoing messages are read.
+	// ReadOutboxMaxID field of ForumTopic.
 	ReadOutboxMaxID int
-	// Number of unread messages
+	// UnreadCount field of ForumTopic.
 	UnreadCount int
-	// Number of unread mentions¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/mentions
+	// UnreadMentionsCount field of ForumTopic.
 	UnreadMentionsCount int
-	// Number of unread reactions to messages you sent
+	// UnreadReactionsCount field of ForumTopic.
 	UnreadReactionsCount int
 	// UnreadPollVotesCount field of ForumTopic.
 	UnreadPollVotesCount int
-	// ID of the peer that created the topic
+	// FromID field of ForumTopic.
 	FromID PeerClass
-	// Notification settings
+	// NotifySettings field of ForumTopic.
 	NotifySettings PeerNotifySettings
-	// Message draft¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/drafts
+	// Draft field of ForumTopic.
 	//
 	// Use SetDraft and GetDraft helpers.
-	Draft DraftMessageClass
+	Draft DraftMessageEmpty
 }
 
 // ForumTopicTypeID is TL type id of ForumTopic.
@@ -337,7 +303,7 @@ func (f *ForumTopic) Zero() bool {
 	if !(f.NotifySettings.Zero()) {
 		return false
 	}
-	if !(f.Draft == nil) {
+	if !(f.Draft.Zero()) {
 		return false
 	}
 
@@ -376,7 +342,7 @@ func (f *ForumTopic) FillFrom(from interface {
 	GetUnreadPollVotesCount() (value int)
 	GetFromID() (value PeerClass)
 	GetNotifySettings() (value PeerNotifySettings)
-	GetDraft() (value DraftMessageClass, ok bool)
+	GetDraft() (value DraftMessageEmpty, ok bool)
 }) {
 	f.My = from.GetMy()
 	f.Closed = from.GetClosed()
@@ -554,7 +520,7 @@ func (f *ForumTopic) SetFlags() {
 	if !(f.IconEmojiID == 0) {
 		f.Flags.Set(0)
 	}
-	if !(f.Draft == nil) {
+	if !(f.Draft.Zero()) {
 		f.Flags.Set(4)
 	}
 }
@@ -607,9 +573,6 @@ func (f *ForumTopic) EncodeBare(b *bin.Buffer) error {
 		return fmt.Errorf("unable to encode forumTopic#fcdad815: field notify_settings: %w", err)
 	}
 	if f.Flags.Has(4) {
-		if f.Draft == nil {
-			return fmt.Errorf("unable to encode forumTopic#fcdad815: field draft is nil")
-		}
 		if err := f.Draft.Encode(b); err != nil {
 			return fmt.Errorf("unable to encode forumTopic#fcdad815: field draft: %w", err)
 		}
@@ -748,11 +711,9 @@ func (f *ForumTopic) DecodeBare(b *bin.Buffer) error {
 		}
 	}
 	if f.Flags.Has(4) {
-		value, err := DecodeDraftMessage(b)
-		if err != nil {
+		if err := f.Draft.Decode(b); err != nil {
 			return fmt.Errorf("unable to decode forumTopic#fcdad815: field draft: %w", err)
 		}
-		f.Draft = value
 	}
 	return nil
 }
@@ -1002,14 +963,14 @@ func (f *ForumTopic) GetNotifySettings() (value PeerNotifySettings) {
 }
 
 // SetDraft sets value of Draft conditional field.
-func (f *ForumTopic) SetDraft(value DraftMessageClass) {
+func (f *ForumTopic) SetDraft(value DraftMessageEmpty) {
 	f.Flags.Set(4)
 	f.Draft = value
 }
 
 // GetDraft returns value of Draft conditional field and
 // boolean which is true if field was set.
-func (f *ForumTopic) GetDraft() (value DraftMessageClass, ok bool) {
+func (f *ForumTopic) GetDraft() (value DraftMessageEmpty, ok bool) {
 	if f == nil {
 		return
 	}
@@ -1023,8 +984,6 @@ func (f *ForumTopic) GetDraft() (value DraftMessageClass, ok bool) {
 const ForumTopicClassName = "ForumTopic"
 
 // ForumTopicClass represents ForumTopic generic type.
-//
-// See https://core.telegram.org/type/ForumTopic for reference.
 //
 // Constructors:
 //   - [ForumTopicDeleted]
@@ -1059,7 +1018,7 @@ type ForumTopicClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// The ID of the deleted forum topic.
+	// ID field of ForumTopicDeleted.
 	GetID() (value int)
 }
 

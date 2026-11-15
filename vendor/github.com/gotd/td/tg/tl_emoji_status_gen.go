@@ -32,9 +32,6 @@ var (
 )
 
 // EmojiStatusEmpty represents TL type `emojiStatusEmpty#2de11aae`.
-// No emoji status is set
-//
-// See https://core.telegram.org/constructor/emojiStatusEmpty for reference.
 type EmojiStatusEmpty struct {
 }
 
@@ -134,24 +131,12 @@ func (e *EmojiStatusEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // EmojiStatus represents TL type `emojiStatus#e7ff068a`.
-// An emoji status¹
-//
-// Links:
-//  1. https://core.telegram.org/api/emoji-status
-//
-// See https://core.telegram.org/constructor/emojiStatus for reference.
 type EmojiStatus struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of EmojiStatus.
 	Flags bin.Fields
-	// Custom emoji document ID¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
+	// DocumentID field of EmojiStatus.
 	DocumentID int64
-	// If set, the emoji status will be active until the specified unixtime.
+	// Until field of EmojiStatus.
 	//
 	// Use SetUntil and GetUntil helpers.
 	Until int
@@ -344,73 +329,28 @@ func (e *EmojiStatus) GetUntil() (value int, ok bool) {
 }
 
 // EmojiStatusCollectible represents TL type `emojiStatusCollectible#7184603b`.
-// An owned collectible gift »¹ as emoji status.
-// Cannot be passed to account.updateEmojiStatus¹, must be converted to an
-// inputEmojiStatusCollectible² first before passing it to that method.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//  2. https://core.telegram.org/method/account.updateEmojiStatus
-//  3. https://core.telegram.org/constructor/inputEmojiStatusCollectible
-//
-// See https://core.telegram.org/constructor/emojiStatusCollectible for reference.
 type EmojiStatusCollectible struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of EmojiStatusCollectible.
 	Flags bin.Fields
-	// ID of the collectible (from starGiftUnique¹.id).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftUnique
+	// CollectibleID field of EmojiStatusCollectible.
 	CollectibleID int64
-	// ID of the custom emoji¹ representing the status.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
+	// DocumentID field of EmojiStatusCollectible.
 	DocumentID int64
-	// Name of the collectible.
+	// Title field of EmojiStatusCollectible.
 	Title string
-	// Unique identifier of the collectible that may be used to create a collectible gift
-	// link »¹ for the current collectible, or to fetch further info about the collectible
-	// using payments.getUniqueStarGift².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#collectible-gift-link
-	//  2) https://core.telegram.org/method/payments.getUniqueStarGift
+	// Slug field of EmojiStatusCollectible.
 	Slug string
-	// The ID of a pattern to apply on the profile's backdrop, correlated to the
-	// starGiftAttributePattern¹ from the gift in slug.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributePattern
+	// PatternDocumentID field of EmojiStatusCollectible.
 	PatternDocumentID int64
-	// Color of the center of the profile backdrop in RGB24 format, from the gift's
-	// starGiftAttributeBackdrop¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeBackdrop
+	// CenterColor field of EmojiStatusCollectible.
 	CenterColor int
-	// Color of the edges of the profile backdrop in RGB24 format, from the gift's
-	// starGiftAttributeBackdrop¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeBackdrop
+	// EdgeColor field of EmojiStatusCollectible.
 	EdgeColor int
-	// Color of the pattern_document_id applied on the profile backdrop in RGB24 format, from
-	// the gift's starGiftAttributeBackdrop¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeBackdrop
+	// PatternColor field of EmojiStatusCollectible.
 	PatternColor int
-	// Color of text on the profile backdrop in RGB24 format, from the gift's
-	// starGiftAttributeBackdrop¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeBackdrop
+	// TextColor field of EmojiStatusCollectible.
 	TextColor int
-	// If set, the emoji status will be active until the specified unixtime.
+	// Until field of EmojiStatusCollectible.
 	//
 	// Use SetUntil and GetUntil helpers.
 	Until int
@@ -803,32 +743,12 @@ func (e *EmojiStatusCollectible) GetUntil() (value int, ok bool) {
 }
 
 // InputEmojiStatusCollectible represents TL type `inputEmojiStatusCollectible#7141dbf`.
-// An owned collectible gift »¹ as emoji status: can only be used in account
-// updateEmojiStatus², is never returned by the API.
-// Note that once set, the status will be returned to users as a emojiStatusCollectible¹
-// constructor, instead (which cannot be passed to account.updateEmojiStatus², and must
-// be converted to an inputEmojiStatusCollectible³ first).
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//  2. https://core.telegram.org/method/account.updateEmojiStatus
-//  3. https://core.telegram.org/constructor/emojiStatusCollectible
-//  4. https://core.telegram.org/method/account.updateEmojiStatus
-//  5. https://core.telegram.org/constructor/inputEmojiStatusCollectible
-//
-// See https://core.telegram.org/constructor/inputEmojiStatusCollectible for reference.
 type InputEmojiStatusCollectible struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputEmojiStatusCollectible.
 	Flags bin.Fields
-	// ID of the collectible (from starGiftUnique¹.id).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftUnique
+	// CollectibleID field of InputEmojiStatusCollectible.
 	CollectibleID int64
-	// If set, the emoji status will be active until the specified unixtime.
+	// Until field of InputEmojiStatusCollectible.
 	//
 	// Use SetUntil and GetUntil helpers.
 	Until int
@@ -1025,8 +945,6 @@ const EmojiStatusClassName = "EmojiStatus"
 
 // EmojiStatusClass represents EmojiStatus generic type.
 //
-// See https://core.telegram.org/type/EmojiStatus for reference.
-//
 // Constructors:
 //   - [EmojiStatusEmpty]
 //   - [EmojiStatus]
@@ -1087,7 +1005,7 @@ type NotEmptyEmojiStatus interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// If set, the emoji status will be active until the specified unixtime.
+	// Until field of EmojiStatus.
 	GetUntil() (value int, ok bool)
 }
 

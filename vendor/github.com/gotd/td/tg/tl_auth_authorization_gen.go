@@ -32,38 +32,24 @@ var (
 )
 
 // AuthAuthorization represents TL type `auth.authorization#2ea2c0d4`.
-// Contains user authorization info.
-//
-// See https://core.telegram.org/constructor/auth.authorization for reference.
 type AuthAuthorization struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AuthAuthorization.
 	Flags bin.Fields
-	// Suggests the user to set up a 2-step verification password to be able to log in again
+	// SetupPasswordRequired field of AuthAuthorization.
 	SetupPasswordRequired bool
-	// If and only if setup_password_required is set and the user declines to set a 2-step
-	// verification password, they will be able to log into their account via SMS again only
-	// after this many days pass.
+	// OtherwiseReloginDays field of AuthAuthorization.
 	//
 	// Use SetOtherwiseReloginDays and GetOtherwiseReloginDays helpers.
 	OtherwiseReloginDays int
-	// Temporary passport¹ sessions
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// TmpSessions field of AuthAuthorization.
 	//
 	// Use SetTmpSessions and GetTmpSessions helpers.
 	TmpSessions int
-	// A future auth token¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auth#future-auth-tokens
+	// FutureAuthToken field of AuthAuthorization.
 	//
 	// Use SetFutureAuthToken and GetFutureAuthToken helpers.
 	FutureAuthToken []byte
-	// Info on authorized user
+	// User field of AuthAuthorization.
 	User UserClass
 }
 
@@ -380,21 +366,10 @@ func (a *AuthAuthorization) GetUser() (value UserClass) {
 }
 
 // AuthAuthorizationSignUpRequired represents TL type `auth.authorizationSignUpRequired#44747e9a`.
-// An account with this phone number doesn't exist on telegram: the user has to enter
-// basic information and sign up¹
-//
-// Links:
-//  1. https://core.telegram.org/api/auth
-//
-// See https://core.telegram.org/constructor/auth.authorizationSignUpRequired for reference.
 type AuthAuthorizationSignUpRequired struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AuthAuthorizationSignUpRequired.
 	Flags bin.Fields
-	// Telegram's terms of service: the user must read and accept the terms of service before
-	// signing up to telegram
+	// TermsOfService field of AuthAuthorizationSignUpRequired.
 	//
 	// Use SetTermsOfService and GetTermsOfService helpers.
 	TermsOfService HelpTermsOfService
@@ -565,8 +540,6 @@ func (a *AuthAuthorizationSignUpRequired) GetTermsOfService() (value HelpTermsOf
 const AuthAuthorizationClassName = "auth.Authorization"
 
 // AuthAuthorizationClass represents auth.Authorization generic type.
-//
-// See https://core.telegram.org/type/auth.Authorization for reference.
 //
 // Constructors:
 //   - [AuthAuthorization]

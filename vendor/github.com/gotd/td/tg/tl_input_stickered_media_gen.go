@@ -32,11 +32,8 @@ var (
 )
 
 // InputStickeredMediaPhoto represents TL type `inputStickeredMediaPhoto#4a992157`.
-// A photo with stickers attached
-//
-// See https://core.telegram.org/constructor/inputStickeredMediaPhoto for reference.
 type InputStickeredMediaPhoto struct {
-	// The photo
+	// ID field of InputStickeredMediaPhoto.
 	ID InputPhotoClass
 }
 
@@ -172,11 +169,8 @@ func (i *InputStickeredMediaPhoto) GetID() (value InputPhotoClass) {
 }
 
 // InputStickeredMediaDocument represents TL type `inputStickeredMediaDocument#438865b`.
-// A document with stickers attached
-//
-// See https://core.telegram.org/constructor/inputStickeredMediaDocument for reference.
 type InputStickeredMediaDocument struct {
-	// The document
+	// ID field of InputStickeredMediaDocument.
 	ID InputDocumentClass
 }
 
@@ -315,8 +309,6 @@ func (i *InputStickeredMediaDocument) GetID() (value InputDocumentClass) {
 const InputStickeredMediaClassName = "InputStickeredMedia"
 
 // InputStickeredMediaClass represents InputStickeredMedia generic type.
-//
-// See https://core.telegram.org/type/InputStickeredMedia for reference.
 //
 // Constructors:
 //   - [InputStickeredMediaPhoto]

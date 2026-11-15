@@ -32,28 +32,18 @@ var (
 )
 
 // PaymentsStarsRevenueStats represents TL type `payments.starsRevenueStats#6c207376`.
-// Star revenue statistics, see here »¹ for more info.
-// Note that all balances and currency amounts and graph values are in Stars.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars
-//
-// See https://core.telegram.org/constructor/payments.starsRevenueStats for reference.
 type PaymentsStarsRevenueStats struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsStarsRevenueStats.
 	Flags bin.Fields
-	// For ad revenue statistics, ad impressions graph
+	// TopHoursGraph field of PaymentsStarsRevenueStats.
 	//
 	// Use SetTopHoursGraph and GetTopHoursGraph helpers.
 	TopHoursGraph StatsGraphClass
-	// Star revenue graph (number of earned stars)
+	// RevenueGraph field of PaymentsStarsRevenueStats.
 	RevenueGraph StatsGraphClass
-	// Current balance, current withdrawable balance and overall earned Telegram Stars
+	// Status field of PaymentsStarsRevenueStats.
 	Status StarsRevenueStatus
-	// Current conversion rate of Telegram Stars to USD
+	// UsdRate field of PaymentsStarsRevenueStats.
 	UsdRate float64
 }
 

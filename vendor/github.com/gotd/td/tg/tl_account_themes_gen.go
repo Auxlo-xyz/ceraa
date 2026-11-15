@@ -32,9 +32,6 @@ var (
 )
 
 // AccountThemesNotModified represents TL type `account.themesNotModified#f41eb622`.
-// No new themes were installed
-//
-// See https://core.telegram.org/constructor/account.themesNotModified for reference.
 type AccountThemesNotModified struct {
 }
 
@@ -134,16 +131,10 @@ func (t *AccountThemesNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AccountThemes represents TL type `account.themes#9a3d8c6d`.
-// Installed themes
-//
-// See https://core.telegram.org/constructor/account.themes for reference.
 type AccountThemes struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of AccountThemes.
 	Hash int64
-	// Themes
+	// Themes field of AccountThemes.
 	Themes []Theme
 }
 
@@ -317,8 +308,6 @@ func (t *AccountThemes) GetThemes() (value []Theme) {
 const AccountThemesClassName = "account.Themes"
 
 // AccountThemesClass represents account.Themes generic type.
-//
-// See https://core.telegram.org/type/account.Themes for reference.
 //
 // Constructors:
 //   - [AccountThemesNotModified]

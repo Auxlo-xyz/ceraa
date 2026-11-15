@@ -32,9 +32,6 @@ var (
 )
 
 // NotificationSoundDefault represents TL type `notificationSoundDefault#97e8bebe`.
-// Indicates the default notification sound should be used
-//
-// See https://core.telegram.org/constructor/notificationSoundDefault for reference.
 type NotificationSoundDefault struct {
 }
 
@@ -134,9 +131,6 @@ func (n *NotificationSoundDefault) DecodeBare(b *bin.Buffer) error {
 }
 
 // NotificationSoundNone represents TL type `notificationSoundNone#6f0c34df`.
-// No notification sound should be used
-//
-// See https://core.telegram.org/constructor/notificationSoundNone for reference.
 type NotificationSoundNone struct {
 }
 
@@ -236,14 +230,10 @@ func (n *NotificationSoundNone) DecodeBare(b *bin.Buffer) error {
 }
 
 // NotificationSoundLocal represents TL type `notificationSoundLocal#830b9ae4`.
-// Indicates a specific local notification sound should be used
-//
-// See https://core.telegram.org/constructor/notificationSoundLocal for reference.
 type NotificationSoundLocal struct {
-	// Notification sound title
+	// Title field of NotificationSoundLocal.
 	Title string
-	// Notification sound identifier (arbitrary data used by the client to identify a
-	// specific local notification sound)
+	// Data field of NotificationSoundLocal.
 	Data string
 }
 
@@ -399,14 +389,8 @@ func (n *NotificationSoundLocal) GetData() (value string) {
 }
 
 // NotificationSoundRingtone represents TL type `notificationSoundRingtone#ff6c8049`.
-// A specific previously uploaded notification sound should be used
-//
-// See https://core.telegram.org/constructor/notificationSoundRingtone for reference.
 type NotificationSoundRingtone struct {
-	// Document ID of notification sound uploaded using account.uploadRingtone¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/account.uploadRingtone
+	// ID field of NotificationSoundRingtone.
 	ID int64
 }
 
@@ -540,8 +524,6 @@ func (n *NotificationSoundRingtone) GetID() (value int64) {
 const NotificationSoundClassName = "NotificationSound"
 
 // NotificationSoundClass represents NotificationSound generic type.
-//
-// See https://core.telegram.org/type/NotificationSound for reference.
 //
 // Constructors:
 //   - [NotificationSoundDefault]

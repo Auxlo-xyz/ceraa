@@ -32,103 +32,40 @@ var (
 )
 
 // ChatAdminRights represents TL type `chatAdminRights#5fb224d5`.
-// Represents the rights of an admin in a channel/supergroup¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/channel
-//
-// See https://core.telegram.org/constructor/chatAdminRights for reference.
 type ChatAdminRights struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatAdminRights.
 	Flags bin.Fields
-	// If set, allows the admin to modify the description of the channel/supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// ChangeInfo field of ChatAdminRights.
 	ChangeInfo bool
-	// If set, allows the admin to post messages in the channel¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// PostMessages field of ChatAdminRights.
 	PostMessages bool
-	// If set, allows the admin to also edit messages from other admins in the channel¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// EditMessages field of ChatAdminRights.
 	EditMessages bool
-	// If set, allows the admin to also delete messages from other admins in the channel¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// DeleteMessages field of ChatAdminRights.
 	DeleteMessages bool
-	// If set, allows the admin to ban users from the channel/supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// BanUsers field of ChatAdminRights.
 	BanUsers bool
-	// If set, allows the admin to invite users in the channel/supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// InviteUsers field of ChatAdminRights.
 	InviteUsers bool
-	// If set, allows the admin to pin messages in the channel/supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// PinMessages field of ChatAdminRights.
 	PinMessages bool
-	// If set, allows the admin to add other admins with the same (or more limited)
-	// permissions in the channel/supergroup¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// AddAdmins field of ChatAdminRights.
 	AddAdmins bool
-	// Whether this admin is anonymous
+	// Anonymous field of ChatAdminRights.
 	Anonymous bool
-	// If set, allows the admin to change group call/livestream settings
+	// ManageCall field of ChatAdminRights.
 	ManageCall bool
-	// Set this flag if none of the other flags are set, but you still want the user to be an
-	// admin: if this or any of the other flags are set, the admin can get the chat admin
-	// log¹, get chat statistics², get message statistics in channels³, get channel
-	// members, see anonymous administrators in supergroups and ignore slow mode.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/recent-actions
-	//  2) https://core.telegram.org/api/stats
-	//  3) https://core.telegram.org/api/stats
+	// Other field of ChatAdminRights.
 	Other bool
-	// If set, allows the admin to create, delete or modify forum topics »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum#forum-topics
+	// ManageTopics field of ChatAdminRights.
 	ManageTopics bool
-	// If set, allows the admin to post stories¹ as the channel².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories
-	//  2) https://core.telegram.org/api/channel
+	// PostStories field of ChatAdminRights.
 	PostStories bool
-	// If set, allows the admin to edit stories¹ posted by the other admins of the channel².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories
-	//  2) https://core.telegram.org/api/channel
+	// EditStories field of ChatAdminRights.
 	EditStories bool
-	// If set, allows the admin to delete stories¹ posted by the other admins of the
-	// channel².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories
-	//  2) https://core.telegram.org/api/channel
+	// DeleteStories field of ChatAdminRights.
 	DeleteStories bool
-	// If set, allows the admin to manage the direct messages monoforum »¹ and decline
-	// suggested posts »².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/monoforum
-	//  2) https://core.telegram.org/api/suggested-posts
+	// ManageDirectMessages field of ChatAdminRights.
 	ManageDirectMessages bool
 	// ManageRanks field of ChatAdminRights.
 	ManageRanks bool

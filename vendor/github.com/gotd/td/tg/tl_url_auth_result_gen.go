@@ -32,84 +32,48 @@ var (
 )
 
 // URLAuthResultRequest represents TL type `urlAuthResultRequest#bdca6167`.
-// Details about the authorization request, for more info click here »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/url-authorization
-//
-// See https://core.telegram.org/constructor/urlAuthResultRequest for reference.
 type URLAuthResultRequest struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of URLAuthResultRequest.
 	Flags bin.Fields
-	// Whether the bot would like to send messages to the user
+	// RequestWriteAccess field of URLAuthResultRequest.
 	RequestWriteAccess bool
-	// The app/website is requesting the user's phone number; if the user consents, set
-	// share_phone_number when calling messages.acceptUrlAuth¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.acceptUrlAuth
+	// RequestPhoneNumber field of URLAuthResultRequest.
 	RequestPhoneNumber bool
-	// Can only be set if match_codes is also set; if set, clients must ask the user to
-	// select the matching code before showing the rest of the login confirmation UI, and
-	// must validate the selection with messages.checkUrlAuthMatchCode¹ before proceeding
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.checkUrlAuthMatchCode
+	// MatchCodesFirst field of URLAuthResultRequest.
 	MatchCodesFirst bool
-	// Set if an OAuth request originated from an app rather than a website; when set, domain
-	// must be replaced in the confirmation prompt by verified_app_name (if present) or
-	// "Unverified App"
+	// IsApp field of URLAuthResultRequest.
 	IsApp bool
 	// RequestWallet field of URLAuthResultRequest.
 	RequestWallet bool
-	// Username of a bot, which will be used for user authorization. If not specified, the
-	// current bot's username will be assumed. The url's domain must be the same as the
-	// domain linked with the bot. See Linking your domain to the bot¹ for more details.
-	//
-	// Links:
-	//  1) https://core.telegram.org/widgets/login#linking-your-domain-to-the-bot
+	// Bot field of URLAuthResultRequest.
 	Bot UserClass
-	// The domain name of the website on which the user will log in.
+	// Domain field of URLAuthResultRequest.
 	Domain string
-	// The browser the user used to make the OAuth request
+	// Browser field of URLAuthResultRequest.
 	//
 	// Use SetBrowser and GetBrowser helpers.
 	Browser string
-	// The platform (operating system) of the user that made the OAuth request
+	// Platform field of URLAuthResultRequest.
 	//
 	// Use SetPlatform and GetPlatform helpers.
 	Platform string
-	// The IP address of the user making the OAuth request
+	// IP field of URLAuthResultRequest.
 	//
 	// Use SetIP and GetIP helpers.
 	IP string
-	// The location of the user, inferred from the IP address
+	// Region field of URLAuthResultRequest.
 	//
 	// Use SetRegion and GetRegion helpers.
 	Region string
-	// A list of emojis or codes, one of which is currently being shown on the login page of
-	// the website/app; the user must select the matching one and pass it to messages
-	// acceptUrlAuth¹.match_code
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.acceptUrlAuth
+	// MatchCodes field of URLAuthResultRequest.
 	//
 	// Use SetMatchCodes and GetMatchCodes helpers.
 	MatchCodes []string
-	// May contain the ID of the account for which the login request was created; if it
-	// matches a logged-in account, clients should automatically switch to that account and
-	// re-invoke messages.requestUrlAuth¹ before showing the prompt
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.requestUrlAuth
+	// UserIDHint field of URLAuthResultRequest.
 	//
 	// Use SetUserIDHint and GetUserIDHint helpers.
 	UserIDHint int64
-	// Can only be set if is_app is set and the app is verified; must replace domain in the
-	// confirmation prompt when present
+	// VerifiedAppName field of URLAuthResultRequest.
 	//
 	// Use SetVerifiedAppName and GetVerifiedAppName helpers.
 	VerifiedAppName string
@@ -870,26 +834,10 @@ func (u *URLAuthResultRequest) GetTcClientID() (value string, ok bool) {
 }
 
 // URLAuthResultAccepted represents TL type `urlAuthResultAccepted#623a8fa0`.
-// Details about an accepted authorization request, for more info click here »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/url-authorization
-//
-// See https://core.telegram.org/constructor/urlAuthResultAccepted for reference.
 type URLAuthResultAccepted struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of URLAuthResultAccepted.
 	Flags bin.Fields
-	// If present, the URL to open in the external browser (may use a custom scheme for
-	// direct switching to another app); if absent, the login succeeded and clients should
-	// simply show a confirmation toast. Always set for bot button URL authorization¹ and
-	// link URL authorization².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/url-authorization#bot-button-url-authorization
-	//  2) https://core.telegram.org/api/url-authorization#link-url-authorization
+	// URL field of URLAuthResultAccepted.
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
@@ -1057,12 +1005,6 @@ func (u *URLAuthResultAccepted) GetURL() (value string, ok bool) {
 }
 
 // URLAuthResultDefault represents TL type `urlAuthResultDefault#a9d6db1f`.
-// Details about an accepted authorization request, for more info click here »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/url-authorization
-//
-// See https://core.telegram.org/constructor/urlAuthResultDefault for reference.
 type URLAuthResultDefault struct {
 }
 
@@ -1165,8 +1107,6 @@ func (u *URLAuthResultDefault) DecodeBare(b *bin.Buffer) error {
 const URLAuthResultClassName = "UrlAuthResult"
 
 // URLAuthResultClass represents UrlAuthResult generic type.
-//
-// See https://core.telegram.org/type/UrlAuthResult for reference.
 //
 // Constructors:
 //   - [URLAuthResultRequest]

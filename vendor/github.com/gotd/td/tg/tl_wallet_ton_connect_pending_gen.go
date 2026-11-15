@@ -32,8 +32,6 @@ var (
 )
 
 // WalletTonConnectPending represents TL type `wallet.tonConnectPending#85c0f124`.
-//
-// See https://core.telegram.org/constructor/wallet.tonConnectPending for reference.
 type WalletTonConnectPending struct {
 	// Session field of WalletTonConnectPending.
 	Session TonConnectSession

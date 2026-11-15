@@ -32,9 +32,6 @@ var (
 )
 
 // ContactsSponsoredPeersEmpty represents TL type `contacts.sponsoredPeersEmpty#ea32b4b1`.
-// There are no sponsored peers for this query.
-//
-// See https://core.telegram.org/constructor/contacts.sponsoredPeersEmpty for reference.
 type ContactsSponsoredPeersEmpty struct {
 }
 
@@ -134,15 +131,12 @@ func (s *ContactsSponsoredPeersEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // ContactsSponsoredPeers represents TL type `contacts.sponsoredPeers#eb032884`.
-// Sponsored peers.
-//
-// See https://core.telegram.org/constructor/contacts.sponsoredPeers for reference.
 type ContactsSponsoredPeers struct {
-	// Sponsored peers.
+	// Peers field of ContactsSponsoredPeers.
 	Peers []SponsoredPeer
-	// Info about sponsored chats and channels
+	// Chats field of ContactsSponsoredPeers.
 	Chats []ChatClass
-	// Info about sponsored users
+	// Users field of ContactsSponsoredPeers.
 	Users []UserClass
 }
 
@@ -387,8 +381,6 @@ func (s *ContactsSponsoredPeers) MapUsers() (value UserClassArray) {
 const ContactsSponsoredPeersClassName = "contacts.SponsoredPeers"
 
 // ContactsSponsoredPeersClass represents contacts.SponsoredPeers generic type.
-//
-// See https://core.telegram.org/type/contacts.SponsoredPeers for reference.
 //
 // Constructors:
 //   - [ContactsSponsoredPeersEmpty]

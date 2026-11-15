@@ -32,18 +32,12 @@ var (
 )
 
 // PaymentsSavedInfo represents TL type `payments.savedInfo#fb8fe43c`.
-// Saved server-side order information
-//
-// See https://core.telegram.org/constructor/payments.savedInfo for reference.
 type PaymentsSavedInfo struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsSavedInfo.
 	Flags bin.Fields
-	// Whether the user has some saved payment credentials
+	// HasSavedCredentials field of PaymentsSavedInfo.
 	HasSavedCredentials bool
-	// Saved server-side order information
+	// SavedInfo field of PaymentsSavedInfo.
 	//
 	// Use SetSavedInfo and GetSavedInfo helpers.
 	SavedInfo PaymentRequestedInfo

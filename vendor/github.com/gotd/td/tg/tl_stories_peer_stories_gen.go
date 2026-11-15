@@ -32,18 +32,12 @@ var (
 )
 
 // StoriesPeerStories represents TL type `stories.peerStories#cae68768`.
-// Active story list¹ of a specific peer.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#watching-stories
-//
-// See https://core.telegram.org/constructor/stories.peerStories for reference.
 type StoriesPeerStories struct {
-	// Stories
+	// Stories field of StoriesPeerStories.
 	Stories PeerStories
-	// Mentioned chats
+	// Chats field of StoriesPeerStories.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StoriesPeerStories.
 	Users []UserClass
 }
 

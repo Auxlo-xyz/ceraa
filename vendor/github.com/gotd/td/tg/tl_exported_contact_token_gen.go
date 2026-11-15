@@ -32,19 +32,10 @@ var (
 )
 
 // ExportedContactToken represents TL type `exportedContactToken#41bf109b`.
-// Describes a temporary profile link¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#temporary-profile-links
-//
-// See https://core.telegram.org/constructor/exportedContactToken for reference.
 type ExportedContactToken struct {
-	// The temporary profile link¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#temporary-profile-links
+	// URL field of ExportedContactToken.
 	URL string
-	// Its expiration date
+	// Expires field of ExportedContactToken.
 	Expires int
 }
 

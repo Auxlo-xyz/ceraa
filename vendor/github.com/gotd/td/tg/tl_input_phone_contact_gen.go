@@ -32,35 +32,18 @@ var (
 )
 
 // InputPhoneContact represents TL type `inputPhoneContact#6a1dc4be`.
-// Phone contact.
-//
-// See https://core.telegram.org/constructor/inputPhoneContact for reference.
 type InputPhoneContact struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputPhoneContact.
 	Flags bin.Fields
-	// An arbitrary 64-bit integer: it should be set, for example, to an incremental number
-	// when using contacts.importContacts¹, in order to retry importing only the contacts
-	// that weren't imported successfully, according to the client_ids returned in contacts
-	// importedContacts².retry_contacts.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/contacts.importContacts
-	//  2) https://core.telegram.org/constructor/contacts.importedContacts
+	// ClientID field of InputPhoneContact.
 	ClientID int64
-	// Phone number
+	// Phone field of InputPhoneContact.
 	Phone string
-	// Contact's first name
+	// FirstName field of InputPhoneContact.
 	FirstName string
-	// Contact's last name
+	// LastName field of InputPhoneContact.
 	LastName string
-	// A private note for this contact, only visible to us; see here »¹ for more info on
-	// contact notes.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/contacts#private-notes-for-contacts
+	// Note field of InputPhoneContact.
 	//
 	// Use SetNote and GetNote helpers.
 	Note TextWithEntities

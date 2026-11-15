@@ -32,8 +32,6 @@ var (
 )
 
 // ExportedNoPaidMessagesToken represents TL type `exportedNoPaidMessagesToken#695dd042`.
-//
-// See https://core.telegram.org/constructor/exportedNoPaidMessagesToken for reference.
 type ExportedNoPaidMessagesToken struct {
 	// Flags field of ExportedNoPaidMessagesToken.
 	Flags bin.Fields

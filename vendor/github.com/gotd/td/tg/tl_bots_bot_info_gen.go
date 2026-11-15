@@ -32,15 +32,12 @@ var (
 )
 
 // BotsBotInfo represents TL type `bots.botInfo#e8a775b0`.
-// Localized information about a bot.
-//
-// See https://core.telegram.org/constructor/bots.botInfo for reference.
 type BotsBotInfo struct {
-	// Bot name
+	// Name field of BotsBotInfo.
 	Name string
-	// Bot about text
+	// About field of BotsBotInfo.
 	About string
-	// Bot description
+	// Description field of BotsBotInfo.
 	Description string
 }
 

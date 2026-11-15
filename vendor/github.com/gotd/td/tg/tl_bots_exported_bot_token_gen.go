@@ -32,8 +32,6 @@ var (
 )
 
 // BotsExportedBotToken represents TL type `bots.exportedBotToken#3c60b621`.
-//
-// See https://core.telegram.org/constructor/bots.exportedBotToken for reference.
 type BotsExportedBotToken struct {
 	// Token field of BotsExportedBotToken.
 	Token string

@@ -32,13 +32,10 @@ var (
 )
 
 // AccountWebAuthorizations represents TL type `account.webAuthorizations#ed56c9fc`.
-// Web authorizations
-//
-// See https://core.telegram.org/constructor/account.webAuthorizations for reference.
 type AccountWebAuthorizations struct {
-	// Web authorization list
+	// Authorizations field of AccountWebAuthorizations.
 	Authorizations []WebAuthorization
-	// Users
+	// Users field of AccountWebAuthorizations.
 	Users []UserClass
 }
 

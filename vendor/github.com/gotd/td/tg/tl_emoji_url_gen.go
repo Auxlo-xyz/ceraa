@@ -32,13 +32,8 @@ var (
 )
 
 // EmojiURL represents TL type `emojiURL#a575739d`.
-// An HTTP URL which can be used to automatically log in into translation platform and
-// suggest new emoji replacements. The URL will be valid for 30 seconds after generation
-//
-// See https://core.telegram.org/constructor/emojiURL for reference.
 type EmojiURL struct {
-	// An HTTP URL which can be used to automatically log in into translation platform and
-	// suggest new emoji replacements. The URL will be valid for 30 seconds after generation
+	// URL field of EmojiURL.
 	URL string
 }
 

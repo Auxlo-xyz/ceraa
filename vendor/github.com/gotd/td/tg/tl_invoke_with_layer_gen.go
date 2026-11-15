@@ -32,16 +32,10 @@ var (
 )
 
 // InvokeWithLayerRequest represents TL type `invokeWithLayer#da9b0d0d`.
-// Invoke the specified query using the specified API layer¹
-//
-// Links:
-//  1. https://core.telegram.org/api/invoking#layers
-//
-// See https://core.telegram.org/constructor/invokeWithLayer for reference.
 type InvokeWithLayerRequest struct {
-	// The layer to use
+	// Layer field of InvokeWithLayerRequest.
 	Layer int
-	// The query
+	// Query field of InvokeWithLayerRequest.
 	Query bin.Object
 }
 

@@ -32,17 +32,14 @@ var (
 )
 
 // BotCommand represents TL type `botCommand#9852d6d2`.
-// Describes a bot command that can be used in a chat
-//
-// See https://core.telegram.org/constructor/botCommand for reference.
 type BotCommand struct {
 	// Flags field of BotCommand.
 	Flags bin.Fields
 	// Ephemeral field of BotCommand.
 	Ephemeral bool
-	// /command name
+	// Command field of BotCommand.
 	Command string
-	// Description of the command
+	// Description field of BotCommand.
 	Description string
 }
 

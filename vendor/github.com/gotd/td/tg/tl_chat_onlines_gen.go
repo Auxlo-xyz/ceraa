@@ -32,11 +32,8 @@ var (
 )
 
 // ChatOnlines represents TL type `chatOnlines#f041e250`.
-// Number of online users in a chat
-//
-// See https://core.telegram.org/constructor/chatOnlines for reference.
 type ChatOnlines struct {
-	// Number of online users
+	// Onlines field of ChatOnlines.
 	Onlines int
 }
 

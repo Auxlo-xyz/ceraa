@@ -32,25 +32,16 @@ var (
 )
 
 // StarsRating represents TL type `starsRating#1b0e4f07`.
-// Represents the profile's star rating, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars#star-rating
-//
-// See https://core.telegram.org/constructor/starsRating for reference.
 type StarsRating struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarsRating.
 	Flags bin.Fields
-	// The current level, may be negative.
+	// Level field of StarsRating.
 	Level int
-	// The numerical value of the rating required for the current level.
+	// CurrentLevelStars field of StarsRating.
 	CurrentLevelStars int64
-	// Numerical value of the current rating.
+	// Stars field of StarsRating.
 	Stars int64
-	// The numerical value of the rating required for the next level.
+	// NextLevelStars field of StarsRating.
 	//
 	// Use SetNextLevelStars and GetNextLevelStars helpers.
 	NextLevelStars int64

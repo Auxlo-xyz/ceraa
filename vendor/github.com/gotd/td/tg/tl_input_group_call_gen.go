@@ -32,16 +32,10 @@ var (
 )
 
 // InputGroupCall represents TL type `inputGroupCall#d8aa840f`.
-// Points to a specific group call¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/group-calls
-//
-// See https://core.telegram.org/constructor/inputGroupCall for reference.
 type InputGroupCall struct {
-	// Group call ID
+	// ID field of InputGroupCall.
 	ID int64
-	// Group call access hash
+	// AccessHash field of InputGroupCall.
 	AccessHash int64
 }
 
@@ -197,17 +191,8 @@ func (i *InputGroupCall) GetAccessHash() (value int64) {
 }
 
 // InputGroupCallSlug represents TL type `inputGroupCallSlug#fe06823f`.
-// Join a conference call through an invitation link »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#conference-links
-//
-// See https://core.telegram.org/constructor/inputGroupCallSlug for reference.
 type InputGroupCallSlug struct {
-	// Slug from the conference link »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#conference-links
+	// Slug field of InputGroupCallSlug.
 	Slug string
 }
 
@@ -338,17 +323,8 @@ func (i *InputGroupCallSlug) GetSlug() (value string) {
 }
 
 // InputGroupCallInviteMessage represents TL type `inputGroupCallInviteMessage#8c10603f`.
-// Join a group call through a messageActionConferenceCall¹ invitation message.
-//
-// Links:
-//  1. https://core.telegram.org/constructor/messageActionConferenceCall
-//
-// See https://core.telegram.org/constructor/inputGroupCallInviteMessage for reference.
 type InputGroupCallInviteMessage struct {
-	// ID of the messageActionConferenceCall¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/messageActionConferenceCall
+	// MsgID field of InputGroupCallInviteMessage.
 	MsgID int
 }
 
@@ -482,8 +458,6 @@ func (i *InputGroupCallInviteMessage) GetMsgID() (value int) {
 const InputGroupCallClassName = "InputGroupCall"
 
 // InputGroupCallClass represents InputGroupCall generic type.
-//
-// See https://core.telegram.org/type/InputGroupCall for reference.
 //
 // Constructors:
 //   - [InputGroupCall]

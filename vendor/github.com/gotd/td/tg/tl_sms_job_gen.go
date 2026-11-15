@@ -32,15 +32,12 @@ var (
 )
 
 // SMSJob represents TL type `smsJob#e6a1eeb8`.
-// Info about an SMS job.
-//
-// See https://core.telegram.org/constructor/smsJob for reference.
 type SMSJob struct {
-	// Job ID
+	// JobID field of SMSJob.
 	JobID string
-	// Destination phone number
+	// PhoneNumber field of SMSJob.
 	PhoneNumber string
-	// Text
+	// Text field of SMSJob.
 	Text string
 }
 

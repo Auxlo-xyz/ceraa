@@ -32,17 +32,10 @@ var (
 )
 
 // MessageReportOption represents TL type `messageReportOption#7903e3d9`.
-// Report menu option
-//
-// See https://core.telegram.org/constructor/messageReportOption for reference.
 type MessageReportOption struct {
-	// Option title
+	// Text field of MessageReportOption.
 	Text string
-	// Option identifier: if the user selects this option, re-invoke messages.report¹,
-	// passing this option to option
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.report
+	// Option field of MessageReportOption.
 	Option []byte
 }
 

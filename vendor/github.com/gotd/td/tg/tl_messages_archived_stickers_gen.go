@@ -32,13 +32,10 @@ var (
 )
 
 // MessagesArchivedStickers represents TL type `messages.archivedStickers#4fcba9c8`.
-// Archived stickersets
-//
-// See https://core.telegram.org/constructor/messages.archivedStickers for reference.
 type MessagesArchivedStickers struct {
-	// Number of archived stickers
+	// Count field of MessagesArchivedStickers.
 	Count int
-	// Archived stickersets
+	// Sets field of MessagesArchivedStickers.
 	Sets []StickerSetCoveredClass
 }
 

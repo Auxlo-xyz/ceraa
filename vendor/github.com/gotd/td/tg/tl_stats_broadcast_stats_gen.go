@@ -32,75 +32,50 @@ var (
 )
 
 // StatsBroadcastStats represents TL type `stats.broadcastStats#396ca5fc`.
-// Channel statistics¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stats
-//
-// See https://core.telegram.org/constructor/stats.broadcastStats for reference.
 type StatsBroadcastStats struct {
-	// Period in consideration
+	// Period field of StatsBroadcastStats.
 	Period StatsDateRangeDays
-	// Follower count change for period in consideration
+	// Followers field of StatsBroadcastStats.
 	Followers StatsAbsValueAndPrev
-	// total_viewcount/postcount, for posts posted during the period in consideration. Note
-	// that in this case, current refers to the period in consideration (min_date till
-	// max_date), and prev refers to the previous period ((min_date - (max_date - min_date))
-	// till min_date).
+	// ViewsPerPost field of StatsBroadcastStats.
 	ViewsPerPost StatsAbsValueAndPrev
-	// total_sharecount/postcount, for posts posted during the period in consideration. Note
-	// that in this case, current refers to the period in consideration (min_date till
-	// max_date), and prev refers to the previous period ((min_date - (max_date - min_date))
-	// till min_date)
+	// SharesPerPost field of StatsBroadcastStats.
 	SharesPerPost StatsAbsValueAndPrev
-	// total_reactions/postcount, for posts posted during the period in consideration. Note
-	// that in this case, current refers to the period in consideration (min_date till
-	// max_date), and prev refers to the previous period ((min_date - (max_date - min_date))
-	// till min_date)
+	// ReactionsPerPost field of StatsBroadcastStats.
 	ReactionsPerPost StatsAbsValueAndPrev
-	// total_views/storycount, for posts posted during the period in consideration. Note that
-	// in this case, current refers to the period in consideration (min_date till max_date),
-	// and prev refers to the previous period ((min_date - (max_date - min_date)) till
-	// min_date)
+	// ViewsPerStory field of StatsBroadcastStats.
 	ViewsPerStory StatsAbsValueAndPrev
-	// total_shares/storycount, for posts posted during the period in consideration. Note
-	// that in this case, current refers to the period in consideration (min_date till
-	// max_date), and prev refers to the previous period ((min_date - (max_date - min_date))
-	// till min_date)
+	// SharesPerStory field of StatsBroadcastStats.
 	SharesPerStory StatsAbsValueAndPrev
-	// total_reactions/storycount, for posts posted during the period in consideration. Note
-	// that in this case, current refers to the period in consideration (min_date till
-	// max_date), and prev refers to the previous period ((min_date - (max_date - min_date))
-	// till min_date)
+	// ReactionsPerStory field of StatsBroadcastStats.
 	ReactionsPerStory StatsAbsValueAndPrev
-	// Percentage of subscribers with enabled notifications
+	// EnabledNotifications field of StatsBroadcastStats.
 	EnabledNotifications StatsPercentValue
-	// Channel growth graph (absolute subscriber count)
+	// GrowthGraph field of StatsBroadcastStats.
 	GrowthGraph StatsGraphClass
-	// Followers growth graph (relative subscriber count)
+	// FollowersGraph field of StatsBroadcastStats.
 	FollowersGraph StatsGraphClass
-	// Muted users graph (relative)
+	// MuteGraph field of StatsBroadcastStats.
 	MuteGraph StatsGraphClass
-	// Views per hour graph (absolute)
+	// TopHoursGraph field of StatsBroadcastStats.
 	TopHoursGraph StatsGraphClass
-	// Interactions graph (absolute)
+	// InteractionsGraph field of StatsBroadcastStats.
 	InteractionsGraph StatsGraphClass
-	// IV interactions graph (absolute)
+	// IvInteractionsGraph field of StatsBroadcastStats.
 	IvInteractionsGraph StatsGraphClass
-	// Views by source graph (absolute)
+	// ViewsBySourceGraph field of StatsBroadcastStats.
 	ViewsBySourceGraph StatsGraphClass
-	// New followers by source graph (absolute)
+	// NewFollowersBySourceGraph field of StatsBroadcastStats.
 	NewFollowersBySourceGraph StatsGraphClass
-	// Subscriber language graph (pie chart)
+	// LanguagesGraph field of StatsBroadcastStats.
 	LanguagesGraph StatsGraphClass
-	// A graph containing the number of reactions on posts categorized by emotion
+	// ReactionsByEmotionGraph field of StatsBroadcastStats.
 	ReactionsByEmotionGraph StatsGraphClass
-	// A graph containing the number of story views and shares
+	// StoryInteractionsGraph field of StatsBroadcastStats.
 	StoryInteractionsGraph StatsGraphClass
-	// A graph containing the number of reactions on stories categorized by emotion
+	// StoryReactionsByEmotionGraph field of StatsBroadcastStats.
 	StoryReactionsByEmotionGraph StatsGraphClass
-	// Detailed statistics about number of views and shares of recently sent messages and
-	// stories
+	// RecentPostsInteractions field of StatsBroadcastStats.
 	RecentPostsInteractions []PostInteractionCountersClass
 }
 

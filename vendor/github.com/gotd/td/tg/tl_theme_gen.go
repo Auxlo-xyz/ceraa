@@ -32,45 +32,36 @@ var (
 )
 
 // Theme represents TL type `theme#a00e67d6`.
-// Theme
-//
-// See https://core.telegram.org/constructor/theme for reference.
 type Theme struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Theme.
 	Flags bin.Fields
-	// Whether the current user is the creator of this theme
+	// Creator field of Theme.
 	Creator bool
-	// Whether this is the default theme
+	// Default field of Theme.
 	Default bool
-	// Whether this theme is meant to be used as a chat theme¹
-	//
-	// Links:
-	//  1) https://telegram.org/blog/chat-themes-interactive-emoji-read-receipts
+	// ForChat field of Theme.
 	ForChat bool
-	// Theme ID
+	// ID field of Theme.
 	ID int64
-	// Theme access hash
+	// AccessHash field of Theme.
 	AccessHash int64
-	// Unique theme ID
+	// Slug field of Theme.
 	Slug string
-	// Theme name
+	// Title field of Theme.
 	Title string
-	// Theme
+	// Document field of Theme.
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass
-	// Theme settings
+	// Settings field of Theme.
 	//
 	// Use SetSettings and GetSettings helpers.
 	Settings []ThemeSettings
-	// Theme emoji
+	// Emoticon field of Theme.
 	//
 	// Use SetEmoticon and GetEmoticon helpers.
 	Emoticon string
-	// Installation count
+	// InstallsCount field of Theme.
 	//
 	// Use SetInstallsCount and GetInstallsCount helpers.
 	InstallsCount int

@@ -32,19 +32,10 @@ var (
 )
 
 // InputEncryptedChat represents TL type `inputEncryptedChat#f141b5e1`.
-// Creates an encrypted chat.
-//
-// See https://core.telegram.org/constructor/inputEncryptedChat for reference.
 type InputEncryptedChat struct {
-	// Chat ID
+	// ChatID field of InputEncryptedChat.
 	ChatID int
-	// Checking sum from constructor encryptedChat¹, encryptedChatWaiting² or
-	// encryptedChatRequested³
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/encryptedChat
-	//  2) https://core.telegram.org/constructor/encryptedChatWaiting
-	//  3) https://core.telegram.org/constructor/encryptedChatRequested
+	// AccessHash field of InputEncryptedChat.
 	AccessHash int64
 }
 

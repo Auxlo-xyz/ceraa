@@ -32,68 +32,52 @@ var (
 )
 
 // PaymentsPaymentForm represents TL type `payments.paymentForm#a0058751`.
-// Payment form
-//
-// See https://core.telegram.org/constructor/payments.paymentForm for reference.
 type PaymentsPaymentForm struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsPaymentForm.
 	Flags bin.Fields
-	// Whether the user can choose to save credentials.
+	// CanSaveCredentials field of PaymentsPaymentForm.
 	CanSaveCredentials bool
-	// Indicates that the user can save payment credentials, but only after setting up a 2FA
-	// password¹ (currently the account doesn't have a 2FA password²)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
-	//  2) https://core.telegram.org/api/srp
+	// PasswordMissing field of PaymentsPaymentForm.
 	PasswordMissing bool
-	// Form ID
+	// FormID field of PaymentsPaymentForm.
 	FormID int64
-	// Bot ID
+	// BotID field of PaymentsPaymentForm.
 	BotID int64
-	// Form title
+	// Title field of PaymentsPaymentForm.
 	Title string
-	// Description
+	// Description field of PaymentsPaymentForm.
 	Description string
-	// Product photo
+	// Photo field of PaymentsPaymentForm.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo WebDocumentClass
-	// Invoice
+	// Invoice field of PaymentsPaymentForm.
 	Invoice Invoice
-	// Payment provider ID.
+	// ProviderID field of PaymentsPaymentForm.
 	ProviderID int64
-	// Payment form URL
+	// URL field of PaymentsPaymentForm.
 	URL string
-	// Payment provider name.One of the following:- stripe
+	// NativeProvider field of PaymentsPaymentForm.
 	//
 	// Use SetNativeProvider and GetNativeProvider helpers.
 	NativeProvider string
-	// Contains information about the payment provider, if available, to support it natively
-	// without the need for opening the URL.A JSON object that can contain the following
-	// fields:- apple_pay_merchant_id: Apple Pay merchant ID- google_pay_public_key: Google
-	// Pay public key- need_country: True, if the user country must be provided,- need_zip:
-	// True, if the user ZIP/postal code must be provided,- need_cardholder_name: True, if
-	// the cardholder name must be provided
+	// NativeParams field of PaymentsPaymentForm.
 	//
 	// Use SetNativeParams and GetNativeParams helpers.
 	NativeParams DataJSON
-	// Additional payment methods
+	// AdditionalMethods field of PaymentsPaymentForm.
 	//
 	// Use SetAdditionalMethods and GetAdditionalMethods helpers.
 	AdditionalMethods []PaymentFormMethod
-	// Saved server-side order information
+	// SavedInfo field of PaymentsPaymentForm.
 	//
 	// Use SetSavedInfo and GetSavedInfo helpers.
 	SavedInfo PaymentRequestedInfo
-	// Contains information about saved card credentials
+	// SavedCredentials field of PaymentsPaymentForm.
 	//
 	// Use SetSavedCredentials and GetSavedCredentials helpers.
 	SavedCredentials []PaymentSavedCredentialsCard
-	// Users
+	// Users field of PaymentsPaymentForm.
 	Users []UserClass
 }
 
@@ -803,34 +787,24 @@ func (p *PaymentsPaymentForm) MapUsers() (value UserClassArray) {
 }
 
 // PaymentsPaymentFormStars represents TL type `payments.paymentFormStars#7bf6b15c`.
-// Represents a payment form, for payments to be using Telegram Stars, see here »¹ for
-// more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars
-//
-// See https://core.telegram.org/constructor/payments.paymentFormStars for reference.
 type PaymentsPaymentFormStars struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsPaymentFormStars.
 	Flags bin.Fields
-	// Form ID.
+	// FormID field of PaymentsPaymentFormStars.
 	FormID int64
-	// Bot ID.
+	// BotID field of PaymentsPaymentFormStars.
 	BotID int64
-	// Form title
+	// Title field of PaymentsPaymentFormStars.
 	Title string
-	// Description
+	// Description field of PaymentsPaymentFormStars.
 	Description string
-	// Product photo
+	// Photo field of PaymentsPaymentFormStars.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo WebDocumentClass
-	// Invoice
+	// Invoice field of PaymentsPaymentFormStars.
 	Invoice Invoice
-	// Info about users mentioned in the other fields.
+	// Users field of PaymentsPaymentFormStars.
 	Users []UserClass
 }
 
@@ -1173,182 +1147,14 @@ func (p *PaymentsPaymentFormStars) MapUsers() (value UserClassArray) {
 	return UserClassArray(p.Users)
 }
 
-// PaymentsPaymentFormStarGift represents TL type `payments.paymentFormStarGift#b425cfe1`.
-// Represents a payment form for a gift, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/payments.paymentFormStarGift for reference.
-type PaymentsPaymentFormStarGift struct {
-	// Form ID.
-	FormID int64
-	// Invoice
-	Invoice Invoice
-}
-
-// PaymentsPaymentFormStarGiftTypeID is TL type id of PaymentsPaymentFormStarGift.
-const PaymentsPaymentFormStarGiftTypeID = 0xb425cfe1
-
-// construct implements constructor of PaymentsPaymentFormClass.
-func (p PaymentsPaymentFormStarGift) construct() PaymentsPaymentFormClass { return &p }
-
-// Ensuring interfaces in compile-time for PaymentsPaymentFormStarGift.
-var (
-	_ bin.Encoder     = &PaymentsPaymentFormStarGift{}
-	_ bin.Decoder     = &PaymentsPaymentFormStarGift{}
-	_ bin.BareEncoder = &PaymentsPaymentFormStarGift{}
-	_ bin.BareDecoder = &PaymentsPaymentFormStarGift{}
-
-	_ PaymentsPaymentFormClass = &PaymentsPaymentFormStarGift{}
-)
-
-func (p *PaymentsPaymentFormStarGift) Zero() bool {
-	if p == nil {
-		return true
-	}
-	if !(p.FormID == 0) {
-		return false
-	}
-	if !(p.Invoice.Zero()) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (p *PaymentsPaymentFormStarGift) String() string {
-	if p == nil {
-		return "PaymentsPaymentFormStarGift(nil)"
-	}
-	type Alias PaymentsPaymentFormStarGift
-	return fmt.Sprintf("PaymentsPaymentFormStarGift%+v", Alias(*p))
-}
-
-// FillFrom fills PaymentsPaymentFormStarGift from given interface.
-func (p *PaymentsPaymentFormStarGift) FillFrom(from interface {
-	GetFormID() (value int64)
-	GetInvoice() (value Invoice)
-}) {
-	p.FormID = from.GetFormID()
-	p.Invoice = from.GetInvoice()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*PaymentsPaymentFormStarGift) TypeID() uint32 {
-	return PaymentsPaymentFormStarGiftTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*PaymentsPaymentFormStarGift) TypeName() string {
-	return "payments.paymentFormStarGift"
-}
-
-// TypeInfo returns info about TL type.
-func (p *PaymentsPaymentFormStarGift) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "payments.paymentFormStarGift",
-		ID:   PaymentsPaymentFormStarGiftTypeID,
-	}
-	if p == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "FormID",
-			SchemaName: "form_id",
-		},
-		{
-			Name:       "Invoice",
-			SchemaName: "invoice",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (p *PaymentsPaymentFormStarGift) Encode(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't encode payments.paymentFormStarGift#b425cfe1 as nil")
-	}
-	b.PutID(PaymentsPaymentFormStarGiftTypeID)
-	return p.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (p *PaymentsPaymentFormStarGift) EncodeBare(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't encode payments.paymentFormStarGift#b425cfe1 as nil")
-	}
-	b.PutLong(p.FormID)
-	if err := p.Invoice.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode payments.paymentFormStarGift#b425cfe1: field invoice: %w", err)
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (p *PaymentsPaymentFormStarGift) Decode(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't decode payments.paymentFormStarGift#b425cfe1 to nil")
-	}
-	if err := b.ConsumeID(PaymentsPaymentFormStarGiftTypeID); err != nil {
-		return fmt.Errorf("unable to decode payments.paymentFormStarGift#b425cfe1: %w", err)
-	}
-	return p.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (p *PaymentsPaymentFormStarGift) DecodeBare(b *bin.Buffer) error {
-	if p == nil {
-		return fmt.Errorf("can't decode payments.paymentFormStarGift#b425cfe1 to nil")
-	}
-	{
-		value, err := b.Long()
-		if err != nil {
-			return fmt.Errorf("unable to decode payments.paymentFormStarGift#b425cfe1: field form_id: %w", err)
-		}
-		p.FormID = value
-	}
-	{
-		if err := p.Invoice.Decode(b); err != nil {
-			return fmt.Errorf("unable to decode payments.paymentFormStarGift#b425cfe1: field invoice: %w", err)
-		}
-	}
-	return nil
-}
-
-// GetFormID returns value of FormID field.
-func (p *PaymentsPaymentFormStarGift) GetFormID() (value int64) {
-	if p == nil {
-		return
-	}
-	return p.FormID
-}
-
-// GetInvoice returns value of Invoice field.
-func (p *PaymentsPaymentFormStarGift) GetInvoice() (value Invoice) {
-	if p == nil {
-		return
-	}
-	return p.Invoice
-}
-
 // PaymentsPaymentFormClassName is schema name of PaymentsPaymentFormClass.
 const PaymentsPaymentFormClassName = "payments.PaymentForm"
 
 // PaymentsPaymentFormClass represents payments.PaymentForm generic type.
 //
-// See https://core.telegram.org/type/payments.PaymentForm for reference.
-//
 // Constructors:
 //   - [PaymentsPaymentForm]
 //   - [PaymentsPaymentFormStars]
-//   - [PaymentsPaymentFormStarGift]
 //
 // Example:
 //
@@ -1359,7 +1165,6 @@ const PaymentsPaymentFormClassName = "payments.PaymentForm"
 //	switch v := g.(type) {
 //	case *tg.PaymentsPaymentForm: // payments.paymentForm#a0058751
 //	case *tg.PaymentsPaymentFormStars: // payments.paymentFormStars#7bf6b15c
-//	case *tg.PaymentsPaymentFormStarGift: // payments.paymentFormStarGift#b425cfe1
 //	default: panic(v)
 //	}
 type PaymentsPaymentFormClass interface {
@@ -1380,11 +1185,28 @@ type PaymentsPaymentFormClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Form ID
+	// FormID field of PaymentsPaymentForm.
 	GetFormID() (value int64)
 
-	// Invoice
+	// BotID field of PaymentsPaymentForm.
+	GetBotID() (value int64)
+
+	// Title field of PaymentsPaymentForm.
+	GetTitle() (value string)
+
+	// Description field of PaymentsPaymentForm.
+	GetDescription() (value string)
+
+	// Photo field of PaymentsPaymentForm.
+	GetPhoto() (value WebDocumentClass, ok bool)
+
+	// Invoice field of PaymentsPaymentForm.
 	GetInvoice() (value Invoice)
+
+	// Users field of PaymentsPaymentForm.
+	GetUsers() (value []UserClass)
+	// Users field of PaymentsPaymentForm.
+	MapUsers() (value UserClassArray)
 }
 
 // DecodePaymentsPaymentForm implements binary de-serialization for PaymentsPaymentFormClass.
@@ -1404,13 +1226,6 @@ func DecodePaymentsPaymentForm(buf *bin.Buffer) (PaymentsPaymentFormClass, error
 	case PaymentsPaymentFormStarsTypeID:
 		// Decoding payments.paymentFormStars#7bf6b15c.
 		v := PaymentsPaymentFormStars{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode PaymentsPaymentFormClass: %w", err)
-		}
-		return &v, nil
-	case PaymentsPaymentFormStarGiftTypeID:
-		// Decoding payments.paymentFormStarGift#b425cfe1.
-		v := PaymentsPaymentFormStarGift{}
 		if err := v.Decode(buf); err != nil {
 			return nil, fmt.Errorf("unable to decode PaymentsPaymentFormClass: %w", err)
 		}

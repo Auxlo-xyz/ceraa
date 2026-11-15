@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesRecentStickersNotModified represents TL type `messages.recentStickersNotModified#b17f890`.
-// No new recent sticker was found
-//
-// See https://core.telegram.org/constructor/messages.recentStickersNotModified for reference.
 type MessagesRecentStickersNotModified struct {
 }
 
@@ -134,20 +131,14 @@ func (r *MessagesRecentStickersNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesRecentStickers represents TL type `messages.recentStickers#88d37c56`.
-// Recently used stickers
-//
-// See https://core.telegram.org/constructor/messages.recentStickers for reference.
 type MessagesRecentStickers struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesRecentStickers.
 	Hash int64
-	// Emojis associated to stickers
+	// Packs field of MessagesRecentStickers.
 	Packs []StickerPack
-	// Recent stickers
+	// Stickers field of MessagesRecentStickers.
 	Stickers []DocumentClass
-	// When was each sticker last used
+	// Dates field of MessagesRecentStickers.
 	Dates []int
 }
 
@@ -407,8 +398,6 @@ func (r *MessagesRecentStickers) MapStickers() (value DocumentClassArray) {
 const MessagesRecentStickersClassName = "messages.RecentStickers"
 
 // MessagesRecentStickersClass represents messages.RecentStickers generic type.
-//
-// See https://core.telegram.org/type/messages.RecentStickers for reference.
 //
 // Constructors:
 //   - [MessagesRecentStickersNotModified]

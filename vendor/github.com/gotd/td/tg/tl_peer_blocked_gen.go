@@ -32,13 +32,10 @@ var (
 )
 
 // PeerBlocked represents TL type `peerBlocked#e8fd8014`.
-// Information about a blocked peer
-//
-// See https://core.telegram.org/constructor/peerBlocked for reference.
 type PeerBlocked struct {
-	// Peer ID
+	// PeerID field of PeerBlocked.
 	PeerID PeerClass
-	// When was the peer blocked
+	// Date field of PeerBlocked.
 	Date int
 }
 

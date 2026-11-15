@@ -32,24 +32,12 @@ var (
 )
 
 // MessagesDialogFilters represents TL type `messages.dialogFilters#2ad93719`.
-// Folder and folder tags¹ information
-//
-// Links:
-//  1. https://core.telegram.org/api/folders
-//
-// See https://core.telegram.org/constructor/messages.dialogFilters for reference.
 type MessagesDialogFilters struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesDialogFilters.
 	Flags bin.Fields
-	// Whether folder tags¹ are enabled.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#folder-tags
+	// TagsEnabled field of MessagesDialogFilters.
 	TagsEnabled bool
-	// Folders.
+	// Filters field of MessagesDialogFilters.
 	Filters []DialogFilterClass
 }
 

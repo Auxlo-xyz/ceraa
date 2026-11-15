@@ -32,11 +32,8 @@ var (
 )
 
 // EncryptedChatEmpty represents TL type `encryptedChatEmpty#ab7ec0a0`.
-// Empty constructor.
-//
-// See https://core.telegram.org/constructor/encryptedChatEmpty for reference.
 type EncryptedChatEmpty struct {
-	// Chat ID
+	// ID field of EncryptedChatEmpty.
 	ID int
 }
 
@@ -167,19 +164,16 @@ func (e *EncryptedChatEmpty) GetID() (value int) {
 }
 
 // EncryptedChatWaiting represents TL type `encryptedChatWaiting#66b25953`.
-// Chat waiting for approval of second participant.
-//
-// See https://core.telegram.org/constructor/encryptedChatWaiting for reference.
 type EncryptedChatWaiting struct {
-	// Chat ID
+	// ID field of EncryptedChatWaiting.
 	ID int
-	// Checking sum depending on user ID
+	// AccessHash field of EncryptedChatWaiting.
 	AccessHash int64
-	// Date of chat creation
+	// Date field of EncryptedChatWaiting.
 	Date int
-	// Chat creator ID
+	// AdminID field of EncryptedChatWaiting.
 	AdminID int64
-	// ID of second chat participant
+	// ParticipantID field of EncryptedChatWaiting.
 	ParticipantID int64
 }
 
@@ -410,36 +404,24 @@ func (e *EncryptedChatWaiting) GetParticipantID() (value int64) {
 }
 
 // EncryptedChatRequested represents TL type `encryptedChatRequested#48f1d94c`.
-// Request to create an encrypted chat.
-//
-// See https://core.telegram.org/constructor/encryptedChatRequested for reference.
 type EncryptedChatRequested struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of EncryptedChatRequested.
 	Flags bin.Fields
-	// Peer folder ID, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#peer-folders
+	// FolderID field of EncryptedChatRequested.
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Chat ID
+	// ID field of EncryptedChatRequested.
 	ID int
-	// Check sum depending on user ID
+	// AccessHash field of EncryptedChatRequested.
 	AccessHash int64
-	// Chat creation date
+	// Date field of EncryptedChatRequested.
 	Date int
-	// Chat creator ID
+	// AdminID field of EncryptedChatRequested.
 	AdminID int64
-	// ID of second chat participant
+	// ParticipantID field of EncryptedChatRequested.
 	ParticipantID int64
-	// A = g ^ a mod p, see Wikipedia¹
-	//
-	// Links:
-	//  1) https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
+	// GA field of EncryptedChatRequested.
 	GA []byte
 }
 
@@ -755,27 +737,20 @@ func (e *EncryptedChatRequested) GetGA() (value []byte) {
 }
 
 // EncryptedChat represents TL type `encryptedChat#61f0d4c7`.
-// Encrypted chat
-//
-// See https://core.telegram.org/constructor/encryptedChat for reference.
 type EncryptedChat struct {
-	// Chat ID
+	// ID field of EncryptedChat.
 	ID int
-	// Check sum dependent on the user ID
+	// AccessHash field of EncryptedChat.
 	AccessHash int64
-	// Date chat was created
+	// Date field of EncryptedChat.
 	Date int
-	// Chat creator ID
+	// AdminID field of EncryptedChat.
 	AdminID int64
-	// ID of the second chat participant
+	// ParticipantID field of EncryptedChat.
 	ParticipantID int64
-	// B = g ^ b mod p, if the currently authorized user is the chat's creator,or A = g ^ a
-	// mod p otherwiseSee Wikipedia¹ for more info
-	//
-	// Links:
-	//  1) https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange
+	// GAOrB field of EncryptedChat.
 	GAOrB []byte
-	// 64-bit fingerprint of received key
+	// KeyFingerprint field of EncryptedChat.
 	KeyFingerprint int64
 }
 
@@ -1056,18 +1031,12 @@ func (e *EncryptedChat) GetKeyFingerprint() (value int64) {
 }
 
 // EncryptedChatDiscarded represents TL type `encryptedChatDiscarded#1e1c7c45`.
-// Discarded or deleted chat.
-//
-// See https://core.telegram.org/constructor/encryptedChatDiscarded for reference.
 type EncryptedChatDiscarded struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of EncryptedChatDiscarded.
 	Flags bin.Fields
-	// Whether both users of this secret chat should also remove all of its messages
+	// HistoryDeleted field of EncryptedChatDiscarded.
 	HistoryDeleted bool
-	// Chat ID
+	// ID field of EncryptedChatDiscarded.
 	ID int
 }
 
@@ -1251,8 +1220,6 @@ const EncryptedChatClassName = "EncryptedChat"
 
 // EncryptedChatClass represents EncryptedChat generic type.
 //
-// See https://core.telegram.org/type/EncryptedChat for reference.
-//
 // Constructors:
 //   - [EncryptedChatEmpty]
 //   - [EncryptedChatWaiting]
@@ -1292,7 +1259,7 @@ type EncryptedChatClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Chat ID
+	// ID field of EncryptedChatEmpty.
 	GetID() (value int)
 
 	// AsNotEmpty tries to map EncryptedChatClass to NotEmptyEncryptedChat.
@@ -1327,7 +1294,7 @@ type NotEmptyEncryptedChat interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Chat ID
+	// ID field of EncryptedChatWaiting.
 	GetID() (value int)
 }
 

@@ -32,8 +32,6 @@ var (
 )
 
 // ToncenterStreamingURL represents TL type `toncenter.streamingUrl#19887601`.
-//
-// See https://core.telegram.org/constructor/toncenter.streamingUrl for reference.
 type ToncenterStreamingURL struct {
 	// URL field of ToncenterStreamingURL.
 	URL string

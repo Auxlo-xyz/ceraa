@@ -32,113 +32,74 @@ var (
 )
 
 // ChatFull represents TL type `chatFull#2633421b`.
-// Full info about a basic group¹.
-// When updating the local peer database »¹, all fields from the newly received
-// constructor take priority over the old constructor cached locally (including by
-// removing fields that aren't set in the new constructor).
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#basic-groups
-//  2. https://core.telegram.org/api/peers
-//
-// See https://core.telegram.org/constructor/chatFull for reference.
 type ChatFull struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatFull.
 	Flags bin.Fields
-	// Can we change the username of this chat
+	// CanSetUsername field of ChatFull.
 	CanSetUsername bool
-	// Whether scheduled messages¹ are available
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/scheduled-messages
+	// HasScheduled field of ChatFull.
 	HasScheduled bool
-	// Whether the real-time chat translation popup¹ should be hidden.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/translation
+	// TranslationsDisabled field of ChatFull.
 	TranslationsDisabled bool
 	// HasWelcomeMessages field of ChatFull.
 	HasWelcomeMessages bool
-	// ID of the chat
+	// ID field of ChatFull.
 	ID int64
-	// About string for this chat
+	// About field of ChatFull.
 	About string
-	// Participant list
+	// Participants field of ChatFull.
 	Participants ChatParticipantsClass
-	// Chat photo
+	// ChatPhoto field of ChatFull.
 	//
 	// Use SetChatPhoto and GetChatPhoto helpers.
 	ChatPhoto PhotoClass
-	// Notification settings
+	// NotifySettings field of ChatFull.
 	NotifySettings PeerNotifySettings
-	// Chat invite
+	// ExportedInvite field of ChatFull.
 	//
 	// Use SetExportedInvite and GetExportedInvite helpers.
 	ExportedInvite ExportedChatInviteClass
-	// Info about bots that are in this chat
+	// BotInfo field of ChatFull.
 	//
 	// Use SetBotInfo and GetBotInfo helpers.
 	BotInfo []BotInfo
-	// Message ID of the last pinned message¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/pin
+	// PinnedMsgID field of ChatFull.
 	//
 	// Use SetPinnedMsgID and GetPinnedMsgID helpers.
 	PinnedMsgID int
-	// Peer folder ID, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#peer-folders
+	// FolderID field of ChatFull.
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Group call information
+	// Call field of ChatFull.
 	//
 	// Use SetCall and GetCall helpers.
 	Call InputGroupCallClass
-	// Time-To-Live of messages sent by the current user to this chat
+	// TTLPeriod field of ChatFull.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
-	// When using phone.getGroupCallJoinAs¹ to get a list of peers that can be used to join
-	// a group call, this field indicates the peer that should be selected by default.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/phone.getGroupCallJoinAs
+	// GroupcallDefaultJoinAs field of ChatFull.
 	//
 	// Use SetGroupcallDefaultJoinAs and GetGroupcallDefaultJoinAs helpers.
 	GroupcallDefaultJoinAs PeerClass
-	// Emoji representing a specific chat theme
+	// ThemeEmoticon field of ChatFull.
 	//
 	// Use SetThemeEmoticon and GetThemeEmoticon helpers.
 	ThemeEmoticon string
-	// Pending join requests »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/invites#join-requests
+	// RequestsPending field of ChatFull.
 	//
 	// Use SetRequestsPending and GetRequestsPending helpers.
 	RequestsPending int
-	// IDs of users who requested to join recently
+	// RecentRequesters field of ChatFull.
 	//
 	// Use SetRecentRequesters and GetRecentRequesters helpers.
 	RecentRequesters []int64
-	// Allowed message reactions »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/reactions
+	// AvailableReactions field of ChatFull.
 	//
 	// Use SetAvailableReactions and GetAvailableReactions helpers.
 	AvailableReactions ChatReactionsClass
-	// This flag may be used to impose a custom limit of unique reactions (i.e. a
-	// customizable version of appConfig.reactions_uniq_max¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#reactions-uniq-max
+	// ReactionsLimit field of ChatFull.
 	//
 	// Use SetReactionsLimit and GetReactionsLimit helpers.
 	ReactionsLimit int
@@ -1124,371 +1085,214 @@ func (c *ChatFull) GetReactionsLimit() (value int, ok bool) {
 }
 
 // ChannelFull represents TL type `channelFull#c4c4dd40`.
-// Full info about a channel¹, supergroup² or gigagroup³.
-// When updating the local peer database »¹, all fields from the newly received
-// constructor take priority over the old constructor cached locally (including by
-// removing fields that aren't set in the new constructor).
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#channels
-//  2. https://core.telegram.org/api/channel#supergroups
-//  3. https://core.telegram.org/api/channel#gigagroups
-//  4. https://core.telegram.org/api/peers
-//
-// See https://core.telegram.org/constructor/channelFull for reference.
 type ChannelFull struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelFull.
 	Flags bin.Fields
-	// Can we view the participant list?
+	// CanViewParticipants field of ChannelFull.
 	CanViewParticipants bool
-	// Can we set the channel's username?
+	// CanSetUsername field of ChannelFull.
 	CanSetUsername bool
-	// Can we associate¹ a stickerpack to the supergroup?
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/channels.setStickers
+	// CanSetStickers field of ChannelFull.
 	CanSetStickers bool
-	// Is the history before we joined hidden to us?
+	// HiddenPrehistory field of ChannelFull.
 	HiddenPrehistory bool
-	// Can we set the geolocation of this group (for geogroups)
+	// CanSetLocation field of ChannelFull.
 	CanSetLocation bool
-	// Whether scheduled messages are available
+	// HasScheduled field of ChannelFull.
 	HasScheduled bool
-	// Can the user view channel/supergroup statistics¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stats
+	// CanViewStats field of ChannelFull.
 	CanViewStats bool
-	// Whether any anonymous admin of this supergroup was blocked: if set, you won't receive
-	// messages from anonymous group admins »¹ in discussion replies via @replies²
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights#anonymous-admins
-	//  2) https://core.telegram.org/api/discussion
+	// Blocked field of ChannelFull.
 	Blocked bool
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags2 field of ChannelFull.
 	Flags2 bin.Fields
-	// Can we delete this channel?
+	// CanDeleteChannel field of ChannelFull.
 	CanDeleteChannel bool
-	// Whether native antispam¹ functionality is enabled in this supergroup.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/antispam
+	// Antispam field of ChannelFull.
 	Antispam bool
-	// Whether the participant list is hidden.
+	// ParticipantsHidden field of ChannelFull.
 	ParticipantsHidden bool
-	// Whether the real-time chat translation popup¹ should be hidden.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/translation
+	// TranslationsDisabled field of ChannelFull.
 	TranslationsDisabled bool
-	// Whether this user has some pinned stories¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#pinned-or-archived-stories
+	// StoriesPinnedAvailable field of ChannelFull.
 	StoriesPinnedAvailable bool
-	// Users may also choose to display messages from all topics of a forum¹ as if they were
-	// sent to a normal group, using a "View as messages" setting in the local client.  This
-	// setting only affects the current account, and is synced to other logged in sessions
-	// using the channels.toggleViewForumAsMessages² method; invoking this method will
-	// update the value of this flag.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum
-	//  2) https://core.telegram.org/method/channels.toggleViewForumAsMessages
+	// ViewForumAsMessages field of ChannelFull.
 	ViewForumAsMessages bool
-	// Whether ads on this channel were disabled as specified here »¹ (this flag is only
-	// visible to the owner of the channel).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/boost#disable-ads-on-the-channel
+	// RestrictedSponsored field of ChannelFull.
 	RestrictedSponsored bool
-	// If set, this user can view ad revenue statistics »¹ for this channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/revenue#revenue-statistics
+	// CanViewRevenue field of ChannelFull.
 	CanViewRevenue bool
-	// Whether the current user can send or forward paid media »¹ to this channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/paid-media
+	// PaidMediaAllowed field of ChannelFull.
 	PaidMediaAllowed bool
-	// If set, this user can view Telegram Star revenue statistics »¹ for this channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#revenue-statistics
+	// CanViewStarsRevenue field of ChannelFull.
 	CanViewStarsRevenue bool
-	// If set, users may send paid Telegram Star reactions »¹ to messages of this channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/reactions#paid-reactions
+	// PaidReactionsAvailable field of ChannelFull.
 	PaidReactionsAvailable bool
-	// If set, users may send Gifts »¹ to this channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts
+	// StargiftsAvailable field of ChannelFull.
 	StargiftsAvailable bool
-	// If set, admins may enable enable paid messages »¹ in this supergroup.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/paid-messages
+	// PaidMessagesAvailable field of ChannelFull.
 	PaidMessagesAvailable bool
 	// HasWelcomeMessages field of ChannelFull.
 	HasWelcomeMessages bool
-	// ID of the channel
+	// ID field of ChannelFull.
 	ID int64
-	// Info about the channel
+	// About field of ChannelFull.
 	About string
-	// Number of participants of the channel
+	// ParticipantsCount field of ChannelFull.
 	//
 	// Use SetParticipantsCount and GetParticipantsCount helpers.
 	ParticipantsCount int
-	// Number of channel admins
+	// AdminsCount field of ChannelFull.
 	//
 	// Use SetAdminsCount and GetAdminsCount helpers.
 	AdminsCount int
-	// Number of users kicked¹ from the channel
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights
+	// KickedCount field of ChannelFull.
 	//
 	// Use SetKickedCount and GetKickedCount helpers.
 	KickedCount int
-	// Number of users banned¹ from the channel
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights
+	// BannedCount field of ChannelFull.
 	//
 	// Use SetBannedCount and GetBannedCount helpers.
 	BannedCount int
-	// Number of users currently online
+	// OnlineCount field of ChannelFull.
 	//
 	// Use SetOnlineCount and GetOnlineCount helpers.
 	OnlineCount int
-	// Position up to which all incoming messages are read.
+	// ReadInboxMaxID field of ChannelFull.
 	ReadInboxMaxID int
-	// Position up to which all outgoing messages are read.
+	// ReadOutboxMaxID field of ChannelFull.
 	ReadOutboxMaxID int
-	// Count of unread messages
+	// UnreadCount field of ChannelFull.
 	UnreadCount int
-	// Channel picture
+	// ChatPhoto field of ChannelFull.
 	ChatPhoto PhotoClass
-	// Notification settings
+	// NotifySettings field of ChannelFull.
 	NotifySettings PeerNotifySettings
-	// Invite link
+	// ExportedInvite field of ChannelFull.
 	//
 	// Use SetExportedInvite and GetExportedInvite helpers.
 	ExportedInvite ExportedChatInviteClass
-	// Info about bots in the channel/supergroup
+	// BotInfo field of ChannelFull.
 	BotInfo []BotInfo
-	// The chat ID from which this group was migrated¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// MigratedFromChatID field of ChannelFull.
 	//
 	// Use SetMigratedFromChatID and GetMigratedFromChatID helpers.
 	MigratedFromChatID int64
-	// The message ID in the original chat at which this group was migrated¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// MigratedFromMaxID field of ChannelFull.
 	//
 	// Use SetMigratedFromMaxID and GetMigratedFromMaxID helpers.
 	MigratedFromMaxID int
-	// Message ID of the last pinned message¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/pin
+	// PinnedMsgID field of ChannelFull.
 	//
 	// Use SetPinnedMsgID and GetPinnedMsgID helpers.
 	PinnedMsgID int
-	// Associated stickerset
+	// Stickerset field of ChannelFull.
 	//
 	// Use SetStickerset and GetStickerset helpers.
 	Stickerset StickerSet
-	// Identifier of a maximum unavailable message in a channel due to hidden history.
+	// AvailableMinID field of ChannelFull.
 	//
 	// Use SetAvailableMinID and GetAvailableMinID helpers.
 	AvailableMinID int
-	// Peer folder ID, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#peer-folders
+	// FolderID field of ChannelFull.
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// ID of the linked discussion chat¹ for channels (and vice versa, the ID of the linked
-	// channel for discussion chats).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/discussion
+	// LinkedChatID field of ChannelFull.
 	//
 	// Use SetLinkedChatID and GetLinkedChatID helpers.
 	LinkedChatID int64
-	// Location of the geogroup
+	// Location field of ChannelFull.
 	//
 	// Use SetLocation and GetLocation helpers.
 	Location ChannelLocationClass
-	// If specified, users in supergroups will only be able to send one message every
-	// slowmode_seconds seconds
+	// SlowmodeSeconds field of ChannelFull.
 	//
 	// Use SetSlowmodeSeconds and GetSlowmodeSeconds helpers.
 	SlowmodeSeconds int
-	// Indicates when the user will be allowed to send another message in the supergroup
-	// (unixtime)
+	// SlowmodeNextSendDate field of ChannelFull.
 	//
 	// Use SetSlowmodeNextSendDate and GetSlowmodeNextSendDate helpers.
 	SlowmodeNextSendDate int
-	// If set, specifies the DC to use for fetching channel statistics
+	// StatsDC field of ChannelFull.
 	//
 	// Use SetStatsDC and GetStatsDC helpers.
 	StatsDC int
-	// Latest PTS¹ for this channel
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Pts field of ChannelFull.
 	Pts int
-	// Livestream or group call information
+	// Call field of ChannelFull.
 	//
 	// Use SetCall and GetCall helpers.
 	Call InputGroupCallClass
-	// Time-To-Live of messages in this channel or supergroup
+	// TTLPeriod field of ChannelFull.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
-	// A list of suggested actions¹ for the supergroup admin, see here for more info »².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#suggestions
-	//  2) https://core.telegram.org/api/config#suggestions
+	// PendingSuggestions field of ChannelFull.
 	//
 	// Use SetPendingSuggestions and GetPendingSuggestions helpers.
 	PendingSuggestions []string
-	// When using phone.getGroupCallJoinAs¹ to get a list of peers that can be used to join
-	// a group call, this field indicates the peer that should be selected by default.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/phone.getGroupCallJoinAs
+	// GroupcallDefaultJoinAs field of ChannelFull.
 	//
 	// Use SetGroupcallDefaultJoinAs and GetGroupcallDefaultJoinAs helpers.
 	GroupcallDefaultJoinAs PeerClass
-	// Emoji representing a specific chat theme
+	// ThemeEmoticon field of ChannelFull.
 	//
 	// Use SetThemeEmoticon and GetThemeEmoticon helpers.
 	ThemeEmoticon string
-	// Pending join requests »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/invites#join-requests
+	// RequestsPending field of ChannelFull.
 	//
 	// Use SetRequestsPending and GetRequestsPending helpers.
 	RequestsPending int
-	// IDs of users who requested to join recently
+	// RecentRequesters field of ChannelFull.
 	//
 	// Use SetRecentRequesters and GetRecentRequesters helpers.
 	RecentRequesters []int64
-	// Default peer used for sending messages to this channel
+	// DefaultSendAs field of ChannelFull.
 	//
 	// Use SetDefaultSendAs and GetDefaultSendAs helpers.
 	DefaultSendAs PeerClass
-	// Allowed message reactions »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/reactions
+	// AvailableReactions field of ChannelFull.
 	//
 	// Use SetAvailableReactions and GetAvailableReactions helpers.
 	AvailableReactions ChatReactionsClass
-	// This flag may be used to impose a custom limit of unique reactions (i.e. a
-	// customizable version of appConfig.reactions_uniq_max¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#reactions-uniq-max
+	// ReactionsLimit field of ChannelFull.
 	//
 	// Use SetReactionsLimit and GetReactionsLimit helpers.
 	ReactionsLimit int
-	// Channel stories¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories
+	// Stories field of ChannelFull.
 	//
 	// Use SetStories and GetStories helpers.
 	Stories PeerStories
-	// Wallpaper¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/wallpapers
+	// Wallpaper field of ChannelFull.
 	//
 	// Use SetWallpaper and GetWallpaper helpers.
 	Wallpaper WallPaperClass
-	// The number of boosts¹ the current user has applied to the current supergroup.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/boost
+	// BoostsApplied field of ChannelFull.
 	//
 	// Use SetBoostsApplied and GetBoostsApplied helpers.
 	BoostsApplied int
-	// The number of boosts¹ this supergroup requires to bypass slowmode and other
-	// restrictions, see here »² for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/boost
-	//  2) https://core.telegram.org/api/boost#bypass-slowmode-and-chat-restrictions
+	// BoostsUnrestrict field of ChannelFull.
 	//
 	// Use SetBoostsUnrestrict and GetBoostsUnrestrict helpers.
 	BoostsUnrestrict int
-	// Custom emoji stickerset¹ associated to the current supergroup, set using channels
-	// setEmojiStickers² after reaching the appropriate boost level, see here »³ for more
-	// info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
-	//  2) https://core.telegram.org/method/channels.setEmojiStickers
-	//  3) https://core.telegram.org/api/boost#setting-a-custom-emoji-stickerset-for-supergroups
+	// Emojiset field of ChannelFull.
 	//
 	// Use SetEmojiset and GetEmojiset helpers.
 	Emojiset StickerSet
-	// Bot verification icon¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/verification
+	// BotVerification field of ChannelFull.
 	//
 	// Use SetBotVerification and GetBotVerification helpers.
 	BotVerification BotVerification
-	// Admins with chatAdminRights¹.post_messages rights will see the total number of
-	// received gifts, everyone else will see the number of gifts added to the channel's
-	// profile.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/chatAdminRights
+	// StargiftsCount field of ChannelFull.
 	//
 	// Use SetStargiftsCount and GetStargiftsCount helpers.
 	StargiftsCount int
-	// If set and bigger than 0, this supergroup, monoforum¹ or the monoforum associated to
-	// this channel has enabled paid messages »² and we must pay the specified amount of
-	// Stars³ to send messages to it, see here »⁴ for the full flow. This flag will be
-	// set both for the monoforum and for channelFull⁵ of the associated channel). If set
-	// and equal to 0, the monoforum requires payment in general but we were exempted from
-	// paying.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/monoforum
-	//  2) https://core.telegram.org/api/paid-messages
-	//  3) https://core.telegram.org/api/stars
-	//  4) https://core.telegram.org/api/paid-messages
-	//  5) https://core.telegram.org/constructor/channelFull
+	// SendPaidMessagesStars field of ChannelFull.
 	//
 	// Use SetSendPaidMessagesStars and GetSendPaidMessagesStars helpers.
 	SendPaidMessagesStars int64
-	// The main tab for the channel's profile, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/profile#tabs
+	// MainTab field of ChannelFull.
 	//
 	// Use SetMainTab and GetMainTab helpers.
 	MainTab ProfileTabClass
@@ -4345,8 +4149,6 @@ func (c *ChannelFull) GetShareTheme() (value ShareThemeClass, ok bool) {
 }
 
 // CommunityFull represents TL type `communityFull#cbb7a507`.
-//
-// See https://core.telegram.org/constructor/communityFull for reference.
 type CommunityFull struct {
 	// Flags field of CommunityFull.
 	Flags bin.Fields
@@ -4746,8 +4548,6 @@ const ChatFullClassName = "ChatFull"
 
 // ChatFullClass represents ChatFull generic type.
 //
-// See https://core.telegram.org/type/ChatFull for reference.
-//
 // Constructors:
 //   - [ChatFull]
 //   - [ChannelFull]
@@ -4783,10 +4583,10 @@ type ChatFullClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// ID of the chat
+	// ID field of ChatFull.
 	GetID() (value int64)
 
-	// About string for this chat
+	// About field of ChatFull.
 	GetAbout() (value string)
 }
 

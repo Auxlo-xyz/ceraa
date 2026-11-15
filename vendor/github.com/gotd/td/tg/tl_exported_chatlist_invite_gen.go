@@ -32,26 +32,14 @@ var (
 )
 
 // ExportedChatlistInvite represents TL type `exportedChatlistInvite#c5181ac`.
-// Exported chat folder deep link »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#chat-folder-links
-//
-// See https://core.telegram.org/constructor/exportedChatlistInvite for reference.
 type ExportedChatlistInvite struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ExportedChatlistInvite.
 	Flags bin.Fields
-	// Name of the link
+	// Title field of ExportedChatlistInvite.
 	Title string
-	// The chat folder deep link »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#chat-folder-links
+	// URL field of ExportedChatlistInvite.
 	URL string
-	// Peers to import
+	// Peers field of ExportedChatlistInvite.
 	Peers []PeerClass
 }
 

@@ -32,16 +32,10 @@ var (
 )
 
 // StarGiftUpgradePrice represents TL type `starGiftUpgradePrice#99ea331d`.
-// Indicates the price for a gift upgrade »¹ starting from a specific point in time.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//
-// See https://core.telegram.org/constructor/starGiftUpgradePrice for reference.
 type StarGiftUpgradePrice struct {
-	// UNIX timestamp indicating when the price will be in effect.
+	// Date field of StarGiftUpgradePrice.
 	Date int
-	// Upgrade price.
+	// UpgradeStars field of StarGiftUpgradePrice.
 	UpgradeStars int64
 }
 

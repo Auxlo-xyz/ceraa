@@ -32,9 +32,6 @@ var (
 )
 
 // AccountSavedRingtonesNotModified represents TL type `account.savedRingtonesNotModified#fbf6e8b1`.
-// The notification sound list hasn't changed.
-//
-// See https://core.telegram.org/constructor/account.savedRingtonesNotModified for reference.
 type AccountSavedRingtonesNotModified struct {
 }
 
@@ -134,16 +131,10 @@ func (s *AccountSavedRingtonesNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AccountSavedRingtones represents TL type `account.savedRingtones#c1e92cc5`.
-// A list of saved notification sounds
-//
-// See https://core.telegram.org/constructor/account.savedRingtones for reference.
 type AccountSavedRingtones struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of AccountSavedRingtones.
 	Hash int64
-	// Saved notification sounds
+	// Ringtones field of AccountSavedRingtones.
 	Ringtones []DocumentClass
 }
 
@@ -325,8 +316,6 @@ func (s *AccountSavedRingtones) MapRingtones() (value DocumentClassArray) {
 const AccountSavedRingtonesClassName = "account.SavedRingtones"
 
 // AccountSavedRingtonesClass represents account.SavedRingtones generic type.
-//
-// See https://core.telegram.org/type/account.SavedRingtones for reference.
 //
 // Constructors:
 //   - [AccountSavedRingtonesNotModified]

@@ -32,12 +32,6 @@ var (
 )
 
 // PaymentsStarGiftCollectionsNotModified represents TL type `payments.starGiftCollectionsNotModified#a0ba4f17`.
-// The list of star gift collections »¹ hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#gift-collections
-//
-// See https://core.telegram.org/constructor/payments.starGiftCollectionsNotModified for reference.
 type PaymentsStarGiftCollectionsNotModified struct {
 }
 
@@ -139,14 +133,8 @@ func (s *PaymentsStarGiftCollectionsNotModified) DecodeBare(b *bin.Buffer) error
 }
 
 // PaymentsStarGiftCollections represents TL type `payments.starGiftCollections#8a2932f3`.
-// Represents a list of star gift collections »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#gift-collections
-//
-// See https://core.telegram.org/constructor/payments.starGiftCollections for reference.
 type PaymentsStarGiftCollections struct {
-	// Star gift collections.
+	// Collections field of PaymentsStarGiftCollections.
 	Collections []StarGiftCollection
 }
 
@@ -295,8 +283,6 @@ func (s *PaymentsStarGiftCollections) GetCollections() (value []StarGiftCollecti
 const PaymentsStarGiftCollectionsClassName = "payments.StarGiftCollections"
 
 // PaymentsStarGiftCollectionsClass represents payments.StarGiftCollections generic type.
-//
-// See https://core.telegram.org/type/payments.StarGiftCollections for reference.
 //
 // Constructors:
 //   - [PaymentsStarGiftCollectionsNotModified]

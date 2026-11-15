@@ -32,8 +32,6 @@ var (
 )
 
 // WalletUserAddress represents TL type `walletUserAddress#fe78eecc`.
-//
-// See https://core.telegram.org/constructor/walletUserAddress for reference.
 type WalletUserAddress struct {
 	// Flags field of WalletUserAddress.
 	Flags bin.Fields

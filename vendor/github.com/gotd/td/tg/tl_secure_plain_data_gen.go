@@ -32,15 +32,8 @@ var (
 )
 
 // SecurePlainPhone represents TL type `securePlainPhone#7d6099dd`.
-// Phone number to use in telegram passport¹: it must be verified, first »².
-//
-// Links:
-//  1. https://core.telegram.org/passport
-//  2. https://core.telegram.org/passport/encryption#secureplaindata
-//
-// See https://core.telegram.org/constructor/securePlainPhone for reference.
 type SecurePlainPhone struct {
-	// Phone number
+	// Phone field of SecurePlainPhone.
 	Phone string
 }
 
@@ -171,15 +164,8 @@ func (s *SecurePlainPhone) GetPhone() (value string) {
 }
 
 // SecurePlainEmail represents TL type `securePlainEmail#21ec5a5f`.
-// Email address to use in telegram passport¹: it must be verified, first »².
-//
-// Links:
-//  1. https://core.telegram.org/passport
-//  2. https://core.telegram.org/passport/encryption#secureplaindata
-//
-// See https://core.telegram.org/constructor/securePlainEmail for reference.
 type SecurePlainEmail struct {
-	// Email address
+	// Email field of SecurePlainEmail.
 	Email string
 }
 
@@ -313,8 +299,6 @@ func (s *SecurePlainEmail) GetEmail() (value string) {
 const SecurePlainDataClassName = "SecurePlainData"
 
 // SecurePlainDataClass represents SecurePlainData generic type.
-//
-// See https://core.telegram.org/type/SecurePlainData for reference.
 //
 // Constructors:
 //   - [SecurePlainPhone]

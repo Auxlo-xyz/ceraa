@@ -32,20 +32,12 @@ var (
 )
 
 // GroupCallStreamChannel represents TL type `groupCallStreamChannel#80eb48af`.
-// Info about an RTMP stream in a group call or livestream
-//
-// See https://core.telegram.org/constructor/groupCallStreamChannel for reference.
 type GroupCallStreamChannel struct {
-	// Channel ID
+	// Channel field of GroupCallStreamChannel.
 	Channel int
-	// Specifies the duration of the video segment to fetch in milliseconds, by bitshifting
-	// 1000 to the right scale times: duration_ms := 1000 >> scale.
+	// Scale field of GroupCallStreamChannel.
 	Scale int
-	// Last seen timestamp to easily start fetching livestream chunks using
-	// inputGroupCallStream¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputGroupCallStream
+	// LastTimestampMs field of GroupCallStreamChannel.
 	LastTimestampMs int64
 }
 

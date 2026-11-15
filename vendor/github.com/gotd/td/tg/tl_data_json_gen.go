@@ -32,11 +32,8 @@ var (
 )
 
 // DataJSON represents TL type `dataJSON#7d748d04`.
-// Represents a json-encoded object
-//
-// See https://core.telegram.org/constructor/dataJSON for reference.
 type DataJSON struct {
-	// JSON-encoded object
+	// Data field of DataJSON.
 	Data string
 }
 

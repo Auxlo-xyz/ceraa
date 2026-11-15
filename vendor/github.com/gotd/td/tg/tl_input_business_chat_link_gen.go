@@ -32,30 +32,16 @@ var (
 )
 
 // InputBusinessChatLink represents TL type `inputBusinessChatLink#11679fa7`.
-// Contains info about a business chat deep link »¹ to be created by the current
-// account.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#business-chat-links
-//
-// See https://core.telegram.org/constructor/inputBusinessChatLink for reference.
 type InputBusinessChatLink struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBusinessChatLink.
 	Flags bin.Fields
-	// Message to pre-fill in the message input field.
+	// Message field of InputBusinessChatLink.
 	Message string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of InputBusinessChatLink.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Human-readable name of the link, to simplify management in the UI (only visible to the
-	// creator of the link).
+	// Title field of InputBusinessChatLink.
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string

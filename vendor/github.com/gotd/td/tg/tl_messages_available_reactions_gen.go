@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesAvailableReactionsNotModified represents TL type `messages.availableReactionsNotModified#9f071957`.
-// No new reactions are available
-//
-// See https://core.telegram.org/constructor/messages.availableReactionsNotModified for reference.
 type MessagesAvailableReactionsNotModified struct {
 }
 
@@ -134,22 +131,10 @@ func (a *MessagesAvailableReactionsNotModified) DecodeBare(b *bin.Buffer) error 
 }
 
 // MessagesAvailableReactions represents TL type `messages.availableReactions#768e3aad`.
-// Animations and metadata associated with message reactions »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/reactions
-//
-// See https://core.telegram.org/constructor/messages.availableReactions for reference.
 type MessagesAvailableReactions struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesAvailableReactions.
 	Hash int
-	// Animations and metadata associated with message reactions »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/reactions
+	// Reactions field of MessagesAvailableReactions.
 	Reactions []AvailableReaction
 }
 
@@ -323,8 +308,6 @@ func (a *MessagesAvailableReactions) GetReactions() (value []AvailableReaction) 
 const MessagesAvailableReactionsClassName = "messages.AvailableReactions"
 
 // MessagesAvailableReactionsClass represents messages.AvailableReactions generic type.
-//
-// See https://core.telegram.org/type/messages.AvailableReactions for reference.
 //
 // Constructors:
 //   - [MessagesAvailableReactionsNotModified]

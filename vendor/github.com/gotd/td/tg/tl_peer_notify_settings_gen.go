@@ -32,58 +32,50 @@ var (
 )
 
 // PeerNotifySettings represents TL type `peerNotifySettings#99622c0c`.
-// Notification settings.
-//
-// See https://core.telegram.org/constructor/peerNotifySettings for reference.
 type PeerNotifySettings struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PeerNotifySettings.
 	Flags bin.Fields
-	// (Ternary value) If set, indicates whether or not to display previews of messages in
-	// notifications; otherwise the default behavior should be used.
+	// ShowPreviews field of PeerNotifySettings.
 	//
 	// Use SetShowPreviews and GetShowPreviews helpers.
 	ShowPreviews bool
-	// (Ternary value) If set, indicates whether to mute or unmute the peer; otherwise the
-	// default behavior should be used.
+	// Silent field of PeerNotifySettings.
 	//
 	// Use SetSilent and GetSilent helpers.
 	Silent bool
-	// Mute all notifications until this date
+	// MuteUntil field of PeerNotifySettings.
 	//
 	// Use SetMuteUntil and GetMuteUntil helpers.
 	MuteUntil int
-	// Notification sound for the official iOS application
+	// IosSound field of PeerNotifySettings.
 	//
 	// Use SetIosSound and GetIosSound helpers.
 	IosSound NotificationSoundClass
-	// Notification sound for the official android application
+	// AndroidSound field of PeerNotifySettings.
 	//
 	// Use SetAndroidSound and GetAndroidSound helpers.
 	AndroidSound NotificationSoundClass
-	// Notification sound for other applications
+	// OtherSound field of PeerNotifySettings.
 	//
 	// Use SetOtherSound and GetOtherSound helpers.
 	OtherSound NotificationSoundClass
-	// Whether story notifications should be disabled.
+	// StoriesMuted field of PeerNotifySettings.
 	//
 	// Use SetStoriesMuted and GetStoriesMuted helpers.
 	StoriesMuted bool
-	// Whether the sender name should be displayed in story notifications.
+	// StoriesHideSender field of PeerNotifySettings.
 	//
 	// Use SetStoriesHideSender and GetStoriesHideSender helpers.
 	StoriesHideSender bool
-	// Sound for story notifications on the official iOS application
+	// StoriesIosSound field of PeerNotifySettings.
 	//
 	// Use SetStoriesIosSound and GetStoriesIosSound helpers.
 	StoriesIosSound NotificationSoundClass
-	// Sound for story notifications on the official Android application
+	// StoriesAndroidSound field of PeerNotifySettings.
 	//
 	// Use SetStoriesAndroidSound and GetStoriesAndroidSound helpers.
 	StoriesAndroidSound NotificationSoundClass
-	// Sound for story notifications on other applications
+	// StoriesOtherSound field of PeerNotifySettings.
 	//
 	// Use SetStoriesOtherSound and GetStoriesOtherSound helpers.
 	StoriesOtherSound NotificationSoundClass

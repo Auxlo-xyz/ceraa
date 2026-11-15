@@ -32,33 +32,20 @@ var (
 )
 
 // StarGiftCollection represents TL type `starGiftCollection#9d6b13b0`.
-// Represents a star gift collection »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#gift-collections
-//
-// See https://core.telegram.org/constructor/starGiftCollection for reference.
 type StarGiftCollection struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarGiftCollection.
 	Flags bin.Fields
-	// The ID of the collection.
+	// CollectionID field of StarGiftCollection.
 	CollectionID int
-	// Title of the collection.
+	// Title field of StarGiftCollection.
 	Title string
-	// Optional icon for the collection, taken from the first gift in the collection.
+	// Icon field of StarGiftCollection.
 	//
 	// Use SetIcon and GetIcon helpers.
 	Icon DocumentClass
-	// Number of gifts in the collection.
+	// GiftsCount field of StarGiftCollection.
 	GiftsCount int
-	// Field to use instead of collection_id when generating the hash to pass to payments
-	// getStarGiftCollections¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.getStarGiftCollections
+	// Hash field of StarGiftCollection.
 	Hash int64
 }
 

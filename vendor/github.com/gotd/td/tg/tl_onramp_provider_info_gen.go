@@ -32,8 +32,6 @@ var (
 )
 
 // OnrampProviderInfo represents TL type `onrampProviderInfo#dc27582`.
-//
-// See https://core.telegram.org/constructor/onrampProviderInfo for reference.
 type OnrampProviderInfo struct {
 	// Flags field of OnrampProviderInfo.
 	Flags bin.Fields

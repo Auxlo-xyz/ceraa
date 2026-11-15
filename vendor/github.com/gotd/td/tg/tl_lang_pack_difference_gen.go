@@ -32,17 +32,14 @@ var (
 )
 
 // LangPackDifference represents TL type `langPackDifference#f385c1f6`.
-// Changes to the app's localization pack
-//
-// See https://core.telegram.org/constructor/langPackDifference for reference.
 type LangPackDifference struct {
-	// Language code
+	// LangCode field of LangPackDifference.
 	LangCode string
-	// Previous version number
+	// FromVersion field of LangPackDifference.
 	FromVersion int
-	// New version number
+	// Version field of LangPackDifference.
 	Version int
-	// Localized strings
+	// Strings field of LangPackDifference.
 	Strings []LangPackStringClass
 }
 

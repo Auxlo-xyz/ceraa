@@ -32,22 +32,12 @@ var (
 )
 
 // ChatParticipantsForbidden represents TL type `chatParticipantsForbidden#8763d3e1`.
-// The full list of members of basic groups »¹ is not available to you, because you
-// were banned.
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#basic-groups
-//
-// See https://core.telegram.org/constructor/chatParticipantsForbidden for reference.
 type ChatParticipantsForbidden struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatParticipantsForbidden.
 	Flags bin.Fields
-	// Group ID
+	// ChatID field of ChatParticipantsForbidden.
 	ChatID int64
-	// Info about the group membership of the current user
+	// SelfParticipant field of ChatParticipantsForbidden.
 	//
 	// Use SetSelfParticipant and GetSelfParticipant helpers.
 	SelfParticipant ChatParticipantClass
@@ -245,19 +235,12 @@ func (c *ChatParticipantsForbidden) GetSelfParticipant() (value ChatParticipantC
 }
 
 // ChatParticipants represents TL type `chatParticipants#3cbc93f8`.
-// Contains the full list of members of basic groups »¹; is NOT usable for
-// supergroups/channels.
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#basic-groups
-//
-// See https://core.telegram.org/constructor/chatParticipants for reference.
 type ChatParticipants struct {
-	// Group identifier
+	// ChatID field of ChatParticipants.
 	ChatID int64
-	// List of group members
+	// Participants field of ChatParticipants.
 	Participants []ChatParticipantClass
-	// Group version number
+	// Version field of ChatParticipants.
 	Version int
 }
 
@@ -465,8 +448,6 @@ const ChatParticipantsClassName = "ChatParticipants"
 
 // ChatParticipantsClass represents ChatParticipants generic type.
 //
-// See https://core.telegram.org/type/ChatParticipants for reference.
-//
 // Constructors:
 //   - [ChatParticipantsForbidden]
 //   - [ChatParticipants]
@@ -500,7 +481,7 @@ type ChatParticipantsClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Group ID
+	// ChatID field of ChatParticipantsForbidden.
 	GetChatID() (value int64)
 
 	// AsNotForbidden tries to map ChatParticipantsClass to ChatParticipants.

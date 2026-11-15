@@ -32,65 +32,38 @@ var (
 )
 
 // Boost represents TL type `boost#4b3e14d6`.
-// Info about one or more boosts¹ applied by a specific user.
-//
-// Links:
-//  1. https://core.telegram.org/api/boost
-//
-// See https://core.telegram.org/constructor/boost for reference.
 type Boost struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Boost.
 	Flags bin.Fields
-	// Whether this boost was applied because the channel/supergroup directly gifted a
-	// subscription to the user¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/giveaways
+	// Gift field of Boost.
 	Gift bool
-	// Whether this boost was applied because the user was chosen in a giveaway started by
-	// the channel/supergroup¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/giveaways
+	// Giveaway field of Boost.
 	Giveaway bool
-	// If set, the user hasn't yet invoked payments.applyGiftCode¹ to claim a subscription
-	// gifted directly or in a giveaway by the channel².
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.applyGiftCode
-	//  2) https://core.telegram.org/api/giveaways
+	// Unclaimed field of Boost.
 	Unclaimed bool
-	// Unique ID for this set of boosts.
+	// ID field of Boost.
 	ID string
-	// ID of the user that applied the boost.
+	// UserID field of Boost.
 	//
 	// Use SetUserID and GetUserID helpers.
 	UserID int64
-	// The message ID of the giveaway¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/giveaways
+	// GiveawayMsgID field of Boost.
 	//
 	// Use SetGiveawayMsgID and GetGiveawayMsgID helpers.
 	GiveawayMsgID int
-	// When was the boost applied
+	// Date field of Boost.
 	Date int
-	// When does the boost expire
+	// Expires field of Boost.
 	Expires int
-	// The created Telegram Premium gift code, only set if either gift or giveaway are set
-	// AND it is either a gift code for the currently logged in user or if it was already
-	// claimed.
+	// UsedGiftSlug field of Boost.
 	//
 	// Use SetUsedGiftSlug and GetUsedGiftSlug helpers.
 	UsedGiftSlug string
-	// If set, this boost counts as multiplier boosts, otherwise it counts as a single boost.
+	// Multiplier field of Boost.
 	//
 	// Use SetMultiplier and GetMultiplier helpers.
 	Multiplier int
-	// Number of Telegram Stars distributed among the winners of the giveaway.
+	// Stars field of Boost.
 	//
 	// Use SetStars and GetStars helpers.
 	Stars int64

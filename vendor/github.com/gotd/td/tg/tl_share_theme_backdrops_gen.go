@@ -32,8 +32,6 @@ var (
 )
 
 // ShareThemeBackdropsNotModified represents TL type `shareThemeBackdropsNotModified#7a3f6dff`.
-//
-// See https://core.telegram.org/constructor/shareThemeBackdropsNotModified for reference.
 type ShareThemeBackdropsNotModified struct {
 }
 
@@ -133,8 +131,6 @@ func (s *ShareThemeBackdropsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // ShareThemeBackdrops represents TL type `shareThemeBackdrops#aaeadce0`.
-//
-// See https://core.telegram.org/constructor/shareThemeBackdrops for reference.
 type ShareThemeBackdrops struct {
 	// Hash field of ShareThemeBackdrops.
 	Hash int
@@ -312,8 +308,6 @@ func (s *ShareThemeBackdrops) GetBackdrops() (value []ShareThemeBackdropOption) 
 const ShareThemeBackdropsClassName = "ShareThemeBackdrops"
 
 // ShareThemeBackdropsClass represents ShareThemeBackdrops generic type.
-//
-// See https://core.telegram.org/type/ShareThemeBackdrops for reference.
 //
 // Constructors:
 //   - [ShareThemeBackdropsNotModified]

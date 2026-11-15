@@ -32,46 +32,32 @@ var (
 )
 
 // InitConnectionRequest represents TL type `initConnection#c1cd5ea9`.
-// Initialize connection
-//
-// See https://core.telegram.org/constructor/initConnection for reference.
 type InitConnectionRequest struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InitConnectionRequest.
 	Flags bin.Fields
-	// Application identifier (see. App configuration¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/myapp
+	// APIID field of InitConnectionRequest.
 	APIID int
-	// Device model
+	// DeviceModel field of InitConnectionRequest.
 	DeviceModel string
-	// Operation system version
+	// SystemVersion field of InitConnectionRequest.
 	SystemVersion string
-	// Application version
+	// AppVersion field of InitConnectionRequest.
 	AppVersion string
-	// Code for the language used on the device's OS, ISO 639-1 standard
+	// SystemLangCode field of InitConnectionRequest.
 	SystemLangCode string
-	// Platform identifier (i.e. android, tdesktop, etc).
+	// LangPack field of InitConnectionRequest.
 	LangPack string
-	// Either an ISO 639-1 language code or a language pack name obtained from a language
-	// pack link¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#language-pack-links
+	// LangCode field of InitConnectionRequest.
 	LangCode string
-	// Info about an MTProto proxy
+	// Proxy field of InitConnectionRequest.
 	//
 	// Use SetProxy and GetProxy helpers.
 	Proxy InputClientProxy
-	// Additional initConnection parameters. For now, only the tz_offset field is supported,
-	// for specifying the timezone offset in seconds.
+	// Params field of InitConnectionRequest.
 	//
 	// Use SetParams and GetParams helpers.
 	Params JSONValueClass
-	// The query itself
+	// Query field of InitConnectionRequest.
 	Query bin.Object
 }
 

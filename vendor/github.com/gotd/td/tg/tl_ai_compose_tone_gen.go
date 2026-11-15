@@ -32,8 +32,6 @@ var (
 )
 
 // AiComposeTone represents TL type `aiComposeTone#cff63ea9`.
-//
-// See https://core.telegram.org/constructor/aiComposeTone for reference.
 type AiComposeTone struct {
 	// Flags field of AiComposeTone.
 	Flags bin.Fields
@@ -540,8 +538,6 @@ func (a *AiComposeTone) GetExampleEnglish() (value AiComposeToneExample, ok bool
 }
 
 // AiComposeToneDefault represents TL type `aiComposeToneDefault#9bad6414`.
-//
-// See https://core.telegram.org/constructor/aiComposeToneDefault for reference.
 type AiComposeToneDefault struct {
 	// Tone field of AiComposeToneDefault.
 	Tone string
@@ -731,8 +727,6 @@ func (a *AiComposeToneDefault) GetTitle() (value string) {
 const AiComposeToneClassName = "AiComposeTone"
 
 // AiComposeToneClass represents AiComposeTone generic type.
-//
-// See https://core.telegram.org/type/AiComposeTone for reference.
 //
 // Constructors:
 //   - [AiComposeTone]

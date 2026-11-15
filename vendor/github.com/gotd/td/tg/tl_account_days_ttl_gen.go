@@ -32,11 +32,8 @@ var (
 )
 
 // AccountDaysTTL represents TL type `accountDaysTTL#b8d0afdf`.
-// Time to live in days of the current account
-//
-// See https://core.telegram.org/constructor/accountDaysTTL for reference.
 type AccountDaysTTL struct {
-	// This account will self-destruct in the specified number of days
+	// Days field of AccountDaysTTL.
 	Days int
 }
 

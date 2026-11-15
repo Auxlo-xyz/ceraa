@@ -32,25 +32,18 @@ var (
 )
 
 // AuthSignUpRequest represents TL type `auth.signUp#aac7b717`.
-// Registers a validated phone number in the system.
-//
-// See https://core.telegram.org/method/auth.signUp for reference.
 type AuthSignUpRequest struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AuthSignUpRequest.
 	Flags bin.Fields
-	// If set, users on Telegram that have already added phone_number to their contacts will
-	// not receive signup notifications about this user.
+	// NoJoinedNotifications field of AuthSignUpRequest.
 	NoJoinedNotifications bool
-	// Phone number in the international format
+	// PhoneNumber field of AuthSignUpRequest.
 	PhoneNumber string
-	// SMS-message ID
+	// PhoneCodeHash field of AuthSignUpRequest.
 	PhoneCodeHash string
-	// New user first name
+	// FirstName field of AuthSignUpRequest.
 	FirstName string
-	// New user last name
+	// LastName field of AuthSignUpRequest.
 	LastName string
 }
 
@@ -300,20 +293,6 @@ func (s *AuthSignUpRequest) GetLastName() (value string) {
 }
 
 // AuthSignUp invokes method auth.signUp#aac7b717 returning error if any.
-// Registers a validated phone number in the system.
-//
-// Possible errors:
-//
-//	400 FIRSTNAME_INVALID: The first name is invalid.
-//	400 LASTNAME_INVALID: The last name is invalid.
-//	400 PHONE_CODE_EMPTY: phone_code is missing.
-//	400 PHONE_CODE_EXPIRED: The phone code you provided has expired.
-//	400 PHONE_CODE_INVALID: The provided phone code is invalid.
-//	400 PHONE_NUMBER_FLOOD: You asked for the code too many times.
-//	406 PHONE_NUMBER_INVALID: The phone number is invalid.
-//	400 PHONE_NUMBER_OCCUPIED: The phone number is already in use.
-//
-// See https://core.telegram.org/method/auth.signUp for reference.
 func (c *Client) AuthSignUp(ctx context.Context, request *AuthSignUpRequest) (AuthAuthorizationClass, error) {
 	var result AuthAuthorizationBox
 

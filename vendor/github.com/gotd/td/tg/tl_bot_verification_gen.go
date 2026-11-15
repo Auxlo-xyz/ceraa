@@ -32,18 +32,12 @@ var (
 )
 
 // BotVerification represents TL type `botVerification#f72e0ed9`.
-// Describes a bot verification icon »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/verification
-//
-// See https://core.telegram.org/constructor/botVerification for reference.
 type BotVerification struct {
-	// ID of the bot that verified this peer
+	// BotID field of BotVerification.
 	BotID int64
-	// Verification icon
+	// Icon field of BotVerification.
 	Icon int64
-	// Verification description
+	// Description field of BotVerification.
 	Description TextWithEntities
 }
 

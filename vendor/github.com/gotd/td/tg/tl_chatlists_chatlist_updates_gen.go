@@ -32,18 +32,12 @@ var (
 )
 
 // ChatlistsChatlistUpdates represents TL type `chatlists.chatlistUpdates#93bd878d`.
-// Updated information about a chat folder deep link »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#chat-folder-links
-//
-// See https://core.telegram.org/constructor/chatlists.chatlistUpdates for reference.
 type ChatlistsChatlistUpdates struct {
-	// New peers to join
+	// MissingPeers field of ChatlistsChatlistUpdates.
 	MissingPeers []PeerClass
-	// Related chat information
+	// Chats field of ChatlistsChatlistUpdates.
 	Chats []ChatClass
-	// Related user information
+	// Users field of ChatlistsChatlistUpdates.
 	Users []UserClass
 }
 
