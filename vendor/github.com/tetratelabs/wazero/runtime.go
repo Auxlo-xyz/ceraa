@@ -8,9 +8,7 @@ import (
 	"github.com/tetratelabs/wazero/api"
 	experimentalapi "github.com/tetratelabs/wazero/experimental"
 	"github.com/tetratelabs/wazero/internal/engine/interpreter"
-	"github.com/tetratelabs/wazero/internal/engine/wazevo"
 	"github.com/tetratelabs/wazero/internal/expctxkeys"
-	"github.com/tetratelabs/wazero/internal/platform"
 	internalsock "github.com/tetratelabs/wazero/internal/sock"
 	internalsys "github.com/tetratelabs/wazero/internal/sys"
 	"github.com/tetratelabs/wazero/internal/wasm"
@@ -153,19 +151,12 @@ func NewRuntimeWithConfig(ctx context.Context, rConfig RuntimeConfig) Runtime {
 	config := rConfig.(*runtimeConfig)
 	configKind := config.engineKind
 	configEngine := config.newEngine
-	if configKind == engineKindAuto {
-		if platform.CompilerSupports(config.enabledFeatures) {
-			configKind = engineKindCompiler
-		} else {
-			configKind = engineKindInterpreter
-		}
-	}
+	// ceraa trim: interpreter-only build. the wazevo compiler engine was
+	// removed from the vendored tree for binary size, so every runtime uses
+	// the interpreter engine regardless of configuration.
+	configKind = engineKindInterpreter
 	if configEngine == nil {
-		if configKind == engineKindCompiler {
-			configEngine = wazevo.NewEngine
-		} else {
-			configEngine = interpreter.NewEngine
-		}
+		configEngine = interpreter.NewEngine
 	}
 	var engine wasm.Engine
 	var cacheImpl *cache
