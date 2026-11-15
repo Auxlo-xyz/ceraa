@@ -32,148 +32,82 @@ var (
 )
 
 // SavedStarGift represents TL type `savedStarGift#41df43fc`.
-// Represents a gift¹ owned by a peer.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/savedStarGift for reference.
 type SavedStarGift struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of SavedStarGift.
 	Flags bin.Fields
-	// If set, the gift sender in from_id and the message are set only for the receiver of
-	// the gift.
+	// NameHidden field of SavedStarGift.
 	NameHidden bool
-	// If set, the gift is not pinned on the user's profile.
+	// Unsaved field of SavedStarGift.
 	Unsaved bool
-	// This gift was upgraded to a collectible gift »¹ and then re-downgraded to a regular
-	// gift because a request to refund the payment related to the upgrade was made, and the
-	// money was returned.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// Refunded field of SavedStarGift.
 	Refunded bool
-	// Only set for non-collectible gifts, if they can be upgraded to a collectible gift »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// CanUpgrade field of SavedStarGift.
 	CanUpgrade bool
-	// Whether this gift is pinned on top of the user's profile page.
+	// PinnedToTop field of SavedStarGift.
 	PinnedToTop bool
-	// If set, someone already separately pre-paid¹ for the upgrade of this gift.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#prepaying-for-someone-elses-upgrade
+	// UpgradeSeparate field of SavedStarGift.
 	UpgradeSeparate bool
-	// Sender of the gift (unset for anonymous gifts).
+	// FromID field of SavedStarGift.
 	//
 	// Use SetFromID and GetFromID helpers.
 	FromID PeerClass
-	// Reception date of the gift.
+	// Date field of SavedStarGift.
 	Date int
-	// The collectible gift.
+	// Gift field of SavedStarGift.
 	Gift StarGiftClass
-	// Message attached to the gift.
+	// Message field of SavedStarGift.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
-	// For gifts received by users, ID to use in inputSavedStarGiftUser¹ constructors.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputSavedStarGiftUser
+	// MsgID field of SavedStarGift.
 	//
 	// Use SetMsgID and GetMsgID helpers.
 	MsgID int
-	// For gifts received by channels, ID to use in inputSavedStarGiftChat¹ constructors.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputSavedStarGiftChat
+	// SavedID field of SavedStarGift.
 	//
 	// Use SetSavedID and GetSavedID helpers.
 	SavedID int64
-	// For non-collectible gifts, the receiver of this gift may convert it to this many
-	// Telegram Stars, instead of displaying it on their profile page.
+	// ConvertStars field of SavedStarGift.
 	//
 	// Use SetConvertStars and GetConvertStars helpers.
 	ConvertStars int64
-	// Only for pre-paid non-collectible gifts, the number of Telegram Stars the sender has
-	// already paid to convert the gift into a collectible gift »¹ (this is different from
-	// the meaning of the flag in messageActionStarGift², where it signals the upgrade price
-	// for not yet upgraded gifts).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
-	//  2) https://core.telegram.org/constructor/messageActionStarGift
+	// UpgradeStars field of SavedStarGift.
 	//
 	// Use SetUpgradeStars and GetUpgradeStars helpers.
 	UpgradeStars int64
-	// If set, indicates that the current gift can't be exported to the TON blockchain »¹
-	// yet: the owner will be able to export it at the specified unixtime.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#withdraw-a-collectible-gift-to-the-ton-blockchain
+	// CanExportAt field of SavedStarGift.
 	//
 	// Use SetCanExportAt and GetCanExportAt helpers.
 	CanExportAt int
-	// If set, indicates that the gift can be transferred »¹ to another user by paying the
-	// specified amount of stars.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#transferring-collectible-gifts
+	// TransferStars field of SavedStarGift.
 	//
 	// Use SetTransferStars and GetTransferStars helpers.
 	TransferStars int64
-	// If set, indicates that the current gift can't be transferred »¹ yet: the owner will
-	// be able to transfer it at the specified unixtime.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#transferring-collectible-gifts
+	// CanTransferAt field of SavedStarGift.
 	//
 	// Use SetCanTransferAt and GetCanTransferAt helpers.
 	CanTransferAt int
-	// If set, indicates that the current gift can't be resold »¹ yet: the owner will be
-	// able to put it up for sale at the specified unixtime.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#reselling-collectible-gifts
+	// CanResellAt field of SavedStarGift.
 	//
 	// Use SetCanResellAt and GetCanResellAt helpers.
 	CanResellAt int
-	// IDs of the collections »¹ that this gift is a part of.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#gift-collections
+	// CollectionID field of SavedStarGift.
 	//
 	// Use SetCollectionID and GetCollectionID helpers.
 	CollectionID []int
-	// Hash to prepay for a gift upgrade separately »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#prepaying-for-someone-elses-upgrade
+	// PrepaidUpgradeHash field of SavedStarGift.
 	//
 	// Use SetPrepaidUpgradeHash and GetPrepaidUpgradeHash helpers.
 	PrepaidUpgradeHash string
-	// If set, the starGiftAttributeOriginalDetails¹ attribute of this gift may be removed
-	// by paying the specified amount of stars, see here »² for the full flow.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeOriginalDetails
-	//  2) https://core.telegram.org/api/gifts#dropping-the-original-details-of-an-upgraded-gift
+	// DropOriginalDetailsStars field of SavedStarGift.
 	//
 	// Use SetDropOriginalDetailsStars and GetDropOriginalDetailsStars helpers.
 	DropOriginalDetailsStars int64
-	// Collectible number assigned to the gift, if already known.
+	// GiftNum field of SavedStarGift.
 	//
 	// Use SetGiftNum and GetGiftNum helpers.
 	GiftNum int
-	// If set, this gift can be used for crafting »¹ only starting from the specified
-	// unixtime.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#crafting-collectible-gifts
+	// CanCraftAt field of SavedStarGift.
 	//
 	// Use SetCanCraftAt and GetCanCraftAt helpers.
 	CanCraftAt int

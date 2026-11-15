@@ -32,12 +32,6 @@ var (
 )
 
 // MessagesSavedReactionTagsNotModified represents TL type `messages.savedReactionTagsNotModified#889b59ef`.
-// The list of reaction tag »¹ names assigned by the user hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/saved-messages#tags
-//
-// See https://core.telegram.org/constructor/messages.savedReactionTagsNotModified for reference.
 type MessagesSavedReactionTagsNotModified struct {
 }
 
@@ -137,21 +131,10 @@ func (s *MessagesSavedReactionTagsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesSavedReactionTags represents TL type `messages.savedReactionTags#3259950a`.
-// List of reaction tag »¹ names assigned by the user.
-//
-// Links:
-//  1. https://core.telegram.org/api/saved-messages#tags
-//
-// See https://core.telegram.org/constructor/messages.savedReactionTags for reference.
 type MessagesSavedReactionTags struct {
-	// Saved reaction tags.
+	// Tags field of MessagesSavedReactionTags.
 	Tags []SavedReactionTag
-	// Hash used for caching, for more info click here¹. Can also be manually regenerated,
-	// if needed, using the custom algorithm specified here »².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
-	//  2) https://core.telegram.org/api/saved-messages#tags
+	// Hash field of MessagesSavedReactionTags.
 	Hash int64
 }
 
@@ -325,8 +308,6 @@ func (s *MessagesSavedReactionTags) GetHash() (value int64) {
 const MessagesSavedReactionTagsClassName = "messages.SavedReactionTags"
 
 // MessagesSavedReactionTagsClass represents messages.SavedReactionTags generic type.
-//
-// See https://core.telegram.org/type/messages.SavedReactionTags for reference.
 //
 // Constructors:
 //   - [MessagesSavedReactionTagsNotModified]

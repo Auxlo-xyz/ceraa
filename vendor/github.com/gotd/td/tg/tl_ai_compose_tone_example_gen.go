@@ -32,8 +32,6 @@ var (
 )
 
 // AiComposeToneExample represents TL type `aiComposeToneExample#f1d628ec`.
-//
-// See https://core.telegram.org/constructor/aiComposeToneExample for reference.
 type AiComposeToneExample struct {
 	// From field of AiComposeToneExample.
 	From TextWithEntities

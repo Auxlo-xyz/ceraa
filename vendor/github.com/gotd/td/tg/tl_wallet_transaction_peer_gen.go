@@ -32,8 +32,6 @@ var (
 )
 
 // WalletTransactionPeerUser represents TL type `walletTransactionPeerUser#d4ea706d`.
-//
-// See https://core.telegram.org/constructor/walletTransactionPeerUser for reference.
 type WalletTransactionPeerUser struct {
 	// Flags field of WalletTransactionPeerUser.
 	Flags bin.Fields
@@ -259,8 +257,6 @@ func (w *WalletTransactionPeerUser) GetDomain() (value string, ok bool) {
 }
 
 // WalletTransactionPeerAddress represents TL type `walletTransactionPeerAddress#62cc1bc`.
-//
-// See https://core.telegram.org/constructor/walletTransactionPeerAddress for reference.
 type WalletTransactionPeerAddress struct {
 	// Flags field of WalletTransactionPeerAddress.
 	Flags bin.Fields
@@ -459,8 +455,6 @@ func (w *WalletTransactionPeerAddress) GetDomain() (value string, ok bool) {
 }
 
 // WalletTransactionPeerOnramp represents TL type `walletTransactionPeerOnramp#e595186e`.
-//
-// See https://core.telegram.org/constructor/walletTransactionPeerOnramp for reference.
 type WalletTransactionPeerOnramp struct {
 	// Flags field of WalletTransactionPeerOnramp.
 	Flags bin.Fields
@@ -686,8 +680,6 @@ func (w *WalletTransactionPeerOnramp) GetProviderName() (value string) {
 }
 
 // WalletTransactionPeerUnsupported represents TL type `walletTransactionPeerUnsupported#728bed5a`.
-//
-// See https://core.telegram.org/constructor/walletTransactionPeerUnsupported for reference.
 type WalletTransactionPeerUnsupported struct {
 }
 
@@ -787,8 +779,6 @@ func (w *WalletTransactionPeerUnsupported) DecodeBare(b *bin.Buffer) error {
 }
 
 // WalletTransactionPeerChannel represents TL type `walletTransactionPeerChannel#54e70c31`.
-//
-// See https://core.telegram.org/constructor/walletTransactionPeerChannel for reference.
 type WalletTransactionPeerChannel struct {
 	// Flags field of WalletTransactionPeerChannel.
 	Flags bin.Fields
@@ -1014,8 +1004,6 @@ func (w *WalletTransactionPeerChannel) GetDomain() (value string, ok bool) {
 }
 
 // WalletTransactionPeerTelegramGift represents TL type `walletTransactionPeerTelegramGift#f4729499`.
-//
-// See https://core.telegram.org/constructor/walletTransactionPeerTelegramGift for reference.
 type WalletTransactionPeerTelegramGift struct {
 	// Flags field of WalletTransactionPeerTelegramGift.
 	Flags bin.Fields
@@ -1177,8 +1165,6 @@ func (w *WalletTransactionPeerTelegramGift) GetOwnProfile() (value bool) {
 const WalletTransactionPeerClassName = "WalletTransactionPeer"
 
 // WalletTransactionPeerClass represents WalletTransactionPeer generic type.
-//
-// See https://core.telegram.org/type/WalletTransactionPeer for reference.
 //
 // Constructors:
 //   - [WalletTransactionPeerUser]

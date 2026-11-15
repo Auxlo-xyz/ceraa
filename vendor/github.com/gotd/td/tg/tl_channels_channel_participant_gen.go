@@ -32,15 +32,12 @@ var (
 )
 
 // ChannelsChannelParticipant represents TL type `channels.channelParticipant#dfb80317`.
-// Represents a channel participant
-//
-// See https://core.telegram.org/constructor/channels.channelParticipant for reference.
 type ChannelsChannelParticipant struct {
-	// The channel participant
+	// Participant field of ChannelsChannelParticipant.
 	Participant ChannelParticipantClass
-	// Mentioned chats
+	// Chats field of ChannelsChannelParticipant.
 	Chats []ChatClass
-	// Users
+	// Users field of ChannelsChannelParticipant.
 	Users []UserClass
 }
 

@@ -32,17 +32,8 @@ var (
 )
 
 // AuthImportLoginTokenRequest represents TL type `auth.importLoginToken#95ac5ce4`.
-// Login using a redirected login token, generated in case of DC mismatch during QR code
-// login¹.
-// For more info, see login via QR code¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/qr-login
-//  2. https://core.telegram.org/api/qr-login
-//
-// See https://core.telegram.org/method/auth.importLoginToken for reference.
 type AuthImportLoginTokenRequest struct {
-	// Login token
+	// Token field of AuthImportLoginTokenRequest.
 	Token []byte
 }
 
@@ -168,22 +159,6 @@ func (i *AuthImportLoginTokenRequest) GetToken() (value []byte) {
 }
 
 // AuthImportLoginToken invokes method auth.importLoginToken#95ac5ce4 returning error if any.
-// Login using a redirected login token, generated in case of DC mismatch during QR code
-// login¹.
-// For more info, see login via QR code¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/qr-login
-//  2. https://core.telegram.org/api/qr-login
-//
-// Possible errors:
-//
-//	400 AUTH_TOKEN_ALREADY_ACCEPTED: The specified auth token was already accepted.
-//	400 AUTH_TOKEN_EXPIRED: The authorization token has expired.
-//	400 AUTH_TOKEN_INVALID: The specified auth token is invalid.
-//	400 AUTH_TOKEN_INVALIDX: The specified auth token is invalid.
-//
-// See https://core.telegram.org/method/auth.importLoginToken for reference.
 func (c *Client) AuthImportLoginToken(ctx context.Context, token []byte) (AuthLoginTokenClass, error) {
 	var result AuthLoginTokenBox
 

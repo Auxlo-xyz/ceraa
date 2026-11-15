@@ -32,22 +32,16 @@ var (
 )
 
 // InputSecureFileUploaded represents TL type `inputSecureFileUploaded#3334b0f0`.
-// Uploaded secure file, for more info see the passport docs »¹
-//
-// Links:
-//  1. https://core.telegram.org/passport/encryption#inputsecurefile
-//
-// See https://core.telegram.org/constructor/inputSecureFileUploaded for reference.
 type InputSecureFileUploaded struct {
-	// Secure file ID
+	// ID field of InputSecureFileUploaded.
 	ID int64
-	// Secure file part count
+	// Parts field of InputSecureFileUploaded.
 	Parts int
-	// MD5 hash of encrypted uploaded file, to be checked server-side
+	// MD5Checksum field of InputSecureFileUploaded.
 	MD5Checksum string
-	// File hash
+	// FileHash field of InputSecureFileUploaded.
 	FileHash []byte
-	// Secret
+	// Secret field of InputSecureFileUploaded.
 	Secret []byte
 }
 
@@ -278,17 +272,10 @@ func (i *InputSecureFileUploaded) GetSecret() (value []byte) {
 }
 
 // InputSecureFile represents TL type `inputSecureFile#5367e5be`.
-// Pre-uploaded passport¹ file, for more info see the passport docs »²
-//
-// Links:
-//  1. https://core.telegram.org/passport
-//  2. https://core.telegram.org/passport/encryption#inputsecurefile
-//
-// See https://core.telegram.org/constructor/inputSecureFile for reference.
 type InputSecureFile struct {
-	// Secure file ID
+	// ID field of InputSecureFile.
 	ID int64
-	// Secure file access hash
+	// AccessHash field of InputSecureFile.
 	AccessHash int64
 }
 
@@ -448,8 +435,6 @@ const InputSecureFileClassName = "InputSecureFile"
 
 // InputSecureFileClass represents InputSecureFile generic type.
 //
-// See https://core.telegram.org/type/InputSecureFile for reference.
-//
 // Constructors:
 //   - [InputSecureFileUploaded]
 //   - [InputSecureFile]
@@ -483,7 +468,7 @@ type InputSecureFileClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Secure file ID
+	// ID field of InputSecureFileUploaded.
 	GetID() (value int64)
 }
 

@@ -32,28 +32,18 @@ var (
 )
 
 // MessagesMessageReactionsList represents TL type `messages.messageReactionsList#31bd492d`.
-// List of peers that reacted to a specific message
-//
-// See https://core.telegram.org/constructor/messages.messageReactionsList for reference.
 type MessagesMessageReactionsList struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesMessageReactionsList.
 	Flags bin.Fields
-	// Total number of reactions matching query
+	// Count field of MessagesMessageReactionsList.
 	Count int
-	// List of peers that reacted to a specific message
+	// Reactions field of MessagesMessageReactionsList.
 	Reactions []MessagePeerReaction
-	// Mentioned chats
+	// Chats field of MessagesMessageReactionsList.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of MessagesMessageReactionsList.
 	Users []UserClass
-	// If set, indicates the next offset to use to load more results by invoking messages
-	// getMessageReactionsList¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getMessageReactionsList
+	// NextOffset field of MessagesMessageReactionsList.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string

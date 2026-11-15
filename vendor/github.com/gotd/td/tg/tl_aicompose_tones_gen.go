@@ -32,8 +32,6 @@ var (
 )
 
 // AicomposeTonesNotModified represents TL type `aicompose.tonesNotModified#c1f46103`.
-//
-// See https://core.telegram.org/constructor/aicompose.tonesNotModified for reference.
 type AicomposeTonesNotModified struct {
 }
 
@@ -133,8 +131,6 @@ func (t *AicomposeTonesNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AicomposeTones represents TL type `aicompose.tones#6c9d0efe`.
-//
-// See https://core.telegram.org/constructor/aicompose.tones for reference.
 type AicomposeTones struct {
 	// Hash field of AicomposeTones.
 	Hash int64
@@ -370,8 +366,6 @@ func (t *AicomposeTones) MapUsers() (value UserClassArray) {
 const AicomposeTonesClassName = "aicompose.Tones"
 
 // AicomposeTonesClass represents aicompose.Tones generic type.
-//
-// See https://core.telegram.org/type/aicompose.Tones for reference.
 //
 // Constructors:
 //   - [AicomposeTonesNotModified]

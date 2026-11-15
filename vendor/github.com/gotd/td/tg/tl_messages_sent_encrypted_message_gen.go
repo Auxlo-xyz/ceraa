@@ -32,11 +32,8 @@ var (
 )
 
 // MessagesSentEncryptedMessage represents TL type `messages.sentEncryptedMessage#560f8935`.
-// Message without file attachments sent to an encrypted file.
-//
-// See https://core.telegram.org/constructor/messages.sentEncryptedMessage for reference.
 type MessagesSentEncryptedMessage struct {
-	// Date of sending
+	// Date field of MessagesSentEncryptedMessage.
 	Date int
 }
 
@@ -167,13 +164,10 @@ func (s *MessagesSentEncryptedMessage) GetDate() (value int) {
 }
 
 // MessagesSentEncryptedFile represents TL type `messages.sentEncryptedFile#9493ff32`.
-// Message with a file enclosure sent to a protected chat
-//
-// See https://core.telegram.org/constructor/messages.sentEncryptedFile for reference.
 type MessagesSentEncryptedFile struct {
-	// Sending date
+	// Date field of MessagesSentEncryptedFile.
 	Date int
-	// Attached file
+	// File field of MessagesSentEncryptedFile.
 	File EncryptedFileClass
 }
 
@@ -338,8 +332,6 @@ const MessagesSentEncryptedMessageClassName = "messages.SentEncryptedMessage"
 
 // MessagesSentEncryptedMessageClass represents messages.SentEncryptedMessage generic type.
 //
-// See https://core.telegram.org/type/messages.SentEncryptedMessage for reference.
-//
 // Constructors:
 //   - [MessagesSentEncryptedMessage]
 //   - [MessagesSentEncryptedFile]
@@ -373,7 +365,7 @@ type MessagesSentEncryptedMessageClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Date of sending
+	// Date field of MessagesSentEncryptedMessage.
 	GetDate() (value int)
 }
 

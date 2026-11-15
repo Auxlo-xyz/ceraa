@@ -32,8 +32,6 @@ var (
 )
 
 // String represents TL type `string#b5286e24`.
-//
-// See https://core.telegram.org/constructor/string for reference.
 type String struct {
 }
 

@@ -32,13 +32,10 @@ var (
 )
 
 // ContactBirthday represents TL type `contactBirthday#1d998733`.
-// Birthday information of a contact.
-//
-// See https://core.telegram.org/constructor/contactBirthday for reference.
 type ContactBirthday struct {
-	// User ID.
+	// ContactID field of ContactBirthday.
 	ContactID int64
-	// Birthday information.
+	// Birthday field of ContactBirthday.
 	Birthday Birthday
 }
 

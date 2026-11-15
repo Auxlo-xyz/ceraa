@@ -32,28 +32,18 @@ var (
 )
 
 // InputBotInlineMessageMediaAuto represents TL type `inputBotInlineMessageMediaAuto#3380c786`.
-// A media
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageMediaAuto for reference.
 type InputBotInlineMessageMediaAuto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageMediaAuto.
 	Flags bin.Fields
-	// If set, any eventual webpage preview will be shown on top of the message instead of at
-	// the bottom.
+	// InvertMedia field of InputBotInlineMessageMediaAuto.
 	InvertMedia bool
-	// Caption
+	// Message field of InputBotInlineMessageMediaAuto.
 	Message string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of InputBotInlineMessageMediaAuto.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageMediaAuto.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -354,30 +344,20 @@ func (i *InputBotInlineMessageMediaAuto) MapEntities() (value MessageEntityClass
 }
 
 // InputBotInlineMessageText represents TL type `inputBotInlineMessageText#3dcd7a87`.
-// Simple text message
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageText for reference.
 type InputBotInlineMessageText struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageText.
 	Flags bin.Fields
-	// Disable webpage preview
+	// NoWebpage field of InputBotInlineMessageText.
 	NoWebpage bool
-	// If set, any eventual webpage preview will be shown on top of the message instead of at
-	// the bottom.
+	// InvertMedia field of InputBotInlineMessageText.
 	InvertMedia bool
-	// Message
+	// Message field of InputBotInlineMessageText.
 	Message string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of InputBotInlineMessageText.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageText.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -711,37 +691,24 @@ func (i *InputBotInlineMessageText) MapEntities() (value MessageEntityClassArray
 }
 
 // InputBotInlineMessageMediaGeo represents TL type `inputBotInlineMessageMediaGeo#96929a85`.
-// Geolocation
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageMediaGeo for reference.
 type InputBotInlineMessageMediaGeo struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageMediaGeo.
 	Flags bin.Fields
-	// Geolocation
+	// GeoPoint field of InputBotInlineMessageMediaGeo.
 	GeoPoint InputGeoPointClass
-	// For live locations¹, a direction in which the location moves, in degrees; 1-360
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/live-location
+	// Heading field of InputBotInlineMessageMediaGeo.
 	//
 	// Use SetHeading and GetHeading helpers.
 	Heading int
-	// Validity period
+	// Period field of InputBotInlineMessageMediaGeo.
 	//
 	// Use SetPeriod and GetPeriod helpers.
 	Period int
-	// For live locations¹, a maximum distance to another chat member for proximity alerts,
-	// in meters (0-100000)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/live-location
+	// ProximityNotificationRadius field of InputBotInlineMessageMediaGeo.
 	//
 	// Use SetProximityNotificationRadius and GetProximityNotificationRadius helpers.
 	ProximityNotificationRadius int
-	// Reply markup for bot/inline keyboards
+	// ReplyMarkup field of InputBotInlineMessageMediaGeo.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -1076,29 +1043,22 @@ func (i *InputBotInlineMessageMediaGeo) GetReplyMarkup() (value ReplyMarkupClass
 }
 
 // InputBotInlineMessageMediaVenue represents TL type `inputBotInlineMessageMediaVenue#417bbf11`.
-// Venue
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageMediaVenue for reference.
 type InputBotInlineMessageMediaVenue struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageMediaVenue.
 	Flags bin.Fields
-	// Geolocation
+	// GeoPoint field of InputBotInlineMessageMediaVenue.
 	GeoPoint InputGeoPointClass
-	// Venue name
+	// Title field of InputBotInlineMessageMediaVenue.
 	Title string
-	// Address
+	// Address field of InputBotInlineMessageMediaVenue.
 	Address string
-	// Venue provider: currently only "foursquare" and "gplaces" (Google Places) need to be
-	// supported
+	// Provider field of InputBotInlineMessageMediaVenue.
 	Provider string
-	// Venue ID in the provider's database
+	// VenueID field of InputBotInlineMessageMediaVenue.
 	VenueID string
-	// Venue type in the provider's database
+	// VenueType field of InputBotInlineMessageMediaVenue.
 	VenueType string
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageMediaVenue.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -1426,24 +1386,18 @@ func (i *InputBotInlineMessageMediaVenue) GetReplyMarkup() (value ReplyMarkupCla
 }
 
 // InputBotInlineMessageMediaContact represents TL type `inputBotInlineMessageMediaContact#a6edbffd`.
-// A contact
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageMediaContact for reference.
 type InputBotInlineMessageMediaContact struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageMediaContact.
 	Flags bin.Fields
-	// Phone number
+	// PhoneNumber field of InputBotInlineMessageMediaContact.
 	PhoneNumber string
-	// First name
+	// FirstName field of InputBotInlineMessageMediaContact.
 	FirstName string
-	// Last name
+	// LastName field of InputBotInlineMessageMediaContact.
 	LastName string
-	// VCard info
+	// Vcard field of InputBotInlineMessageMediaContact.
 	Vcard string
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageMediaContact.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -1716,16 +1670,10 @@ func (i *InputBotInlineMessageMediaContact) GetReplyMarkup() (value ReplyMarkupC
 }
 
 // InputBotInlineMessageGame represents TL type `inputBotInlineMessageGame#4b425864`.
-// A game
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageGame for reference.
 type InputBotInlineMessageGame struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageGame.
 	Flags bin.Fields
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageGame.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -1898,38 +1846,26 @@ func (i *InputBotInlineMessageGame) GetReplyMarkup() (value ReplyMarkupClass, ok
 }
 
 // InputBotInlineMessageMediaInvoice represents TL type `inputBotInlineMessageMediaInvoice#d7e78225`.
-// An invoice
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageMediaInvoice for reference.
 type InputBotInlineMessageMediaInvoice struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageMediaInvoice.
 	Flags bin.Fields
-	// Product name, 1-32 characters
+	// Title field of InputBotInlineMessageMediaInvoice.
 	Title string
-	// Product description, 1-255 characters
+	// Description field of InputBotInlineMessageMediaInvoice.
 	Description string
-	// Invoice photo
+	// Photo field of InputBotInlineMessageMediaInvoice.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo InputWebDocument
-	// The invoice
+	// Invoice field of InputBotInlineMessageMediaInvoice.
 	Invoice Invoice
-	// Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use
-	// for your internal processes.
+	// Payload field of InputBotInlineMessageMediaInvoice.
 	Payload []byte
-	// Payments provider token, obtained via Botfather¹
-	//
-	// Links:
-	//  1) https://t.me/botfather
+	// Provider field of InputBotInlineMessageMediaInvoice.
 	Provider string
-	// A JSON-serialized object for data about the invoice, which will be shared with the
-	// payment provider. A detailed description of the required fields should be provided by
-	// the payment provider.
+	// ProviderData field of InputBotInlineMessageMediaInvoice.
 	ProviderData DataJSON
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageMediaInvoice.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -2296,40 +2232,26 @@ func (i *InputBotInlineMessageMediaInvoice) GetReplyMarkup() (value ReplyMarkupC
 }
 
 // InputBotInlineMessageMediaWebPage represents TL type `inputBotInlineMessageMediaWebPage#bddcc510`.
-// Specifies options that will be used to generate the link preview for the message, or
-// even a standalone link preview without an attached message.
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageMediaWebPage for reference.
 type InputBotInlineMessageMediaWebPage struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBotInlineMessageMediaWebPage.
 	Flags bin.Fields
-	// If set, any eventual webpage preview will be shown on top of the message instead of at
-	// the bottom.
+	// InvertMedia field of InputBotInlineMessageMediaWebPage.
 	InvertMedia bool
-	// If set, specifies that a large media preview should be used.
+	// ForceLargeMedia field of InputBotInlineMessageMediaWebPage.
 	ForceLargeMedia bool
-	// If set, specifies that a small media preview should be used.
+	// ForceSmallMedia field of InputBotInlineMessageMediaWebPage.
 	ForceSmallMedia bool
-	// If not set, a WEBPAGE_NOT_FOUND RPC error will be emitted if a webpage preview cannot
-	// be generated for the specified url; otherwise, no error will be emitted (unless the
-	// provided message is also empty, in which case a MESSAGE_EMPTY will be emitted,
-	// instead).
+	// Optional field of InputBotInlineMessageMediaWebPage.
 	Optional bool
-	// The message, can be empty.
+	// Message field of InputBotInlineMessageMediaWebPage.
 	Message string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of InputBotInlineMessageMediaWebPage.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// The URL to use for the link preview.
+	// URL field of InputBotInlineMessageMediaWebPage.
 	URL string
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageMediaWebPage.
 	//
 	// Use SetReplyMarkup and GetReplyMarkup helpers.
 	ReplyMarkup ReplyMarkupClass
@@ -2754,8 +2676,6 @@ func (i *InputBotInlineMessageMediaWebPage) MapEntities() (value MessageEntityCl
 }
 
 // InputBotInlineMessageRichMessage represents TL type `inputBotInlineMessageRichMessage#b43df56c`.
-//
-// See https://core.telegram.org/constructor/inputBotInlineMessageRichMessage for reference.
 type InputBotInlineMessageRichMessage struct {
 	// Flags field of InputBotInlineMessageRichMessage.
 	Flags bin.Fields
@@ -2968,8 +2888,6 @@ const InputBotInlineMessageClassName = "InputBotInlineMessage"
 
 // InputBotInlineMessageClass represents InputBotInlineMessage generic type.
 //
-// See https://core.telegram.org/type/InputBotInlineMessage for reference.
-//
 // Constructors:
 //   - [InputBotInlineMessageMediaAuto]
 //   - [InputBotInlineMessageText]
@@ -3017,7 +2935,7 @@ type InputBotInlineMessageClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Inline keyboard
+	// ReplyMarkup field of InputBotInlineMessageMediaAuto.
 	GetReplyMarkup() (value ReplyMarkupClass, ok bool)
 }
 

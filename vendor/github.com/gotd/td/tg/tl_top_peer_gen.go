@@ -32,16 +32,10 @@ var (
 )
 
 // TopPeer represents TL type `topPeer#edcdc05b`.
-// Top peer
-//
-// See https://core.telegram.org/constructor/topPeer for reference.
 type TopPeer struct {
-	// Peer
+	// Peer field of TopPeer.
 	Peer PeerClass
-	// Rating as computed in top peer rating »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/top-rating
+	// Rating field of TopPeer.
 	Rating float64
 }
 

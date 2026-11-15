@@ -32,45 +32,24 @@ var (
 )
 
 // PremiumGiftCodeOption represents TL type `premiumGiftCodeOption#257e962b`.
-// Contains info about a giveaway/gift¹ option.
-//
-// Links:
-//  1. https://core.telegram.org/api/giveaways
-//
-// See https://core.telegram.org/constructor/premiumGiftCodeOption for reference.
 type PremiumGiftCodeOption struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PremiumGiftCodeOption.
 	Flags bin.Fields
-	// Number of users which will be able to activate the gift codes.
+	// Users field of PremiumGiftCodeOption.
 	Users int
-	// Duration in months of each gifted Telegram Premium¹ subscription.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
+	// Months field of PremiumGiftCodeOption.
 	Months int
-	// Identifier of the store product associated with the option, official apps only.
+	// StoreProduct field of PremiumGiftCodeOption.
 	//
 	// Use SetStoreProduct and GetStoreProduct helpers.
 	StoreProduct string
-	// Number of times the store product must be paid
+	// StoreQuantity field of PremiumGiftCodeOption.
 	//
 	// Use SetStoreQuantity and GetStoreQuantity helpers.
 	StoreQuantity int
-	// Three-letter ISO 4217 currency¹ code
-	//
-	// Links:
-	//  1) https://core.telegram.org/bots/payments#supported-currencies
+	// Currency field of PremiumGiftCodeOption.
 	Currency string
-	// Total price in the smallest units of the currency (integer, not float/double). For
-	// example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in
-	// currencies.json¹, it shows the number of digits past the decimal point for each
-	// currency (2 for the majority of currencies).
-	//
-	// Links:
-	//  1) https://core.telegram.org/bots/payments/currencies.json
+	// Amount field of PremiumGiftCodeOption.
 	Amount int64
 }
 

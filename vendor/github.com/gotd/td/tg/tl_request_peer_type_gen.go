@@ -32,23 +32,14 @@ var (
 )
 
 // RequestPeerTypeUser represents TL type `requestPeerTypeUser#5f3b8a00`.
-// Choose a user.
-//
-// See https://core.telegram.org/constructor/requestPeerTypeUser for reference.
 type RequestPeerTypeUser struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of RequestPeerTypeUser.
 	Flags bin.Fields
-	// Whether to allow choosing only bots.
+	// Bot field of RequestPeerTypeUser.
 	//
 	// Use SetBot and GetBot helpers.
 	Bot bool
-	// Whether to allow choosing only Premium¹ users.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
+	// Premium field of RequestPeerTypeUser.
 	//
 	// Use SetPremium and GetPremium helpers.
 	Premium bool
@@ -260,44 +251,26 @@ func (r *RequestPeerTypeUser) GetPremium() (value bool, ok bool) {
 }
 
 // RequestPeerTypeChat represents TL type `requestPeerTypeChat#c9f06e1b`.
-// Choose a chat or supergroup
-//
-// See https://core.telegram.org/constructor/requestPeerTypeChat for reference.
 type RequestPeerTypeChat struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of RequestPeerTypeChat.
 	Flags bin.Fields
-	// Whether to allow only choosing chats or supergroups that were created by the current
-	// user.
+	// Creator field of RequestPeerTypeChat.
 	Creator bool
-	// Whether to allow only choosing chats or supergroups where the bot is a participant.
+	// BotParticipant field of RequestPeerTypeChat.
 	BotParticipant bool
-	// If specified, allows only choosing channels with or without a username, according to
-	// the value of Bool¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/Bool
+	// HasUsername field of RequestPeerTypeChat.
 	//
 	// Use SetHasUsername and GetHasUsername helpers.
 	HasUsername bool
-	// If specified, allows only choosing chats or supergroups that are or aren't forums¹,
-	// according to the value of Bool².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum
-	//  2) https://core.telegram.org/type/Bool
+	// Forum field of RequestPeerTypeChat.
 	//
 	// Use SetForum and GetForum helpers.
 	Forum bool
-	// If specified, allows only choosing chats or supergroups where the current user is an
-	// admin with at least the specified admin rights.
+	// UserAdminRights field of RequestPeerTypeChat.
 	//
 	// Use SetUserAdminRights and GetUserAdminRights helpers.
 	UserAdminRights ChatAdminRights
-	// If specified, allows only choosing chats or supergroups where the bot is an admin with
-	// at least the specified admin rights.
+	// BotAdminRights field of RequestPeerTypeChat.
 	//
 	// Use SetBotAdminRights and GetBotAdminRights helpers.
 	BotAdminRights ChatAdminRights
@@ -663,32 +636,20 @@ func (r *RequestPeerTypeChat) GetBotAdminRights() (value ChatAdminRights, ok boo
 }
 
 // RequestPeerTypeBroadcast represents TL type `requestPeerTypeBroadcast#339bef6c`.
-// Choose a channel
-//
-// See https://core.telegram.org/constructor/requestPeerTypeBroadcast for reference.
 type RequestPeerTypeBroadcast struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of RequestPeerTypeBroadcast.
 	Flags bin.Fields
-	// Whether to allow only choosing channels that were created by the current user.
+	// Creator field of RequestPeerTypeBroadcast.
 	Creator bool
-	// If specified, allows only choosing channels with or without a username, according to
-	// the value of Bool¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/Bool
+	// HasUsername field of RequestPeerTypeBroadcast.
 	//
 	// Use SetHasUsername and GetHasUsername helpers.
 	HasUsername bool
-	// If specified, allows only choosing channels where the current user is an admin with at
-	// least the specified admin rights.
+	// UserAdminRights field of RequestPeerTypeBroadcast.
 	//
 	// Use SetUserAdminRights and GetUserAdminRights helpers.
 	UserAdminRights ChatAdminRights
-	// If specified, allows only choosing channels where the bot is an admin with at least
-	// the specified admin rights.
+	// BotAdminRights field of RequestPeerTypeBroadcast.
 	//
 	// Use SetBotAdminRights and GetBotAdminRights helpers.
 	BotAdminRights ChatAdminRights
@@ -977,8 +938,6 @@ func (r *RequestPeerTypeBroadcast) GetBotAdminRights() (value ChatAdminRights, o
 }
 
 // RequestPeerTypeCreateBot represents TL type `requestPeerTypeCreateBot#3e81e078`.
-//
-// See https://core.telegram.org/constructor/requestPeerTypeCreateBot for reference.
 type RequestPeerTypeCreateBot struct {
 	// Flags field of RequestPeerTypeCreateBot.
 	Flags bin.Fields
@@ -1236,8 +1195,6 @@ func (r *RequestPeerTypeCreateBot) GetSuggestedUsername() (value string, ok bool
 const RequestPeerTypeClassName = "RequestPeerType"
 
 // RequestPeerTypeClass represents RequestPeerType generic type.
-//
-// See https://core.telegram.org/type/RequestPeerType for reference.
 //
 // Constructors:
 //   - [RequestPeerTypeUser]

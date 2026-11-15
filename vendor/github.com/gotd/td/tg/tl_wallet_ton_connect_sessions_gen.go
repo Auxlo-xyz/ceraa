@@ -32,8 +32,6 @@ var (
 )
 
 // WalletTonConnectSessions represents TL type `wallet.tonConnectSessions#e1f6896`.
-//
-// See https://core.telegram.org/constructor/wallet.tonConnectSessions for reference.
 type WalletTonConnectSessions struct {
 	// Sessions field of WalletTonConnectSessions.
 	Sessions []TonConnectSession

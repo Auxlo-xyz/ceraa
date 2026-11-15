@@ -32,15 +32,12 @@ var (
 )
 
 // ChannelsAdminLogResults represents TL type `channels.adminLogResults#ed8af74d`.
-// Admin log events
-//
-// See https://core.telegram.org/constructor/channels.adminLogResults for reference.
 type ChannelsAdminLogResults struct {
-	// Admin log events
+	// Events field of ChannelsAdminLogResults.
 	Events []ChannelAdminLogEvent
-	// Chats mentioned in events
+	// Chats field of ChannelsAdminLogResults.
 	Chats []ChatClass
-	// Users mentioned in events
+	// Users field of ChannelsAdminLogResults.
 	Users []UserClass
 }
 

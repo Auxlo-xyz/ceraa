@@ -32,25 +32,18 @@ var (
 )
 
 // Poll represents TL type `poll#966e2dbf`.
-// Poll
-//
-// See https://core.telegram.org/constructor/poll for reference.
 type Poll struct {
-	// ID of the poll
+	// ID field of Poll.
 	ID int64
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Poll.
 	Flags bin.Fields
-	// Whether the poll is closed and doesn't accept any more answers
+	// Closed field of Poll.
 	Closed bool
-	// Whether cast votes are publicly visible to all users (non-anonymous poll)
+	// PublicVoters field of Poll.
 	PublicVoters bool
-	// Whether multiple options can be chosen as answer
+	// MultipleChoice field of Poll.
 	MultipleChoice bool
-	// Whether this is a quiz (with wrong and correct answers, results shown in the return
-	// type)
+	// Quiz field of Poll.
 	Quiz bool
 	// OpenAnswers field of Poll.
 	OpenAnswers bool
@@ -64,26 +57,15 @@ type Poll struct {
 	Creator bool
 	// SubscribersOnly field of Poll.
 	SubscribersOnly bool
-	// The question of the poll (only Premium¹ users can use custom emoji entities² here).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
-	//  2) https://core.telegram.org/api/custom-emoji
+	// Question field of Poll.
 	Question TextWithEntities
-	// The possible answers (2-poll_answers_max¹), vote using messages.sendVote².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#poll-answers-max
-	//  2) https://core.telegram.org/method/messages.sendVote
+	// Answers field of Poll.
 	Answers []PollAnswerClass
-	// Amount of time in seconds the poll will be active after creation, 5-600. Can't be used
-	// together with close_date.
+	// ClosePeriod field of Poll.
 	//
 	// Use SetClosePeriod and GetClosePeriod helpers.
 	ClosePeriod int
-	// Point in time (Unix timestamp) when the poll will be automatically closed. Must be at
-	// least 5 and no more than 600 seconds in the future; can't be used together with
-	// close_period.
+	// CloseDate field of Poll.
 	//
 	// Use SetCloseDate and GetCloseDate helpers.
 	CloseDate int

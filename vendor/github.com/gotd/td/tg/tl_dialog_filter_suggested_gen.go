@@ -32,22 +32,10 @@ var (
 )
 
 // DialogFilterSuggested represents TL type `dialogFilterSuggested#77744d4a`.
-// Suggested folders¹
-//
-// Links:
-//  1. https://core.telegram.org/api/folders
-//
-// See https://core.telegram.org/constructor/dialogFilterSuggested for reference.
 type DialogFilterSuggested struct {
-	// Folder info¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Filter field of DialogFilterSuggested.
 	Filter DialogFilterClass
-	// Folder¹ description
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// Description field of DialogFilterSuggested.
 	Description string
 }
 

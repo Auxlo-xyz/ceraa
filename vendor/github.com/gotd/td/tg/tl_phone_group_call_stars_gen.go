@@ -32,8 +32,6 @@ var (
 )
 
 // PhoneGroupCallStars represents TL type `phone.groupCallStars#9d1dbd26`.
-//
-// See https://core.telegram.org/constructor/phone.groupCallStars for reference.
 type PhoneGroupCallStars struct {
 	// TotalStars field of PhoneGroupCallStars.
 	TotalStars int64

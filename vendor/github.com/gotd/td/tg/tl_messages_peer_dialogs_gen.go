@@ -32,22 +32,16 @@ var (
 )
 
 // MessagesPeerDialogs represents TL type `messages.peerDialogs#3371c354`.
-// Dialog info of multiple peers
-//
-// See https://core.telegram.org/constructor/messages.peerDialogs for reference.
 type MessagesPeerDialogs struct {
-	// Dialog info
+	// Dialogs field of MessagesPeerDialogs.
 	Dialogs []DialogClass
-	// Messages mentioned in dialog info
+	// Messages field of MessagesPeerDialogs.
 	Messages []MessageClass
-	// Chats
+	// Chats field of MessagesPeerDialogs.
 	Chats []ChatClass
-	// Users
+	// Users field of MessagesPeerDialogs.
 	Users []UserClass
-	// Current update state of dialog¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// State field of MessagesPeerDialogs.
 	State UpdatesState
 }
 

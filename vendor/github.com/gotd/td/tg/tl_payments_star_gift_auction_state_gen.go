@@ -32,30 +32,18 @@ var (
 )
 
 // PaymentsStarGiftAuctionState represents TL type `payments.starGiftAuctionState#6b39f4ec`.
-// Describes a collectible gift auction »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/payments.starGiftAuctionState for reference.
 type PaymentsStarGiftAuctionState struct {
-	// The gift currently being distributed in the auction.
+	// Gift field of PaymentsStarGiftAuctionState.
 	Gift StarGiftClass
-	// Auction state.
+	// State field of PaymentsStarGiftAuctionState.
 	State StarGiftAuctionStateClass
-	// Auction state related to the current user (i.e. info about placed bids, won gifts, and
-	// so on).
+	// UserState field of PaymentsStarGiftAuctionState.
 	UserState StarGiftAuctionUserState
-	// Re-invoke the payments.getStarGiftAuctionState¹ method after timeout seconds to keep
-	// receiving auction updates, see here »² for more info on the full flow.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.getStarGiftAuctionState
-	//  2) https://core.telegram.org/api/auctions
+	// Timeout field of PaymentsStarGiftAuctionState.
 	Timeout int
-	// Mentioned users
+	// Users field of PaymentsStarGiftAuctionState.
 	Users []UserClass
-	// Mentioned chats
+	// Chats field of PaymentsStarGiftAuctionState.
 	Chats []ChatClass
 }
 

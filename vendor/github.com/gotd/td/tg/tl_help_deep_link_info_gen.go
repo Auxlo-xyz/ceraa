@@ -32,9 +32,6 @@ var (
 )
 
 // HelpDeepLinkInfoEmpty represents TL type `help.deepLinkInfoEmpty#66afa166`.
-// Deep link info empty
-//
-// See https://core.telegram.org/constructor/help.deepLinkInfoEmpty for reference.
 type HelpDeepLinkInfoEmpty struct {
 }
 
@@ -134,26 +131,14 @@ func (d *HelpDeepLinkInfoEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // HelpDeepLinkInfo represents TL type `help.deepLinkInfo#6a4ee832`.
-// Deep link info, see the here for more details¹
-//
-// Links:
-//  1. https://core.telegram.org/api/links#unsupported-links
-//
-// See https://core.telegram.org/constructor/help.deepLinkInfo for reference.
 type HelpDeepLinkInfo struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of HelpDeepLinkInfo.
 	Flags bin.Fields
-	// An update of the app is required to parse this link
+	// UpdateApp field of HelpDeepLinkInfo.
 	UpdateApp bool
-	// Message to show to the user
+	// Message field of HelpDeepLinkInfo.
 	Message string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of HelpDeepLinkInfo.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
@@ -408,8 +393,6 @@ func (d *HelpDeepLinkInfo) MapEntities() (value MessageEntityClassArray, ok bool
 const HelpDeepLinkInfoClassName = "help.DeepLinkInfo"
 
 // HelpDeepLinkInfoClass represents help.DeepLinkInfo generic type.
-//
-// See https://core.telegram.org/type/help.DeepLinkInfo for reference.
 //
 // Constructors:
 //   - [HelpDeepLinkInfoEmpty]

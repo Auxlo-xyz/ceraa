@@ -32,11 +32,8 @@ var (
 )
 
 // MessagesChats represents TL type `messages.chats#64ff9fd5`.
-// List of chats with auxiliary data.
-//
-// See https://core.telegram.org/constructor/messages.chats for reference.
 type MessagesChats struct {
-	// List of chats
+	// Chats field of MessagesChats.
 	Chats []ChatClass
 }
 
@@ -190,16 +187,10 @@ func (c *MessagesChats) MapChats() (value ChatClassArray) {
 }
 
 // MessagesChatsSlice represents TL type `messages.chatsSlice#9cd81144`.
-// Partial list of chats, more would have to be fetched with pagination¹
-//
-// Links:
-//  1. https://core.telegram.org/api/offsets
-//
-// See https://core.telegram.org/constructor/messages.chatsSlice for reference.
 type MessagesChatsSlice struct {
-	// Total number of results that were found server-side (not all are included in chats)
+	// Count field of MessagesChatsSlice.
 	Count int
-	// Chats
+	// Chats field of MessagesChatsSlice.
 	Chats []ChatClass
 }
 
@@ -382,8 +373,6 @@ const MessagesChatsClassName = "messages.Chats"
 
 // MessagesChatsClass represents messages.Chats generic type.
 //
-// See https://core.telegram.org/type/messages.Chats for reference.
-//
 // Constructors:
 //   - [MessagesChats]
 //   - [MessagesChatsSlice]
@@ -417,9 +406,9 @@ type MessagesChatsClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// List of chats
+	// Chats field of MessagesChats.
 	GetChats() (value []ChatClass)
-	// List of chats
+	// Chats field of MessagesChats.
 	MapChats() (value ChatClassArray)
 }
 

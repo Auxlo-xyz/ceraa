@@ -32,8 +32,6 @@ var (
 )
 
 // TonConnectNextEventID represents TL type `tonConnectNextEventId#582464e3`.
-//
-// See https://core.telegram.org/constructor/tonConnectNextEventId for reference.
 type TonConnectNextEventID struct {
 	// EventID field of TonConnectNextEventID.
 	EventID int64

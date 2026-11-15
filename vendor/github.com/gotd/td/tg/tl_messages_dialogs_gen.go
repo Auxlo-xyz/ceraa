@@ -32,17 +32,14 @@ var (
 )
 
 // MessagesDialogs represents TL type `messages.dialogs#15ba6c40`.
-// Full list of chats with messages and auxiliary data.
-//
-// See https://core.telegram.org/constructor/messages.dialogs for reference.
 type MessagesDialogs struct {
-	// List of chats
+	// Dialogs field of MessagesDialogs.
 	Dialogs []DialogClass
-	// List of last messages from each chat
+	// Messages field of MessagesDialogs.
 	Messages []MessageClass
-	// List of groups mentioned in the chats
+	// Chats field of MessagesDialogs.
 	Chats []ChatClass
-	// List of users mentioned in messages and groups
+	// Users field of MessagesDialogs.
 	Users []UserClass
 }
 
@@ -340,19 +337,16 @@ func (d *MessagesDialogs) MapUsers() (value UserClassArray) {
 }
 
 // MessagesDialogsSlice represents TL type `messages.dialogsSlice#71e094f3`.
-// Incomplete list of dialogs with messages and auxiliary data.
-//
-// See https://core.telegram.org/constructor/messages.dialogsSlice for reference.
 type MessagesDialogsSlice struct {
-	// Total number of dialogs
+	// Count field of MessagesDialogsSlice.
 	Count int
-	// List of dialogs
+	// Dialogs field of MessagesDialogsSlice.
 	Dialogs []DialogClass
-	// List of last messages from dialogs
+	// Messages field of MessagesDialogsSlice.
 	Messages []MessageClass
-	// List of chats mentioned in dialogs
+	// Chats field of MessagesDialogsSlice.
 	Chats []ChatClass
-	// List of users mentioned in messages and chats
+	// Users field of MessagesDialogsSlice.
 	Users []UserClass
 }
 
@@ -675,11 +669,8 @@ func (d *MessagesDialogsSlice) MapUsers() (value UserClassArray) {
 }
 
 // MessagesDialogsNotModified represents TL type `messages.dialogsNotModified#f0e3e596`.
-// Dialogs haven't changed
-//
-// See https://core.telegram.org/constructor/messages.dialogsNotModified for reference.
 type MessagesDialogsNotModified struct {
-	// Number of dialogs found server-side by the query
+	// Count field of MessagesDialogsNotModified.
 	Count int
 }
 
@@ -814,8 +805,6 @@ const MessagesDialogsClassName = "messages.Dialogs"
 
 // MessagesDialogsClass represents messages.Dialogs generic type.
 //
-// See https://core.telegram.org/type/messages.Dialogs for reference.
-//
 // Constructors:
 //   - [MessagesDialogs]
 //   - [MessagesDialogsSlice]
@@ -874,16 +863,16 @@ type ModifiedMessagesDialogs interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// List of chats
+	// Dialogs field of MessagesDialogs.
 	GetDialogs() (value []DialogClass)
 
-	// List of last messages from each chat
+	// Messages field of MessagesDialogs.
 	GetMessages() (value []MessageClass)
 
-	// List of groups mentioned in the chats
+	// Chats field of MessagesDialogs.
 	GetChats() (value []ChatClass)
 
-	// List of users mentioned in messages and groups
+	// Users field of MessagesDialogs.
 	GetUsers() (value []UserClass)
 }
 

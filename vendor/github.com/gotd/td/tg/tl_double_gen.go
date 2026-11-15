@@ -32,8 +32,6 @@ var (
 )
 
 // Double represents TL type `double#2210c154`.
-//
-// See https://core.telegram.org/constructor/double for reference.
 type Double struct {
 }
 

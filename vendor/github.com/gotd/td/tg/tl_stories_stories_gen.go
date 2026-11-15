@@ -32,29 +32,20 @@ var (
 )
 
 // StoriesStories represents TL type `stories.stories#63c3dd0a`.
-// List of stories¹
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#pinned-or-archived-stories
-//
-// See https://core.telegram.org/constructor/stories.stories for reference.
 type StoriesStories struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesStories.
 	Flags bin.Fields
-	// Total number of stories that can be fetched
+	// Count field of StoriesStories.
 	Count int
-	// Stories
+	// Stories field of StoriesStories.
 	Stories []StoryItemClass
-	// IDs of pinned stories.
+	// PinnedToTop field of StoriesStories.
 	//
 	// Use SetPinnedToTop and GetPinnedToTop helpers.
 	PinnedToTop []int
-	// Mentioned chats
+	// Chats field of StoriesStories.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StoriesStories.
 	Users []UserClass
 }
 

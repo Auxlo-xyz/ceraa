@@ -32,26 +32,20 @@ var (
 )
 
 // HelpCountry represents TL type `help.country#c3878e23`.
-// Name, ISO code, localized name and phone codes/patterns of a specific country
-//
-// See https://core.telegram.org/constructor/help.country for reference.
 type HelpCountry struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of HelpCountry.
 	Flags bin.Fields
-	// Whether this country should not be shown in the list
+	// Hidden field of HelpCountry.
 	Hidden bool
-	// ISO code of country
+	// ISO2 field of HelpCountry.
 	ISO2 string
-	// Name of the country in the country's language
+	// DefaultName field of HelpCountry.
 	DefaultName string
-	// Name of the country in the user's language, if different from the original name
+	// Name field of HelpCountry.
 	//
 	// Use SetName and GetName helpers.
 	Name string
-	// Phone codes/patterns
+	// CountryCodes field of HelpCountry.
 	CountryCodes []HelpCountryCode
 }
 

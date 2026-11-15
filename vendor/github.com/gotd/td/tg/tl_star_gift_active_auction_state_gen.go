@@ -32,22 +32,12 @@ var (
 )
 
 // StarGiftActiveAuctionState represents TL type `starGiftActiveAuctionState#d31bc45d`.
-// Contains info about an auction where the user has placed a bid »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/starGiftActiveAuctionState for reference.
 type StarGiftActiveAuctionState struct {
-	// The collectible gift »¹ currently being distributed in the auction.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// Gift field of StarGiftActiveAuctionState.
 	Gift StarGiftClass
-	// Auction state
+	// State field of StarGiftActiveAuctionState.
 	State StarGiftAuctionStateClass
-	// Auction state related to the current user (i.e. info about placed bids, won gifts and
-	// so on).
+	// UserState field of StarGiftActiveAuctionState.
 	UserState StarGiftAuctionUserState
 }
 

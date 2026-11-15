@@ -32,9 +32,6 @@ var (
 )
 
 // SecurePasswordKdfAlgoUnknown represents TL type `securePasswordKdfAlgoUnknown#4a8537`.
-// Unknown KDF algo (most likely the client has to be updated)
-//
-// See https://core.telegram.org/constructor/securePasswordKdfAlgoUnknown for reference.
 type SecurePasswordKdfAlgoUnknown struct {
 }
 
@@ -134,11 +131,8 @@ func (s *SecurePasswordKdfAlgoUnknown) DecodeBare(b *bin.Buffer) error {
 }
 
 // SecurePasswordKdfAlgoPBKDF2HMACSHA512iter100000 represents TL type `securePasswordKdfAlgoPBKDF2HMACSHA512iter100000#bbf2dda0`.
-// PBKDF2 with SHA512 and 100000 iterations KDF algo
-//
-// See https://core.telegram.org/constructor/securePasswordKdfAlgoPBKDF2HMACSHA512iter100000 for reference.
 type SecurePasswordKdfAlgoPBKDF2HMACSHA512iter100000 struct {
-	// Salt
+	// Salt field of SecurePasswordKdfAlgoPBKDF2HMACSHA512iter100000.
 	Salt []byte
 }
 
@@ -271,11 +265,8 @@ func (s *SecurePasswordKdfAlgoPBKDF2HMACSHA512iter100000) GetSalt() (value []byt
 }
 
 // SecurePasswordKdfAlgoSHA512 represents TL type `securePasswordKdfAlgoSHA512#86471d92`.
-// SHA512 KDF algo
-//
-// See https://core.telegram.org/constructor/securePasswordKdfAlgoSHA512 for reference.
 type SecurePasswordKdfAlgoSHA512 struct {
-	// Salt
+	// Salt field of SecurePasswordKdfAlgoSHA512.
 	Salt []byte
 }
 
@@ -409,8 +400,6 @@ func (s *SecurePasswordKdfAlgoSHA512) GetSalt() (value []byte) {
 const SecurePasswordKdfAlgoClassName = "SecurePasswordKdfAlgo"
 
 // SecurePasswordKdfAlgoClass represents SecurePasswordKdfAlgo generic type.
-//
-// See https://core.telegram.org/type/SecurePasswordKdfAlgo for reference.
 //
 // Constructors:
 //   - [SecurePasswordKdfAlgoUnknown]

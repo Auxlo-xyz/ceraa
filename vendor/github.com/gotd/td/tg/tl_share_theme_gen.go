@@ -32,8 +32,6 @@ var (
 )
 
 // ShareThemeDefault represents TL type `shareThemeDefault#95ace84f`.
-//
-// See https://core.telegram.org/constructor/shareThemeDefault for reference.
 type ShareThemeDefault struct {
 }
 
@@ -133,8 +131,6 @@ func (s *ShareThemeDefault) DecodeBare(b *bin.Buffer) error {
 }
 
 // ShareThemeEmojiBackdrop represents TL type `shareThemeEmojiBackdrop#64b334e1`.
-//
-// See https://core.telegram.org/constructor/shareThemeEmojiBackdrop for reference.
 type ShareThemeEmojiBackdrop struct {
 	// Flags field of ShareThemeEmojiBackdrop.
 	Flags bin.Fields
@@ -380,8 +376,6 @@ func (s *ShareThemeEmojiBackdrop) MapEmojis() (value ReactionClassArray, ok bool
 }
 
 // ShareThemeGift represents TL type `shareThemeGift#ebece66d`.
-//
-// See https://core.telegram.org/constructor/shareThemeGift for reference.
 type ShareThemeGift struct {
 	// Stargift field of ShareThemeGift.
 	Stargift StarGiftClass
@@ -519,8 +513,6 @@ func (s *ShareThemeGift) GetStargift() (value StarGiftClass) {
 }
 
 // InputShareThemeGift represents TL type `inputShareThemeGift#3fb92b5b`.
-//
-// See https://core.telegram.org/constructor/inputShareThemeGift for reference.
 type InputShareThemeGift struct {
 	// Stargift field of InputShareThemeGift.
 	Stargift InputSavedStarGiftClass
@@ -661,8 +653,6 @@ func (i *InputShareThemeGift) GetStargift() (value InputSavedStarGiftClass) {
 const ShareThemeClassName = "ShareTheme"
 
 // ShareThemeClass represents ShareTheme generic type.
-//
-// See https://core.telegram.org/type/ShareTheme for reference.
 //
 // Constructors:
 //   - [ShareThemeDefault]

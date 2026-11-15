@@ -32,18 +32,8 @@ var (
 )
 
 // InputStarGiftAuction represents TL type `inputStarGiftAuction#2e16c98`.
-// Used to fetch auctions¹ using the ID of the linked collectible gift².
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//  2. https://core.telegram.org/api/gifts#collectible-gifts
-//
-// See https://core.telegram.org/constructor/inputStarGiftAuction for reference.
 type InputStarGiftAuction struct {
-	// Collectible gift ID¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// GiftID field of InputStarGiftAuction.
 	GiftID int64
 }
 
@@ -174,18 +164,8 @@ func (i *InputStarGiftAuction) GetGiftID() (value int64) {
 }
 
 // InputStarGiftAuctionSlug represents TL type `inputStarGiftAuctionSlug#7ab58308`.
-// Used to fetch auctions¹ using the slug of an auction deep link »².
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//  2. https://core.telegram.org/api/links#auction-links
-//
-// See https://core.telegram.org/constructor/inputStarGiftAuctionSlug for reference.
 type InputStarGiftAuctionSlug struct {
-	// Auction deep link slug »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#auction-links
+	// Slug field of InputStarGiftAuctionSlug.
 	Slug string
 }
 
@@ -319,8 +299,6 @@ func (i *InputStarGiftAuctionSlug) GetSlug() (value string) {
 const InputStarGiftAuctionClassName = "InputStarGiftAuction"
 
 // InputStarGiftAuctionClass represents InputStarGiftAuction generic type.
-//
-// See https://core.telegram.org/type/InputStarGiftAuction for reference.
 //
 // Constructors:
 //   - [InputStarGiftAuction]

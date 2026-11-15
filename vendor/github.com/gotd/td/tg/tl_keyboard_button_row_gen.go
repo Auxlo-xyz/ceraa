@@ -32,11 +32,8 @@ var (
 )
 
 // KeyboardButtonRow represents TL type `keyboardButtonRow#77608b83`.
-// Inline keyboard row
-//
-// See https://core.telegram.org/constructor/keyboardButtonRow for reference.
 type KeyboardButtonRow struct {
-	// Bot or inline keyboard buttons
+	// Buttons field of KeyboardButtonRow.
 	Buttons []KeyboardButton
 }
 

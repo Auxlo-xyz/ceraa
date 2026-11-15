@@ -32,9 +32,6 @@ var (
 )
 
 // AccountChatThemesNotModified represents TL type `account.chatThemesNotModified#e011e1c4`.
-// The available chat themes were not modified
-//
-// See https://core.telegram.org/constructor/account.chatThemesNotModified for reference.
 type AccountChatThemesNotModified struct {
 }
 
@@ -134,28 +131,18 @@ func (c *AccountChatThemesNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // AccountChatThemes represents TL type `account.chatThemes#be098173`.
-// Available chat themes¹
-//
-// Links:
-//  1. https://core.telegram.org/api/themes#chat-themes
-//
-// See https://core.telegram.org/constructor/account.chatThemes for reference.
 type AccountChatThemes struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AccountChatThemes.
 	Flags bin.Fields
-	// Hash to pass to the method that returned this constructor, to avoid refetching the
-	// result if it hasn't changed.
+	// Hash field of AccountChatThemes.
 	Hash int64
-	// Themes.
+	// Themes field of AccountChatThemes.
 	Themes []ChatThemeClass
-	// Chats mentioned in the themes field.
+	// Chats field of AccountChatThemes.
 	Chats []ChatClass
-	// Users mentioned in the themes field.
+	// Users field of AccountChatThemes.
 	Users []UserClass
-	// Next offset for pagination.
+	// NextOffset field of AccountChatThemes.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string
@@ -495,8 +482,6 @@ func (c *AccountChatThemes) MapUsers() (value UserClassArray) {
 const AccountChatThemesClassName = "account.ChatThemes"
 
 // AccountChatThemesClass represents account.ChatThemes generic type.
-//
-// See https://core.telegram.org/type/account.ChatThemes for reference.
 //
 // Constructors:
 //   - [AccountChatThemesNotModified]

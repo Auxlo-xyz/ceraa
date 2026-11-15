@@ -32,13 +32,10 @@ var (
 )
 
 // ChannelAdminLogEventActionChangeTitle represents TL type `channelAdminLogEventActionChangeTitle#e6dfb825`.
-// Channel/supergroup title was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeTitle for reference.
 type ChannelAdminLogEventActionChangeTitle struct {
-	// Previous title
+	// PrevValue field of ChannelAdminLogEventActionChangeTitle.
 	PrevValue string
-	// New title
+	// NewValue field of ChannelAdminLogEventActionChangeTitle.
 	NewValue string
 }
 
@@ -194,13 +191,10 @@ func (c *ChannelAdminLogEventActionChangeTitle) GetNewValue() (value string) {
 }
 
 // ChannelAdminLogEventActionChangeAbout represents TL type `channelAdminLogEventActionChangeAbout#55188a2e`.
-// The description was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeAbout for reference.
 type ChannelAdminLogEventActionChangeAbout struct {
-	// Previous description
+	// PrevValue field of ChannelAdminLogEventActionChangeAbout.
 	PrevValue string
-	// New description
+	// NewValue field of ChannelAdminLogEventActionChangeAbout.
 	NewValue string
 }
 
@@ -356,13 +350,10 @@ func (c *ChannelAdminLogEventActionChangeAbout) GetNewValue() (value string) {
 }
 
 // ChannelAdminLogEventActionChangeUsername represents TL type `channelAdminLogEventActionChangeUsername#6a4afc38`.
-// Channel/supergroup username was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeUsername for reference.
 type ChannelAdminLogEventActionChangeUsername struct {
-	// Old username
+	// PrevValue field of ChannelAdminLogEventActionChangeUsername.
 	PrevValue string
-	// New username
+	// NewValue field of ChannelAdminLogEventActionChangeUsername.
 	NewValue string
 }
 
@@ -520,13 +511,10 @@ func (c *ChannelAdminLogEventActionChangeUsername) GetNewValue() (value string) 
 }
 
 // ChannelAdminLogEventActionChangePhoto represents TL type `channelAdminLogEventActionChangePhoto#434bd2af`.
-// The channel/supergroup's picture was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangePhoto for reference.
 type ChannelAdminLogEventActionChangePhoto struct {
-	// Previous picture
+	// PrevPhoto field of ChannelAdminLogEventActionChangePhoto.
 	PrevPhoto PhotoClass
-	// New picture
+	// NewPhoto field of ChannelAdminLogEventActionChangePhoto.
 	NewPhoto PhotoClass
 }
 
@@ -692,11 +680,8 @@ func (c *ChannelAdminLogEventActionChangePhoto) GetNewPhoto() (value PhotoClass)
 }
 
 // ChannelAdminLogEventActionToggleInvites represents TL type `channelAdminLogEventActionToggleInvites#1b7907ae`.
-// Invites were enabled/disabled
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleInvites for reference.
 type ChannelAdminLogEventActionToggleInvites struct {
-	// New value
+	// NewValue field of ChannelAdminLogEventActionToggleInvites.
 	NewValue bool
 }
 
@@ -829,11 +814,8 @@ func (c *ChannelAdminLogEventActionToggleInvites) GetNewValue() (value bool) {
 }
 
 // ChannelAdminLogEventActionToggleSignatures represents TL type `channelAdminLogEventActionToggleSignatures#26ae0971`.
-// Channel signatures were enabled/disabled
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleSignatures for reference.
 type ChannelAdminLogEventActionToggleSignatures struct {
-	// New value
+	// NewValue field of ChannelAdminLogEventActionToggleSignatures.
 	NewValue bool
 }
 
@@ -966,11 +948,8 @@ func (c *ChannelAdminLogEventActionToggleSignatures) GetNewValue() (value bool) 
 }
 
 // ChannelAdminLogEventActionUpdatePinned represents TL type `channelAdminLogEventActionUpdatePinned#e9e82c18`.
-// A message was pinned
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionUpdatePinned for reference.
 type ChannelAdminLogEventActionUpdatePinned struct {
-	// The message that was pinned
+	// Message field of ChannelAdminLogEventActionUpdatePinned.
 	Message MessageClass
 }
 
@@ -1108,13 +1087,10 @@ func (c *ChannelAdminLogEventActionUpdatePinned) GetMessage() (value MessageClas
 }
 
 // ChannelAdminLogEventActionEditMessage represents TL type `channelAdminLogEventActionEditMessage#709b2405`.
-// A message was edited
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionEditMessage for reference.
 type ChannelAdminLogEventActionEditMessage struct {
-	// Old message
+	// PrevMessage field of ChannelAdminLogEventActionEditMessage.
 	PrevMessage MessageClass
-	// New message
+	// NewMessage field of ChannelAdminLogEventActionEditMessage.
 	NewMessage MessageClass
 }
 
@@ -1280,11 +1256,8 @@ func (c *ChannelAdminLogEventActionEditMessage) GetNewMessage() (value MessageCl
 }
 
 // ChannelAdminLogEventActionDeleteMessage represents TL type `channelAdminLogEventActionDeleteMessage#42e047bb`.
-// A message was deleted
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionDeleteMessage for reference.
 type ChannelAdminLogEventActionDeleteMessage struct {
-	// The message that was deleted
+	// Message field of ChannelAdminLogEventActionDeleteMessage.
 	Message MessageClass
 }
 
@@ -1422,10 +1395,6 @@ func (c *ChannelAdminLogEventActionDeleteMessage) GetMessage() (value MessageCla
 }
 
 // ChannelAdminLogEventActionParticipantJoin represents TL type `channelAdminLogEventActionParticipantJoin#183040d3`.
-// A user has joined the group (in the case of big groups, info of the user that has
-// joined isn't shown)
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantJoin for reference.
 type ChannelAdminLogEventActionParticipantJoin struct {
 }
 
@@ -1527,10 +1496,6 @@ func (c *ChannelAdminLogEventActionParticipantJoin) DecodeBare(b *bin.Buffer) er
 }
 
 // ChannelAdminLogEventActionParticipantLeave represents TL type `channelAdminLogEventActionParticipantLeave#f89777f2`.
-// A user left the channel/supergroup (in the case of big groups, info of the user that
-// has joined isn't shown)
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantLeave for reference.
 type ChannelAdminLogEventActionParticipantLeave struct {
 }
 
@@ -1632,11 +1597,8 @@ func (c *ChannelAdminLogEventActionParticipantLeave) DecodeBare(b *bin.Buffer) e
 }
 
 // ChannelAdminLogEventActionParticipantInvite represents TL type `channelAdminLogEventActionParticipantInvite#e31c34d8`.
-// A user was invited to the group
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantInvite for reference.
 type ChannelAdminLogEventActionParticipantInvite struct {
-	// The user that was invited
+	// Participant field of ChannelAdminLogEventActionParticipantInvite.
 	Participant ChannelParticipantClass
 }
 
@@ -1774,16 +1736,10 @@ func (c *ChannelAdminLogEventActionParticipantInvite) GetParticipant() (value Ch
 }
 
 // ChannelAdminLogEventActionParticipantToggleBan represents TL type `channelAdminLogEventActionParticipantToggleBan#e6d83d7e`.
-// The banned rights¹ of a user were changed
-//
-// Links:
-//  1. https://core.telegram.org/api/rights
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantToggleBan for reference.
 type ChannelAdminLogEventActionParticipantToggleBan struct {
-	// Old banned rights of user
+	// PrevParticipant field of ChannelAdminLogEventActionParticipantToggleBan.
 	PrevParticipant ChannelParticipantClass
-	// New banned rights of user
+	// NewParticipant field of ChannelAdminLogEventActionParticipantToggleBan.
 	NewParticipant ChannelParticipantClass
 }
 
@@ -1951,16 +1907,10 @@ func (c *ChannelAdminLogEventActionParticipantToggleBan) GetNewParticipant() (va
 }
 
 // ChannelAdminLogEventActionParticipantToggleAdmin represents TL type `channelAdminLogEventActionParticipantToggleAdmin#d5676710`.
-// The admin rights¹ of a user were changed
-//
-// Links:
-//  1. https://core.telegram.org/api/rights
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantToggleAdmin for reference.
 type ChannelAdminLogEventActionParticipantToggleAdmin struct {
-	// Previous admin rights
+	// PrevParticipant field of ChannelAdminLogEventActionParticipantToggleAdmin.
 	PrevParticipant ChannelParticipantClass
-	// New admin rights
+	// NewParticipant field of ChannelAdminLogEventActionParticipantToggleAdmin.
 	NewParticipant ChannelParticipantClass
 }
 
@@ -2128,13 +2078,10 @@ func (c *ChannelAdminLogEventActionParticipantToggleAdmin) GetNewParticipant() (
 }
 
 // ChannelAdminLogEventActionChangeStickerSet represents TL type `channelAdminLogEventActionChangeStickerSet#b1c3caa7`.
-// The supergroup's stickerset was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeStickerSet for reference.
 type ChannelAdminLogEventActionChangeStickerSet struct {
-	// Previous stickerset
+	// PrevStickerset field of ChannelAdminLogEventActionChangeStickerSet.
 	PrevStickerset InputStickerSetClass
-	// New stickerset
+	// NewStickerset field of ChannelAdminLogEventActionChangeStickerSet.
 	NewStickerset InputStickerSetClass
 }
 
@@ -2302,14 +2249,8 @@ func (c *ChannelAdminLogEventActionChangeStickerSet) GetNewStickerset() (value I
 }
 
 // ChannelAdminLogEventActionTogglePreHistoryHidden represents TL type `channelAdminLogEventActionTogglePreHistoryHidden#5f5c95f1`.
-// The hidden prehistory setting was changed¹
-//
-// Links:
-//  1. https://core.telegram.org/method/channels.togglePreHistoryHidden
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionTogglePreHistoryHidden for reference.
 type ChannelAdminLogEventActionTogglePreHistoryHidden struct {
-	// New value
+	// NewValue field of ChannelAdminLogEventActionTogglePreHistoryHidden.
 	NewValue bool
 }
 
@@ -2442,19 +2383,10 @@ func (c *ChannelAdminLogEventActionTogglePreHistoryHidden) GetNewValue() (value 
 }
 
 // ChannelAdminLogEventActionDefaultBannedRights represents TL type `channelAdminLogEventActionDefaultBannedRights#2df5fc0a`.
-// The default banned rights were modified
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionDefaultBannedRights for reference.
 type ChannelAdminLogEventActionDefaultBannedRights struct {
-	// Previous global banned rights¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights
+	// PrevBannedRights field of ChannelAdminLogEventActionDefaultBannedRights.
 	PrevBannedRights ChatBannedRights
-	// New global banned rights¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights
+	// NewBannedRights field of ChannelAdminLogEventActionDefaultBannedRights.
 	NewBannedRights ChatBannedRights
 }
 
@@ -2612,11 +2544,8 @@ func (c *ChannelAdminLogEventActionDefaultBannedRights) GetNewBannedRights() (va
 }
 
 // ChannelAdminLogEventActionStopPoll represents TL type `channelAdminLogEventActionStopPoll#8f079643`.
-// A poll was stopped
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionStopPoll for reference.
 type ChannelAdminLogEventActionStopPoll struct {
-	// The poll that was stopped
+	// Message field of ChannelAdminLogEventActionStopPoll.
 	Message MessageClass
 }
 
@@ -2752,13 +2681,10 @@ func (c *ChannelAdminLogEventActionStopPoll) GetMessage() (value MessageClass) {
 }
 
 // ChannelAdminLogEventActionChangeLinkedChat represents TL type `channelAdminLogEventActionChangeLinkedChat#50c7ac8`.
-// The linked chat was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeLinkedChat for reference.
 type ChannelAdminLogEventActionChangeLinkedChat struct {
-	// Previous linked chat
+	// PrevValue field of ChannelAdminLogEventActionChangeLinkedChat.
 	PrevValue int64
-	// New linked chat
+	// NewValue field of ChannelAdminLogEventActionChangeLinkedChat.
 	NewValue int64
 }
 
@@ -2916,13 +2842,10 @@ func (c *ChannelAdminLogEventActionChangeLinkedChat) GetNewValue() (value int64)
 }
 
 // ChannelAdminLogEventActionChangeLocation represents TL type `channelAdminLogEventActionChangeLocation#e6b76ae`.
-// The geogroup location was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeLocation for reference.
 type ChannelAdminLogEventActionChangeLocation struct {
-	// Previous location
+	// PrevValue field of ChannelAdminLogEventActionChangeLocation.
 	PrevValue ChannelLocationClass
-	// New location
+	// NewValue field of ChannelAdminLogEventActionChangeLocation.
 	NewValue ChannelLocationClass
 }
 
@@ -3090,16 +3013,10 @@ func (c *ChannelAdminLogEventActionChangeLocation) GetNewValue() (value ChannelL
 }
 
 // ChannelAdminLogEventActionToggleSlowMode represents TL type `channelAdminLogEventActionToggleSlowMode#53909779`.
-// Slow mode setting for supergroups was changed¹
-//
-// Links:
-//  1. https://core.telegram.org/method/channels.toggleSlowMode
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleSlowMode for reference.
 type ChannelAdminLogEventActionToggleSlowMode struct {
-	// Previous slow mode value
+	// PrevValue field of ChannelAdminLogEventActionToggleSlowMode.
 	PrevValue int
-	// New slow mode value
+	// NewValue field of ChannelAdminLogEventActionToggleSlowMode.
 	NewValue int
 }
 
@@ -3257,11 +3174,8 @@ func (c *ChannelAdminLogEventActionToggleSlowMode) GetNewValue() (value int) {
 }
 
 // ChannelAdminLogEventActionStartGroupCall represents TL type `channelAdminLogEventActionStartGroupCall#23209745`.
-// A group call was started
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionStartGroupCall for reference.
 type ChannelAdminLogEventActionStartGroupCall struct {
-	// Group call
+	// Call field of ChannelAdminLogEventActionStartGroupCall.
 	Call InputGroupCallClass
 }
 
@@ -3399,11 +3313,8 @@ func (c *ChannelAdminLogEventActionStartGroupCall) GetCall() (value InputGroupCa
 }
 
 // ChannelAdminLogEventActionDiscardGroupCall represents TL type `channelAdminLogEventActionDiscardGroupCall#db9f9140`.
-// A group call was terminated
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionDiscardGroupCall for reference.
 type ChannelAdminLogEventActionDiscardGroupCall struct {
-	// The group call that was terminated
+	// Call field of ChannelAdminLogEventActionDiscardGroupCall.
 	Call InputGroupCallClass
 }
 
@@ -3541,11 +3452,8 @@ func (c *ChannelAdminLogEventActionDiscardGroupCall) GetCall() (value InputGroup
 }
 
 // ChannelAdminLogEventActionParticipantMute represents TL type `channelAdminLogEventActionParticipantMute#f92424d2`.
-// A group call participant was muted
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantMute for reference.
 type ChannelAdminLogEventActionParticipantMute struct {
-	// The participant that was muted
+	// Participant field of ChannelAdminLogEventActionParticipantMute.
 	Participant GroupCallParticipant
 }
 
@@ -3678,11 +3586,8 @@ func (c *ChannelAdminLogEventActionParticipantMute) GetParticipant() (value Grou
 }
 
 // ChannelAdminLogEventActionParticipantUnmute represents TL type `channelAdminLogEventActionParticipantUnmute#e64429c0`.
-// A group call participant was unmuted
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantUnmute for reference.
 type ChannelAdminLogEventActionParticipantUnmute struct {
-	// The participant that was unmuted
+	// Participant field of ChannelAdminLogEventActionParticipantUnmute.
 	Participant GroupCallParticipant
 }
 
@@ -3815,11 +3720,8 @@ func (c *ChannelAdminLogEventActionParticipantUnmute) GetParticipant() (value Gr
 }
 
 // ChannelAdminLogEventActionToggleGroupCallSetting represents TL type `channelAdminLogEventActionToggleGroupCallSetting#56d6a247`.
-// Group call settings were changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleGroupCallSetting for reference.
 type ChannelAdminLogEventActionToggleGroupCallSetting struct {
-	// Whether all users are muted by default upon joining
+	// JoinMuted field of ChannelAdminLogEventActionToggleGroupCallSetting.
 	JoinMuted bool
 }
 
@@ -3952,27 +3854,12 @@ func (c *ChannelAdminLogEventActionToggleGroupCallSetting) GetJoinMuted() (value
 }
 
 // ChannelAdminLogEventActionParticipantJoinByInvite represents TL type `channelAdminLogEventActionParticipantJoinByInvite#fe9fc158`.
-// A user joined the supergroup/channel¹ using a specific invite link
-//
-// Links:
-//  1. https://core.telegram.org/api/channel
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantJoinByInvite for reference.
 type ChannelAdminLogEventActionParticipantJoinByInvite struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelAdminLogEventActionParticipantJoinByInvite.
 	Flags bin.Fields
-	// The participant joined by importing a chat folder deep link »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#chat-folder-links
+	// ViaChatlist field of ChannelAdminLogEventActionParticipantJoinByInvite.
 	ViaChatlist bool
-	// The invite link used to join the supergroup/channel¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
+	// Invite field of ChannelAdminLogEventActionParticipantJoinByInvite.
 	Invite ExportedChatInviteClass
 }
 
@@ -4159,11 +4046,8 @@ func (c *ChannelAdminLogEventActionParticipantJoinByInvite) GetInvite() (value E
 }
 
 // ChannelAdminLogEventActionExportedInviteDelete represents TL type `channelAdminLogEventActionExportedInviteDelete#5a50fca4`.
-// A chat invite was deleted
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionExportedInviteDelete for reference.
 type ChannelAdminLogEventActionExportedInviteDelete struct {
-	// The deleted chat invite
+	// Invite field of ChannelAdminLogEventActionExportedInviteDelete.
 	Invite ExportedChatInviteClass
 }
 
@@ -4301,11 +4185,8 @@ func (c *ChannelAdminLogEventActionExportedInviteDelete) GetInvite() (value Expo
 }
 
 // ChannelAdminLogEventActionExportedInviteRevoke represents TL type `channelAdminLogEventActionExportedInviteRevoke#410a134e`.
-// A specific invite link was revoked
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionExportedInviteRevoke for reference.
 type ChannelAdminLogEventActionExportedInviteRevoke struct {
-	// The invite link that was revoked
+	// Invite field of ChannelAdminLogEventActionExportedInviteRevoke.
 	Invite ExportedChatInviteClass
 }
 
@@ -4443,13 +4324,10 @@ func (c *ChannelAdminLogEventActionExportedInviteRevoke) GetInvite() (value Expo
 }
 
 // ChannelAdminLogEventActionExportedInviteEdit represents TL type `channelAdminLogEventActionExportedInviteEdit#e90ebb59`.
-// A chat invite was edited
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionExportedInviteEdit for reference.
 type ChannelAdminLogEventActionExportedInviteEdit struct {
-	// Previous chat invite information
+	// PrevInvite field of ChannelAdminLogEventActionExportedInviteEdit.
 	PrevInvite ExportedChatInviteClass
-	// New chat invite information
+	// NewInvite field of ChannelAdminLogEventActionExportedInviteEdit.
 	NewInvite ExportedChatInviteClass
 }
 
@@ -4617,12 +4495,8 @@ func (c *ChannelAdminLogEventActionExportedInviteEdit) GetNewInvite() (value Exp
 }
 
 // ChannelAdminLogEventActionParticipantVolume represents TL type `channelAdminLogEventActionParticipantVolume#3e7f6847`.
-// channelAdminLogEvent.user_id has set the volume of participant.peer to participant
-// volume
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantVolume for reference.
 type ChannelAdminLogEventActionParticipantVolume struct {
-	// The participant whose volume was changed
+	// Participant field of ChannelAdminLogEventActionParticipantVolume.
 	Participant GroupCallParticipant
 }
 
@@ -4755,13 +4629,10 @@ func (c *ChannelAdminLogEventActionParticipantVolume) GetParticipant() (value Gr
 }
 
 // ChannelAdminLogEventActionChangeHistoryTTL represents TL type `channelAdminLogEventActionChangeHistoryTTL#6e941a38`.
-// The Time-To-Live of messages in this chat was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeHistoryTTL for reference.
 type ChannelAdminLogEventActionChangeHistoryTTL struct {
-	// Previous value
+	// PrevValue field of ChannelAdminLogEventActionChangeHistoryTTL.
 	PrevValue int
-	// New value
+	// NewValue field of ChannelAdminLogEventActionChangeHistoryTTL.
 	NewValue int
 }
 
@@ -4919,13 +4790,10 @@ func (c *ChannelAdminLogEventActionChangeHistoryTTL) GetNewValue() (value int) {
 }
 
 // ChannelAdminLogEventActionParticipantJoinByRequest represents TL type `channelAdminLogEventActionParticipantJoinByRequest#afb6144a`.
-// A new member was accepted to the chat by an admin
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantJoinByRequest for reference.
 type ChannelAdminLogEventActionParticipantJoinByRequest struct {
-	// The invite link that was used to join the chat
+	// Invite field of ChannelAdminLogEventActionParticipantJoinByRequest.
 	Invite ExportedChatInviteClass
-	// ID of the admin that approved the invite
+	// ApprovedBy field of ChannelAdminLogEventActionParticipantJoinByRequest.
 	ApprovedBy int64
 }
 
@@ -5088,11 +4956,8 @@ func (c *ChannelAdminLogEventActionParticipantJoinByRequest) GetApprovedBy() (va
 }
 
 // ChannelAdminLogEventActionToggleNoForwards represents TL type `channelAdminLogEventActionToggleNoForwards#cb2ac766`.
-// Forwards were enabled or disabled
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleNoForwards for reference.
 type ChannelAdminLogEventActionToggleNoForwards struct {
-	// Old value
+	// NewValue field of ChannelAdminLogEventActionToggleNoForwards.
 	NewValue bool
 }
 
@@ -5225,11 +5090,8 @@ func (c *ChannelAdminLogEventActionToggleNoForwards) GetNewValue() (value bool) 
 }
 
 // ChannelAdminLogEventActionSendMessage represents TL type `channelAdminLogEventActionSendMessage#278f2868`.
-// A message was posted in a channel
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionSendMessage for reference.
 type ChannelAdminLogEventActionSendMessage struct {
-	// The message that was sent
+	// Message field of ChannelAdminLogEventActionSendMessage.
 	Message MessageClass
 }
 
@@ -5365,16 +5227,10 @@ func (c *ChannelAdminLogEventActionSendMessage) GetMessage() (value MessageClass
 }
 
 // ChannelAdminLogEventActionChangeAvailableReactions represents TL type `channelAdminLogEventActionChangeAvailableReactions#be4e0ef8`.
-// The set of allowed message reactions »¹ for this channel has changed
-//
-// Links:
-//  1. https://core.telegram.org/api/reactions
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeAvailableReactions for reference.
 type ChannelAdminLogEventActionChangeAvailableReactions struct {
-	// Previously allowed reaction emojis
+	// PrevValue field of ChannelAdminLogEventActionChangeAvailableReactions.
 	PrevValue ChatReactionsClass
-	// New allowed reaction emojis
+	// NewValue field of ChannelAdminLogEventActionChangeAvailableReactions.
 	NewValue ChatReactionsClass
 }
 
@@ -5542,13 +5398,10 @@ func (c *ChannelAdminLogEventActionChangeAvailableReactions) GetNewValue() (valu
 }
 
 // ChannelAdminLogEventActionChangeUsernames represents TL type `channelAdminLogEventActionChangeUsernames#f04fb3a9`.
-// The list of usernames associated with the channel was changed
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeUsernames for reference.
 type ChannelAdminLogEventActionChangeUsernames struct {
-	// Previous set of usernames
+	// PrevValue field of ChannelAdminLogEventActionChangeUsernames.
 	PrevValue []string
-	// New set of usernames
+	// NewValue field of ChannelAdminLogEventActionChangeUsernames.
 	NewValue []string
 }
 
@@ -5732,17 +5585,8 @@ func (c *ChannelAdminLogEventActionChangeUsernames) GetNewValue() (value []strin
 }
 
 // ChannelAdminLogEventActionToggleForum represents TL type `channelAdminLogEventActionToggleForum#2cc6383`.
-// Forum¹ functionality was enabled or disabled.
-//
-// Links:
-//  1. https://core.telegram.org/api/forum
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleForum for reference.
 type ChannelAdminLogEventActionToggleForum struct {
-	// Whether forum¹ functionality was enabled or disabled.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum
+	// NewValue field of ChannelAdminLogEventActionToggleForum.
 	NewValue bool
 }
 
@@ -5873,17 +5717,8 @@ func (c *ChannelAdminLogEventActionToggleForum) GetNewValue() (value bool) {
 }
 
 // ChannelAdminLogEventActionCreateTopic represents TL type `channelAdminLogEventActionCreateTopic#58707d28`.
-// A forum topic¹ was created
-//
-// Links:
-//  1. https://core.telegram.org/api/forum#forum-topics
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionCreateTopic for reference.
 type ChannelAdminLogEventActionCreateTopic struct {
-	// The forum topic¹ that was created
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum#forum-topics
+	// Topic field of ChannelAdminLogEventActionCreateTopic.
 	Topic ForumTopicClass
 }
 
@@ -6019,16 +5854,10 @@ func (c *ChannelAdminLogEventActionCreateTopic) GetTopic() (value ForumTopicClas
 }
 
 // ChannelAdminLogEventActionEditTopic represents TL type `channelAdminLogEventActionEditTopic#f06fe208`.
-// A forum topic¹ was edited
-//
-// Links:
-//  1. https://core.telegram.org/api/forum#forum-topics
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionEditTopic for reference.
 type ChannelAdminLogEventActionEditTopic struct {
-	// Previous topic information
+	// PrevTopic field of ChannelAdminLogEventActionEditTopic.
 	PrevTopic ForumTopicClass
-	// New topic information
+	// NewTopic field of ChannelAdminLogEventActionEditTopic.
 	NewTopic ForumTopicClass
 }
 
@@ -6194,17 +6023,8 @@ func (c *ChannelAdminLogEventActionEditTopic) GetNewTopic() (value ForumTopicCla
 }
 
 // ChannelAdminLogEventActionDeleteTopic represents TL type `channelAdminLogEventActionDeleteTopic#ae168909`.
-// A forum topic¹ was deleted
-//
-// Links:
-//  1. https://core.telegram.org/api/forum#forum-topics
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionDeleteTopic for reference.
 type ChannelAdminLogEventActionDeleteTopic struct {
-	// The forum topic¹ that was deleted
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum#forum-topics
+	// Topic field of ChannelAdminLogEventActionDeleteTopic.
 	Topic ForumTopicClass
 }
 
@@ -6340,23 +6160,14 @@ func (c *ChannelAdminLogEventActionDeleteTopic) GetTopic() (value ForumTopicClas
 }
 
 // ChannelAdminLogEventActionPinTopic represents TL type `channelAdminLogEventActionPinTopic#5d8d353b`.
-// A forum topic¹ was pinned or unpinned
-//
-// Links:
-//  1. https://core.telegram.org/api/forum#forum-topics
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionPinTopic for reference.
 type ChannelAdminLogEventActionPinTopic struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelAdminLogEventActionPinTopic.
 	Flags bin.Fields
-	// Previous topic information
+	// PrevTopic field of ChannelAdminLogEventActionPinTopic.
 	//
 	// Use SetPrevTopic and GetPrevTopic helpers.
 	PrevTopic ForumTopicClass
-	// New topic information
+	// NewTopic field of ChannelAdminLogEventActionPinTopic.
 	//
 	// Use SetNewTopic and GetNewTopic helpers.
 	NewTopic ForumTopicClass
@@ -6578,14 +6389,8 @@ func (c *ChannelAdminLogEventActionPinTopic) GetNewTopic() (value ForumTopicClas
 }
 
 // ChannelAdminLogEventActionToggleAntiSpam represents TL type `channelAdminLogEventActionToggleAntiSpam#64f36dfc`.
-// Native antispam¹ functionality was enabled or disabled.
-//
-// Links:
-//  1. https://core.telegram.org/api/antispam
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleAntiSpam for reference.
 type ChannelAdminLogEventActionToggleAntiSpam struct {
-	// Whether antispam functionality was enabled or disabled.
+	// NewValue field of ChannelAdminLogEventActionToggleAntiSpam.
 	NewValue bool
 }
 
@@ -6718,16 +6523,10 @@ func (c *ChannelAdminLogEventActionToggleAntiSpam) GetNewValue() (value bool) {
 }
 
 // ChannelAdminLogEventActionChangePeerColor represents TL type `channelAdminLogEventActionChangePeerColor#5796e780`.
-// The message accent color¹ was changed
-//
-// Links:
-//  1. https://core.telegram.org/api/colors
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangePeerColor for reference.
 type ChannelAdminLogEventActionChangePeerColor struct {
-	// Previous accent palette
+	// PrevValue field of ChannelAdminLogEventActionChangePeerColor.
 	PrevValue PeerColorClass
-	// New accent palette
+	// NewValue field of ChannelAdminLogEventActionChangePeerColor.
 	NewValue PeerColorClass
 }
 
@@ -6895,16 +6694,10 @@ func (c *ChannelAdminLogEventActionChangePeerColor) GetNewValue() (value PeerCol
 }
 
 // ChannelAdminLogEventActionChangeProfilePeerColor represents TL type `channelAdminLogEventActionChangeProfilePeerColor#5e477b25`.
-// The profile accent color¹ was changed
-//
-// Links:
-//  1. https://core.telegram.org/api/colors
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeProfilePeerColor for reference.
 type ChannelAdminLogEventActionChangeProfilePeerColor struct {
-	// Previous accent palette
+	// PrevValue field of ChannelAdminLogEventActionChangeProfilePeerColor.
 	PrevValue PeerColorClass
-	// New accent palette
+	// NewValue field of ChannelAdminLogEventActionChangeProfilePeerColor.
 	NewValue PeerColorClass
 }
 
@@ -7072,16 +6865,10 @@ func (c *ChannelAdminLogEventActionChangeProfilePeerColor) GetNewValue() (value 
 }
 
 // ChannelAdminLogEventActionChangeWallpaper represents TL type `channelAdminLogEventActionChangeWallpaper#31bb5d52`.
-// The wallpaper¹ was changed
-//
-// Links:
-//  1. https://core.telegram.org/api/wallpapers
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeWallpaper for reference.
 type ChannelAdminLogEventActionChangeWallpaper struct {
-	// Previous wallpaper
+	// PrevValue field of ChannelAdminLogEventActionChangeWallpaper.
 	PrevValue WallPaperClass
-	// New wallpaper
+	// NewValue field of ChannelAdminLogEventActionChangeWallpaper.
 	NewValue WallPaperClass
 }
 
@@ -7249,16 +7036,10 @@ func (c *ChannelAdminLogEventActionChangeWallpaper) GetNewValue() (value WallPap
 }
 
 // ChannelAdminLogEventActionChangeEmojiStatus represents TL type `channelAdminLogEventActionChangeEmojiStatus#3ea9feb1`.
-// The emoji status¹ was changed
-//
-// Links:
-//  1. https://core.telegram.org/api/emoji-status
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeEmojiStatus for reference.
 type ChannelAdminLogEventActionChangeEmojiStatus struct {
-	// Previous emoji status
+	// PrevValue field of ChannelAdminLogEventActionChangeEmojiStatus.
 	PrevValue EmojiStatusClass
-	// New emoji status
+	// NewValue field of ChannelAdminLogEventActionChangeEmojiStatus.
 	NewValue EmojiStatusClass
 }
 
@@ -7426,16 +7207,10 @@ func (c *ChannelAdminLogEventActionChangeEmojiStatus) GetNewValue() (value Emoji
 }
 
 // ChannelAdminLogEventActionChangeEmojiStickerSet represents TL type `channelAdminLogEventActionChangeEmojiStickerSet#46d840ab`.
-// The supergroup's custom emoji stickerset¹ was changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/boost#setting-a-custom-emoji-stickerset-for-supergroups
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionChangeEmojiStickerSet for reference.
 type ChannelAdminLogEventActionChangeEmojiStickerSet struct {
-	// Old value
+	// PrevStickerset field of ChannelAdminLogEventActionChangeEmojiStickerSet.
 	PrevStickerset InputStickerSetClass
-	// New value
+	// NewStickerset field of ChannelAdminLogEventActionChangeEmojiStickerSet.
 	NewStickerset InputStickerSetClass
 }
 
@@ -7603,11 +7378,8 @@ func (c *ChannelAdminLogEventActionChangeEmojiStickerSet) GetNewStickerset() (va
 }
 
 // ChannelAdminLogEventActionToggleSignatureProfiles represents TL type `channelAdminLogEventActionToggleSignatureProfiles#60a79c79`.
-// Channel signature profiles were enabled/disabled.
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleSignatureProfiles for reference.
 type ChannelAdminLogEventActionToggleSignatureProfiles struct {
-	// New value
+	// NewValue field of ChannelAdminLogEventActionToggleSignatureProfiles.
 	NewValue bool
 }
 
@@ -7740,16 +7512,10 @@ func (c *ChannelAdminLogEventActionToggleSignatureProfiles) GetNewValue() (value
 }
 
 // ChannelAdminLogEventActionParticipantSubExtend represents TL type `channelAdminLogEventActionParticipantSubExtend#64642db3`.
-// A paid subscriber has extended their Telegram Star subscription »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars#star-subscriptions
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantSubExtend for reference.
 type ChannelAdminLogEventActionParticipantSubExtend struct {
-	// Same as new_participant.
+	// PrevParticipant field of ChannelAdminLogEventActionParticipantSubExtend.
 	PrevParticipant ChannelParticipantClass
-	// The subscriber that extended the subscription.
+	// NewParticipant field of ChannelAdminLogEventActionParticipantSubExtend.
 	NewParticipant ChannelParticipantClass
 }
 
@@ -7917,14 +7683,8 @@ func (c *ChannelAdminLogEventActionParticipantSubExtend) GetNewParticipant() (va
 }
 
 // ChannelAdminLogEventActionToggleAutotranslation represents TL type `channelAdminLogEventActionToggleAutotranslation#c517f77e`.
-// Channel autotranslation was toggled »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/translation#autotranslation-for-channels
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionToggleAutotranslation for reference.
 type ChannelAdminLogEventActionToggleAutotranslation struct {
-	// New value of the toggle
+	// NewValue field of ChannelAdminLogEventActionToggleAutotranslation.
 	NewValue bool
 }
 
@@ -8057,18 +7817,12 @@ func (c *ChannelAdminLogEventActionToggleAutotranslation) GetNewValue() (value b
 }
 
 // ChannelAdminLogEventActionParticipantEditRank represents TL type `channelAdminLogEventActionParticipantEditRank#5806b4ec`.
-// A participant's tag »¹ was changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/rank
-//
-// See https://core.telegram.org/constructor/channelAdminLogEventActionParticipantEditRank for reference.
 type ChannelAdminLogEventActionParticipantEditRank struct {
-	// The user ID.
+	// UserID field of ChannelAdminLogEventActionParticipantEditRank.
 	UserID int64
-	// The previous tag.
+	// PrevRank field of ChannelAdminLogEventActionParticipantEditRank.
 	PrevRank string
-	// The new tag.
+	// NewRank field of ChannelAdminLogEventActionParticipantEditRank.
 	NewRank string
 }
 
@@ -8254,8 +8008,6 @@ func (c *ChannelAdminLogEventActionParticipantEditRank) GetNewRank() (value stri
 const ChannelAdminLogEventActionClassName = "ChannelAdminLogEventAction"
 
 // ChannelAdminLogEventActionClass represents ChannelAdminLogEventAction generic type.
-//
-// See https://core.telegram.org/type/ChannelAdminLogEventAction for reference.
 //
 // Constructors:
 //   - [ChannelAdminLogEventActionChangeTitle]

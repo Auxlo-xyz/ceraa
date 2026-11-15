@@ -32,16 +32,10 @@ var (
 )
 
 // StoriesStoryViews represents TL type `stories.storyViews#de9eed1d`.
-// Reaction and view counters for a list of stories¹
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/stories.storyViews for reference.
 type StoriesStoryViews struct {
-	// View date and reaction information of multiple stories
+	// Views field of StoriesStoryViews.
 	Views []StoryViews
-	// Mentioned users
+	// Users field of StoriesStoryViews.
 	Users []UserClass
 }
 

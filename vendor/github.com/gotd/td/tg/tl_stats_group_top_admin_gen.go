@@ -32,26 +32,14 @@ var (
 )
 
 // StatsGroupTopAdmin represents TL type `statsGroupTopAdmin#d7584c87`.
-// Information about an active admin in a supergroup
-//
-// See https://core.telegram.org/constructor/statsGroupTopAdmin for reference.
 type StatsGroupTopAdmin struct {
-	// User ID
+	// UserID field of StatsGroupTopAdmin.
 	UserID int64
-	// Number of deleted messages for statistics¹ period in consideration
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stats
+	// Deleted field of StatsGroupTopAdmin.
 	Deleted int
-	// Number of kicked users for statistics¹ period in consideration
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stats
+	// Kicked field of StatsGroupTopAdmin.
 	Kicked int
-	// Number of banned users for statistics¹ period in consideration
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stats
+	// Banned field of StatsGroupTopAdmin.
 	Banned int
 }
 

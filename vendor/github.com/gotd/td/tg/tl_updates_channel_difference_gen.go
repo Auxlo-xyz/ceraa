@@ -32,27 +32,14 @@ var (
 )
 
 // UpdatesChannelDifferenceEmpty represents TL type `updates.channelDifferenceEmpty#3e11affb`.
-// There are no new updates
-//
-// See https://core.telegram.org/constructor/updates.channelDifferenceEmpty for reference.
 type UpdatesChannelDifferenceEmpty struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of UpdatesChannelDifferenceEmpty.
 	Flags bin.Fields
-	// Whether there are more updates that must be fetched (always false)
+	// Final field of UpdatesChannelDifferenceEmpty.
 	Final bool
-	// The latest PTS¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Pts field of UpdatesChannelDifferenceEmpty.
 	Pts int
-	// Clients are supposed to refetch the channel difference after timeout seconds have
-	// elapsed, if the user is currently viewing the chat, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates#subscribing-to-updates-of-channels-supergroups
+	// Timeout field of UpdatesChannelDifferenceEmpty.
 	//
 	// Use SetTimeout and GetTimeout helpers.
 	Timeout int
@@ -278,36 +265,22 @@ func (c *UpdatesChannelDifferenceEmpty) GetTimeout() (value int, ok bool) {
 }
 
 // UpdatesChannelDifferenceTooLong represents TL type `updates.channelDifferenceTooLong#a4bcc6fe`.
-// The passed pts is too old: one or more updates starting from the specified PTS were
-// deleted from the message box of this channel.
-// For supergroups/channels, this usually happens for updates older than latestPts -
-// 100000 (though do not rely on this value, it's a server-side implementation detail
-// that may change, and should not be used by clients in any way).
-//
-// See https://core.telegram.org/constructor/updates.channelDifferenceTooLong for reference.
 type UpdatesChannelDifferenceTooLong struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of UpdatesChannelDifferenceTooLong.
 	Flags bin.Fields
-	// Whether there are more updates that must be fetched (always set)
+	// Final field of UpdatesChannelDifferenceTooLong.
 	Final bool
-	// Clients are supposed to refetch the channel difference after timeout seconds have
-	// elapsed
+	// Timeout field of UpdatesChannelDifferenceTooLong.
 	//
 	// Use SetTimeout and GetTimeout helpers.
 	Timeout int
-	// Dialog containing the latest PTS¹ that can be used to reset the channel state
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Dialog field of UpdatesChannelDifferenceTooLong.
 	Dialog DialogClass
-	// The latest messages (not starting from the passed pts, just the latest messages).
+	// Messages field of UpdatesChannelDifferenceTooLong.
 	Messages []MessageClass
-	// Chats from messages
+	// Chats field of UpdatesChannelDifferenceTooLong.
 	Chats []ChatClass
-	// Users from messages
+	// Users field of UpdatesChannelDifferenceTooLong.
 	Users []UserClass
 }
 
@@ -680,38 +653,24 @@ func (c *UpdatesChannelDifferenceTooLong) MapUsers() (value UserClassArray) {
 }
 
 // UpdatesChannelDifference represents TL type `updates.channelDifference#2064674e`.
-// The new updates
-//
-// See https://core.telegram.org/constructor/updates.channelDifference for reference.
 type UpdatesChannelDifference struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of UpdatesChannelDifference.
 	Flags bin.Fields
-	// Whether there are more updates to be fetched using getDifference, starting from the
-	// provided pts
+	// Final field of UpdatesChannelDifference.
 	Final bool
-	// The PTS¹ from which to start getting updates the next time
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Pts field of UpdatesChannelDifference.
 	Pts int
-	// Clients are supposed to refetch the channel difference after timeout seconds have
-	// elapsed, if the user is currently viewing the chat, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates#subscribing-to-updates-of-channels-supergroups
+	// Timeout field of UpdatesChannelDifference.
 	//
 	// Use SetTimeout and GetTimeout helpers.
 	Timeout int
-	// New messages
+	// NewMessages field of UpdatesChannelDifference.
 	NewMessages []MessageClass
-	// Other updates
+	// OtherUpdates field of UpdatesChannelDifference.
 	OtherUpdates []UpdateClass
-	// Chats
+	// Chats field of UpdatesChannelDifference.
 	Chats []ChatClass
-	// Users
+	// Users field of UpdatesChannelDifference.
 	Users []UserClass
 }
 
@@ -1131,8 +1090,6 @@ const UpdatesChannelDifferenceClassName = "updates.ChannelDifference"
 
 // UpdatesChannelDifferenceClass represents updates.ChannelDifference generic type.
 //
-// See https://core.telegram.org/type/updates.ChannelDifference for reference.
-//
 // Constructors:
 //   - [UpdatesChannelDifferenceEmpty]
 //   - [UpdatesChannelDifferenceTooLong]
@@ -1168,14 +1125,10 @@ type UpdatesChannelDifferenceClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Whether there are more updates that must be fetched (always false)
+	// Final field of UpdatesChannelDifferenceEmpty.
 	GetFinal() (value bool)
 
-	// Clients are supposed to refetch the channel difference after timeout seconds have
-	// elapsed, if the user is currently viewing the chat, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates#subscribing-to-updates-of-channels-supergroups
+	// Timeout field of UpdatesChannelDifferenceEmpty.
 	GetTimeout() (value int, ok bool)
 
 	// AsNotEmpty tries to map UpdatesChannelDifferenceClass to NotEmptyUpdatesChannelDifference.
@@ -1201,17 +1154,16 @@ type NotEmptyUpdatesChannelDifference interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Whether there are more updates that must be fetched (always set)
+	// Final field of UpdatesChannelDifferenceTooLong.
 	GetFinal() (value bool)
 
-	// Clients are supposed to refetch the channel difference after timeout seconds have
-	// elapsed
+	// Timeout field of UpdatesChannelDifferenceTooLong.
 	GetTimeout() (value int, ok bool)
 
-	// Chats from messages
+	// Chats field of UpdatesChannelDifferenceTooLong.
 	GetChats() (value []ChatClass)
 
-	// Users from messages
+	// Users field of UpdatesChannelDifferenceTooLong.
 	GetUsers() (value []UserClass)
 }
 

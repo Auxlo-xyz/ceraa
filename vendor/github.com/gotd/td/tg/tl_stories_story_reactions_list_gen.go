@@ -32,31 +32,18 @@ var (
 )
 
 // StoriesStoryReactionsList represents TL type `stories.storyReactionsList#aa5f789c`.
-// List of peers that reacted to or intercated with a specific story¹
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/stories.storyReactionsList for reference.
 type StoriesStoryReactionsList struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesStoryReactionsList.
 	Flags bin.Fields
-	// Total number of reactions matching query
+	// Count field of StoriesStoryReactionsList.
 	Count int
-	// List of peers that reacted to or interacted with a specific story
+	// Reactions field of StoriesStoryReactionsList.
 	Reactions []StoryReactionClass
-	// Mentioned chats
+	// Chats field of StoriesStoryReactionsList.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StoriesStoryReactionsList.
 	Users []UserClass
-	// If set, indicates the next offset to use to load more results by invoking stories
-	// getStoryReactionsList¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/stories.getStoryReactionsList
+	// NextOffset field of StoriesStoryReactionsList.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string

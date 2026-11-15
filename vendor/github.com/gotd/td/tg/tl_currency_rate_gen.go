@@ -32,8 +32,6 @@ var (
 )
 
 // CurrencyRate represents TL type `currencyRate#30d9743c`.
-//
-// See https://core.telegram.org/constructor/currencyRate for reference.
 type CurrencyRate struct {
 	// Currency field of CurrencyRate.
 	Currency string

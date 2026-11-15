@@ -32,15 +32,12 @@ var (
 )
 
 // ShippingOption represents TL type `shippingOption#b6213cdf`.
-// Shipping option
-//
-// See https://core.telegram.org/constructor/shippingOption for reference.
 type ShippingOption struct {
-	// Option ID
+	// ID field of ShippingOption.
 	ID string
-	// Title
+	// Title field of ShippingOption.
 	Title string
-	// List of price portions
+	// Prices field of ShippingOption.
 	Prices []LabeledPrice
 }
 

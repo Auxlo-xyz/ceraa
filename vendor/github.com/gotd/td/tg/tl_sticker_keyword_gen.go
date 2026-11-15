@@ -32,13 +32,10 @@ var (
 )
 
 // StickerKeyword represents TL type `stickerKeyword#fcfeb29c`.
-// Keywords for a certain sticker
-//
-// See https://core.telegram.org/constructor/stickerKeyword for reference.
 type StickerKeyword struct {
-	// Sticker ID
+	// DocumentID field of StickerKeyword.
 	DocumentID int64
-	// Keywords
+	// Keyword field of StickerKeyword.
 	Keyword []string
 }
 

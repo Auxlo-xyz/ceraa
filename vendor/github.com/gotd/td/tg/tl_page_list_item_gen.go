@@ -32,9 +32,6 @@ var (
 )
 
 // PageListItemText represents TL type `pageListItemText#2f58683c`.
-// List item
-//
-// See https://core.telegram.org/constructor/pageListItemText for reference.
 type PageListItemText struct {
 	// Flags field of PageListItemText.
 	Flags bin.Fields
@@ -42,7 +39,7 @@ type PageListItemText struct {
 	Checkbox bool
 	// Checked field of PageListItemText.
 	Checked bool
-	// Text
+	// Text field of PageListItemText.
 	Text RichTextClass
 }
 
@@ -260,9 +257,6 @@ func (p *PageListItemText) GetText() (value RichTextClass) {
 }
 
 // PageListItemBlocks represents TL type `pageListItemBlocks#63ca67aa`.
-// List item
-//
-// See https://core.telegram.org/constructor/pageListItemBlocks for reference.
 type PageListItemBlocks struct {
 	// Flags field of PageListItemBlocks.
 	Flags bin.Fields
@@ -270,7 +264,7 @@ type PageListItemBlocks struct {
 	Checkbox bool
 	// Checked field of PageListItemBlocks.
 	Checked bool
-	// Blocks
+	// Blocks field of PageListItemBlocks.
 	Blocks []PageBlockClass
 }
 
@@ -509,8 +503,6 @@ func (p *PageListItemBlocks) MapBlocks() (value PageBlockClassArray) {
 const PageListItemClassName = "PageListItem"
 
 // PageListItemClass represents PageListItem generic type.
-//
-// See https://core.telegram.org/type/PageListItem for reference.
 //
 // Constructors:
 //   - [PageListItemText]

@@ -32,27 +32,14 @@ var (
 )
 
 // ConnectedBot represents TL type `connectedBot#33ed001`.
-// Contains info about a connected business bot »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/connected-business-bots
-//
-// See https://core.telegram.org/constructor/connectedBot for reference.
 type ConnectedBot struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ConnectedBot.
 	Flags bin.Fields
-	// ID of the connected bot
+	// BotID field of ConnectedBot.
 	BotID int64
-	// Specifies the private chats that a connected business bot »¹ may receive messages
-	// and interact with.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/connected-business-bots
+	// Recipients field of ConnectedBot.
 	Recipients BusinessBotRecipients
-	// Business bot rights.
+	// Rights field of ConnectedBot.
 	Rights BusinessBotRights
 	// Device field of ConnectedBot.
 	//

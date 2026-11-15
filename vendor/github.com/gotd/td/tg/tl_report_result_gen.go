@@ -32,18 +32,10 @@ var (
 )
 
 // ReportResultChooseOption represents TL type `reportResultChooseOption#f0e4e0b6`.
-// The user must choose one of the following options, and then messages.report¹ must be
-// re-invoked, passing the option's option identifier to messages.report².option.
-//
-// Links:
-//  1. https://core.telegram.org/method/messages.report
-//  2. https://core.telegram.org/method/messages.report
-//
-// See https://core.telegram.org/constructor/reportResultChooseOption for reference.
 type ReportResultChooseOption struct {
-	// Title of the option popup
+	// Title field of ReportResultChooseOption.
 	Title string
-	// Available options, rendered as menu entries.
+	// Options field of ReportResultChooseOption.
 	Options []MessageReportOption
 }
 
@@ -214,30 +206,12 @@ func (r *ReportResultChooseOption) GetOptions() (value []MessageReportOption) {
 }
 
 // ReportResultAddComment represents TL type `reportResultAddComment#6f09ac31`.
-// The user should enter an additional comment for the moderators, and then messages
-// report¹ must be re-invoked, passing the comment to messages.report².message.
-//
-// Links:
-//  1. https://core.telegram.org/method/messages.report
-//  2. https://core.telegram.org/method/messages.report
-//
-// See https://core.telegram.org/constructor/reportResultAddComment for reference.
 type ReportResultAddComment struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ReportResultAddComment.
 	Flags bin.Fields
-	// Whether this step can be skipped by the user, passing an empty message to messages
-	// report¹, or if a non-empty message is mandatory.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.report
+	// Optional field of ReportResultAddComment.
 	Optional bool
-	// The messages.report¹ method must be re-invoked, passing this option to option
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.report
+	// Option field of ReportResultAddComment.
 	Option []byte
 }
 
@@ -417,9 +391,6 @@ func (r *ReportResultAddComment) GetOption() (value []byte) {
 }
 
 // ReportResultReported represents TL type `reportResultReported#8db33c4b`.
-// The report was sent successfully, no further actions are required.
-//
-// See https://core.telegram.org/constructor/reportResultReported for reference.
 type ReportResultReported struct {
 }
 
@@ -522,8 +493,6 @@ func (r *ReportResultReported) DecodeBare(b *bin.Buffer) error {
 const ReportResultClassName = "ReportResult"
 
 // ReportResultClass represents ReportResult generic type.
-//
-// See https://core.telegram.org/type/ReportResult for reference.
 //
 // Constructors:
 //   - [ReportResultChooseOption]

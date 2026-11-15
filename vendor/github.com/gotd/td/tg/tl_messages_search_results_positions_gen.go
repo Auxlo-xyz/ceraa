@@ -32,13 +32,10 @@ var (
 )
 
 // MessagesSearchResultsPositions represents TL type `messages.searchResultsPositions#53b22baf`.
-// Information about sparse positions of messages
-//
-// See https://core.telegram.org/constructor/messages.searchResultsPositions for reference.
 type MessagesSearchResultsPositions struct {
-	// Total number of found messages
+	// Count field of MessagesSearchResultsPositions.
 	Count int
-	// List of message positions
+	// Positions field of MessagesSearchResultsPositions.
 	Positions []SearchResultPosition
 }
 

@@ -32,9 +32,6 @@ var (
 )
 
 // InputChannelEmpty represents TL type `inputChannelEmpty#ee8c1e86`.
-// Represents the absence of a channel
-//
-// See https://core.telegram.org/constructor/inputChannelEmpty for reference.
 type InputChannelEmpty struct {
 }
 
@@ -134,16 +131,10 @@ func (i *InputChannelEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputChannel represents TL type `inputChannel#f35aec28`.
-// Represents a channel
-//
-// See https://core.telegram.org/constructor/inputChannel for reference.
 type InputChannel struct {
-	// Channel ID
+	// ChannelID field of InputChannel.
 	ChannelID int64
-	// Access hash taken from the channel¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/channel
+	// AccessHash field of InputChannel.
 	AccessHash int64
 }
 
@@ -299,18 +290,12 @@ func (i *InputChannel) GetAccessHash() (value int64) {
 }
 
 // InputChannelFromMessage represents TL type `inputChannelFromMessage#5b934f9d`.
-// Defines a min¹ channel that was seen in a certain message of a certain chat.
-//
-// Links:
-//  1. https://core.telegram.org/api/min
-//
-// See https://core.telegram.org/constructor/inputChannelFromMessage for reference.
 type InputChannelFromMessage struct {
-	// The chat where the channel was seen
+	// Peer field of InputChannelFromMessage.
 	Peer InputPeerClass
-	// The message ID in the chat where the channel was seen
+	// MsgID field of InputChannelFromMessage.
 	MsgID int
-	// The channel ID
+	// ChannelID field of InputChannelFromMessage.
 	ChannelID int64
 }
 
@@ -500,8 +485,6 @@ const InputChannelClassName = "InputChannel"
 
 // InputChannelClass represents InputChannel generic type.
 //
-// See https://core.telegram.org/type/InputChannel for reference.
-//
 // Constructors:
 //   - [InputChannelEmpty]
 //   - [InputChannel]
@@ -560,7 +543,7 @@ type NotEmptyInputChannel interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Channel ID
+	// ChannelID field of InputChannel.
 	GetChannelID() (value int64)
 }
 

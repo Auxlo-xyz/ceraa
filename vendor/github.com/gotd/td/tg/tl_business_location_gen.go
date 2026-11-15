@@ -32,23 +32,14 @@ var (
 )
 
 // BusinessLocation represents TL type `businessLocation#ac5c1af7`.
-// Represents the location of a Telegram Business »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#location
-//
-// See https://core.telegram.org/constructor/businessLocation for reference.
 type BusinessLocation struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of BusinessLocation.
 	Flags bin.Fields
-	// Geographical coordinates (optional).
+	// GeoPoint field of BusinessLocation.
 	//
 	// Use SetGeoPoint and GetGeoPoint helpers.
 	GeoPoint GeoPointClass
-	// Textual description of the address (mandatory).
+	// Address field of BusinessLocation.
 	Address string
 }
 

@@ -32,18 +32,12 @@ var (
 )
 
 // TodoCompletion represents TL type `todoCompletion#221bb5e4`.
-// A completed todo list »¹ item.
-//
-// Links:
-//  1. https://core.telegram.org/api/todo
-//
-// See https://core.telegram.org/constructor/todoCompletion for reference.
 type TodoCompletion struct {
-	// The ID of the completed item.
+	// ID field of TodoCompletion.
 	ID int
-	// ID of the user that completed the item.
+	// CompletedBy field of TodoCompletion.
 	CompletedBy PeerClass
-	// When was the item completed.
+	// Date field of TodoCompletion.
 	Date int
 }
 

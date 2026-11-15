@@ -32,13 +32,10 @@ var (
 )
 
 // Error represents TL type `error#c4b9f9bb`.
-// Error.
-//
-// See https://core.telegram.org/constructor/error for reference.
 type Error struct {
-	// Error code
+	// Code field of Error.
 	Code int
-	// Message
+	// Text field of Error.
 	Text string
 }
 

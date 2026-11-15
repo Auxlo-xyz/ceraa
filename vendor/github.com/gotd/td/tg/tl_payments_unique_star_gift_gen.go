@@ -32,21 +32,12 @@ var (
 )
 
 // PaymentsUniqueStarGift represents TL type `payments.uniqueStarGift#416c56e8`.
-// Represents a collectible gift »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//
-// See https://core.telegram.org/constructor/payments.uniqueStarGift for reference.
 type PaymentsUniqueStarGift struct {
-	// The starGiftUnique¹ constructor.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftUnique
+	// Gift field of PaymentsUniqueStarGift.
 	Gift StarGiftClass
-	// Chats mentioned in the gift field.
+	// Chats field of PaymentsUniqueStarGift.
 	Chats []ChatClass
-	// Users mentioned in the gift field.
+	// Users field of PaymentsUniqueStarGift.
 	Users []UserClass
 }
 

@@ -32,8 +32,6 @@ var (
 )
 
 // Int represents TL type `int#a8509bda`.
-//
-// See https://core.telegram.org/constructor/int for reference.
 type Int struct {
 }
 

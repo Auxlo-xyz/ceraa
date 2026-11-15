@@ -32,13 +32,10 @@ var (
 )
 
 // PhoneGroupCallStreamRtmpURL represents TL type `phone.groupCallStreamRtmpUrl#2dbf3432`.
-// RTMP URL and stream key to be used in streaming software
-//
-// See https://core.telegram.org/constructor/phone.groupCallStreamRtmpUrl for reference.
 type PhoneGroupCallStreamRtmpURL struct {
-	// RTMP URL
+	// URL field of PhoneGroupCallStreamRtmpURL.
 	URL string
-	// Stream key
+	// Key field of PhoneGroupCallStreamRtmpURL.
 	Key string
 }
 

@@ -32,22 +32,16 @@ var (
 )
 
 // SecureRequiredType represents TL type `secureRequiredType#829d99da`.
-// Required type
-//
-// See https://core.telegram.org/constructor/secureRequiredType for reference.
 type SecureRequiredType struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of SecureRequiredType.
 	Flags bin.Fields
-	// Native names
+	// NativeNames field of SecureRequiredType.
 	NativeNames bool
-	// Is a selfie required
+	// SelfieRequired field of SecureRequiredType.
 	SelfieRequired bool
-	// Is a translation required
+	// TranslationRequired field of SecureRequiredType.
 	TranslationRequired bool
-	// Secure value type
+	// Type field of SecureRequiredType.
 	Type SecureValueTypeClass
 }
 
@@ -298,11 +292,8 @@ func (s *SecureRequiredType) GetType() (value SecureValueTypeClass) {
 }
 
 // SecureRequiredTypeOneOf represents TL type `secureRequiredTypeOneOf#27477b4`.
-// One of
-//
-// See https://core.telegram.org/constructor/secureRequiredTypeOneOf for reference.
 type SecureRequiredTypeOneOf struct {
-	// Secure required value types
+	// Types field of SecureRequiredTypeOneOf.
 	Types []SecureRequiredTypeClass
 }
 
@@ -459,8 +450,6 @@ func (s *SecureRequiredTypeOneOf) MapTypes() (value SecureRequiredTypeClassArray
 const SecureRequiredTypeClassName = "SecureRequiredType"
 
 // SecureRequiredTypeClass represents SecureRequiredType generic type.
-//
-// See https://core.telegram.org/type/SecureRequiredType for reference.
 //
 // Constructors:
 //   - [SecureRequiredType]

@@ -32,355 +32,188 @@ var (
 )
 
 // UserFull represents TL type `userFull#b90c2afd`.
-// Extended user info
-// When updating the local peer database »¹, all fields from the newly received
-// constructor take priority over the old constructor cached locally (including by
-// removing fields that aren't set in the new constructor).
-//
-// Links:
-//  1. https://core.telegram.org/api/peers
-//
-// See https://core.telegram.org/constructor/userFull for reference.
 type UserFull struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of UserFull.
 	Flags bin.Fields
-	// Whether you have blocked this user
+	// Blocked field of UserFull.
 	Blocked bool
-	// Whether this user can make VoIP calls
+	// PhoneCallsAvailable field of UserFull.
 	PhoneCallsAvailable bool
-	// Whether this user's privacy settings allow you to call them
+	// PhoneCallsPrivate field of UserFull.
 	PhoneCallsPrivate bool
-	// Whether you can pin messages in the chat with this user, you can do this only for a
-	// chat with yourself
+	// CanPinMessage field of UserFull.
 	CanPinMessage bool
-	// Whether scheduled messages¹ are available
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/scheduled-messages
+	// HasScheduled field of UserFull.
 	HasScheduled bool
-	// Whether the user can receive video calls
+	// VideoCallsAvailable field of UserFull.
 	VideoCallsAvailable bool
-	// Whether this user doesn't allow sending voice messages in a private chat with them
+	// VoiceMessagesForbidden field of UserFull.
 	VoiceMessagesForbidden bool
-	// Whether the real-time chat translation popup¹ should be hidden.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/translation
+	// TranslationsDisabled field of UserFull.
 	TranslationsDisabled bool
-	// Whether this user has some pinned stories¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#pinned-or-archived-stories
+	// StoriesPinnedAvailable field of UserFull.
 	StoriesPinnedAvailable bool
-	// Whether we've blocked this user, preventing them from seeing our stories »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/block
+	// BlockedMyStoriesFrom field of UserFull.
 	BlockedMyStoriesFrom bool
-	// Whether the other user has chosen a custom wallpaper for us using messages
-	// setChatWallPaper¹ and the for_both flag, see here »² for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.setChatWallPaper
-	//  2) https://core.telegram.org/api/wallpapers#installing-wallpapers-in-a-specific-chat-or-channel
+	// WallpaperOverridden field of UserFull.
 	WallpaperOverridden bool
-	// If set, we cannot write to this user: subscribe to Telegram Premium¹ to get
-	// permission to write to this user. To set this flag for ourselves invoke account
-	// setGlobalPrivacySettings², setting the settings.new_noncontact_peers_require_premium
-	// flag, see here »³ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
-	//  2) https://core.telegram.org/method/account.setGlobalPrivacySettings
-	//  3) https://core.telegram.org/api/privacy#require-premium-for-new-non-contact-users
+	// ContactRequirePremium field of UserFull.
 	ContactRequirePremium bool
-	// If set, we cannot fetch the exact read date of messages we send to this user using
-	// messages.getOutboxReadDate¹.  The exact read date of messages might still be
-	// unavailable for other reasons, see here »² for more info.  To set this flag for
-	// ourselves invoke account.setGlobalPrivacySettings³, setting the settings
-	// hide_read_marks flag.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getOutboxReadDate
-	//  2) https://core.telegram.org/method/messages.getOutboxReadDate
-	//  3) https://core.telegram.org/method/account.setGlobalPrivacySettings
+	// ReadDatesPrivate field of UserFull.
 	ReadDatesPrivate bool
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags2 field of UserFull.
 	Flags2 bin.Fields
-	// Whether ads were re-enabled for the current account (only accessible to the currently
-	// logged-in user), see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/business#re-enable-ads
+	// SponsoredEnabled field of UserFull.
 	SponsoredEnabled bool
-	// If set, this user can view ad revenue statistics »¹ for this bot.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/revenue#revenue-statistics
+	// CanViewRevenue field of UserFull.
 	CanViewRevenue bool
-	// If set, this is a bot that can change our emoji status »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/emoji-status#setting-an-emoji-status-from-a-bot
+	// BotCanManageEmojiStatus field of UserFull.
 	BotCanManageEmojiStatus bool
-	// If this flag is set for both us and another user (changed through
-	// globalPrivacySettings¹), a gift button should always be displayed in the text field
-	// in private chats with the other user: once clicked, the gift UI should be displayed,
-	// offering the user options to gift Telegram Premium »² subscriptions or Telegram
-	// Gifts »³.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/globalPrivacySettings
-	//  2) https://core.telegram.org/api/premium
-	//  3) https://core.telegram.org/api/gifts
+	// DisplayGiftsButton field of UserFull.
 	DisplayGiftsButton bool
-	// If set, content protection »¹ was enabled in this private chat by us.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/content-protection#for-users
+	// NoforwardsMyEnabled field of UserFull.
 	NoforwardsMyEnabled bool
-	// If set, content protection »¹ was enabled in this private chat by this user.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/content-protection#for-users
+	// NoforwardsPeerEnabled field of UserFull.
 	NoforwardsPeerEnabled bool
 	// UnofficialSecurityRisk field of UserFull.
 	UnofficialSecurityRisk bool
-	// User ID
+	// ID field of UserFull.
 	ID int64
-	// Bio of the user
+	// About field of UserFull.
 	//
 	// Use SetAbout and GetAbout helpers.
 	About string
-	// Peer settings
+	// Settings field of UserFull.
 	Settings PeerSettings
-	// Personal profile photo, to be shown instead of profile_photo.
+	// PersonalPhoto field of UserFull.
 	//
 	// Use SetPersonalPhoto and GetPersonalPhoto helpers.
 	PersonalPhoto PhotoClass
-	// Profile photo
+	// ProfilePhoto field of UserFull.
 	//
 	// Use SetProfilePhoto and GetProfilePhoto helpers.
 	ProfilePhoto PhotoClass
-	// Fallback profile photo, displayed if no photo is present in profile_photo or
-	// personal_photo, due to privacy settings.
+	// FallbackPhoto field of UserFull.
 	//
 	// Use SetFallbackPhoto and GetFallbackPhoto helpers.
 	FallbackPhoto PhotoClass
-	// Notification settings
+	// NotifySettings field of UserFull.
 	NotifySettings PeerNotifySettings
-	// For bots, info about the bot (bot commands, etc)
+	// BotInfo field of UserFull.
 	//
 	// Use SetBotInfo and GetBotInfo helpers.
 	BotInfo BotInfo
-	// Message ID of the last pinned message¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/pin
+	// PinnedMsgID field of UserFull.
 	//
 	// Use SetPinnedMsgID and GetPinnedMsgID helpers.
 	PinnedMsgID int
-	// Chats in common with this user
+	// CommonChatsCount field of UserFull.
 	CommonChatsCount int
-	// Peer folder ID, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#peer-folders
+	// FolderID field of UserFull.
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Time To Live of all messages in this chat; once a message is this many seconds old, it
-	// must be deleted.
+	// TTLPeriod field of UserFull.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
-	// The chat theme associated with this user »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/themes#chat-themes
+	// Theme field of UserFull.
 	//
 	// Use SetTheme and GetTheme helpers.
 	Theme ChatThemeClass
-	// Anonymized text to be shown instead of the user's name on forwarded messages
+	// PrivateForwardName field of UserFull.
 	//
 	// Use SetPrivateForwardName and GetPrivateForwardName helpers.
 	PrivateForwardName string
-	// A suggested set of administrator rights¹ for the bot, to be shown when adding the bot
-	// as admin to a group, see here for more info on how to handle them »².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights#suggested-bot-rights
-	//  2) https://core.telegram.org/api/rights#suggested-bot-rights
+	// BotGroupAdminRights field of UserFull.
 	//
 	// Use SetBotGroupAdminRights and GetBotGroupAdminRights helpers.
 	BotGroupAdminRights ChatAdminRights
-	// A suggested set of administrator rights¹ for the bot, to be shown when adding the bot
-	// as admin to a channel, see here for more info on how to handle them »².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights#suggested-bot-rights
-	//  2) https://core.telegram.org/api/rights#suggested-bot-rights
+	// BotBroadcastAdminRights field of UserFull.
 	//
 	// Use SetBotBroadcastAdminRights and GetBotBroadcastAdminRights helpers.
 	BotBroadcastAdminRights ChatAdminRights
-	// Wallpaper¹ to use in the private chat with the user.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/wallpapers
+	// Wallpaper field of UserFull.
 	//
 	// Use SetWallpaper and GetWallpaper helpers.
 	Wallpaper WallPaperClass
-	// Active stories »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories
+	// Stories field of UserFull.
 	//
 	// Use SetStories and GetStories helpers.
 	Stories PeerStories
-	// Telegram Business working hours »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/business#opening-hours
+	// BusinessWorkHours field of UserFull.
 	//
 	// Use SetBusinessWorkHours and GetBusinessWorkHours helpers.
 	BusinessWorkHours BusinessWorkHours
-	// Telegram Business location »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/business#location
+	// BusinessLocation field of UserFull.
 	//
 	// Use SetBusinessLocation and GetBusinessLocation helpers.
 	BusinessLocation BusinessLocation
-	// Telegram Business greeting message »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/business#greeting-messages
+	// BusinessGreetingMessage field of UserFull.
 	//
 	// Use SetBusinessGreetingMessage and GetBusinessGreetingMessage helpers.
 	BusinessGreetingMessage BusinessGreetingMessage
-	// Telegram Business away message »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/business#away-messages
+	// BusinessAwayMessage field of UserFull.
 	//
 	// Use SetBusinessAwayMessage and GetBusinessAwayMessage helpers.
 	BusinessAwayMessage BusinessAwayMessage
-	// Specifies a custom Telegram Business profile introduction »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/business#business-introduction
+	// BusinessIntro field of UserFull.
 	//
 	// Use SetBusinessIntro and GetBusinessIntro helpers.
 	BusinessIntro BusinessIntro
-	// Contains info about the user's birthday »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/profile#birthday
+	// Birthday field of UserFull.
 	//
 	// Use SetBirthday and GetBirthday helpers.
 	Birthday Birthday
-	// ID of the associated personal channel »¹, that should be shown in the profile page².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
-	//  2) https://core.telegram.org/api/profile#personal-channel
+	// PersonalChannelID field of UserFull.
 	//
 	// Use SetPersonalChannelID and GetPersonalChannelID helpers.
 	PersonalChannelID int64
-	// ID of the latest message of the associated personal channel »¹, that should be
-	// previewed in the profile page².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/channel
-	//  2) https://core.telegram.org/api/profile#personal-channel
+	// PersonalChannelMessage field of UserFull.
 	//
 	// Use SetPersonalChannelMessage and GetPersonalChannelMessage helpers.
 	PersonalChannelMessage int
-	// Number of gifts¹ the user has chosen to display on their profile
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts
+	// StargiftsCount field of UserFull.
 	//
 	// Use SetStargiftsCount and GetStargiftsCount helpers.
 	StargiftsCount int
-	// This bot has an active referral program »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/referrals
+	// StarrefProgram field of UserFull.
 	//
 	// Use SetStarrefProgram and GetStarrefProgram helpers.
 	StarrefProgram StarRefProgram
-	// Describes a bot verification icon »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/verification
+	// BotVerification field of UserFull.
 	//
 	// Use SetBotVerification and GetBotVerification helpers.
 	BotVerification BotVerification
-	// If set and bigger than 0, this user has enabled paid messages »¹ and we must pay the
-	// specified amount of Stars² to send messages to them, see here »³ for the full flow.
-	// If set and equal to 0, the user requires payment in general but we were exempted from
-	// paying for any of the reasons specified in the docs »⁴.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/paid-messages
-	//  2) https://core.telegram.org/api/stars
-	//  3) https://core.telegram.org/api/paid-messages
-	//  4) https://core.telegram.org/api/paid-messages
+	// SendPaidMessagesStars field of UserFull.
 	//
 	// Use SetSendPaidMessagesStars and GetSendPaidMessagesStars helpers.
 	SendPaidMessagesStars int64
-	// Disallows the reception of specific gift types.
+	// DisallowedGifts field of UserFull.
 	//
 	// Use SetDisallowedGifts and GetDisallowedGifts helpers.
 	DisallowedGifts DisallowedGiftsSettings
-	// The user's star rating¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-rating
+	// StarsRating field of UserFull.
 	//
 	// Use SetStarsRating and GetStarsRating helpers.
 	StarsRating StarsRating
-	// Our pending star rating¹, only visible for ourselves.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-rating
+	// StarsMyPendingRating field of UserFull.
 	//
 	// Use SetStarsMyPendingRating and GetStarsMyPendingRating helpers.
 	StarsMyPendingRating StarsRating
-	// When the pending star rating¹ will be applied, only visible for ourselves.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-rating
+	// StarsMyPendingRatingDate field of UserFull.
 	//
 	// Use SetStarsMyPendingRatingDate and GetStarsMyPendingRatingDate helpers.
 	StarsMyPendingRatingDate int
-	// The main tab for the user's profile, see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/profile#tabs
+	// MainTab field of UserFull.
 	//
 	// Use SetMainTab and GetMainTab helpers.
 	MainTab ProfileTabClass
-	// The first song on the music tab of the profile, see here »¹ for more info on the
-	// music profile tab.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/profile#music
+	// SavedMusic field of UserFull.
 	//
 	// Use SetSavedMusic and GetSavedMusic helpers.
 	SavedMusic DocumentClass
-	// A private note for this contact, only visible to us; see here »¹ for more info on
-	// contact notes.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/contacts#private-notes-for-contacts
+	// Note field of UserFull.
 	//
 	// Use SetNote and GetNote helpers.
 	Note TextWithEntities

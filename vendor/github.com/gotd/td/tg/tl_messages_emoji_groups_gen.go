@@ -32,12 +32,6 @@ var (
 )
 
 // MessagesEmojiGroupsNotModified represents TL type `messages.emojiGroupsNotModified#6fb4ad87`.
-// The list of emoji categories¹ hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/emoji-categories
-//
-// See https://core.telegram.org/constructor/messages.emojiGroupsNotModified for reference.
 type MessagesEmojiGroupsNotModified struct {
 }
 
@@ -137,22 +131,10 @@ func (e *MessagesEmojiGroupsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesEmojiGroups represents TL type `messages.emojiGroups#881fb94b`.
-// Represents a list of emoji categories¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/emoji-categories
-//
-// See https://core.telegram.org/constructor/messages.emojiGroups for reference.
 type MessagesEmojiGroups struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesEmojiGroups.
 	Hash int
-	// A list of emoji categories¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/emoji-categories
+	// Groups field of MessagesEmojiGroups.
 	Groups []EmojiGroupClass
 }
 
@@ -334,8 +316,6 @@ func (e *MessagesEmojiGroups) MapGroups() (value EmojiGroupClassArray) {
 const MessagesEmojiGroupsClassName = "messages.EmojiGroups"
 
 // MessagesEmojiGroupsClass represents messages.EmojiGroups generic type.
-//
-// See https://core.telegram.org/type/messages.EmojiGroups for reference.
 //
 // Constructors:
 //   - [MessagesEmojiGroupsNotModified]

@@ -32,9 +32,6 @@ var (
 )
 
 // PrivacyValueAllowContacts represents TL type `privacyValueAllowContacts#fffe1bac`.
-// Allow all contacts
-//
-// See https://core.telegram.org/constructor/privacyValueAllowContacts for reference.
 type PrivacyValueAllowContacts struct {
 }
 
@@ -134,9 +131,6 @@ func (p *PrivacyValueAllowContacts) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueAllowAll represents TL type `privacyValueAllowAll#65427b82`.
-// Allow all users
-//
-// See https://core.telegram.org/constructor/privacyValueAllowAll for reference.
 type PrivacyValueAllowAll struct {
 }
 
@@ -236,11 +230,8 @@ func (p *PrivacyValueAllowAll) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueAllowUsers represents TL type `privacyValueAllowUsers#b8905fb2`.
-// Allow only certain users
-//
-// See https://core.telegram.org/constructor/privacyValueAllowUsers for reference.
 type PrivacyValueAllowUsers struct {
-	// Allowed users
+	// Users field of PrivacyValueAllowUsers.
 	Users []int64
 }
 
@@ -384,9 +375,6 @@ func (p *PrivacyValueAllowUsers) GetUsers() (value []int64) {
 }
 
 // PrivacyValueDisallowContacts represents TL type `privacyValueDisallowContacts#f888fa1a`.
-// Disallow only contacts
-//
-// See https://core.telegram.org/constructor/privacyValueDisallowContacts for reference.
 type PrivacyValueDisallowContacts struct {
 }
 
@@ -486,9 +474,6 @@ func (p *PrivacyValueDisallowContacts) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueDisallowAll represents TL type `privacyValueDisallowAll#8b73e763`.
-// Disallow all users
-//
-// See https://core.telegram.org/constructor/privacyValueDisallowAll for reference.
 type PrivacyValueDisallowAll struct {
 }
 
@@ -588,11 +573,8 @@ func (p *PrivacyValueDisallowAll) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueDisallowUsers represents TL type `privacyValueDisallowUsers#e4621141`.
-// Disallow only certain users
-//
-// See https://core.telegram.org/constructor/privacyValueDisallowUsers for reference.
 type PrivacyValueDisallowUsers struct {
-	// Disallowed users
+	// Users field of PrivacyValueDisallowUsers.
 	Users []int64
 }
 
@@ -736,17 +718,8 @@ func (p *PrivacyValueDisallowUsers) GetUsers() (value []int64) {
 }
 
 // PrivacyValueAllowChatParticipants represents TL type `privacyValueAllowChatParticipants#6b134e8e`.
-// Allow all participants of certain chats
-//
-// See https://core.telegram.org/constructor/privacyValueAllowChatParticipants for reference.
 type PrivacyValueAllowChatParticipants struct {
-	// Allowed chat IDs (either a chat¹ or a supergroup² ID, verbatim the way it is
-	// received in the constructor (i.e. unlike with bot API IDs, here group and supergroup
-	// IDs should be treated in the same way)).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/chat
-	//  2) https://core.telegram.org/constructor/channel
+	// Chats field of PrivacyValueAllowChatParticipants.
 	Chats []int64
 }
 
@@ -890,17 +863,8 @@ func (p *PrivacyValueAllowChatParticipants) GetChats() (value []int64) {
 }
 
 // PrivacyValueDisallowChatParticipants represents TL type `privacyValueDisallowChatParticipants#41c87565`.
-// Disallow only participants of certain chats
-//
-// See https://core.telegram.org/constructor/privacyValueDisallowChatParticipants for reference.
 type PrivacyValueDisallowChatParticipants struct {
-	// Disallowed chats IDs (either a chat¹ or a supergroup² ID, verbatim the way it is
-	// received in the constructor (i.e. unlike with bot API IDs, here group and supergroup
-	// IDs should be treated in the same way)).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/chat
-	//  2) https://core.telegram.org/constructor/channel
+	// Chats field of PrivacyValueDisallowChatParticipants.
 	Chats []int64
 }
 
@@ -1044,12 +1008,6 @@ func (p *PrivacyValueDisallowChatParticipants) GetChats() (value []int64) {
 }
 
 // PrivacyValueAllowCloseFriends represents TL type `privacyValueAllowCloseFriends#f7e8d89b`.
-// Allow only close friends »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/privacy
-//
-// See https://core.telegram.org/constructor/privacyValueAllowCloseFriends for reference.
 type PrivacyValueAllowCloseFriends struct {
 }
 
@@ -1149,14 +1107,6 @@ func (p *PrivacyValueAllowCloseFriends) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueAllowPremium represents TL type `privacyValueAllowPremium#ece9814b`.
-// Allow only users with a Premium subscription »¹, currently only usable for
-// inputPrivacyKeyChatInvite².
-//
-// Links:
-//  1. https://core.telegram.org/api/premium
-//  2. https://core.telegram.org/constructor/inputPrivacyKeyChatInvite
-//
-// See https://core.telegram.org/constructor/privacyValueAllowPremium for reference.
 type PrivacyValueAllowPremium struct {
 }
 
@@ -1256,9 +1206,6 @@ func (p *PrivacyValueAllowPremium) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueAllowBots represents TL type `privacyValueAllowBots#21461b5d`.
-// Allow bots and mini apps
-//
-// See https://core.telegram.org/constructor/privacyValueAllowBots for reference.
 type PrivacyValueAllowBots struct {
 }
 
@@ -1358,9 +1305,6 @@ func (p *PrivacyValueAllowBots) DecodeBare(b *bin.Buffer) error {
 }
 
 // PrivacyValueDisallowBots represents TL type `privacyValueDisallowBots#f6a5f82f`.
-// Disallow bots and mini apps
-//
-// See https://core.telegram.org/constructor/privacyValueDisallowBots for reference.
 type PrivacyValueDisallowBots struct {
 }
 
@@ -1463,8 +1407,6 @@ func (p *PrivacyValueDisallowBots) DecodeBare(b *bin.Buffer) error {
 const PrivacyRuleClassName = "PrivacyRule"
 
 // PrivacyRuleClass represents PrivacyRule generic type.
-//
-// See https://core.telegram.org/type/PrivacyRule for reference.
 //
 // Constructors:
 //   - [PrivacyValueAllowContacts]

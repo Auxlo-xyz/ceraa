@@ -32,19 +32,10 @@ var (
 )
 
 // InputGameID represents TL type `inputGameID#32c3e77`.
-// Indicates an already sent game
-//
-// See https://core.telegram.org/constructor/inputGameID for reference.
 type InputGameID struct {
-	// game ID from Game¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/Game
+	// ID field of InputGameID.
 	ID int64
-	// access hash from Game¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/type/Game
+	// AccessHash field of InputGameID.
 	AccessHash int64
 }
 
@@ -200,16 +191,10 @@ func (i *InputGameID) GetAccessHash() (value int64) {
 }
 
 // InputGameShortName represents TL type `inputGameShortName#c331e80a`.
-// Game by short name
-//
-// See https://core.telegram.org/constructor/inputGameShortName for reference.
 type InputGameShortName struct {
-	// The bot that provides the game
+	// BotID field of InputGameShortName.
 	BotID InputUserClass
-	// The game's short name, usually obtained from a game link »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#game-links
+	// ShortName field of InputGameShortName.
 	ShortName string
 }
 
@@ -373,8 +358,6 @@ func (i *InputGameShortName) GetShortName() (value string) {
 const InputGameClassName = "InputGame"
 
 // InputGameClass represents InputGame generic type.
-//
-// See https://core.telegram.org/type/InputGame for reference.
 //
 // Constructors:
 //   - [InputGameID]

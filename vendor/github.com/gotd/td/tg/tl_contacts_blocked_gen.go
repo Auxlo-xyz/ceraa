@@ -32,15 +32,12 @@ var (
 )
 
 // ContactsBlocked represents TL type `contacts.blocked#ade1591`.
-// Full list of blocked users.
-//
-// See https://core.telegram.org/constructor/contacts.blocked for reference.
 type ContactsBlocked struct {
-	// List of blocked users
+	// Blocked field of ContactsBlocked.
 	Blocked []PeerBlocked
-	// Blocked chats
+	// Chats field of ContactsBlocked.
 	Chats []ChatClass
-	// List of users
+	// Users field of ContactsBlocked.
 	Users []UserClass
 }
 
@@ -282,17 +279,14 @@ func (b *ContactsBlocked) MapUsers() (value UserClassArray) {
 }
 
 // ContactsBlockedSlice represents TL type `contacts.blockedSlice#e1664194`.
-// Incomplete list of blocked users.
-//
-// See https://core.telegram.org/constructor/contacts.blockedSlice for reference.
 type ContactsBlockedSlice struct {
-	// Total number of elements in the list
+	// Count field of ContactsBlockedSlice.
 	Count int
-	// List of blocked users
+	// Blocked field of ContactsBlockedSlice.
 	Blocked []PeerBlocked
-	// Blocked chats
+	// Chats field of ContactsBlockedSlice.
 	Chats []ChatClass
-	// List of users
+	// Users field of ContactsBlockedSlice.
 	Users []UserClass
 }
 
@@ -563,8 +557,6 @@ const ContactsBlockedClassName = "contacts.Blocked"
 
 // ContactsBlockedClass represents contacts.Blocked generic type.
 //
-// See https://core.telegram.org/type/contacts.Blocked for reference.
-//
 // Constructors:
 //   - [ContactsBlocked]
 //   - [ContactsBlockedSlice]
@@ -598,15 +590,15 @@ type ContactsBlockedClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// List of blocked users
+	// Blocked field of ContactsBlocked.
 	GetBlocked() (value []PeerBlocked)
-	// Blocked chats
+	// Chats field of ContactsBlocked.
 	GetChats() (value []ChatClass)
-	// Blocked chats
+	// Chats field of ContactsBlocked.
 	MapChats() (value ChatClassArray)
-	// List of users
+	// Users field of ContactsBlocked.
 	GetUsers() (value []UserClass)
-	// List of users
+	// Users field of ContactsBlocked.
 	MapUsers() (value UserClassArray)
 }
 

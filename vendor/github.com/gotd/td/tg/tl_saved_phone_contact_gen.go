@@ -32,17 +32,14 @@ var (
 )
 
 // SavedPhoneContact represents TL type `savedPhoneContact#1142bd56`.
-// Saved contact
-//
-// See https://core.telegram.org/constructor/savedPhoneContact for reference.
 type SavedPhoneContact struct {
-	// Phone number
+	// Phone field of SavedPhoneContact.
 	Phone string
-	// First name
+	// FirstName field of SavedPhoneContact.
 	FirstName string
-	// Last name
+	// LastName field of SavedPhoneContact.
 	LastName string
-	// Date added
+	// Date field of SavedPhoneContact.
 	Date int
 }
 

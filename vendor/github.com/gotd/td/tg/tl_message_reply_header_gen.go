@@ -32,80 +32,50 @@ var (
 )
 
 // MessageReplyHeader represents TL type `messageReplyHeader#ddb5ab75`.
-// Message replies and thread¹ information
-//
-// Links:
-//  1. https://core.telegram.org/api/threads
-//
-// See https://core.telegram.org/constructor/messageReplyHeader for reference.
 type MessageReplyHeader struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessageReplyHeader.
 	Flags bin.Fields
-	// This is a reply to a scheduled message.
+	// ReplyToScheduled field of MessageReplyHeader.
 	ReplyToScheduled bool
-	// Whether this message was sent in a forum topic¹ (except for the General topic).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum#forum-topics
+	// ForumTopic field of MessageReplyHeader.
 	ForumTopic bool
-	// Whether this message is quoting a part of another message.
+	// Quote field of MessageReplyHeader.
 	Quote bool
 	// ReplyToEphemeral field of MessageReplyHeader.
 	ReplyToEphemeral bool
-	// ID of message to which this message is replying
+	// ReplyToMsgID field of MessageReplyHeader.
 	//
 	// Use SetReplyToMsgID and GetReplyToMsgID helpers.
 	ReplyToMsgID int
-	// For replies sent in channel discussion threads¹ of which the current user is not a
-	// member, the discussion group ID
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/threads
+	// ReplyToPeerID field of MessageReplyHeader.
 	//
 	// Use SetReplyToPeerID and GetReplyToPeerID helpers.
 	ReplyToPeerID PeerClass
-	// When replying to a message sent by a certain peer to another chat, contains info about
-	// the peer that originally sent the message to that other chat.
+	// ReplyFrom field of MessageReplyHeader.
 	//
 	// Use SetReplyFrom and GetReplyFrom helpers.
 	ReplyFrom MessageFwdHeader
-	// When replying to a media sent by a certain peer to another chat, contains the media of
-	// the replied-to message.
+	// ReplyMedia field of MessageReplyHeader.
 	//
 	// Use SetReplyMedia and GetReplyMedia helpers.
 	ReplyMedia MessageMediaClass
-	// ID of the message that started this message thread¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/threads
+	// ReplyToTopID field of MessageReplyHeader.
 	//
 	// Use SetReplyToTopID and GetReplyToTopID helpers.
 	ReplyToTopID int
-	// Used to quote-reply to only a certain section (specified here) of the original message.
+	// QuoteText field of MessageReplyHeader.
 	//
 	// Use SetQuoteText and GetQuoteText helpers.
 	QuoteText string
-	// Message entities for styled text¹ from the quote_text field.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// QuoteEntities field of MessageReplyHeader.
 	//
 	// Use SetQuoteEntities and GetQuoteEntities helpers.
 	QuoteEntities []MessageEntityClass
-	// Offset of the message quote_text within the original message (in UTF-16 code units¹).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities#entity-length
+	// QuoteOffset field of MessageReplyHeader.
 	//
 	// Use SetQuoteOffset and GetQuoteOffset helpers.
 	QuoteOffset int
-	// Can be set to reply to the specified item of a todo list »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/todo
+	// TodoItemID field of MessageReplyHeader.
 	//
 	// Use SetTodoItemID and GetTodoItemID helpers.
 	TodoItemID int
@@ -915,16 +885,10 @@ func (m *MessageReplyHeader) MapQuoteRich() (value RichTextClassArray, ok bool) 
 }
 
 // MessageReplyStoryHeader represents TL type `messageReplyStoryHeader#e5af939`.
-// Represents a reply to a story¹
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/messageReplyStoryHeader for reference.
 type MessageReplyStoryHeader struct {
-	// Sender of the story.
+	// Peer field of MessageReplyStoryHeader.
 	Peer PeerClass
-	// Story ID
+	// StoryID field of MessageReplyStoryHeader.
 	StoryID int
 }
 
@@ -1088,8 +1052,6 @@ func (m *MessageReplyStoryHeader) GetStoryID() (value int) {
 const MessageReplyHeaderClassName = "MessageReplyHeader"
 
 // MessageReplyHeaderClass represents MessageReplyHeader generic type.
-//
-// See https://core.telegram.org/type/MessageReplyHeader for reference.
 //
 // Constructors:
 //   - [MessageReplyHeader]

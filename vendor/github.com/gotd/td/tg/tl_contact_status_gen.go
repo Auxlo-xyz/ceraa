@@ -32,13 +32,10 @@ var (
 )
 
 // ContactStatus represents TL type `contactStatus#16d9703b`.
-// Contact status: online / offline.
-//
-// See https://core.telegram.org/constructor/contactStatus for reference.
 type ContactStatus struct {
-	// User identifier
+	// UserID field of ContactStatus.
 	UserID int64
-	// Online status
+	// Status field of ContactStatus.
 	Status UserStatusClass
 }
 

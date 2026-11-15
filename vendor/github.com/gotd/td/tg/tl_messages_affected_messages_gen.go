@@ -32,19 +32,10 @@ var (
 )
 
 // MessagesAffectedMessages represents TL type `messages.affectedMessages#84d19185`.
-// Events affected by operation
-//
-// See https://core.telegram.org/constructor/messages.affectedMessages for reference.
 type MessagesAffectedMessages struct {
-	// Event count after generation¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Pts field of MessagesAffectedMessages.
 	Pts int
-	// Number of events that were generated¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// PtsCount field of MessagesAffectedMessages.
 	PtsCount int
 }
 

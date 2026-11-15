@@ -32,23 +32,14 @@ var (
 )
 
 // PendingSuggestion represents TL type `pendingSuggestion#e7e82e12`.
-// Represents a custom pending suggestion »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/config#custom-suggestions
-//
-// See https://core.telegram.org/constructor/pendingSuggestion for reference.
 type PendingSuggestion struct {
-	// The suggestion ID, can be passed to help.dismissSuggestion¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/help.dismissSuggestion
+	// Suggestion field of PendingSuggestion.
 	Suggestion string
-	// Title of the suggestion.
+	// Title field of PendingSuggestion.
 	Title TextWithEntities
-	// Body of the suggestion.
+	// Description field of PendingSuggestion.
 	Description TextWithEntities
-	// URL to open when the user clicks on the suggestion.
+	// URL field of PendingSuggestion.
 	URL string
 }
 

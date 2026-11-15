@@ -32,8 +32,6 @@ var (
 )
 
 // MessagesTranslatedRichMessage represents TL type `messages.translatedRichMessage#4203998f`.
-//
-// See https://core.telegram.org/constructor/messages.translatedRichMessage for reference.
 type MessagesTranslatedRichMessage struct {
 	// Result field of MessagesTranslatedRichMessage.
 	Result []RichMessage

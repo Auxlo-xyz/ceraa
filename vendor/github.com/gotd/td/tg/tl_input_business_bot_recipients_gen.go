@@ -32,35 +32,24 @@ var (
 )
 
 // InputBusinessBotRecipients represents TL type `inputBusinessBotRecipients#c4e5921e`.
-// Specifies the private chats that a connected business bot »¹ may interact with.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/connected-business-bots
-//
-// See https://core.telegram.org/constructor/inputBusinessBotRecipients for reference.
 type InputBusinessBotRecipients struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputBusinessBotRecipients.
 	Flags bin.Fields
-	// Selects all existing private chats.
+	// ExistingChats field of InputBusinessBotRecipients.
 	ExistingChats bool
-	// Selects all new private chats.
+	// NewChats field of InputBusinessBotRecipients.
 	NewChats bool
-	// Selects all private chats with contacts.
+	// Contacts field of InputBusinessBotRecipients.
 	Contacts bool
-	// Selects all private chats with non-contacts.
+	// NonContacts field of InputBusinessBotRecipients.
 	NonContacts bool
-	// If set, then all private chats except the ones selected by existing_chats, new_chats,
-	// contacts, non_contacts and users are chosen. Note that if this flag is set, any values
-	// passed in exclude_users will be merged and moved into users by the server.
+	// ExcludeSelected field of InputBusinessBotRecipients.
 	ExcludeSelected bool
-	// Explicitly selected private chats.
+	// Users field of InputBusinessBotRecipients.
 	//
 	// Use SetUsers and GetUsers helpers.
 	Users []InputUserClass
-	// Identifiers of private chats that are always excluded.
+	// ExcludeUsers field of InputBusinessBotRecipients.
 	//
 	// Use SetExcludeUsers and GetExcludeUsers helpers.
 	ExcludeUsers []InputUserClass

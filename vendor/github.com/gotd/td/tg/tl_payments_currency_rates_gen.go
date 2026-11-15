@@ -32,8 +32,6 @@ var (
 )
 
 // PaymentsCurrencyRates represents TL type `payments.currencyRates#bbcce4c2`.
-//
-// See https://core.telegram.org/constructor/payments.currencyRates for reference.
 type PaymentsCurrencyRates struct {
 	// Rates field of PaymentsCurrencyRates.
 	Rates []CurrencyRate

@@ -32,9 +32,6 @@ var (
 )
 
 // PaymentsCheckCanSendGiftResultOk represents TL type `payments.checkCanSendGiftResultOk#374fa7ad`.
-// The specified gift can be sent.
-//
-// See https://core.telegram.org/constructor/payments.checkCanSendGiftResultOk for reference.
 type PaymentsCheckCanSendGiftResultOk struct {
 }
 
@@ -134,11 +131,8 @@ func (c *PaymentsCheckCanSendGiftResultOk) DecodeBare(b *bin.Buffer) error {
 }
 
 // PaymentsCheckCanSendGiftResultFail represents TL type `payments.checkCanSendGiftResultFail#d5e58274`.
-// The specified gift cannot be sent yet for the specified reason.
-//
-// See https://core.telegram.org/constructor/payments.checkCanSendGiftResultFail for reference.
 type PaymentsCheckCanSendGiftResultFail struct {
-	// The reason why it can't be sent yet.
+	// Reason field of PaymentsCheckCanSendGiftResultFail.
 	Reason TextWithEntities
 }
 
@@ -274,8 +268,6 @@ func (c *PaymentsCheckCanSendGiftResultFail) GetReason() (value TextWithEntities
 const PaymentsCheckCanSendGiftResultClassName = "payments.CheckCanSendGiftResult"
 
 // PaymentsCheckCanSendGiftResultClass represents payments.CheckCanSendGiftResult generic type.
-//
-// See https://core.telegram.org/type/payments.CheckCanSendGiftResult for reference.
 //
 // Constructors:
 //   - [PaymentsCheckCanSendGiftResultOk]

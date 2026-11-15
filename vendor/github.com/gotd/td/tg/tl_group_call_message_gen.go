@@ -32,13 +32,8 @@ var (
 )
 
 // GroupCallMessage represents TL type `groupCallMessage#1a8afc7e`.
-//
-// See https://core.telegram.org/constructor/groupCallMessage for reference.
 type GroupCallMessage struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of GroupCallMessage.
 	Flags bin.Fields
 	// FromAdmin field of GroupCallMessage.
 	FromAdmin bool

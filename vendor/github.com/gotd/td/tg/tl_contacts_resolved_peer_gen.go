@@ -32,15 +32,12 @@ var (
 )
 
 // ContactsResolvedPeer represents TL type `contacts.resolvedPeer#7f077ad9`.
-// Resolved peer
-//
-// See https://core.telegram.org/constructor/contacts.resolvedPeer for reference.
 type ContactsResolvedPeer struct {
-	// The peer
+	// Peer field of ContactsResolvedPeer.
 	Peer PeerClass
-	// Chats
+	// Chats field of ContactsResolvedPeer.
 	Chats []ChatClass
-	// Users
+	// Users field of ContactsResolvedPeer.
 	Users []UserClass
 }
 

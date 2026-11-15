@@ -32,16 +32,10 @@ var (
 )
 
 // InputFolderPeer represents TL type `inputFolderPeer#fbd2c296`.
-// Peer in a folder
-//
-// See https://core.telegram.org/constructor/inputFolderPeer for reference.
 type InputFolderPeer struct {
-	// Peer
+	// Peer field of InputFolderPeer.
 	Peer InputPeerClass
-	// Peer folder ID, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#peer-folders
+	// FolderID field of InputFolderPeer.
 	FolderID int
 }
 

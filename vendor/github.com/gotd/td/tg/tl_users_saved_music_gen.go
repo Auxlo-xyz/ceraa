@@ -32,15 +32,8 @@ var (
 )
 
 // UsersSavedMusicNotModified represents TL type `users.savedMusicNotModified#e3878aa4`.
-// This subset of the songs currently pinned on a user's profile hasn't changed, see here
-// »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/profile#music
-//
-// See https://core.telegram.org/constructor/users.savedMusicNotModified for reference.
 type UsersSavedMusicNotModified struct {
-	// Total number of songs on the user's profile.
+	// Count field of UsersSavedMusicNotModified.
 	Count int
 }
 
@@ -171,17 +164,10 @@ func (s *UsersSavedMusicNotModified) GetCount() (value int) {
 }
 
 // UsersSavedMusic represents TL type `users.savedMusic#34a2f297`.
-// List of songs currently pinned on a user's profile, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/profile#music
-//
-// See https://core.telegram.org/constructor/users.savedMusic for reference.
 type UsersSavedMusic struct {
-	// Total number of songs (can be bigger than documents depending on the passed limit, and
-	// the default maximum limit in which case pagination is required).
+	// Count field of UsersSavedMusic.
 	Count int
-	// Songs.
+	// Documents field of UsersSavedMusic.
 	Documents []DocumentClass
 }
 
@@ -364,8 +350,6 @@ const UsersSavedMusicClassName = "users.SavedMusic"
 
 // UsersSavedMusicClass represents users.SavedMusic generic type.
 //
-// See https://core.telegram.org/type/users.SavedMusic for reference.
-//
 // Constructors:
 //   - [UsersSavedMusicNotModified]
 //   - [UsersSavedMusic]
@@ -399,7 +383,7 @@ type UsersSavedMusicClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Total number of songs on the user's profile.
+	// Count field of UsersSavedMusicNotModified.
 	GetCount() (value int)
 
 	// AsModified tries to map UsersSavedMusicClass to UsersSavedMusic.

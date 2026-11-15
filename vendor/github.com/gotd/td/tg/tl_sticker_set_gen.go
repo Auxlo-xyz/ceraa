@@ -32,74 +32,54 @@ var (
 )
 
 // StickerSet represents TL type `stickerSet#2dd14edc`.
-// Represents a stickerset (stickerpack)
-//
-// See https://core.telegram.org/constructor/stickerSet for reference.
 type StickerSet struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StickerSet.
 	Flags bin.Fields
-	// Whether this stickerset was archived (due to too many saved stickers in the current
-	// account)
+	// Archived field of StickerSet.
 	Archived bool
-	// Is this stickerset official
+	// Official field of StickerSet.
 	Official bool
-	// Is this a mask stickerset
+	// Masks field of StickerSet.
 	Masks bool
-	// This is a custom emoji stickerset
+	// Emojis field of StickerSet.
 	Emojis bool
-	// Whether the color of this TGS custom emoji stickerset should be changed to the text
-	// color when used in messages, the accent color if used as emoji status, white on chat
-	// photos, or another appropriate color based on context.
+	// TextColor field of StickerSet.
 	TextColor bool
-	// If set, this custom emoji stickerset can be used in channel/supergroup emoji
-	// statuses¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/emoji-status
+	// ChannelEmojiStatus field of StickerSet.
 	ChannelEmojiStatus bool
-	// Whether we created this stickerset
+	// Creator field of StickerSet.
 	Creator bool
-	// When was this stickerset installed
+	// InstalledDate field of StickerSet.
 	//
 	// Use SetInstalledDate and GetInstalledDate helpers.
 	InstalledDate int
-	// ID of the stickerset
+	// ID field of StickerSet.
 	ID int64
-	// Access hash of stickerset
+	// AccessHash field of StickerSet.
 	AccessHash int64
-	// Title of stickerset
+	// Title field of StickerSet.
 	Title string
-	// Short name of stickerset, used when sharing stickerset using stickerset deep links¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#stickerset-links
+	// ShortName field of StickerSet.
 	ShortName string
-	// Stickerset thumbnail
+	// Thumbs field of StickerSet.
 	//
 	// Use SetThumbs and GetThumbs helpers.
 	Thumbs []PhotoSizeClass
-	// DC ID of thumbnail
+	// ThumbDCID field of StickerSet.
 	//
 	// Use SetThumbDCID and GetThumbDCID helpers.
 	ThumbDCID int
-	// Thumbnail version
+	// ThumbVersion field of StickerSet.
 	//
 	// Use SetThumbVersion and GetThumbVersion helpers.
 	ThumbVersion int
-	// Document ID of custom emoji thumbnail, fetch the document using messages
-	// getCustomEmojiDocuments¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.getCustomEmojiDocuments
+	// ThumbDocumentID field of StickerSet.
 	//
 	// Use SetThumbDocumentID and GetThumbDocumentID helpers.
 	ThumbDocumentID int64
-	// Number of stickers in pack
+	// Count field of StickerSet.
 	Count int
-	// Hash
+	// Hash field of StickerSet.
 	Hash int
 }
 

@@ -32,28 +32,22 @@ var (
 )
 
 // Game represents TL type `game#bdf9653b`.
-// Indicates an already sent game
-//
-// See https://core.telegram.org/constructor/game for reference.
 type Game struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Game.
 	Flags bin.Fields
-	// ID of the game
+	// ID field of Game.
 	ID int64
-	// Access hash of the game
+	// AccessHash field of Game.
 	AccessHash int64
-	// Short name for the game
+	// ShortName field of Game.
 	ShortName string
-	// Title of the game
+	// Title field of Game.
 	Title string
-	// Game description
+	// Description field of Game.
 	Description string
-	// Game preview
+	// Photo field of Game.
 	Photo PhotoClass
-	// Optional attached document
+	// Document field of Game.
 	//
 	// Use SetDocument and GetDocument helpers.
 	Document DocumentClass

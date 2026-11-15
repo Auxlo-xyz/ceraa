@@ -32,22 +32,16 @@ var (
 )
 
 // HelpCountryCode represents TL type `help.countryCode#4203c5ef`.
-// Country code and phone number pattern of a specific country
-//
-// See https://core.telegram.org/constructor/help.countryCode for reference.
 type HelpCountryCode struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of HelpCountryCode.
 	Flags bin.Fields
-	// ISO country code
+	// CountryCode field of HelpCountryCode.
 	CountryCode string
-	// Possible phone prefixes
+	// Prefixes field of HelpCountryCode.
 	//
 	// Use SetPrefixes and GetPrefixes helpers.
 	Prefixes []string
-	// Phone patterns: for example, XXX XXX XXX
+	// Patterns field of HelpCountryCode.
 	//
 	// Use SetPatterns and GetPatterns helpers.
 	Patterns []string

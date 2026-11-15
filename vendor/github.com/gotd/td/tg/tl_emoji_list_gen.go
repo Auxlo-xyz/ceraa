@@ -32,12 +32,6 @@ var (
 )
 
 // EmojiListNotModified represents TL type `emojiListNotModified#481eadfa`.
-// The list of custom emojis¹ hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/custom-emoji
-//
-// See https://core.telegram.org/constructor/emojiListNotModified for reference.
 type EmojiListNotModified struct {
 }
 
@@ -137,19 +131,10 @@ func (e *EmojiListNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // EmojiList represents TL type `emojiList#7a1e11d1`.
-// Represents a list of custom emojis¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/custom-emoji
-//
-// See https://core.telegram.org/constructor/emojiList for reference.
 type EmojiList struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of EmojiList.
 	Hash int64
-	// Custom emoji IDs
+	// DocumentID field of EmojiList.
 	DocumentID []int64
 }
 
@@ -321,8 +306,6 @@ func (e *EmojiList) GetDocumentID() (value []int64) {
 const EmojiListClassName = "EmojiList"
 
 // EmojiListClass represents EmojiList generic type.
-//
-// See https://core.telegram.org/type/EmojiList for reference.
 //
 // Constructors:
 //   - [EmojiListNotModified]

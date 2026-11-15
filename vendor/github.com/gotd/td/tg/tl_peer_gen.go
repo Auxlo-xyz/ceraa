@@ -32,11 +32,8 @@ var (
 )
 
 // PeerUser represents TL type `peerUser#59511722`.
-// Chat partner
-//
-// See https://core.telegram.org/constructor/peerUser for reference.
 type PeerUser struct {
-	// User identifier
+	// UserID field of PeerUser.
 	UserID int64
 }
 
@@ -167,11 +164,8 @@ func (p *PeerUser) GetUserID() (value int64) {
 }
 
 // PeerChat represents TL type `peerChat#36c6019a`.
-// Group.
-//
-// See https://core.telegram.org/constructor/peerChat for reference.
 type PeerChat struct {
-	// Group identifier
+	// ChatID field of PeerChat.
 	ChatID int64
 }
 
@@ -302,11 +296,8 @@ func (p *PeerChat) GetChatID() (value int64) {
 }
 
 // PeerChannel represents TL type `peerChannel#a2a5371e`.
-// Channel/supergroup
-//
-// See https://core.telegram.org/constructor/peerChannel for reference.
 type PeerChannel struct {
-	// Channel ID
+	// ChannelID field of PeerChannel.
 	ChannelID int64
 }
 
@@ -440,8 +431,6 @@ func (p *PeerChannel) GetChannelID() (value int64) {
 const PeerClassName = "Peer"
 
 // PeerClass represents Peer generic type.
-//
-// See https://core.telegram.org/type/Peer for reference.
 //
 // Constructors:
 //   - [PeerUser]

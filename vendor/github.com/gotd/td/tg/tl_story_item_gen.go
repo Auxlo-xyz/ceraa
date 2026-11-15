@@ -32,11 +32,8 @@ var (
 )
 
 // StoryItemDeleted represents TL type `storyItemDeleted#51e6ee4f`.
-// Represents a previously active story, that was deleted
-//
-// See https://core.telegram.org/constructor/storyItemDeleted for reference.
 type StoryItemDeleted struct {
-	// Story ID
+	// ID field of StoryItemDeleted.
 	ID int
 }
 
@@ -167,33 +164,18 @@ func (s *StoryItemDeleted) GetID() (value int) {
 }
 
 // StoryItemSkipped represents TL type `storyItemSkipped#ffadc913`.
-// Represents an active story, whose full information was omitted for space and
-// performance reasons; use stories.getStoriesByID¹ to fetch full info about the skipped
-// story when and if needed.
-//
-// Links:
-//  1. https://core.telegram.org/method/stories.getStoriesByID
-//
-// See https://core.telegram.org/constructor/storyItemSkipped for reference.
 type StoryItemSkipped struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoryItemSkipped.
 	Flags bin.Fields
-	// Whether this story can only be viewed by our close friends, see here »¹ for more
-	// info
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/privacy
+	// CloseFriends field of StoryItemSkipped.
 	CloseFriends bool
 	// Live field of StoryItemSkipped.
 	Live bool
-	// Story ID
+	// ID field of StoryItemSkipped.
 	ID int
-	// When was the story posted.
+	// Date field of StoryItemSkipped.
 	Date int
-	// When does the story expire.
+	// ExpireDate field of StoryItemSkipped.
 	ExpireDate int
 }
 
@@ -456,105 +438,68 @@ func (s *StoryItemSkipped) GetExpireDate() (value int) {
 }
 
 // StoryItem represents TL type `storyItem#16a4b93c`.
-// Represents a story¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/storyItem for reference.
 type StoryItem struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoryItem.
 	Flags bin.Fields
-	// Whether this story is pinned on the user's profile
+	// Pinned field of StoryItem.
 	Pinned bool
-	// Whether this story is public and can be viewed by everyone
+	// Public field of StoryItem.
 	Public bool
-	// Whether this story can only be viewed by our close friends, see here »¹ for more
-	// info
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/privacy
+	// CloseFriends field of StoryItem.
 	CloseFriends bool
-	// Full information about this story was omitted for space and performance reasons; use
-	// stories.getStoriesByID¹ to fetch full info about this story when and if needed.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/stories.getStoriesByID
+	// Min field of StoryItem.
 	Min bool
-	// Whether this story is protected¹ and thus cannot be forwarded; clients should also
-	// prevent users from saving attached media (i.e. videos should only be streamed, photos
-	// should be kept in RAM, et cetera).
-	//
-	// Links:
-	//  1) https://telegram.org/blog/content-protection-delete-by-date-and-more
+	// Noforwards field of StoryItem.
 	Noforwards bool
-	// Indicates whether the story was edited.
+	// Edited field of StoryItem.
 	Edited bool
-	// Whether this story can only be viewed by our contacts
+	// Contacts field of StoryItem.
 	Contacts bool
-	// Whether this story can only be viewed by a select list of our contacts
+	// SelectedContacts field of StoryItem.
 	SelectedContacts bool
-	// indicates whether we sent this story.
+	// Out field of StoryItem.
 	Out bool
-	// ID of the story.
+	// ID field of StoryItem.
 	ID int
-	// When was the story posted.
+	// Date field of StoryItem.
 	Date int
-	// Sender of the story.
+	// FromID field of StoryItem.
 	//
 	// Use SetFromID and GetFromID helpers.
 	FromID PeerClass
-	// For reposted stories »¹, contains info about the original story.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#reposting-stories
+	// FwdFrom field of StoryItem.
 	//
 	// Use SetFwdFrom and GetFwdFrom helpers.
 	FwdFrom StoryFwdHeader
-	// When does the story expire.
+	// ExpireDate field of StoryItem.
 	ExpireDate int
-	// Story caption.
+	// Caption field of StoryItem.
 	//
 	// Use SetCaption and GetCaption helpers.
 	Caption string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of StoryItem.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// Story media.
+	// Media field of StoryItem.
 	Media MessageMediaClass
-	// List of media areas, see here »¹ for more info on media areas.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#media-areas
+	// MediaAreas field of StoryItem.
 	//
 	// Use SetMediaAreas and GetMediaAreas helpers.
 	MediaAreas []MediaAreaClass
-	// Privacy rules¹ indicating who can and can't view this story
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/privacy
+	// Privacy field of StoryItem.
 	//
 	// Use SetPrivacy and GetPrivacy helpers.
 	Privacy []PrivacyRuleClass
-	// View date and reaction information
+	// Views field of StoryItem.
 	//
 	// Use SetViews and GetViews helpers.
 	Views StoryViews
-	// The reaction we sent.
+	// SentReaction field of StoryItem.
 	//
 	// Use SetSentReaction and GetSentReaction helpers.
 	SentReaction ReactionClass
-	// Albums¹ this story is part of.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#story-albums
+	// Albums field of StoryItem.
 	//
 	// Use SetAlbums and GetAlbums helpers.
 	Albums []int
@@ -1634,8 +1579,6 @@ const StoryItemClassName = "StoryItem"
 
 // StoryItemClass represents StoryItem generic type.
 //
-// See https://core.telegram.org/type/StoryItem for reference.
-//
 // Constructors:
 //   - [StoryItemDeleted]
 //   - [StoryItemSkipped]
@@ -1671,7 +1614,7 @@ type StoryItemClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Story ID
+	// ID field of StoryItemDeleted.
 	GetID() (value int)
 }
 

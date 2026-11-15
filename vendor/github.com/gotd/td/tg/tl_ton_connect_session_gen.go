@@ -32,8 +32,6 @@ var (
 )
 
 // TonConnectSession represents TL type `tonConnectSession#126556c6`.
-//
-// See https://core.telegram.org/constructor/tonConnectSession for reference.
 type TonConnectSession struct {
 	// Flags field of TonConnectSession.
 	Flags bin.Fields

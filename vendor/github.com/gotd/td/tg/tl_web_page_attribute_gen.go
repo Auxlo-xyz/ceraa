@@ -32,20 +32,14 @@ var (
 )
 
 // WebPageAttributeTheme represents TL type `webPageAttributeTheme#54b56617`.
-// Page theme
-//
-// See https://core.telegram.org/constructor/webPageAttributeTheme for reference.
 type WebPageAttributeTheme struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of WebPageAttributeTheme.
 	Flags bin.Fields
-	// Theme files
+	// Documents field of WebPageAttributeTheme.
 	//
 	// Use SetDocuments and GetDocuments helpers.
 	Documents []DocumentClass
-	// Theme settings
+	// Settings field of WebPageAttributeTheme.
 	//
 	// Use SetSettings and GetSettings helpers.
 	Settings ThemeSettings
@@ -283,27 +277,14 @@ func (w *WebPageAttributeTheme) MapDocuments() (value DocumentClassArray, ok boo
 }
 
 // WebPageAttributeStory represents TL type `webPageAttributeStory#2e94c3e7`.
-// Webpage preview of a Telegram story
-//
-// See https://core.telegram.org/constructor/webPageAttributeStory for reference.
 type WebPageAttributeStory struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of WebPageAttributeStory.
 	Flags bin.Fields
-	// Peer that posted the story
+	// Peer field of WebPageAttributeStory.
 	Peer PeerClass
-	// Story ID¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#watching-stories
+	// ID field of WebPageAttributeStory.
 	ID int
-	// May contain the story, if not the story should be fetched when and if needed using
-	// stories.getStoriesByID¹ with the above id and peer.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/stories.getStoriesByID
+	// Story field of WebPageAttributeStory.
 	//
 	// Use SetStory and GetStory helpers.
 	Story StoryItemClass
@@ -531,32 +512,14 @@ func (w *WebPageAttributeStory) GetStory() (value StoryItemClass, ok bool) {
 }
 
 // WebPageAttributeStickerSet represents TL type `webPageAttributeStickerSet#50cc03d3`.
-// Contains info about a stickerset »¹, for a webPage² preview of a stickerset deep
-// link »³ (the webPage⁴ will have a type of telegram_stickerset).
-//
-// Links:
-//  1. https://core.telegram.org/api/stickers
-//  2. https://core.telegram.org/constructor/webPage
-//  3. https://core.telegram.org/api/links#stickerset-links
-//  4. https://core.telegram.org/constructor/webPage
-//
-// See https://core.telegram.org/constructor/webPageAttributeStickerSet for reference.
 type WebPageAttributeStickerSet struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of WebPageAttributeStickerSet.
 	Flags bin.Fields
-	// Whether this i s a custom emoji stickerset¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
+	// Emojis field of WebPageAttributeStickerSet.
 	Emojis bool
-	// Whether the color of this TGS custom emoji stickerset should be changed to the text
-	// color when used in messages, the accent color if used as emoji status, white on chat
-	// photos, or another appropriate color based on context.
+	// TextColor field of WebPageAttributeStickerSet.
 	TextColor bool
-	// A subset of the stickerset in the stickerset.
+	// Stickers field of WebPageAttributeStickerSet.
 	Stickers []DocumentClass
 }
 
@@ -792,21 +755,8 @@ func (w *WebPageAttributeStickerSet) MapStickers() (value DocumentClassArray) {
 }
 
 // WebPageAttributeUniqueStarGift represents TL type `webPageAttributeUniqueStarGift#cf6f6db8`.
-// Contains info about collectible gift »¹ for a webPage² preview of a collectible
-// gift »³ (the webPage⁴ will have a type of telegram_nft).
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//  2. https://core.telegram.org/constructor/webPage
-//  3. https://core.telegram.org/api/gifts#collectible-gifts
-//  4. https://core.telegram.org/constructor/webPage
-//
-// See https://core.telegram.org/constructor/webPageAttributeUniqueStarGift for reference.
 type WebPageAttributeUniqueStarGift struct {
-	// The starGiftUnique¹ constructor.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftUnique
+	// Gift field of WebPageAttributeUniqueStarGift.
 	Gift StarGiftClass
 }
 
@@ -942,18 +892,8 @@ func (w *WebPageAttributeUniqueStarGift) GetGift() (value StarGiftClass) {
 }
 
 // WebPageAttributeStarGiftCollection represents TL type `webPageAttributeStarGiftCollection#31cad303`.
-// Contains info about a gift collection »¹ for a webPage² preview of a gift
-// collection »³ (the webPage⁴ will have a type of telegram_collection).
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#gift-collections
-//  2. https://core.telegram.org/constructor/webPage
-//  3. https://core.telegram.org/api/gifts#gift-collections
-//  4. https://core.telegram.org/constructor/webPage
-//
-// See https://core.telegram.org/constructor/webPageAttributeStarGiftCollection for reference.
 type WebPageAttributeStarGiftCollection struct {
-	// Gifts in the collection.
+	// Icons field of WebPageAttributeStarGiftCollection.
 	Icons []DocumentClass
 }
 
@@ -1107,20 +1047,10 @@ func (w *WebPageAttributeStarGiftCollection) MapIcons() (value DocumentClassArra
 }
 
 // WebPageAttributeStarGiftAuction represents TL type `webPageAttributeStarGiftAuction#1c641c2`.
-// Contains info about a collectible gift auction »¹ for a webPage² preview of an
-// auction »³ (the webPage⁴ will have a type of telegram_auction).
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//  2. https://core.telegram.org/constructor/webPage
-//  3. https://core.telegram.org/api/auctions
-//  4. https://core.telegram.org/constructor/webPage
-//
-// See https://core.telegram.org/constructor/webPageAttributeStarGiftAuction for reference.
 type WebPageAttributeStarGiftAuction struct {
-	// The gift linked to the auction
+	// Gift field of WebPageAttributeStarGiftAuction.
 	Gift StarGiftClass
-	// Date when the auction will end (UNIX timestamp)
+	// EndDate field of WebPageAttributeStarGiftAuction.
 	EndDate int
 }
 
@@ -1281,8 +1211,6 @@ func (w *WebPageAttributeStarGiftAuction) GetEndDate() (value int) {
 }
 
 // WebPageAttributeAiComposeTone represents TL type `webPageAttributeAiComposeTone#7781fe18`.
-//
-// See https://core.telegram.org/constructor/webPageAttributeAiComposeTone for reference.
 type WebPageAttributeAiComposeTone struct {
 	// EmojiID field of WebPageAttributeAiComposeTone.
 	EmojiID int64
@@ -1418,8 +1346,6 @@ func (w *WebPageAttributeAiComposeTone) GetEmojiID() (value int64) {
 const WebPageAttributeClassName = "WebPageAttribute"
 
 // WebPageAttributeClass represents WebPageAttribute generic type.
-//
-// See https://core.telegram.org/type/WebPageAttribute for reference.
 //
 // Constructors:
 //   - [WebPageAttributeTheme]

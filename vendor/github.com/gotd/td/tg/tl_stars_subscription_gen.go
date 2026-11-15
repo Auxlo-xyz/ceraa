@@ -32,59 +32,38 @@ var (
 )
 
 // StarsSubscription represents TL type `starsSubscription#2e6eab1a`.
-// Represents a Telegram Star subscription »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/invites#paid-invite-links
-//
-// See https://core.telegram.org/constructor/starsSubscription for reference.
 type StarsSubscription struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarsSubscription.
 	Flags bin.Fields
-	// Whether this subscription was cancelled.
+	// Canceled field of StarsSubscription.
 	Canceled bool
-	// Whether we left the associated private channel, but we can still rejoin it using
-	// payments.fulfillStarsSubscription¹ because the current subscription period hasn't
-	// expired yet.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.fulfillStarsSubscription
+	// CanRefulfill field of StarsSubscription.
 	CanRefulfill bool
-	// Whether this subscription has expired because there are not enough stars on the user's
-	// balance to extend it.
+	// MissingBalance field of StarsSubscription.
 	MissingBalance bool
-	// Set if this bot subscription¹ was cancelled by the bot
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/subscriptions#bot-subscriptions
+	// BotCanceled field of StarsSubscription.
 	BotCanceled bool
-	// Subscription ID.
+	// ID field of StarsSubscription.
 	ID string
-	// Identifier of the associated private chat.
+	// Peer field of StarsSubscription.
 	Peer PeerClass
-	// Expiration date of the current subscription period.
+	// UntilDate field of StarsSubscription.
 	UntilDate int
-	// Pricing of the subscription in Telegram Stars.
+	// Pricing field of StarsSubscription.
 	Pricing StarsSubscriptionPricing
-	// Invitation link, used to renew the subscription after cancellation or expiration.
+	// ChatInviteHash field of StarsSubscription.
 	//
 	// Use SetChatInviteHash and GetChatInviteHash helpers.
 	ChatInviteHash string
-	// For bot subscriptions, the title of the subscription invoice
+	// Title field of StarsSubscription.
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// For bot subscriptions, the photo from the subscription invoice
+	// Photo field of StarsSubscription.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo WebDocumentClass
-	// For bot subscriptions, the identifier¹ of the subscription invoice
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#invoice-links
+	// InvoiceSlug field of StarsSubscription.
 	//
 	// Use SetInvoiceSlug and GetInvoiceSlug helpers.
 	InvoiceSlug string

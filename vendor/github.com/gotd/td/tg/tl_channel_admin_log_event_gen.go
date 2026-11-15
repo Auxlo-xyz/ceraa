@@ -32,17 +32,14 @@ var (
 )
 
 // ChannelAdminLogEvent represents TL type `channelAdminLogEvent#1fad68cd`.
-// Admin log event
-//
-// See https://core.telegram.org/constructor/channelAdminLogEvent for reference.
 type ChannelAdminLogEvent struct {
-	// Event ID
+	// ID field of ChannelAdminLogEvent.
 	ID int64
-	// Date
+	// Date field of ChannelAdminLogEvent.
 	Date int
-	// User ID
+	// UserID field of ChannelAdminLogEvent.
 	UserID int64
-	// Action
+	// Action field of ChannelAdminLogEvent.
 	Action ChannelAdminLogEventActionClass
 }
 

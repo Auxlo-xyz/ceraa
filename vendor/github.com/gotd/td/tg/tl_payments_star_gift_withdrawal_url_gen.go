@@ -32,11 +32,8 @@ var (
 )
 
 // PaymentsStarGiftWithdrawalURL represents TL type `payments.starGiftWithdrawalUrl#84aa3a9c`.
-// A URL that can be used to import the exported NFT on Fragment.
-//
-// See https://core.telegram.org/constructor/payments.starGiftWithdrawalUrl for reference.
 type PaymentsStarGiftWithdrawalURL struct {
-	// The URL to open.
+	// URL field of PaymentsStarGiftWithdrawalURL.
 	URL string
 }
 

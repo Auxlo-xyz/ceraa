@@ -32,9 +32,6 @@ var (
 )
 
 // SendMessageTypingAction represents TL type `sendMessageTypingAction#16bf744e`.
-// User is typing.
-//
-// See https://core.telegram.org/constructor/sendMessageTypingAction for reference.
 type SendMessageTypingAction struct {
 }
 
@@ -134,10 +131,6 @@ func (s *SendMessageTypingAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageCancelAction represents TL type `sendMessageCancelAction#fd5ec8f5`.
-// Invalidate all previous action updates. E.g. when user deletes entered text or aborts
-// a video upload.
-//
-// See https://core.telegram.org/constructor/sendMessageCancelAction for reference.
 type SendMessageCancelAction struct {
 }
 
@@ -237,9 +230,6 @@ func (s *SendMessageCancelAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageRecordVideoAction represents TL type `sendMessageRecordVideoAction#a187d66f`.
-// User is recording a video.
-//
-// See https://core.telegram.org/constructor/sendMessageRecordVideoAction for reference.
 type SendMessageRecordVideoAction struct {
 }
 
@@ -339,11 +329,8 @@ func (s *SendMessageRecordVideoAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageUploadVideoAction represents TL type `sendMessageUploadVideoAction#e9763aec`.
-// User is uploading a video.
-//
-// See https://core.telegram.org/constructor/sendMessageUploadVideoAction for reference.
 type SendMessageUploadVideoAction struct {
-	// Progress percentage
+	// Progress field of SendMessageUploadVideoAction.
 	Progress int
 }
 
@@ -474,9 +461,6 @@ func (s *SendMessageUploadVideoAction) GetProgress() (value int) {
 }
 
 // SendMessageRecordAudioAction represents TL type `sendMessageRecordAudioAction#d52f73f7`.
-// User is recording a voice message.
-//
-// See https://core.telegram.org/constructor/sendMessageRecordAudioAction for reference.
 type SendMessageRecordAudioAction struct {
 }
 
@@ -576,11 +560,8 @@ func (s *SendMessageRecordAudioAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageUploadAudioAction represents TL type `sendMessageUploadAudioAction#f351d7ab`.
-// User is uploading a voice message.
-//
-// See https://core.telegram.org/constructor/sendMessageUploadAudioAction for reference.
 type SendMessageUploadAudioAction struct {
-	// Progress percentage
+	// Progress field of SendMessageUploadAudioAction.
 	Progress int
 }
 
@@ -711,11 +692,8 @@ func (s *SendMessageUploadAudioAction) GetProgress() (value int) {
 }
 
 // SendMessageUploadPhotoAction represents TL type `sendMessageUploadPhotoAction#d1d34a26`.
-// User is uploading a photo.
-//
-// See https://core.telegram.org/constructor/sendMessageUploadPhotoAction for reference.
 type SendMessageUploadPhotoAction struct {
-	// Progress percentage
+	// Progress field of SendMessageUploadPhotoAction.
 	Progress int
 }
 
@@ -846,11 +824,8 @@ func (s *SendMessageUploadPhotoAction) GetProgress() (value int) {
 }
 
 // SendMessageUploadDocumentAction represents TL type `sendMessageUploadDocumentAction#aa0cd9e4`.
-// User is uploading a file.
-//
-// See https://core.telegram.org/constructor/sendMessageUploadDocumentAction for reference.
 type SendMessageUploadDocumentAction struct {
-	// Progress percentage
+	// Progress field of SendMessageUploadDocumentAction.
 	Progress int
 }
 
@@ -981,9 +956,6 @@ func (s *SendMessageUploadDocumentAction) GetProgress() (value int) {
 }
 
 // SendMessageGeoLocationAction represents TL type `sendMessageGeoLocationAction#176f8ba1`.
-// User is selecting a location to share.
-//
-// See https://core.telegram.org/constructor/sendMessageGeoLocationAction for reference.
 type SendMessageGeoLocationAction struct {
 }
 
@@ -1083,9 +1055,6 @@ func (s *SendMessageGeoLocationAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageChooseContactAction represents TL type `sendMessageChooseContactAction#628cbc6f`.
-// User is selecting a contact to share.
-//
-// See https://core.telegram.org/constructor/sendMessageChooseContactAction for reference.
 type SendMessageChooseContactAction struct {
 }
 
@@ -1185,9 +1154,6 @@ func (s *SendMessageChooseContactAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageGamePlayAction represents TL type `sendMessageGamePlayAction#dd6a8f48`.
-// User is playing a game
-//
-// See https://core.telegram.org/constructor/sendMessageGamePlayAction for reference.
 type SendMessageGamePlayAction struct {
 }
 
@@ -1287,9 +1253,6 @@ func (s *SendMessageGamePlayAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageRecordRoundAction represents TL type `sendMessageRecordRoundAction#88f27fbc`.
-// User is recording a round video to share
-//
-// See https://core.telegram.org/constructor/sendMessageRecordRoundAction for reference.
 type SendMessageRecordRoundAction struct {
 }
 
@@ -1389,11 +1352,8 @@ func (s *SendMessageRecordRoundAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageUploadRoundAction represents TL type `sendMessageUploadRoundAction#243e1c66`.
-// User is uploading a round video
-//
-// See https://core.telegram.org/constructor/sendMessageUploadRoundAction for reference.
 type SendMessageUploadRoundAction struct {
-	// Progress percentage
+	// Progress field of SendMessageUploadRoundAction.
 	Progress int
 }
 
@@ -1524,9 +1484,6 @@ func (s *SendMessageUploadRoundAction) GetProgress() (value int) {
 }
 
 // SpeakingInGroupCallAction represents TL type `speakingInGroupCallAction#d92c2285`.
-// User is currently speaking in the group call
-//
-// See https://core.telegram.org/constructor/speakingInGroupCallAction for reference.
 type SpeakingInGroupCallAction struct {
 }
 
@@ -1626,11 +1583,8 @@ func (s *SpeakingInGroupCallAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageHistoryImportAction represents TL type `sendMessageHistoryImportAction#dbda9246`.
-// Chat history is being imported
-//
-// See https://core.telegram.org/constructor/sendMessageHistoryImportAction for reference.
 type SendMessageHistoryImportAction struct {
-	// Progress percentage
+	// Progress field of SendMessageHistoryImportAction.
 	Progress int
 }
 
@@ -1761,9 +1715,6 @@ func (s *SendMessageHistoryImportAction) GetProgress() (value int) {
 }
 
 // SendMessageChooseStickerAction represents TL type `sendMessageChooseStickerAction#b05ac6b1`.
-// User is choosing a sticker
-//
-// See https://core.telegram.org/constructor/sendMessageChooseStickerAction for reference.
 type SendMessageChooseStickerAction struct {
 }
 
@@ -1863,22 +1814,12 @@ func (s *SendMessageChooseStickerAction) DecodeBare(b *bin.Buffer) error {
 }
 
 // SendMessageEmojiInteraction represents TL type `sendMessageEmojiInteraction#25972bcb`.
-// User has clicked on an animated emoji triggering a reaction, click here for more info
-// »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/animated-emojis#emoji-reactions
-//
-// See https://core.telegram.org/constructor/sendMessageEmojiInteraction for reference.
 type SendMessageEmojiInteraction struct {
-	// Emoji
+	// Emoticon field of SendMessageEmojiInteraction.
 	Emoticon string
-	// Message ID of the animated emoji that was clicked
+	// MsgID field of SendMessageEmojiInteraction.
 	MsgID int
-	// A JSON object with interaction info, click here for more info »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/animated-emojis#emoji-reactions
+	// Interaction field of SendMessageEmojiInteraction.
 	Interaction DataJSON
 }
 
@@ -2059,15 +2000,8 @@ func (s *SendMessageEmojiInteraction) GetInteraction() (value DataJSON) {
 }
 
 // SendMessageEmojiInteractionSeen represents TL type `sendMessageEmojiInteractionSeen#b665902e`.
-// User is watching an animated emoji reaction triggered by another user, click here for
-// more info »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/animated-emojis#emoji-reactions
-//
-// See https://core.telegram.org/constructor/sendMessageEmojiInteractionSeen for reference.
 type SendMessageEmojiInteractionSeen struct {
-	// Emoji
+	// Emoticon field of SendMessageEmojiInteractionSeen.
 	Emoticon string
 }
 
@@ -2198,12 +2132,6 @@ func (s *SendMessageEmojiInteractionSeen) GetEmoticon() (value string) {
 }
 
 // SendMessageTextDraftAction represents TL type `sendMessageTextDraftAction#3630b85a`.
-// Used by bots to implement live message streaming »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/ai#live-message-streaming
-//
-// See https://core.telegram.org/constructor/sendMessageTextDraftAction for reference.
 type SendMessageTextDraftAction struct {
 	// Flags field of SendMessageTextDraftAction.
 	Flags bin.Fields
@@ -2211,13 +2139,9 @@ type SendMessageTextDraftAction struct {
 	CanStop bool
 	// KeepOnStop field of SendMessageTextDraftAction.
 	KeepOnStop bool
-	// Live draft ID: used by graphical clients to slightly change the rendering behavior,
-	// see here »¹ for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/ai#live-message-streaming
+	// RandomID field of SendMessageTextDraftAction.
 	RandomID int64
-	// The contents of the live draft.
+	// Text field of SendMessageTextDraftAction.
 	Text TextWithEntities
 }
 
@@ -2455,8 +2379,6 @@ func (s *SendMessageTextDraftAction) GetText() (value TextWithEntities) {
 }
 
 // InputSendMessageRichMessageDraftAction represents TL type `inputSendMessageRichMessageDraftAction#a937c7be`.
-//
-// See https://core.telegram.org/constructor/inputSendMessageRichMessageDraftAction for reference.
 type InputSendMessageRichMessageDraftAction struct {
 	// Flags field of InputSendMessageRichMessageDraftAction.
 	Flags bin.Fields
@@ -2709,8 +2631,6 @@ func (i *InputSendMessageRichMessageDraftAction) GetRichMessage() (value InputRi
 }
 
 // SendMessageRichMessageDraftAction represents TL type `sendMessageRichMessageDraftAction#52564893`.
-//
-// See https://core.telegram.org/constructor/sendMessageRichMessageDraftAction for reference.
 type SendMessageRichMessageDraftAction struct {
 	// Flags field of SendMessageRichMessageDraftAction.
 	Flags bin.Fields
@@ -2958,8 +2878,6 @@ func (s *SendMessageRichMessageDraftAction) GetRichMessage() (value RichMessage)
 }
 
 // SendMessageStopDraftAction represents TL type `sendMessageStopDraftAction#fbf902b0`.
-//
-// See https://core.telegram.org/constructor/sendMessageStopDraftAction for reference.
 type SendMessageStopDraftAction struct {
 	// RandomID field of SendMessageStopDraftAction.
 	RandomID int64
@@ -3095,8 +3013,6 @@ func (s *SendMessageStopDraftAction) GetRandomID() (value int64) {
 const SendMessageActionClassName = "SendMessageAction"
 
 // SendMessageActionClass represents SendMessageAction generic type.
-//
-// See https://core.telegram.org/type/SendMessageAction for reference.
 //
 // Constructors:
 //   - [SendMessageTypingAction]

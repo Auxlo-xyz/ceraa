@@ -32,9 +32,6 @@ var (
 )
 
 // InputGeoPointEmpty represents TL type `inputGeoPointEmpty#e4c123d6`.
-// Empty GeoPoint constructor.
-//
-// See https://core.telegram.org/constructor/inputGeoPointEmpty for reference.
 type InputGeoPointEmpty struct {
 }
 
@@ -134,20 +131,14 @@ func (i *InputGeoPointEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputGeoPoint represents TL type `inputGeoPoint#48222faf`.
-// Defines a GeoPoint by its coordinates.
-//
-// See https://core.telegram.org/constructor/inputGeoPoint for reference.
 type InputGeoPoint struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputGeoPoint.
 	Flags bin.Fields
-	// Latitude
+	// Lat field of InputGeoPoint.
 	Lat float64
-	// Longitude
+	// Long field of InputGeoPoint.
 	Long float64
-	// The estimated horizontal accuracy of the location, in meters; as defined by the sender.
+	// AccuracyRadius field of InputGeoPoint.
 	//
 	// Use SetAccuracyRadius and GetAccuracyRadius helpers.
 	AccuracyRadius int
@@ -368,8 +359,6 @@ func (i *InputGeoPoint) GetAccuracyRadius() (value int, ok bool) {
 const InputGeoPointClassName = "InputGeoPoint"
 
 // InputGeoPointClass represents InputGeoPoint generic type.
-//
-// See https://core.telegram.org/type/InputGeoPoint for reference.
 //
 // Constructors:
 //   - [InputGeoPointEmpty]

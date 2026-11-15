@@ -32,9 +32,6 @@ var (
 )
 
 // InputPeerEmpty represents TL type `inputPeerEmpty#7f3b18ea`.
-// An empty constructor, no user or chat is defined.
-//
-// See https://core.telegram.org/constructor/inputPeerEmpty for reference.
 type InputPeerEmpty struct {
 }
 
@@ -134,9 +131,6 @@ func (i *InputPeerEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputPeerSelf represents TL type `inputPeerSelf#7da07ec9`.
-// Defines the current user.
-//
-// See https://core.telegram.org/constructor/inputPeerSelf for reference.
 type InputPeerSelf struct {
 }
 
@@ -236,11 +230,8 @@ func (i *InputPeerSelf) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputPeerChat represents TL type `inputPeerChat#35a95cb9`.
-// Defines a chat for further interaction.
-//
-// See https://core.telegram.org/constructor/inputPeerChat for reference.
 type InputPeerChat struct {
-	// Chat identifier
+	// ChatID field of InputPeerChat.
 	ChatID int64
 }
 
@@ -371,16 +362,10 @@ func (i *InputPeerChat) GetChatID() (value int64) {
 }
 
 // InputPeerUser represents TL type `inputPeerUser#dde8a54c`.
-// Defines a user for further interaction.
-//
-// See https://core.telegram.org/constructor/inputPeerUser for reference.
 type InputPeerUser struct {
-	// User identifier
+	// UserID field of InputPeerUser.
 	UserID int64
-	// access_hash value from the user¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/user
+	// AccessHash field of InputPeerUser.
 	AccessHash int64
 }
 
@@ -536,16 +521,10 @@ func (i *InputPeerUser) GetAccessHash() (value int64) {
 }
 
 // InputPeerChannel represents TL type `inputPeerChannel#27bcbbfc`.
-// Defines a channel for further interaction.
-//
-// See https://core.telegram.org/constructor/inputPeerChannel for reference.
 type InputPeerChannel struct {
-	// Channel identifier
+	// ChannelID field of InputPeerChannel.
 	ChannelID int64
-	// access_hash value from the channel¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/channel
+	// AccessHash field of InputPeerChannel.
 	AccessHash int64
 }
 
@@ -701,18 +680,12 @@ func (i *InputPeerChannel) GetAccessHash() (value int64) {
 }
 
 // InputPeerUserFromMessage represents TL type `inputPeerUserFromMessage#a87b0a1c`.
-// Defines a min¹ user that was seen in a certain message of a certain chat.
-//
-// Links:
-//  1. https://core.telegram.org/api/min
-//
-// See https://core.telegram.org/constructor/inputPeerUserFromMessage for reference.
 type InputPeerUserFromMessage struct {
-	// The chat where the user was seen
+	// Peer field of InputPeerUserFromMessage.
 	Peer InputPeerClass
-	// The message ID
+	// MsgID field of InputPeerUserFromMessage.
 	MsgID int
-	// The identifier of the user that was seen
+	// UserID field of InputPeerUserFromMessage.
 	UserID int64
 }
 
@@ -898,18 +871,12 @@ func (i *InputPeerUserFromMessage) GetUserID() (value int64) {
 }
 
 // InputPeerChannelFromMessage represents TL type `inputPeerChannelFromMessage#bd2a0840`.
-// Defines a min¹ channel that was seen in a certain message of a certain chat.
-//
-// Links:
-//  1. https://core.telegram.org/api/min
-//
-// See https://core.telegram.org/constructor/inputPeerChannelFromMessage for reference.
 type InputPeerChannelFromMessage struct {
-	// The chat where the channel's message was seen
+	// Peer field of InputPeerChannelFromMessage.
 	Peer InputPeerClass
-	// The message ID
+	// MsgID field of InputPeerChannelFromMessage.
 	MsgID int
-	// The identifier of the channel that was seen
+	// ChannelID field of InputPeerChannelFromMessage.
 	ChannelID int64
 }
 
@@ -1098,8 +1065,6 @@ func (i *InputPeerChannelFromMessage) GetChannelID() (value int64) {
 const InputPeerClassName = "InputPeer"
 
 // InputPeerClass represents InputPeer generic type.
-//
-// See https://core.telegram.org/type/InputPeer for reference.
 //
 // Constructors:
 //   - [InputPeerEmpty]

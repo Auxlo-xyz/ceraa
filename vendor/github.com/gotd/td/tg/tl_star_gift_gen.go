@@ -32,163 +32,96 @@ var (
 )
 
 // StarGift represents TL type `starGift#313a9547`.
-// Represents a star gift, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/starGift for reference.
 type StarGift struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarGift.
 	Flags bin.Fields
-	// Whether this is a limited-supply gift.
+	// Limited field of StarGift.
 	Limited bool
-	// Whether this gift sold out and cannot be bought anymore.
+	// SoldOut field of StarGift.
 	SoldOut bool
-	// Whether this is a birthday-themed gift
+	// Birthday field of StarGift.
 	Birthday bool
-	// This gift can only be bought by users with a Premium¹ subscription.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
+	// RequirePremium field of StarGift.
 	RequirePremium bool
-	// If set, the maximum number of gifts of this type that can be owned by a single user is
-	// limited and specified in per_user_total, and the remaining slots for the current user
-	// in per_user_remains.
+	// LimitedPerUser field of StarGift.
 	LimitedPerUser bool
-	// If set, collectible gifts of this type may be used to generate a message color palette
-	// and pattern »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/colors#collectible-message-palettes
+	// PeerColorAvailable field of StarGift.
 	PeerColorAvailable bool
-	// If set, this is a collectible gift that can only be bought through a collectible gift
-	// auction »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auctions
+	// Auction field of StarGift.
 	Auction bool
-	// Identifier of the gift
+	// ID field of StarGift.
 	ID int64
-	// Sticker¹ that represents the gift.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stickers
+	// Sticker field of StarGift.
 	Sticker DocumentClass
-	// Price of the gift in Telegram Stars¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
+	// Stars field of StarGift.
 	Stars int64
-	// For limited-supply gifts: the remaining number of gifts that may be bought.
+	// AvailabilityRemains field of StarGift.
 	//
 	// Use SetAvailabilityRemains and GetAvailabilityRemains helpers.
 	AvailabilityRemains int
-	// For limited-supply gifts: the total number of gifts that was available in the initial
-	// supply.
+	// AvailabilityTotal field of StarGift.
 	//
 	// Use SetAvailabilityTotal and GetAvailabilityTotal helpers.
 	AvailabilityTotal int
-	// The total number of (upgraded to collectibles¹) gifts of this type currently on
-	// resale²
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
-	//  2) https://core.telegram.org/api/gifts#reselling-collectible-gifts
+	// AvailabilityResale field of StarGift.
 	//
 	// Use SetAvailabilityResale and GetAvailabilityResale helpers.
 	AvailabilityResale int64
-	// The receiver of this gift may convert it to this many Telegram Stars, instead of
-	// displaying it on their profile page.convert_stars will be equal to stars only if the
-	// gift was bought using recently bought Telegram Stars, otherwise it will be less than
-	// stars.
+	// ConvertStars field of StarGift.
 	ConvertStars int64
-	// For sold out gifts only: when was the gift first bought.
+	// FirstSaleDate field of StarGift.
 	//
 	// Use SetFirstSaleDate and GetFirstSaleDate helpers.
 	FirstSaleDate int
-	// For sold out gifts only: when was the gift last bought.
+	// LastSaleDate field of StarGift.
 	//
 	// Use SetLastSaleDate and GetLastSaleDate helpers.
 	LastSaleDate int
-	// The number of Telegram Stars the user can pay to convert the gift into a collectible
-	// gift »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// UpgradeStars field of StarGift.
 	//
 	// Use SetUpgradeStars and GetUpgradeStars helpers.
 	UpgradeStars int64
-	// The minimum price in Stars¹ for gifts of this type currently on resale².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
-	//  2) https://core.telegram.org/api/gifts#reselling-collectible-gifts
+	// ResellMinStars field of StarGift.
 	//
 	// Use SetResellMinStars and GetResellMinStars helpers.
 	ResellMinStars int64
-	// Title of the gift
+	// Title field of StarGift.
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// This gift was released by the specified peer.
+	// ReleasedBy field of StarGift.
 	//
 	// Use SetReleasedBy and GetReleasedBy helpers.
 	ReleasedBy PeerClass
-	// Maximum number of gifts of this type that can be owned by any user.
+	// PerUserTotal field of StarGift.
 	//
 	// Use SetPerUserTotal and GetPerUserTotal helpers.
 	PerUserTotal int
-	// Remaining number of gifts of this type that can be owned by the current user.
+	// PerUserRemains field of StarGift.
 	//
 	// Use SetPerUserRemains and GetPerUserRemains helpers.
 	PerUserRemains int
-	// If set, the specified gift possibly cannot be sent until the specified date, see here
-	// »¹ for the full flow.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts
+	// LockedUntilDate field of StarGift.
 	//
 	// Use SetLockedUntilDate and GetLockedUntilDate helpers.
 	LockedUntilDate int
-	// Always set for gifts that can be bought on auctions »¹, contains the auction deep
-	// link slug »².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auctions
-	//  2) https://core.telegram.org/api/links#auction-links
+	// AuctionSlug field of StarGift.
 	//
 	// Use SetAuctionSlug and GetAuctionSlug helpers.
 	AuctionSlug string
-	// Always set for gifts that can be bought on auctions »¹, contains the number of gifts
-	// of this kind that are distributed on every round.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auctions
+	// GiftsPerRound field of StarGift.
 	//
 	// Use SetGiftsPerRound and GetGiftsPerRound helpers.
 	GiftsPerRound int
-	// Always set for gifts that can be bought on auctions »¹, contains the UNIX timestamp
-	// indicating when will the auction start (or when the auction started, if it points to
-	// the past).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auctions
+	// AuctionStartDate field of StarGift.
 	//
 	// Use SetAuctionStartDate and GetAuctionStartDate helpers.
 	AuctionStartDate int
-	// Total number of possible collectible variants »¹ for this gift type.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#listing-all-possible-collectible-variants
+	// UpgradeVariants field of StarGift.
 	//
 	// Use SetUpgradeVariants and GetUpgradeVariants helpers.
 	UpgradeVariants int
-	// Default background palette for this gift type, used when rendering gift cards and
-	// previews before a specific collectible backdrop is chosen.
+	// Background field of StarGift.
 	//
 	// Use SetBackground and GetBackground helpers.
 	Background StarGiftBackground
@@ -1401,151 +1334,88 @@ func (s *StarGift) GetBackground() (value StarGiftBackground, ok bool) {
 }
 
 // StarGiftUnique represents TL type `starGiftUnique#85f0a9cd`.
-// Represents a collectible star gift, see here »¹ for more info.
-// The sticker that represents the gift is contained in a starGiftAttributeModel¹ object
-// in attributes.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//  2. https://core.telegram.org/constructor/starGiftAttributeModel
-//
-// See https://core.telegram.org/constructor/starGiftUnique for reference.
 type StarGiftUnique struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarGiftUnique.
 	Flags bin.Fields
-	// This gift can only be bought by users with a Premium¹ subscription.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
+	// RequirePremium field of StarGiftUnique.
 	RequirePremium bool
-	// Whether the gift can be bought only using Toncoins.
+	// ResaleTonOnly field of StarGiftUnique.
 	ResaleTonOnly bool
-	// A chat theme associated to this gift is available, see here »¹ for more info on how
-	// to use it.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/themes#chat-themes
+	// ThemeAvailable field of StarGiftUnique.
 	ThemeAvailable bool
-	// This gift was already used as an ingredient for crafting another collectible gift »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#crafting-collectible-gifts
+	// Burned field of StarGiftUnique.
 	Burned bool
-	// This collectible gift was obtained by crafting »¹, not by upgrading a regular gift.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#crafting-collectible-gifts
+	// Crafted field of StarGiftUnique.
 	Crafted bool
-	// Unique identifier of this collectible gift.
+	// ID field of StarGiftUnique.
 	ID int64
-	// ID of the regular gift from which this gift was upgraded (all collectible gifts
-	// upgraded from the same gift will have the same gift_id, with different attributes).
+	// GiftID field of StarGiftUnique.
 	GiftID int64
-	// Collectible title.
+	// Title field of StarGiftUnique.
 	Title string
-	// Slug that can be used to create a collectible gift deep link »¹, or elsewhere in the
-	// API where a collectible slug is accepted².
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#collectible-gift-link
-	//  2) https://core.telegram.org/api/gifts
+	// Slug field of StarGiftUnique.
 	Slug string
-	// Unique identifier of this collectible gift among all (already upgraded) collectible
-	// gifts of the same type.
+	// Num field of StarGiftUnique.
 	Num int
-	// The owner of the gift.
+	// OwnerID field of StarGiftUnique.
 	//
 	// Use SetOwnerID and GetOwnerID helpers.
 	OwnerID PeerClass
-	// The name of the owner if neither owner_id nor owner_address are set.
+	// OwnerName field of StarGiftUnique.
 	//
 	// Use SetOwnerName and GetOwnerName helpers.
 	OwnerName string
-	// For NFTs on the TON blockchain¹, contains the address of the owner (append it to the
-	// ton_blockchain_explorer_url client configuration value »² to obtain a link with
-	// information about the address).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#withdraw-a-collectible-gift-to-the-ton-blockchain
-	//  2) https://core.telegram.org/api/config#ton-blockchain-explorer-url
+	// OwnerAddress field of StarGiftUnique.
 	//
 	// Use SetOwnerAddress and GetOwnerAddress helpers.
 	OwnerAddress string
-	// Collectible attributes
+	// Attributes field of StarGiftUnique.
 	Attributes []StarGiftAttributeClass
-	// Total number of gifts of the same type that were upgraded to a collectible gift.
+	// AvailabilityIssued field of StarGiftUnique.
 	AvailabilityIssued int
-	// Total number of gifts of the same type that can be upgraded or were already upgraded
-	// to a collectible gift.
+	// AvailabilityTotal field of StarGiftUnique.
 	AvailabilityTotal int
-	// For NFTs on the TON blockchain¹, contains the address of the NFT (append it to the
-	// ton_blockchain_explorer_url client configuration value »² to obtain a link with
-	// information about the address).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#withdraw-a-collectible-gift-to-the-ton-blockchain
-	//  2) https://core.telegram.org/api/config#ton-blockchain-explorer-url
+	// GiftAddress field of StarGiftUnique.
 	//
 	// Use SetGiftAddress and GetGiftAddress helpers.
 	GiftAddress string
-	// Resale price of the gift.
+	// ResellAmount field of StarGiftUnique.
 	//
 	// Use SetResellAmount and GetResellAmount helpers.
 	ResellAmount []StarsAmountClass
-	// This gift was released by the specified peer.
+	// ReleasedBy field of StarGiftUnique.
 	//
 	// Use SetReleasedBy and GetReleasedBy helpers.
 	ReleasedBy PeerClass
-	// Estimated price of the gift.
+	// ValueAmount field of StarGiftUnique.
 	//
 	// Use SetValueAmount and GetValueAmount helpers.
 	ValueAmount int64
-	// Currency for the gift's estimated price.
+	// ValueCurrency field of StarGiftUnique.
 	//
 	// Use SetValueCurrency and GetValueCurrency helpers.
 	ValueCurrency string
-	// Estimated price of the gift in USD cents.
+	// ValueUsdAmount field of StarGiftUnique.
 	//
 	// Use SetValueUsdAmount and GetValueUsdAmount helpers.
 	ValueUsdAmount int64
-	// The current chat where the associated chat theme¹ is installed, if any (gift-based
-	// themes can only be installed in one chat at a time).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/themes#chat-themes
+	// ThemePeer field of StarGiftUnique.
 	//
 	// Use SetThemePeer and GetThemePeer helpers.
 	ThemePeer PeerClass
-	// Can contain a collectible message palette »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/colors#collectible-message-palettes
+	// PeerColor field of StarGiftUnique.
 	//
 	// Use SetPeerColor and GetPeerColor helpers.
 	PeerColor PeerColorClass
-	// If set, the gift is currently hosted on the specified user or channel profile even
-	// though ownership belongs to a TON wallet. The owner may transfer, resell or export the
-	// gift, while the host or owner may show it on the profile, use it as a theme/status and
-	// add it to a collection.
+	// HostID field of StarGiftUnique.
 	//
 	// Use SetHostID and GetHostID helpers.
 	HostID PeerClass
-	// If set, you can send a purchase offer for this gift »¹: the minimum offer price is
-	// specified in this flag.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gift-purchase-offers
+	// OfferMinStars field of StarGiftUnique.
 	//
 	// Use SetOfferMinStars and GetOfferMinStars helpers.
 	OfferMinStars int
-	// Success probability, per 1000, contributed by this gift when it is used for crafting
-	// »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#crafting-collectible-gifts
+	// CraftChancePermille field of StarGiftUnique.
 	//
 	// Use SetCraftChancePermille and GetCraftChancePermille helpers.
 	CraftChancePermille int
@@ -2728,8 +2598,6 @@ const StarGiftClassName = "StarGift"
 
 // StarGiftClass represents StarGift generic type.
 //
-// See https://core.telegram.org/type/StarGift for reference.
-//
 // Constructors:
 //   - [StarGift]
 //   - [StarGiftUnique]
@@ -2763,16 +2631,13 @@ type StarGiftClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// This gift can only be bought by users with a Premium¹ subscription.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/premium
+	// RequirePremium field of StarGift.
 	GetRequirePremium() (value bool)
 
-	// Identifier of the gift
+	// ID field of StarGift.
 	GetID() (value int64)
 
-	// This gift was released by the specified peer.
+	// ReleasedBy field of StarGift.
 	GetReleasedBy() (value PeerClass, ok bool)
 }
 

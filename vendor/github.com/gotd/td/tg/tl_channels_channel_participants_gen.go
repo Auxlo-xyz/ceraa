@@ -32,17 +32,14 @@ var (
 )
 
 // ChannelsChannelParticipants represents TL type `channels.channelParticipants#9ab0feaf`.
-// Represents multiple channel participants
-//
-// See https://core.telegram.org/constructor/channels.channelParticipants for reference.
 type ChannelsChannelParticipants struct {
-	// Total number of participants that correspond to the given query
+	// Count field of ChannelsChannelParticipants.
 	Count int
-	// Participants
+	// Participants field of ChannelsChannelParticipants.
 	Participants []ChannelParticipantClass
-	// Mentioned chats
+	// Chats field of ChannelsChannelParticipants.
 	Chats []ChatClass
-	// Users mentioned in participant info
+	// Users field of ChannelsChannelParticipants.
 	Users []UserClass
 }
 
@@ -317,9 +314,6 @@ func (c *ChannelsChannelParticipants) MapUsers() (value UserClassArray) {
 }
 
 // ChannelsChannelParticipantsNotModified represents TL type `channels.channelParticipantsNotModified#f0173fe9`.
-// No new participant info could be found
-//
-// See https://core.telegram.org/constructor/channels.channelParticipantsNotModified for reference.
 type ChannelsChannelParticipantsNotModified struct {
 }
 
@@ -424,8 +418,6 @@ func (c *ChannelsChannelParticipantsNotModified) DecodeBare(b *bin.Buffer) error
 const ChannelsChannelParticipantsClassName = "channels.ChannelParticipants"
 
 // ChannelsChannelParticipantsClass represents channels.ChannelParticipants generic type.
-//
-// See https://core.telegram.org/type/channels.ChannelParticipants for reference.
 //
 // Constructors:
 //   - [ChannelsChannelParticipants]

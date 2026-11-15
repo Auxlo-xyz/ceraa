@@ -32,9 +32,6 @@ var (
 )
 
 // ChannelMessagesFilterEmpty represents TL type `channelMessagesFilterEmpty#94d42ee7`.
-// No filter
-//
-// See https://core.telegram.org/constructor/channelMessagesFilterEmpty for reference.
 type ChannelMessagesFilterEmpty struct {
 }
 
@@ -134,18 +131,12 @@ func (c *ChannelMessagesFilterEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // ChannelMessagesFilter represents TL type `channelMessagesFilter#cd77d957`.
-// Filter for getting only certain types of channel messages
-//
-// See https://core.telegram.org/constructor/channelMessagesFilter for reference.
 type ChannelMessagesFilter struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelMessagesFilter.
 	Flags bin.Fields
-	// Whether to exclude new messages from the search
+	// ExcludeNewMessages field of ChannelMessagesFilter.
 	ExcludeNewMessages bool
-	// A range of messages to fetch
+	// Ranges field of ChannelMessagesFilter.
 	Ranges []MessageRange
 }
 
@@ -343,8 +334,6 @@ func (c *ChannelMessagesFilter) GetRanges() (value []MessageRange) {
 const ChannelMessagesFilterClassName = "ChannelMessagesFilter"
 
 // ChannelMessagesFilterClass represents ChannelMessagesFilter generic type.
-//
-// See https://core.telegram.org/type/ChannelMessagesFilter for reference.
 //
 // Constructors:
 //   - [ChannelMessagesFilterEmpty]

@@ -32,15 +32,12 @@ var (
 )
 
 // HighScore represents TL type `highScore#73a379eb`.
-// Game highscore
-//
-// See https://core.telegram.org/constructor/highScore for reference.
 type HighScore struct {
-	// Position in highscore list
+	// Pos field of HighScore.
 	Pos int
-	// User ID
+	// UserID field of HighScore.
 	UserID int64
-	// Score
+	// Score field of HighScore.
 	Score int
 }
 

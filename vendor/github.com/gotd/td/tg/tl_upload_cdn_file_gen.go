@@ -32,18 +32,8 @@ var (
 )
 
 // UploadCDNFileReuploadNeeded represents TL type `upload.cdnFileReuploadNeeded#eea8e46e`.
-// The file was cleared from the temporary RAM cache of the CDN¹ and has to be
-// re-uploaded.
-//
-// Links:
-//  1. https://core.telegram.org/cdn
-//
-// See https://core.telegram.org/constructor/upload.cdnFileReuploadNeeded for reference.
 type UploadCDNFileReuploadNeeded struct {
-	// Request token (see CDN¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/cdn
+	// RequestToken field of UploadCDNFileReuploadNeeded.
 	RequestToken []byte
 }
 
@@ -174,14 +164,8 @@ func (c *UploadCDNFileReuploadNeeded) GetRequestToken() (value []byte) {
 }
 
 // UploadCDNFile represents TL type `upload.cdnFile#a99fca4f`.
-// Represent a chunk of a CDN¹ file.
-//
-// Links:
-//  1. https://core.telegram.org/cdn
-//
-// See https://core.telegram.org/constructor/upload.cdnFile for reference.
 type UploadCDNFile struct {
-	// The data
+	// Bytes field of UploadCDNFile.
 	Bytes []byte
 }
 
@@ -315,8 +299,6 @@ func (c *UploadCDNFile) GetBytes() (value []byte) {
 const UploadCDNFileClassName = "upload.CdnFile"
 
 // UploadCDNFileClass represents upload.CdnFile generic type.
-//
-// See https://core.telegram.org/type/upload.CdnFile for reference.
 //
 // Constructors:
 //   - [UploadCDNFileReuploadNeeded]

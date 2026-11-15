@@ -32,22 +32,16 @@ var (
 )
 
 // ChatlistsChatlistInviteAlready represents TL type `chatlists.chatlistInviteAlready#fa87f659`.
-// Updated info about a chat folder deep link »¹ we already imported.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#chat-folder-links
-//
-// See https://core.telegram.org/constructor/chatlists.chatlistInviteAlready for reference.
 type ChatlistsChatlistInviteAlready struct {
-	// ID of the imported folder
+	// FilterID field of ChatlistsChatlistInviteAlready.
 	FilterID int
-	// New peers to be imported
+	// MissingPeers field of ChatlistsChatlistInviteAlready.
 	MissingPeers []PeerClass
-	// Peers that were already imported
+	// AlreadyPeers field of ChatlistsChatlistInviteAlready.
 	AlreadyPeers []PeerClass
-	// Related chat information
+	// Chats field of ChatlistsChatlistInviteAlready.
 	Chats []ChatClass
-	// Related user information
+	// Users field of ChatlistsChatlistInviteAlready.
 	Users []UserClass
 }
 
@@ -370,32 +364,22 @@ func (c *ChatlistsChatlistInviteAlready) MapUsers() (value UserClassArray) {
 }
 
 // ChatlistsChatlistInvite represents TL type `chatlists.chatlistInvite#f10ece2f`.
-// Info about a chat folder deep link »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#chat-folder-links
-//
-// See https://core.telegram.org/constructor/chatlists.chatlistInvite for reference.
 type ChatlistsChatlistInvite struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatlistsChatlistInvite.
 	Flags bin.Fields
-	// If set, any animated emojis present in title should not be animated and should be
-	// instead frozen on the first frame.
+	// TitleNoanimate field of ChatlistsChatlistInvite.
 	TitleNoanimate bool
-	// Name of the link
+	// Title field of ChatlistsChatlistInvite.
 	Title TextWithEntities
-	// Emoji to use as icon for the folder.
+	// Emoticon field of ChatlistsChatlistInvite.
 	//
 	// Use SetEmoticon and GetEmoticon helpers.
 	Emoticon string
-	// Supergroups and channels to join
+	// Peers field of ChatlistsChatlistInvite.
 	Peers []PeerClass
-	// Related chat information
+	// Chats field of ChatlistsChatlistInvite.
 	Chats []ChatClass
-	// Related user information
+	// Users field of ChatlistsChatlistInvite.
 	Users []UserClass
 }
 
@@ -767,8 +751,6 @@ const ChatlistsChatlistInviteClassName = "chatlists.ChatlistInvite"
 
 // ChatlistsChatlistInviteClass represents chatlists.ChatlistInvite generic type.
 //
-// See https://core.telegram.org/type/chatlists.ChatlistInvite for reference.
-//
 // Constructors:
 //   - [ChatlistsChatlistInviteAlready]
 //   - [ChatlistsChatlistInvite]
@@ -802,13 +784,13 @@ type ChatlistsChatlistInviteClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Related chat information
+	// Chats field of ChatlistsChatlistInviteAlready.
 	GetChats() (value []ChatClass)
-	// Related chat information
+	// Chats field of ChatlistsChatlistInviteAlready.
 	MapChats() (value ChatClassArray)
-	// Related user information
+	// Users field of ChatlistsChatlistInviteAlready.
 	GetUsers() (value []UserClass)
-	// Related user information
+	// Users field of ChatlistsChatlistInviteAlready.
 	MapUsers() (value UserClassArray)
 }
 

@@ -32,33 +32,24 @@ var (
 )
 
 // StoriesStoryViewsList represents TL type `stories.storyViewsList#59d78fc5`.
-// Reaction and view counters for a story¹
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/stories.storyViewsList for reference.
 type StoriesStoryViewsList struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesStoryViewsList.
 	Flags bin.Fields
-	// Total number of results that can be fetched
+	// Count field of StoriesStoryViewsList.
 	Count int
-	// Total number of story views
+	// ViewsCount field of StoriesStoryViewsList.
 	ViewsCount int
-	// Total number of story forwards/reposts
+	// ForwardsCount field of StoriesStoryViewsList.
 	ForwardsCount int
-	// Number of reactions that were added to the story
+	// ReactionsCount field of StoriesStoryViewsList.
 	ReactionsCount int
-	// Story view date and reaction information
+	// Views field of StoriesStoryViewsList.
 	Views []StoryViewClass
-	// Mentioned chats
+	// Chats field of StoriesStoryViewsList.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StoriesStoryViewsList.
 	Users []UserClass
-	// Offset for pagination
+	// NextOffset field of StoriesStoryViewsList.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string

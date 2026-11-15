@@ -32,8 +32,6 @@ var (
 )
 
 // WalletExistingBalance represents TL type `wallet.existingBalance#bde90a8d`.
-//
-// See https://core.telegram.org/constructor/wallet.existingBalance for reference.
 type WalletExistingBalance struct {
 	// Flags field of WalletExistingBalance.
 	Flags bin.Fields

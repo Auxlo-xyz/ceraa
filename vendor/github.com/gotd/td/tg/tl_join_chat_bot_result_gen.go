@@ -32,8 +32,6 @@ var (
 )
 
 // JoinChatBotResultApproved represents TL type `joinChatBotResultApproved#ae152a69`.
-//
-// See https://core.telegram.org/constructor/joinChatBotResultApproved for reference.
 type JoinChatBotResultApproved struct {
 }
 
@@ -133,8 +131,6 @@ func (j *JoinChatBotResultApproved) DecodeBare(b *bin.Buffer) error {
 }
 
 // JoinChatBotResultDeclined represents TL type `joinChatBotResultDeclined#efa0194`.
-//
-// See https://core.telegram.org/constructor/joinChatBotResultDeclined for reference.
 type JoinChatBotResultDeclined struct {
 }
 
@@ -234,8 +230,6 @@ func (j *JoinChatBotResultDeclined) DecodeBare(b *bin.Buffer) error {
 }
 
 // JoinChatBotResultQueued represents TL type `joinChatBotResultQueued#98a3a840`.
-//
-// See https://core.telegram.org/constructor/joinChatBotResultQueued for reference.
 type JoinChatBotResultQueued struct {
 }
 
@@ -335,8 +329,6 @@ func (j *JoinChatBotResultQueued) DecodeBare(b *bin.Buffer) error {
 }
 
 // JoinChatBotResultWebView represents TL type `joinChatBotResultWebView#d6e3b813`.
-//
-// See https://core.telegram.org/constructor/joinChatBotResultWebView for reference.
 type JoinChatBotResultWebView struct {
 	// URL field of JoinChatBotResultWebView.
 	URL string
@@ -472,8 +464,6 @@ func (j *JoinChatBotResultWebView) GetURL() (value string) {
 const JoinChatBotResultClassName = "JoinChatBotResult"
 
 // JoinChatBotResultClass represents JoinChatBotResult generic type.
-//
-// See https://core.telegram.org/type/JoinChatBotResult for reference.
 //
 // Constructors:
 //   - [JoinChatBotResultApproved]

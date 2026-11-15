@@ -32,80 +32,46 @@ var (
 )
 
 // AccountPassword represents TL type `account.password#957b50fb`.
-// Configuration for two-factor authorization
-//
-// See https://core.telegram.org/constructor/account.password for reference.
 type AccountPassword struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AccountPassword.
 	Flags bin.Fields
-	// Whether the user has a recovery method configured
+	// HasRecovery field of AccountPassword.
 	HasRecovery bool
-	// Whether telegram passport¹ is enabled
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// HasSecureValues field of AccountPassword.
 	HasSecureValues bool
-	// Whether the user has a password
+	// HasPassword field of AccountPassword.
 	HasPassword bool
-	// The KDF algorithm for SRP two-factor authentication¹ of the current password
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// CurrentAlgo field of AccountPassword.
 	//
 	// Use SetCurrentAlgo and GetCurrentAlgo helpers.
 	CurrentAlgo PasswordKdfAlgoClass
-	// Srp B param for SRP authorization¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// SRPB field of AccountPassword.
 	//
 	// Use SetSRPB and GetSRPB helpers.
 	SRPB []byte
-	// Srp ID param for SRP authorization¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// SRPID field of AccountPassword.
 	//
 	// Use SetSRPID and GetSRPID helpers.
 	SRPID int64
-	// Text hint for the password
+	// Hint field of AccountPassword.
 	//
 	// Use SetHint and GetHint helpers.
 	Hint string
-	// A password recovery email¹ with the specified pattern² is still awaiting
-	// verification
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp#email-verification
-	//  2) https://core.telegram.org/api/pattern
+	// EmailUnconfirmedPattern field of AccountPassword.
 	//
 	// Use SetEmailUnconfirmedPattern and GetEmailUnconfirmedPattern helpers.
 	EmailUnconfirmedPattern string
-	// The KDF algorithm for SRP two-factor authentication¹ to use when creating new
-	// passwords
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// NewAlgo field of AccountPassword.
 	NewAlgo PasswordKdfAlgoClass
-	// The KDF algorithm for telegram passport¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport
+	// NewSecureAlgo field of AccountPassword.
 	NewSecureAlgo SecurePasswordKdfAlgoClass
-	// Secure random string
+	// SecureRandom field of AccountPassword.
 	SecureRandom []byte
-	// The 2FA password will be automatically removed at this date, unless the user cancels
-	// the operation
+	// PendingResetDate field of AccountPassword.
 	//
 	// Use SetPendingResetDate and GetPendingResetDate helpers.
 	PendingResetDate int
-	// A verified login email with the specified pattern¹ is configured
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/pattern
+	// LoginEmailPattern field of AccountPassword.
 	//
 	// Use SetLoginEmailPattern and GetLoginEmailPattern helpers.
 	LoginEmailPattern string

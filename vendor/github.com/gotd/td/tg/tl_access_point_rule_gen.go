@@ -32,8 +32,6 @@ var (
 )
 
 // AccessPointRule represents TL type `accessPointRule#4679b65f`.
-//
-// See https://core.telegram.org/constructor/accessPointRule for reference.
 type AccessPointRule struct {
 	// PhonePrefixRules field of AccessPointRule.
 	PhonePrefixRules string

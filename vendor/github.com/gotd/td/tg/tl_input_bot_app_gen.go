@@ -32,22 +32,10 @@ var (
 )
 
 // InputBotAppID represents TL type `inputBotAppID#a920bd7a`.
-// Used to fetch information about a direct link Mini App¹ by its ID
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/webapps#direct-link-mini-apps
-//
-// See https://core.telegram.org/constructor/inputBotAppID for reference.
 type InputBotAppID struct {
-	// direct link Mini App¹ ID.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/bots/webapps#direct-link-mini-apps
+	// ID field of InputBotAppID.
 	ID int64
-	// Access hash, obtained from the botApp¹ constructor.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/botApp
+	// AccessHash field of InputBotAppID.
 	AccessHash int64
 }
 
@@ -203,19 +191,10 @@ func (i *InputBotAppID) GetAccessHash() (value int64) {
 }
 
 // InputBotAppShortName represents TL type `inputBotAppShortName#908c0407`.
-// Used to fetch information about a direct link Mini App¹ by its short name
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/webapps#direct-link-mini-apps
-//
-// See https://core.telegram.org/constructor/inputBotAppShortName for reference.
 type InputBotAppShortName struct {
-	// ID of the bot that owns the bot mini app
+	// BotID field of InputBotAppShortName.
 	BotID InputUserClass
-	// Short name, obtained from a Direct Mini App deep link¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#direct-mini-app-links
+	// ShortName field of InputBotAppShortName.
 	ShortName string
 }
 
@@ -379,8 +358,6 @@ func (i *InputBotAppShortName) GetShortName() (value string) {
 const InputBotAppClassName = "InputBotApp"
 
 // InputBotAppClass represents InputBotApp generic type.
-//
-// See https://core.telegram.org/type/InputBotApp for reference.
 //
 // Constructors:
 //   - [InputBotAppID]

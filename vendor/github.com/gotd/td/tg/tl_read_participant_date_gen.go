@@ -32,13 +32,10 @@ var (
 )
 
 // ReadParticipantDate represents TL type `readParticipantDate#4a4ff172`.
-// Contains info about when a certain participant has read a message
-//
-// See https://core.telegram.org/constructor/readParticipantDate for reference.
 type ReadParticipantDate struct {
-	// User ID
+	// UserID field of ReadParticipantDate.
 	UserID int64
-	// When the user read the message
+	// Date field of ReadParticipantDate.
 	Date int
 }
 

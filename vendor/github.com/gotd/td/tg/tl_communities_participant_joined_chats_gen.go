@@ -32,8 +32,6 @@ var (
 )
 
 // CommunitiesParticipantJoinedChats represents TL type `communities.participantJoinedChats#8d78512a`.
-//
-// See https://core.telegram.org/constructor/communities.participantJoinedChats for reference.
 type CommunitiesParticipantJoinedChats struct {
 	// CreatorChatIDs field of CommunitiesParticipantJoinedChats.
 	CreatorChatIDs []int64

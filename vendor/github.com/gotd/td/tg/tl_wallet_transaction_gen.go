@@ -32,8 +32,6 @@ var (
 )
 
 // WalletTransaction represents TL type `walletTransaction#952dc143`.
-//
-// See https://core.telegram.org/constructor/walletTransaction for reference.
 type WalletTransaction struct {
 	// Flags field of WalletTransaction.
 	Flags bin.Fields

@@ -32,8 +32,6 @@ var (
 )
 
 // WalletTonConnectChallenge represents TL type `wallet.tonConnectChallenge#4bc89693`.
-//
-// See https://core.telegram.org/constructor/wallet.tonConnectChallenge for reference.
 type WalletTonConnectChallenge struct {
 	// Challenge field of WalletTonConnectChallenge.
 	Challenge []byte

@@ -32,29 +32,20 @@ var (
 )
 
 // StoriesFoundStories represents TL type `stories.foundStories#e2de7737`.
-// Stories found using global story search »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#searching-stories
-//
-// See https://core.telegram.org/constructor/stories.foundStories for reference.
 type StoriesFoundStories struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesFoundStories.
 	Flags bin.Fields
-	// Total number of results found for the query.
+	// Count field of StoriesFoundStories.
 	Count int
-	// Matching stories.
+	// Stories field of StoriesFoundStories.
 	Stories []FoundStory
-	// Offset used to fetch the next page, if not set this is the final page.
+	// NextOffset field of StoriesFoundStories.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string
-	// Mentioned chats
+	// Chats field of StoriesFoundStories.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StoriesFoundStories.
 	Users []UserClass
 }
 

@@ -32,13 +32,10 @@ var (
 )
 
 // UpdatesDifferenceEmpty represents TL type `updates.differenceEmpty#5d75a138`.
-// No events.
-//
-// See https://core.telegram.org/constructor/updates.differenceEmpty for reference.
 type UpdatesDifferenceEmpty struct {
-	// Current date
+	// Date field of UpdatesDifferenceEmpty.
 	Date int
-	// Number of sent updates
+	// Seq field of UpdatesDifferenceEmpty.
 	Seq int
 }
 
@@ -194,21 +191,18 @@ func (d *UpdatesDifferenceEmpty) GetSeq() (value int) {
 }
 
 // UpdatesDifference represents TL type `updates.difference#f49ca0`.
-// Full list of occurred events.
-//
-// See https://core.telegram.org/constructor/updates.difference for reference.
 type UpdatesDifference struct {
-	// List of new messages
+	// NewMessages field of UpdatesDifference.
 	NewMessages []MessageClass
-	// List of new encrypted secret chat messages
+	// NewEncryptedMessages field of UpdatesDifference.
 	NewEncryptedMessages []EncryptedMessageClass
-	// List of updates
+	// OtherUpdates field of UpdatesDifference.
 	OtherUpdates []UpdateClass
-	// List of chats mentioned in events
+	// Chats field of UpdatesDifference.
 	Chats []ChatClass
-	// List of users mentioned in events
+	// Users field of UpdatesDifference.
 	Users []UserClass
-	// Current state
+	// State field of UpdatesDifference.
 	State UpdatesState
 }
 
@@ -579,24 +573,18 @@ func (d *UpdatesDifference) MapUsers() (value UserClassArray) {
 }
 
 // UpdatesDifferenceSlice represents TL type `updates.differenceSlice#a8fb1981`.
-// Incomplete list of occurred events.
-//
-// See https://core.telegram.org/constructor/updates.differenceSlice for reference.
 type UpdatesDifferenceSlice struct {
-	// List of new messages
+	// NewMessages field of UpdatesDifferenceSlice.
 	NewMessages []MessageClass
-	// New messages from the encrypted event sequence¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// NewEncryptedMessages field of UpdatesDifferenceSlice.
 	NewEncryptedMessages []EncryptedMessageClass
-	// List of updates
+	// OtherUpdates field of UpdatesDifferenceSlice.
 	OtherUpdates []UpdateClass
-	// List of chats mentioned in events
+	// Chats field of UpdatesDifferenceSlice.
 	Chats []ChatClass
-	// List of users mentioned in events
+	// Users field of UpdatesDifferenceSlice.
 	Users []UserClass
-	// Intermediary state
+	// IntermediateState field of UpdatesDifferenceSlice.
 	IntermediateState UpdatesState
 }
 
@@ -967,14 +955,8 @@ func (d *UpdatesDifferenceSlice) MapUsers() (value UserClassArray) {
 }
 
 // UpdatesDifferenceTooLong represents TL type `updates.differenceTooLong#4afe8f6d`.
-// The difference is too long¹, and the specified state must be used to refetch updates.
-//
-// Links:
-//  1. https://core.telegram.org/api/updates#recovering-gaps
-//
-// See https://core.telegram.org/constructor/updates.differenceTooLong for reference.
 type UpdatesDifferenceTooLong struct {
-	// The new state to use.
+	// Pts field of UpdatesDifferenceTooLong.
 	Pts int
 }
 
@@ -1108,8 +1090,6 @@ func (d *UpdatesDifferenceTooLong) GetPts() (value int) {
 const UpdatesDifferenceClassName = "updates.Difference"
 
 // UpdatesDifferenceClass represents updates.Difference generic type.
-//
-// See https://core.telegram.org/type/updates.Difference for reference.
 //
 // Constructors:
 //   - [UpdatesDifferenceEmpty]

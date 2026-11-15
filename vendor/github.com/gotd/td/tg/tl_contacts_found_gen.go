@@ -32,17 +32,14 @@ var (
 )
 
 // ContactsFound represents TL type `contacts.found#b3134d9d`.
-// Users found by name substring and auxiliary data.
-//
-// See https://core.telegram.org/constructor/contacts.found for reference.
 type ContactsFound struct {
-	// Personalized results
+	// MyResults field of ContactsFound.
 	MyResults []PeerClass
-	// List of found user identifiers
+	// Results field of ContactsFound.
 	Results []PeerClass
-	// Found chats
+	// Chats field of ContactsFound.
 	Chats []ChatClass
-	// List of users
+	// Users field of ContactsFound.
 	Users []UserClass
 }
 

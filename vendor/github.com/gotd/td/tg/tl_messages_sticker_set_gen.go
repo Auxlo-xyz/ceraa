@@ -32,17 +32,14 @@ var (
 )
 
 // MessagesStickerSet represents TL type `messages.stickerSet#6e153f16`.
-// Stickerset and stickers inside it
-//
-// See https://core.telegram.org/constructor/messages.stickerSet for reference.
 type MessagesStickerSet struct {
-	// The stickerset
+	// Set field of MessagesStickerSet.
 	Set StickerSet
-	// Emoji info for stickers
+	// Packs field of MessagesStickerSet.
 	Packs []StickerPack
-	// Keywords for some or every sticker in the stickerset.
+	// Keywords field of MessagesStickerSet.
 	Keywords []StickerKeyword
-	// Stickers in stickerset
+	// Documents field of MessagesStickerSet.
 	Documents []DocumentClass
 }
 
@@ -301,9 +298,6 @@ func (s *MessagesStickerSet) MapDocuments() (value DocumentClassArray) {
 }
 
 // MessagesStickerSetNotModified represents TL type `messages.stickerSetNotModified#d3f924eb`.
-// The stickerset hasn't changed
-//
-// See https://core.telegram.org/constructor/messages.stickerSetNotModified for reference.
 type MessagesStickerSetNotModified struct {
 }
 
@@ -406,8 +400,6 @@ func (s *MessagesStickerSetNotModified) DecodeBare(b *bin.Buffer) error {
 const MessagesStickerSetClassName = "messages.StickerSet"
 
 // MessagesStickerSetClass represents messages.StickerSet generic type.
-//
-// See https://core.telegram.org/type/messages.StickerSet for reference.
 //
 // Constructors:
 //   - [MessagesStickerSet]

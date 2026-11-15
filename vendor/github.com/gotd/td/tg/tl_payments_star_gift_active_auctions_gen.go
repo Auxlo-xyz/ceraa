@@ -32,13 +32,6 @@ var (
 )
 
 // PaymentsStarGiftActiveAuctionsNotModified represents TL type `payments.starGiftActiveAuctionsNotModified#db33dad0`.
-// The list of currently active gift auctions¹ where the user has placed a bid hasn't
-// changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/payments.starGiftActiveAuctionsNotModified for reference.
 type PaymentsStarGiftActiveAuctionsNotModified struct {
 }
 
@@ -140,18 +133,12 @@ func (s *PaymentsStarGiftActiveAuctionsNotModified) DecodeBare(b *bin.Buffer) er
 }
 
 // PaymentsStarGiftActiveAuctions represents TL type `payments.starGiftActiveAuctions#aef6abbc`.
-// Describes all currently active gift auctions¹ where the user has placed a bid.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/payments.starGiftActiveAuctions for reference.
 type PaymentsStarGiftActiveAuctions struct {
-	// Auctions where the user has placed a bid
+	// Auctions field of PaymentsStarGiftActiveAuctions.
 	Auctions []StarGiftActiveAuctionState
-	// Mentioned users
+	// Users field of PaymentsStarGiftActiveAuctions.
 	Users []UserClass
-	// Mentioned chats
+	// Chats field of PaymentsStarGiftActiveAuctions.
 	Chats []ChatClass
 }
 
@@ -396,8 +383,6 @@ func (s *PaymentsStarGiftActiveAuctions) MapChats() (value ChatClassArray) {
 const PaymentsStarGiftActiveAuctionsClassName = "payments.StarGiftActiveAuctions"
 
 // PaymentsStarGiftActiveAuctionsClass represents payments.StarGiftActiveAuctions generic type.
-//
-// See https://core.telegram.org/type/payments.StarGiftActiveAuctions for reference.
 //
 // Constructors:
 //   - [PaymentsStarGiftActiveAuctionsNotModified]

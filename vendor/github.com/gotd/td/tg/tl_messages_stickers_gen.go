@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesStickersNotModified represents TL type `messages.stickersNotModified#f1749a22`.
-// No new stickers were found for the given query
-//
-// See https://core.telegram.org/constructor/messages.stickersNotModified for reference.
 type MessagesStickersNotModified struct {
 }
 
@@ -134,16 +131,10 @@ func (s *MessagesStickersNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesStickers represents TL type `messages.stickers#30a6ec7e`.
-// Found stickers
-//
-// See https://core.telegram.org/constructor/messages.stickers for reference.
 type MessagesStickers struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesStickers.
 	Hash int64
-	// Stickers
+	// Stickers field of MessagesStickers.
 	Stickers []DocumentClass
 }
 
@@ -325,8 +316,6 @@ func (s *MessagesStickers) MapStickers() (value DocumentClassArray) {
 const MessagesStickersClassName = "messages.Stickers"
 
 // MessagesStickersClass represents messages.Stickers generic type.
-//
-// See https://core.telegram.org/type/messages.Stickers for reference.
 //
 // Constructors:
 //   - [MessagesStickersNotModified]

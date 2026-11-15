@@ -32,18 +32,10 @@ var (
 )
 
 // StarsAmount represents TL type `starsAmount#bbb6b4a3`.
-// Describes a real (i.e. possibly decimal) amount of Telegram Stars¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars
-//
-// See https://core.telegram.org/constructor/starsAmount for reference.
 type StarsAmount struct {
-	// The integer amount of Telegram Stars.
+	// Amount field of StarsAmount.
 	Amount int64
-	// The decimal amount of Telegram Stars, expressed as nanostars (i.e. 1 nanostar is equal
-	// to 1/1_000_000_000th (one billionth) of a Telegram Star). This field may also be
-	// negative (the allowed range is from -999_999_999 to 999_999_999).
+	// Nanos field of StarsAmount.
 	Nanos int
 }
 
@@ -199,11 +191,8 @@ func (s *StarsAmount) GetNanos() (value int) {
 }
 
 // StarsTonAmount represents TL type `starsTonAmount#74aee3e0`.
-// Describes an amount of toncoin in nanotons (i.e. 1/1_000_000_000 of a toncoin).
-//
-// See https://core.telegram.org/constructor/starsTonAmount for reference.
 type StarsTonAmount struct {
-	// The amount in nanotons.
+	// Amount field of StarsTonAmount.
 	Amount int64
 }
 
@@ -338,8 +327,6 @@ const StarsAmountClassName = "StarsAmount"
 
 // StarsAmountClass represents StarsAmount generic type.
 //
-// See https://core.telegram.org/type/StarsAmount for reference.
-//
 // Constructors:
 //   - [StarsAmount]
 //   - [StarsTonAmount]
@@ -373,7 +360,7 @@ type StarsAmountClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// The integer amount of Telegram Stars.
+	// Amount field of StarsAmount.
 	GetAmount() (value int64)
 }
 

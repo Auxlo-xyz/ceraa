@@ -32,18 +32,12 @@ var (
 )
 
 // AccountBusinessChatLinks represents TL type `account.businessChatLinks#ec43a2d1`.
-// Contains info about business chat deep links »¹ created by the current account.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#business-chat-links
-//
-// See https://core.telegram.org/constructor/account.businessChatLinks for reference.
 type AccountBusinessChatLinks struct {
-	// Links
+	// Links field of AccountBusinessChatLinks.
 	Links []BusinessChatLink
-	// Mentioned chats
+	// Chats field of AccountBusinessChatLinks.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of AccountBusinessChatLinks.
 	Users []UserClass
 }
 

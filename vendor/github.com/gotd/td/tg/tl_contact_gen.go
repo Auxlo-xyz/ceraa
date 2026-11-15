@@ -32,13 +32,10 @@ var (
 )
 
 // Contact represents TL type `contact#145ade0b`.
-// A contact of the current user that is registered in the system.
-//
-// See https://core.telegram.org/constructor/contact for reference.
 type Contact struct {
-	// User identifier
+	// UserID field of Contact.
 	UserID int64
-	// Current user is in the user's contact list
+	// Mutual field of Contact.
 	Mutual bool
 }
 

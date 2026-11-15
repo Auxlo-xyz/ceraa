@@ -32,13 +32,10 @@ var (
 )
 
 // BankCardOpenURL represents TL type `bankCardOpenUrl#f568028a`.
-// Credit card info URL provided by the bank
-//
-// See https://core.telegram.org/constructor/bankCardOpenUrl for reference.
 type BankCardOpenURL struct {
-	// Info URL
+	// URL field of BankCardOpenURL.
 	URL string
-	// Bank name
+	// Name field of BankCardOpenURL.
 	Name string
 }
 

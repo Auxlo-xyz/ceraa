@@ -32,46 +32,34 @@ var (
 )
 
 // PaymentsCheckedGiftCode represents TL type `payments.checkedGiftCode#eb983f8f`.
-// Contains info about a Telegram Premium giftcode link¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#premium-giftcode-links
-//
-// See https://core.telegram.org/constructor/payments.checkedGiftCode for reference.
 type PaymentsCheckedGiftCode struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsCheckedGiftCode.
 	Flags bin.Fields
-	// Whether this giftcode was created by a giveaway¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/giveaways
+	// ViaGiveaway field of PaymentsCheckedGiftCode.
 	ViaGiveaway bool
-	// The peer that created the gift code.
+	// FromID field of PaymentsCheckedGiftCode.
 	//
 	// Use SetFromID and GetFromID helpers.
 	FromID PeerClass
-	// Message ID of the giveaway in the channel specified in from_id.
+	// GiveawayMsgID field of PaymentsCheckedGiftCode.
 	//
 	// Use SetGiveawayMsgID and GetGiveawayMsgID helpers.
 	GiveawayMsgID int
-	// The destination user of the gift.
+	// ToID field of PaymentsCheckedGiftCode.
 	//
 	// Use SetToID and GetToID helpers.
 	ToID int64
-	// Creation date of the gift code.
+	// Date field of PaymentsCheckedGiftCode.
 	Date int
-	// Duration of the gifted Telegram Premium subscription, in days.
+	// Days field of PaymentsCheckedGiftCode.
 	Days int
-	// When was the giftcode imported, if it was imported.
+	// UsedDate field of PaymentsCheckedGiftCode.
 	//
 	// Use SetUsedDate and GetUsedDate helpers.
 	UsedDate int
-	// Mentioned chats
+	// Chats field of PaymentsCheckedGiftCode.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of PaymentsCheckedGiftCode.
 	Users []UserClass
 }
 

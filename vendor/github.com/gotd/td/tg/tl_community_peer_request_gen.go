@@ -32,8 +32,6 @@ var (
 )
 
 // CommunityPeerRequest represents TL type `communityPeerRequest#7beafa85`.
-//
-// See https://core.telegram.org/constructor/communityPeerRequest for reference.
 type CommunityPeerRequest struct {
 	// Flags field of CommunityPeerRequest.
 	Flags bin.Fields

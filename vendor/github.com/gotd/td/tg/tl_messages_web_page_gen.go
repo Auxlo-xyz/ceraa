@@ -32,15 +32,12 @@ var (
 )
 
 // MessagesWebPage represents TL type `messages.webPage#fd5e12bd`.
-// Represents an Instant View webpage.
-//
-// See https://core.telegram.org/constructor/messages.webPage for reference.
 type MessagesWebPage struct {
-	// The instant view webpage.
+	// Webpage field of MessagesWebPage.
 	Webpage WebPageClass
-	// Chats mentioned in the webpage.
+	// Chats field of MessagesWebPage.
 	Chats []ChatClass
-	// Users mentioned in the webpage.
+	// Users field of MessagesWebPage.
 	Users []UserClass
 }
 

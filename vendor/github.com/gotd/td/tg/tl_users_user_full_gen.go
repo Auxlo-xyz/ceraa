@@ -32,15 +32,12 @@ var (
 )
 
 // UsersUserFull represents TL type `users.userFull#3b6d152e`.
-// Full user information
-//
-// See https://core.telegram.org/constructor/users.userFull for reference.
 type UsersUserFull struct {
-	// Full user information
+	// FullUser field of UsersUserFull.
 	FullUser UserFull
-	// Mentioned chats
+	// Chats field of UsersUserFull.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of UsersUserFull.
 	Users []UserClass
 }
 

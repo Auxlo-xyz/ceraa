@@ -32,8 +32,6 @@ var (
 )
 
 // CommunityPeer represents TL type `communityPeer#76141ebd`.
-//
-// See https://core.telegram.org/constructor/communityPeer for reference.
 type CommunityPeer struct {
 	// Flags field of CommunityPeer.
 	Flags bin.Fields

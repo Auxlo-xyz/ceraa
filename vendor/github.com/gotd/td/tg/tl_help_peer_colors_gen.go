@@ -32,9 +32,6 @@ var (
 )
 
 // HelpPeerColorsNotModified represents TL type `help.peerColorsNotModified#2ba1f5ce`.
-// The list of color palettes has not changed.
-//
-// See https://core.telegram.org/constructor/help.peerColorsNotModified for reference.
 type HelpPeerColorsNotModified struct {
 }
 
@@ -134,22 +131,10 @@ func (p *HelpPeerColorsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // HelpPeerColors represents TL type `help.peerColors#f8ed08`.
-// Contains info about multiple color palettes »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/colors
-//
-// See https://core.telegram.org/constructor/help.peerColors for reference.
 type HelpPeerColors struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of HelpPeerColors.
 	Hash int
-	// Usable color palettes¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/colors
+	// Colors field of HelpPeerColors.
 	Colors []HelpPeerColorOption
 }
 
@@ -323,8 +308,6 @@ func (p *HelpPeerColors) GetColors() (value []HelpPeerColorOption) {
 const HelpPeerColorsClassName = "help.PeerColors"
 
 // HelpPeerColorsClass represents help.PeerColors generic type.
-//
-// See https://core.telegram.org/type/help.PeerColors for reference.
 //
 // Constructors:
 //   - [HelpPeerColorsNotModified]

@@ -32,67 +32,48 @@ var (
 )
 
 // PaymentsUniqueStarGiftValueInfo represents TL type `payments.uniqueStarGiftValueInfo#512fe446`.
-// Information about the value of a collectible gift »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//
-// See https://core.telegram.org/constructor/payments.uniqueStarGiftValueInfo for reference.
 type PaymentsUniqueStarGiftValueInfo struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsUniqueStarGiftValueInfo.
 	Flags bin.Fields
-	// If set, the last sale was completed on Fragment.
+	// LastSaleOnFragment field of PaymentsUniqueStarGiftValueInfo.
 	LastSaleOnFragment bool
-	// If set, the value is calculated from the average value of sold gifts of the same type.
-	// Otherwise, it is based on the sale price of the gift.
+	// ValueIsAverage field of PaymentsUniqueStarGiftValueInfo.
 	ValueIsAverage bool
-	// Three-letter ISO 4217 currency¹ code (a localized fiat currency used to represent
-	// prices and price estimations in this constructor).
-	//
-	// Links:
-	//  1) https://core.telegram.org/bots/payments#supported-currencies
+	// Currency field of PaymentsUniqueStarGiftValueInfo.
 	Currency string
-	// Estimated value of the gift, in the smallest unit of the currency specified in
-	// currency.
+	// Value field of PaymentsUniqueStarGiftValueInfo.
 	Value int64
-	// Initial purchase date of the gift.
+	// InitialSaleDate field of PaymentsUniqueStarGiftValueInfo.
 	InitialSaleDate int
-	// Initial purchase price in Stars.
+	// InitialSaleStars field of PaymentsUniqueStarGiftValueInfo.
 	InitialSaleStars int64
-	// Initial purchase price in the smallest unit of the currency specified in currency
-	// (automatically converted from initial_sale_stars).
+	// InitialSalePrice field of PaymentsUniqueStarGiftValueInfo.
 	InitialSalePrice int64
-	// Last resale date of the gift.
+	// LastSaleDate field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetLastSaleDate and GetLastSaleDate helpers.
 	LastSaleDate int
-	// Last resale price, in the smallest unit of the currency specified in currency.
+	// LastSalePrice field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetLastSalePrice and GetLastSalePrice helpers.
 	LastSalePrice int64
-	// The current minimum price of collectible gifts of the same type, in the smallest unit
-	// of the currency specified in currency.
+	// FloorPrice field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetFloorPrice and GetFloorPrice helpers.
 	FloorPrice int64
-	// The current average sale price of collectible gifts of the same type, in the smallest
-	// unit of the currency specified in currency.
+	// AveragePrice field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetAveragePrice and GetAveragePrice helpers.
 	AveragePrice int64
-	// Number of gifts of the same type currently being resold on Telegram.
+	// ListedCount field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetListedCount and GetListedCount helpers.
 	ListedCount int
-	// Number of gifts of the same type currently being resold on fragment.
+	// FragmentListedCount field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetFragmentListedCount and GetFragmentListedCount helpers.
 	FragmentListedCount int
-	// Fragment link to the listing of gifts of the same type currently being resold on
-	// fragment.
+	// FragmentListedURL field of PaymentsUniqueStarGiftValueInfo.
 	//
 	// Use SetFragmentListedURL and GetFragmentListedURL helpers.
 	FragmentListedURL string

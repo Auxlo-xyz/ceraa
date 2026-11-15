@@ -32,9 +32,6 @@ var (
 )
 
 // ContactsContactsNotModified represents TL type `contacts.contactsNotModified#b74ba9d2`.
-// Contact list on the server is the same as the list on the client.
-//
-// See https://core.telegram.org/constructor/contacts.contactsNotModified for reference.
 type ContactsContactsNotModified struct {
 }
 
@@ -134,15 +131,12 @@ func (c *ContactsContactsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // ContactsContacts represents TL type `contacts.contacts#eae87e42`.
-// The current user's contact list and info on users.
-//
-// See https://core.telegram.org/constructor/contacts.contacts for reference.
 type ContactsContacts struct {
-	// Contact list
+	// Contacts field of ContactsContacts.
 	Contacts []Contact
-	// Number of contacts that were saved successfully
+	// SavedCount field of ContactsContacts.
 	SavedCount int
-	// User list
+	// Users field of ContactsContacts.
 	Users []UserClass
 }
 
@@ -364,8 +358,6 @@ func (c *ContactsContacts) MapUsers() (value UserClassArray) {
 const ContactsContactsClassName = "contacts.Contacts"
 
 // ContactsContactsClass represents contacts.Contacts generic type.
-//
-// See https://core.telegram.org/type/contacts.Contacts for reference.
 //
 // Constructors:
 //   - [ContactsContactsNotModified]

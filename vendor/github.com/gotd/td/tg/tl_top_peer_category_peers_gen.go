@@ -32,15 +32,12 @@ var (
 )
 
 // TopPeerCategoryPeers represents TL type `topPeerCategoryPeers#fb834291`.
-// Top peer category
-//
-// See https://core.telegram.org/constructor/topPeerCategoryPeers for reference.
 type TopPeerCategoryPeers struct {
-	// Top peer category of peers
+	// Category field of TopPeerCategoryPeers.
 	Category TopPeerCategoryClass
-	// Count of peers
+	// Count field of TopPeerCategoryPeers.
 	Count int
-	// Peers
+	// Peers field of TopPeerCategoryPeers.
 	Peers []TopPeer
 }
 

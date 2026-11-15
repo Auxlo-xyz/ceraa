@@ -32,16 +32,8 @@ var (
 )
 
 // InvokeWithoutUpdatesRequest represents TL type `invokeWithoutUpdates#bf9459b7`.
-// Invoke a request without subscribing the used connection for updates¹ (this is
-// enabled by default for file queries²).
-//
-// Links:
-//  1. https://core.telegram.org/api/updates
-//  2. https://core.telegram.org/api/files
-//
-// See https://core.telegram.org/constructor/invokeWithoutUpdates for reference.
 type InvokeWithoutUpdatesRequest struct {
-	// The query
+	// Query field of InvokeWithoutUpdatesRequest.
 	Query bin.Object
 }
 

@@ -32,18 +32,12 @@ var (
 )
 
 // StarGiftBackground represents TL type `starGiftBackground#aff56398`.
-// Contains the default background palette of a gift type »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#listing-all-possible-collectible-variants
-//
-// See https://core.telegram.org/constructor/starGiftBackground for reference.
 type StarGiftBackground struct {
-	// Center color of the background palette, in RGB24 format.
+	// CenterColor field of StarGiftBackground.
 	CenterColor int
-	// Edge color of the background palette, in RGB24 format.
+	// EdgeColor field of StarGiftBackground.
 	EdgeColor int
-	// Text color to use on top of the background palette, in RGB24 format.
+	// TextColor field of StarGiftBackground.
 	TextColor int
 }
 

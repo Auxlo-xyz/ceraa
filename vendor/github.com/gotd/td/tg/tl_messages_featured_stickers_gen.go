@@ -32,11 +32,8 @@ var (
 )
 
 // MessagesFeaturedStickersNotModified represents TL type `messages.featuredStickersNotModified#c6dc0c66`.
-// Featured stickers haven't changed
-//
-// See https://core.telegram.org/constructor/messages.featuredStickersNotModified for reference.
 type MessagesFeaturedStickersNotModified struct {
-	// Total number of featured stickers
+	// Count field of MessagesFeaturedStickersNotModified.
 	Count int
 }
 
@@ -167,27 +164,18 @@ func (f *MessagesFeaturedStickersNotModified) GetCount() (value int) {
 }
 
 // MessagesFeaturedStickers represents TL type `messages.featuredStickers#be382906`.
-// Featured stickersets
-//
-// See https://core.telegram.org/constructor/messages.featuredStickers for reference.
 type MessagesFeaturedStickers struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesFeaturedStickers.
 	Flags bin.Fields
-	// Whether this is a premium stickerset
+	// Premium field of MessagesFeaturedStickers.
 	Premium bool
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesFeaturedStickers.
 	Hash int64
-	// Total number of featured stickers
+	// Count field of MessagesFeaturedStickers.
 	Count int
-	// Featured stickersets
+	// Sets field of MessagesFeaturedStickers.
 	Sets []StickerSetCoveredClass
-	// IDs of new featured stickersets
+	// Unread field of MessagesFeaturedStickers.
 	Unread []int64
 }
 
@@ -482,8 +470,6 @@ const MessagesFeaturedStickersClassName = "messages.FeaturedStickers"
 
 // MessagesFeaturedStickersClass represents messages.FeaturedStickers generic type.
 //
-// See https://core.telegram.org/type/messages.FeaturedStickers for reference.
-//
 // Constructors:
 //   - [MessagesFeaturedStickersNotModified]
 //   - [MessagesFeaturedStickers]
@@ -517,7 +503,7 @@ type MessagesFeaturedStickersClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Total number of featured stickers
+	// Count field of MessagesFeaturedStickersNotModified.
 	GetCount() (value int)
 
 	// AsModified tries to map MessagesFeaturedStickersClass to MessagesFeaturedStickers.

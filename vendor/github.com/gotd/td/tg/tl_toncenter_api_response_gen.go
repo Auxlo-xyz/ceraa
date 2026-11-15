@@ -32,8 +32,6 @@ var (
 )
 
 // ToncenterAPIResponse represents TL type `toncenter.apiResponse#ac8dfe19`.
-//
-// See https://core.telegram.org/constructor/toncenter.apiResponse for reference.
 type ToncenterAPIResponse struct {
 	// Response field of ToncenterAPIResponse.
 	Response DataJSON

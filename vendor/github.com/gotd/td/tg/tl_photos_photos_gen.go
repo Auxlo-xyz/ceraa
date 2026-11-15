@@ -32,13 +32,10 @@ var (
 )
 
 // PhotosPhotos represents TL type `photos.photos#8dca6aa5`.
-// Full list of photos with auxiliary data.
-//
-// See https://core.telegram.org/constructor/photos.photos for reference.
 type PhotosPhotos struct {
-	// List of photos
+	// Photos field of PhotosPhotos.
 	Photos []PhotoClass
-	// List of mentioned users
+	// Users field of PhotosPhotos.
 	Users []UserClass
 }
 
@@ -240,15 +237,12 @@ func (p *PhotosPhotos) MapUsers() (value UserClassArray) {
 }
 
 // PhotosPhotosSlice represents TL type `photos.photosSlice#15051f54`.
-// Incomplete list of photos with auxiliary data.
-//
-// See https://core.telegram.org/constructor/photos.photosSlice for reference.
 type PhotosPhotosSlice struct {
-	// Total number of photos
+	// Count field of PhotosPhotosSlice.
 	Count int
-	// List of photos
+	// Photos field of PhotosPhotosSlice.
 	Photos []PhotoClass
-	// List of mentioned users
+	// Users field of PhotosPhotosSlice.
 	Users []UserClass
 }
 
@@ -479,8 +473,6 @@ const PhotosPhotosClassName = "photos.Photos"
 
 // PhotosPhotosClass represents photos.Photos generic type.
 //
-// See https://core.telegram.org/type/photos.Photos for reference.
-//
 // Constructors:
 //   - [PhotosPhotos]
 //   - [PhotosPhotosSlice]
@@ -514,13 +506,13 @@ type PhotosPhotosClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// List of photos
+	// Photos field of PhotosPhotos.
 	GetPhotos() (value []PhotoClass)
-	// List of photos
+	// Photos field of PhotosPhotos.
 	MapPhotos() (value PhotoClassArray)
-	// List of mentioned users
+	// Users field of PhotosPhotos.
 	GetUsers() (value []UserClass)
-	// List of mentioned users
+	// Users field of PhotosPhotos.
 	MapUsers() (value UserClassArray)
 }
 

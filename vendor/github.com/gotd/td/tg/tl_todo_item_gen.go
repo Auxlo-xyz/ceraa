@@ -32,19 +32,10 @@ var (
 )
 
 // TodoItem represents TL type `todoItem#cba9a52f`.
-// An item of a todo list »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/todo
-//
-// See https://core.telegram.org/constructor/todoItem for reference.
 type TodoItem struct {
-	// ID of the item, a positive (non-zero) integer unique within the current list.
+	// ID field of TodoItem.
 	ID int
-	// Text of the item, maximum length equal to todo_item_length_max »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#todo-item-length-max
+	// Title field of TodoItem.
 	Title TextWithEntities
 }
 

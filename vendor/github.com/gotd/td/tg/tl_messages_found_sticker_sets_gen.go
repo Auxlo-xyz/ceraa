@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesFoundStickerSetsNotModified represents TL type `messages.foundStickerSetsNotModified#d54b65d`.
-// No further results were found
-//
-// See https://core.telegram.org/constructor/messages.foundStickerSetsNotModified for reference.
 type MessagesFoundStickerSetsNotModified struct {
 }
 
@@ -134,16 +131,10 @@ func (f *MessagesFoundStickerSetsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesFoundStickerSets represents TL type `messages.foundStickerSets#8af09dd2`.
-// Found stickersets
-//
-// See https://core.telegram.org/constructor/messages.foundStickerSets for reference.
 type MessagesFoundStickerSets struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesFoundStickerSets.
 	Hash int64
-	// Found stickersets
+	// Sets field of MessagesFoundStickerSets.
 	Sets []StickerSetCoveredClass
 }
 
@@ -325,8 +316,6 @@ func (f *MessagesFoundStickerSets) MapSets() (value StickerSetCoveredClassArray)
 const MessagesFoundStickerSetsClassName = "messages.FoundStickerSets"
 
 // MessagesFoundStickerSetsClass represents messages.FoundStickerSets generic type.
-//
-// See https://core.telegram.org/type/messages.FoundStickerSets for reference.
 //
 // Constructors:
 //   - [MessagesFoundStickerSetsNotModified]

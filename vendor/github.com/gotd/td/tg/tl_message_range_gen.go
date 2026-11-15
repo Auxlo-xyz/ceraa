@@ -32,13 +32,10 @@ var (
 )
 
 // MessageRange represents TL type `messageRange#ae30253`.
-// Indicates a range of chat messages
-//
-// See https://core.telegram.org/constructor/messageRange for reference.
 type MessageRange struct {
-	// Start of range (message ID)
+	// MinID field of MessageRange.
 	MinID int
-	// End of range (message ID)
+	// MaxID field of MessageRange.
 	MaxID int
 }
 

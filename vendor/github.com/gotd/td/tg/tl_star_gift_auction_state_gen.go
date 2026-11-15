@@ -32,14 +32,6 @@ var (
 )
 
 // StarGiftAuctionStateNotModified represents TL type `starGiftAuctionStateNotModified#fe333952`.
-// Returned only by auction methods (never by updates) if the passed version is equal to
-// the remote auction »¹.version, meaning auction information hasn't changed over the
-// locally cached version.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/starGiftAuctionStateNotModified for reference.
 type StarGiftAuctionStateNotModified struct {
 }
 
@@ -139,67 +131,30 @@ func (s *StarGiftAuctionStateNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // StarGiftAuctionState represents TL type `starGiftAuctionState#771a4e66`.
-// Represents an active or pending auction »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/starGiftAuctionState for reference.
 type StarGiftAuctionState struct {
-	// Only apply incoming starGiftAuctionState¹ constructors if the received version is
-	// bigger than the locally cached version.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAuctionState
+	// Version field of StarGiftAuctionState.
 	Version int
-	// UNIX timestamp indicating when the auction will start (or when it started, if it's in
-	// the past).
+	// StartDate field of StarGiftAuctionState.
 	StartDate int
-	// UNIX timestamp indicating when the auction will end
+	// EndDate field of StarGiftAuctionState.
 	EndDate int
-	// Minumum allowed bid amount in Telegram Stars¹: only applicable if the user hasn't
-	// made a bid yet, otherwise must be overridden to the value of
-	// starGiftAuctionUserState².min_bid_amount (which will be set if and only if the user
-	// already made a bid to this auction).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
-	//  2) https://core.telegram.org/constructor/starGiftAuctionUserState
+	// MinBidAmount field of StarGiftAuctionState.
 	MinBidAmount int64
-	// Contains a sparse list of bids starting from the top bids, a more detailed description
-	// is available in the docs¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auctions
+	// BidLevels field of StarGiftAuctionState.
 	BidLevels []AuctionBidLevel
-	// User IDs of the top 3 bidders (the user¹ constructors will be returned as min²
-	// constructors in the containing object).
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/user
-	//  2) https://core.telegram.org/api/min
+	// TopBidders field of StarGiftAuctionState.
 	TopBidders []int64
-	// UNIX timestamp indicating when the current auction round will end, distributing
-	// starGift¹.gifts_per_round gifts to the top starGift².gifts_per_round bidders.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGift
-	//  2) https://core.telegram.org/constructor/starGift
+	// NextRoundAt field of StarGiftAuctionState.
 	NextRoundAt int
-	// The number of gifts that were distributed in the previous round (also used to compute
-	// the approximated index of the gift that the current user will receive, last_gift_num +
-	// approx_pos, see here »¹ for more info).
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auctions
+	// LastGiftNum field of StarGiftAuctionState.
 	LastGiftNum int
-	// The remaining number of gifts that are yet to be distributed.
+	// GiftsLeft field of StarGiftAuctionState.
 	GiftsLeft int
-	// The current round number (starting from 1).
+	// CurrentRound field of StarGiftAuctionState.
 	CurrentRound int
-	// The total number of rounds in this auction.
+	// TotalRounds field of StarGiftAuctionState.
 	TotalRounds int
-	// Detailed round information.
+	// Rounds field of StarGiftAuctionState.
 	Rounds []StarGiftAuctionRoundClass
 }
 
@@ -656,44 +611,24 @@ func (s *StarGiftAuctionState) MapRounds() (value StarGiftAuctionRoundClassArray
 }
 
 // StarGiftAuctionStateFinished represents TL type `starGiftAuctionStateFinished#972dabbf`.
-// Represents a finished auction »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/starGiftAuctionStateFinished for reference.
 type StarGiftAuctionStateFinished struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarGiftAuctionStateFinished.
 	Flags bin.Fields
-	// UNIX timestamp indicating when the auction started.
+	// StartDate field of StarGiftAuctionStateFinished.
 	StartDate int
-	// UNIX timestamp indicating when the auction ended.
+	// EndDate field of StarGiftAuctionStateFinished.
 	EndDate int
-	// Average price of distributed gifts.
+	// AveragePrice field of StarGiftAuctionStateFinished.
 	AveragePrice int64
-	// Number of gifts from the auction currently being resold on Telegram: if set, when the
-	// corresponding element is clicked in graphical clients, payments.getResaleStarGifts¹
-	// should be invoked with the ID of the gift associated to this auction, see here »²
-	// for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.getResaleStarGifts
-	//  2) https://core.telegram.org/api/auctions
+	// ListedCount field of StarGiftAuctionStateFinished.
 	//
 	// Use SetListedCount and GetListedCount helpers.
 	ListedCount int
-	// Number of gifts from the auction currently being resold on Fragment¹.
-	//
-	// Links:
-	//  1) https://fragment.com
+	// FragmentListedCount field of StarGiftAuctionStateFinished.
 	//
 	// Use SetFragmentListedCount and GetFragmentListedCount helpers.
 	FragmentListedCount int
-	// Only set if fragment_listed_count is set. If set, when the corresponding element is
-	// clicked in graphical clients, this URL should be opened.
+	// FragmentListedURL field of StarGiftAuctionStateFinished.
 	//
 	// Use SetFragmentListedURL and GetFragmentListedURL helpers.
 	FragmentListedURL string
@@ -1028,8 +963,6 @@ const StarGiftAuctionStateClassName = "StarGiftAuctionState"
 
 // StarGiftAuctionStateClass represents StarGiftAuctionState generic type.
 //
-// See https://core.telegram.org/type/StarGiftAuctionState for reference.
-//
 // Constructors:
 //   - [StarGiftAuctionStateNotModified]
 //   - [StarGiftAuctionState]
@@ -1088,11 +1021,10 @@ type ModifiedStarGiftAuctionState interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// UNIX timestamp indicating when the auction will start (or when it started, if it's in
-	// the past).
+	// StartDate field of StarGiftAuctionState.
 	GetStartDate() (value int)
 
-	// UNIX timestamp indicating when the auction will end
+	// EndDate field of StarGiftAuctionState.
 	GetEndDate() (value int)
 }
 

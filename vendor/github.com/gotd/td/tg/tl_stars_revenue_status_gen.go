@@ -32,31 +32,18 @@ var (
 )
 
 // StarsRevenueStatus represents TL type `starsRevenueStatus#febe5491`.
-// Describes Telegram Star revenue balances »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars
-//
-// See https://core.telegram.org/constructor/starsRevenueStatus for reference.
 type StarsRevenueStatus struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StarsRevenueStatus.
 	Flags bin.Fields
-	// If set, the user may withdraw¹ up to available_balance stars.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#withdrawing-revenue
+	// WithdrawalEnabled field of StarsRevenueStatus.
 	WithdrawalEnabled bool
-	// Amount of not-yet-withdrawn Telegram Stars.
+	// CurrentBalance field of StarsRevenueStatus.
 	CurrentBalance StarsAmountClass
-	// Amount of withdrawable Telegram Stars.
+	// AvailableBalance field of StarsRevenueStatus.
 	AvailableBalance StarsAmountClass
-	// Total amount of earned Telegram Stars.
+	// OverallRevenue field of StarsRevenueStatus.
 	OverallRevenue StarsAmountClass
-	// Unixtime indicating when will withdrawal be available to the user. If not set,
-	// withdrawal can be started now.
+	// NextWithdrawalAt field of StarsRevenueStatus.
 	//
 	// Use SetNextWithdrawalAt and GetNextWithdrawalAt helpers.
 	NextWithdrawalAt int

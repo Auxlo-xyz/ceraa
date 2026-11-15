@@ -32,8 +32,6 @@ var (
 )
 
 // CommunitiesPeerLinkRequests represents TL type `communities.peerLinkRequests#2244afad`.
-//
-// See https://core.telegram.org/constructor/communities.peerLinkRequests for reference.
 type CommunitiesPeerLinkRequests struct {
 	// Flags field of CommunitiesPeerLinkRequests.
 	Flags bin.Fields

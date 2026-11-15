@@ -32,36 +32,30 @@ var (
 )
 
 // PageRelatedArticle represents TL type `pageRelatedArticle#b390dc08`.
-// Related article
-//
-// See https://core.telegram.org/constructor/pageRelatedArticle for reference.
 type PageRelatedArticle struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PageRelatedArticle.
 	Flags bin.Fields
-	// URL of article
+	// URL field of PageRelatedArticle.
 	URL string
-	// Webpage ID of generated IV preview
+	// WebpageID field of PageRelatedArticle.
 	WebpageID int64
-	// Title
+	// Title field of PageRelatedArticle.
 	//
 	// Use SetTitle and GetTitle helpers.
 	Title string
-	// Description
+	// Description field of PageRelatedArticle.
 	//
 	// Use SetDescription and GetDescription helpers.
 	Description string
-	// ID of preview photo
+	// PhotoID field of PageRelatedArticle.
 	//
 	// Use SetPhotoID and GetPhotoID helpers.
 	PhotoID int64
-	// Author name
+	// Author field of PageRelatedArticle.
 	//
 	// Use SetAuthor and GetAuthor helpers.
 	Author string
-	// Date of publication
+	// PublishedDate field of PageRelatedArticle.
 	//
 	// Use SetPublishedDate and GetPublishedDate helpers.
 	PublishedDate int

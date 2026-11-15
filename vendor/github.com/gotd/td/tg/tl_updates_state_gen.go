@@ -32,23 +32,16 @@ var (
 )
 
 // UpdatesState represents TL type `updates.state#a56c2a3e`.
-// Updates state.
-//
-// See https://core.telegram.org/constructor/updates.state for reference.
 type UpdatesState struct {
-	// Number of events occurred in a text box
+	// Pts field of UpdatesState.
 	Pts int
-	// Position in a sequence of updates in secret chats. For further details refer to
-	// article secret chats¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/end-to-end
+	// Qts field of UpdatesState.
 	Qts int
-	// Date of condition
+	// Date field of UpdatesState.
 	Date int
-	// Number of sent updates
+	// Seq field of UpdatesState.
 	Seq int
-	// Number of unread messages
+	// UnreadCount field of UpdatesState.
 	UnreadCount int
 }
 

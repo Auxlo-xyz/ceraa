@@ -32,30 +32,24 @@ var (
 )
 
 // MessagesBotCallbackAnswer represents TL type `messages.botCallbackAnswer#36585ea4`.
-// Callback answer sent by the bot in response to a button press
-//
-// See https://core.telegram.org/constructor/messages.botCallbackAnswer for reference.
 type MessagesBotCallbackAnswer struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesBotCallbackAnswer.
 	Flags bin.Fields
-	// Whether an alert should be shown to the user instead of a toast notification
+	// Alert field of MessagesBotCallbackAnswer.
 	Alert bool
-	// Whether an URL is present
+	// HasURL field of MessagesBotCallbackAnswer.
 	HasURL bool
-	// Whether to show games in WebView or in native UI.
+	// NativeUI field of MessagesBotCallbackAnswer.
 	NativeUI bool
-	// Alert to show
+	// Message field of MessagesBotCallbackAnswer.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message string
-	// URL to open
+	// URL field of MessagesBotCallbackAnswer.
 	//
 	// Use SetURL and GetURL helpers.
 	URL string
-	// For how long should this answer be cached
+	// CacheTime field of MessagesBotCallbackAnswer.
 	CacheTime int
 }
 

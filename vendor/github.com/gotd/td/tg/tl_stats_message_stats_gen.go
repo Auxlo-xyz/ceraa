@@ -32,13 +32,10 @@ var (
 )
 
 // StatsMessageStats represents TL type `stats.messageStats#7fe91c14`.
-// Message statistics
-//
-// See https://core.telegram.org/constructor/stats.messageStats for reference.
 type StatsMessageStats struct {
-	// Message view graph
+	// ViewsGraph field of StatsMessageStats.
 	ViewsGraph StatsGraphClass
-	// A graph containing the number of reactions on stories categorized by emotion
+	// ReactionsByEmotionGraph field of StatsMessageStats.
 	ReactionsByEmotionGraph StatsGraphClass
 }
 

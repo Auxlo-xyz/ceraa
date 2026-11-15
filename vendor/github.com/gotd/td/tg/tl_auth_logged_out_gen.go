@@ -32,22 +32,10 @@ var (
 )
 
 // AuthLoggedOut represents TL type `auth.loggedOut#c3a2835f`.
-// Future auth token »¹ to be used on subsequent authorizations
-//
-// Links:
-//  1. https://core.telegram.org/api/auth#future-auth-tokens
-//
-// See https://core.telegram.org/constructor/auth.loggedOut for reference.
 type AuthLoggedOut struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of AuthLoggedOut.
 	Flags bin.Fields
-	// Future auth token »¹ to be used on subsequent authorizations
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/auth#future-auth-tokens
+	// FutureAuthToken field of AuthLoggedOut.
 	//
 	// Use SetFutureAuthToken and GetFutureAuthToken helpers.
 	FutureAuthToken []byte

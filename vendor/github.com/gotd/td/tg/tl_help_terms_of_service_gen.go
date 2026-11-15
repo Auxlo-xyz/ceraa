@@ -32,28 +32,18 @@ var (
 )
 
 // HelpTermsOfService represents TL type `help.termsOfService#780a0310`.
-// Info about the latest telegram Terms Of Service
-//
-// See https://core.telegram.org/constructor/help.termsOfService for reference.
 type HelpTermsOfService struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of HelpTermsOfService.
 	Flags bin.Fields
-	// Whether a prompt must be showed to the user, in order to accept the new terms.
+	// Popup field of HelpTermsOfService.
 	Popup bool
-	// ID of the new terms
+	// ID field of HelpTermsOfService.
 	ID DataJSON
-	// Text of the new terms
+	// Text field of HelpTermsOfService.
 	Text string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of HelpTermsOfService.
 	Entities []MessageEntityClass
-	// Minimum age required to sign up to telegram, the user must confirm that they is older
-	// than the minimum age.
+	// MinAgeConfirm field of HelpTermsOfService.
 	//
 	// Use SetMinAgeConfirm and GetMinAgeConfirm helpers.
 	MinAgeConfirm int

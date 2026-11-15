@@ -32,12 +32,6 @@ var (
 )
 
 // MessagesReactionsNotModified represents TL type `messages.reactionsNotModified#b06fdbdf`.
-// The server-side list of message reactions¹ hasn't changed
-//
-// Links:
-//  1. https://core.telegram.org/api/reactions
-//
-// See https://core.telegram.org/constructor/messages.reactionsNotModified for reference.
 type MessagesReactionsNotModified struct {
 }
 
@@ -137,20 +131,10 @@ func (r *MessagesReactionsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesReactions represents TL type `messages.reactions#eafdf716`.
-// List of message reactions¹
-//
-// Links:
-//  1. https://core.telegram.org/api/reactions
-//
-// See https://core.telegram.org/constructor/messages.reactions for reference.
 type MessagesReactions struct {
-	// Hash used for caching, can also be locally regenerated using the algorithm specified
-	// here »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/reactions#recent-reactions
+	// Hash field of MessagesReactions.
 	Hash int64
-	// Reactions
+	// Reactions field of MessagesReactions.
 	Reactions []ReactionClass
 }
 
@@ -332,8 +316,6 @@ func (r *MessagesReactions) MapReactions() (value ReactionClassArray) {
 const MessagesReactionsClassName = "messages.Reactions"
 
 // MessagesReactionsClass represents messages.Reactions generic type.
-//
-// See https://core.telegram.org/type/messages.Reactions for reference.
 //
 // Constructors:
 //   - [MessagesReactionsNotModified]

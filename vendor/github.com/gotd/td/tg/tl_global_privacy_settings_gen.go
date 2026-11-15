@@ -32,69 +32,26 @@ var (
 )
 
 // GlobalPrivacySettings represents TL type `globalPrivacySettings#fe41b34f`.
-// Global privacy settings
-//
-// See https://core.telegram.org/constructor/globalPrivacySettings for reference.
 type GlobalPrivacySettings struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of GlobalPrivacySettings.
 	Flags bin.Fields
-	// Whether to archive and mute new chats from non-contacts
+	// ArchiveAndMuteNewNoncontactPeers field of GlobalPrivacySettings.
 	ArchiveAndMuteNewNoncontactPeers bool
-	// Whether unmuted chats will be kept in the Archive chat list when they get a new
-	// message.
+	// KeepArchivedUnmuted field of GlobalPrivacySettings.
 	KeepArchivedUnmuted bool
-	// Whether unmuted chats that are always included or pinned in a folder¹, will be kept
-	// in the Archive chat list when they get a new message. Ignored if keep_archived_unmuted
-	// is set.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders
+	// KeepArchivedFolders field of GlobalPrivacySettings.
 	KeepArchivedFolders bool
-	// If this flag is set, the inputPrivacyKeyStatusTimestamp¹ key will also apply to the
-	// ability to use messages.getOutboxReadDate² on messages sent to us. Meaning, users
-	// that cannot see our exact last online date due to the current value of the
-	// inputPrivacyKeyStatusTimestamp³ key will receive a 403 USER_PRIVACY_RESTRICTED error
-	// when invoking messages.getOutboxReadDate⁴ to fetch the exact read date of a message
-	// they sent to us. The userFull⁵.read_dates_private flag will be set for users that
-	// have this flag enabled.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputPrivacyKeyStatusTimestamp
-	//  2) https://core.telegram.org/method/messages.getOutboxReadDate
-	//  3) https://core.telegram.org/constructor/inputPrivacyKeyStatusTimestamp
-	//  4) https://core.telegram.org/method/messages.getOutboxReadDate
-	//  5) https://core.telegram.org/constructor/userFull
+	// HideReadMarks field of GlobalPrivacySettings.
 	HideReadMarks bool
-	// See here for more info on this flag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/privacy#require-premium-for-new-non-contact-users
+	// NewNoncontactPeersRequirePremium field of GlobalPrivacySettings.
 	NewNoncontactPeersRequirePremium bool
-	// Enables or disables our userFull¹.display_gifts_button flag: if the userFull²
-	// display_gifts_button flag of both us and another user is set, a gift button should
-	// always be displayed in the text field in private chats with the other user: once
-	// clicked, the gift UI should be displayed, offering the user options to gift Telegram
-	// Premium »³ subscriptions or Telegram Gifts »⁴.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/userFull
-	//  2) https://core.telegram.org/constructor/userFull
-	//  3) https://core.telegram.org/api/premium#gifting-telegram-premium
-	//  4) https://core.telegram.org/api/gifts
+	// DisplayGiftsButton field of GlobalPrivacySettings.
 	DisplayGiftsButton bool
-	// If configured, specifies the number of stars¹ users must pay us to send us a message,
-	// see here »² for more info on paid messages.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
-	//  2) https://core.telegram.org/api/paid-messages
+	// NoncontactPeersPaidStars field of GlobalPrivacySettings.
 	//
 	// Use SetNoncontactPeersPaidStars and GetNoncontactPeersPaidStars helpers.
 	NoncontactPeersPaidStars int64
-	// Disallows the reception of specific gift types.
+	// DisallowedGifts field of GlobalPrivacySettings.
 	//
 	// Use SetDisallowedGifts and GetDisallowedGifts helpers.
 	DisallowedGifts DisallowedGiftsSettings

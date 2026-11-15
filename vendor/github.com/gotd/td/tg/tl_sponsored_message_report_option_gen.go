@@ -32,19 +32,10 @@ var (
 )
 
 // SponsoredMessageReportOption represents TL type `sponsoredMessageReportOption#430d3150`.
-// A report option for a sponsored message »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/sponsored-messages#reporting-sponsored-messages
-//
-// See https://core.telegram.org/constructor/sponsoredMessageReportOption for reference.
 type SponsoredMessageReportOption struct {
-	// Localized description of the option.
+	// Text field of SponsoredMessageReportOption.
 	Text string
-	// Option identifier to pass to messages.reportSponsoredMessage¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.reportSponsoredMessage
+	// Option field of SponsoredMessageReportOption.
 	Option []byte
 }
 

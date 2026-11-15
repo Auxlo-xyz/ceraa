@@ -32,8 +32,6 @@ var (
 )
 
 // BotsRequestedButton represents TL type `bots.requestedButton#f13bbcd7`.
-//
-// See https://core.telegram.org/constructor/bots.requestedButton for reference.
 type BotsRequestedButton struct {
 	// WebappReqID field of BotsRequestedButton.
 	WebappReqID string

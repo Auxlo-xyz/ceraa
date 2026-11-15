@@ -32,9 +32,6 @@ var (
 )
 
 // InputEncryptedFileEmpty represents TL type `inputEncryptedFileEmpty#1837c364`.
-// Empty constructor.
-//
-// See https://core.telegram.org/constructor/inputEncryptedFileEmpty for reference.
 type InputEncryptedFileEmpty struct {
 }
 
@@ -134,21 +131,14 @@ func (i *InputEncryptedFileEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputEncryptedFileUploaded represents TL type `inputEncryptedFileUploaded#64bd0306`.
-// Sets new encrypted file saved by parts using upload.saveFilePart method.
-//
-// See https://core.telegram.org/constructor/inputEncryptedFileUploaded for reference.
 type InputEncryptedFileUploaded struct {
-	// Random file ID created by client
+	// ID field of InputEncryptedFileUploaded.
 	ID int64
-	// Number of saved parts
+	// Parts field of InputEncryptedFileUploaded.
 	Parts int
-	// In case md5-HASH¹ of the (already encrypted) file was transmitted, file content will
-	// be checked prior to use
-	//
-	// Links:
-	//  1) https://en.wikipedia.org/wiki/MD5
+	// MD5Checksum field of InputEncryptedFileUploaded.
 	MD5Checksum string
-	// 32-bit fingerprint of the key used to encrypt a file
+	// KeyFingerprint field of InputEncryptedFileUploaded.
 	KeyFingerprint int
 }
 
@@ -354,19 +344,10 @@ func (i *InputEncryptedFileUploaded) GetKeyFingerprint() (value int) {
 }
 
 // InputEncryptedFile represents TL type `inputEncryptedFile#5a17b5e5`.
-// Sets forwarded encrypted file for attachment.
-//
-// See https://core.telegram.org/constructor/inputEncryptedFile for reference.
 type InputEncryptedFile struct {
-	// File ID, value of id parameter from encryptedFile¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/encryptedFile
+	// ID field of InputEncryptedFile.
 	ID int64
-	// Checking sum, value of access_hash parameter from encryptedFile¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/encryptedFile
+	// AccessHash field of InputEncryptedFile.
 	AccessHash int64
 }
 
@@ -522,19 +503,12 @@ func (i *InputEncryptedFile) GetAccessHash() (value int64) {
 }
 
 // InputEncryptedFileBigUploaded represents TL type `inputEncryptedFileBigUploaded#2dc173c8`.
-// Assigns a new big encrypted file (over 10 MB in size), saved in parts using the method
-// upload.saveBigFilePart¹.
-//
-// Links:
-//  1. https://core.telegram.org/method/upload.saveBigFilePart
-//
-// See https://core.telegram.org/constructor/inputEncryptedFileBigUploaded for reference.
 type InputEncryptedFileBigUploaded struct {
-	// Random file id, created by the client
+	// ID field of InputEncryptedFileBigUploaded.
 	ID int64
-	// Number of saved parts
+	// Parts field of InputEncryptedFileBigUploaded.
 	Parts int
-	// 32-bit imprint of the key used to encrypt the file
+	// KeyFingerprint field of InputEncryptedFileBigUploaded.
 	KeyFingerprint int
 }
 
@@ -719,8 +693,6 @@ const InputEncryptedFileClassName = "InputEncryptedFile"
 
 // InputEncryptedFileClass represents InputEncryptedFile generic type.
 //
-// See https://core.telegram.org/type/InputEncryptedFile for reference.
-//
 // Constructors:
 //   - [InputEncryptedFileEmpty]
 //   - [InputEncryptedFileUploaded]
@@ -790,7 +762,7 @@ type NotEmptyInputEncryptedFile interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Random file ID created by client
+	// ID field of InputEncryptedFileUploaded.
 	GetID() (value int64)
 }
 

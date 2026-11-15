@@ -32,8 +32,6 @@ var (
 )
 
 // EphemeralMessage represents TL type `ephemeralMessage#dd27bee9`.
-//
-// See https://core.telegram.org/constructor/ephemeralMessage for reference.
 type EphemeralMessage struct {
 	// Flags field of EphemeralMessage.
 	Flags bin.Fields

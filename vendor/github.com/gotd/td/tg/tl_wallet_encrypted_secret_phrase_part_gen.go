@@ -32,8 +32,6 @@ var (
 )
 
 // WalletEncryptedSecretPhrasePart represents TL type `wallet.encryptedSecretPhrasePart#18e82537`.
-//
-// See https://core.telegram.org/constructor/wallet.encryptedSecretPhrasePart for reference.
 type WalletEncryptedSecretPhrasePart struct {
 	// Data field of WalletEncryptedSecretPhrasePart.
 	Data []byte

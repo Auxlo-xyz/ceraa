@@ -32,15 +32,12 @@ var (
 )
 
 // MessagesChatInviteImporters represents TL type `messages.chatInviteImporters#81b6b00a`.
-// Info about the users that joined the chat using a specific chat invite
-//
-// See https://core.telegram.org/constructor/messages.chatInviteImporters for reference.
 type MessagesChatInviteImporters struct {
-	// Number of users that joined
+	// Count field of MessagesChatInviteImporters.
 	Count int
-	// The users that joined
+	// Importers field of MessagesChatInviteImporters.
 	Importers []ChatInviteImporter
-	// The users that joined
+	// Users field of MessagesChatInviteImporters.
 	Users []UserClass
 }
 

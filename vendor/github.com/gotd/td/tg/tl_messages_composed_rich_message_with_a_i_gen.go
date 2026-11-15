@@ -32,8 +32,6 @@ var (
 )
 
 // MessagesComposedRichMessageWithAI represents TL type `messages.composedRichMessageWithAI#4c4537c8`.
-//
-// See https://core.telegram.org/constructor/messages.composedRichMessageWithAI for reference.
 type MessagesComposedRichMessageWithAI struct {
 	// Result field of MessagesComposedRichMessageWithAI.
 	Result RichMessage

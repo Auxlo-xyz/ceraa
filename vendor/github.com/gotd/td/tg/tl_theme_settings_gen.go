@@ -32,37 +32,24 @@ var (
 )
 
 // ThemeSettings represents TL type `themeSettings#fa58b6d4`.
-// Theme settings
-//
-// See https://core.telegram.org/constructor/themeSettings for reference.
 type ThemeSettings struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ThemeSettings.
 	Flags bin.Fields
-	// If set, the freeform gradient fill needs to be animated on every sent message.
+	// MessageColorsAnimated field of ThemeSettings.
 	MessageColorsAnimated bool
-	// Base theme
+	// BaseTheme field of ThemeSettings.
 	BaseTheme BaseThemeClass
-	// Accent color, ARGB format
+	// AccentColor field of ThemeSettings.
 	AccentColor int
-	// Accent color of outgoing messages in ARGB format
+	// OutboxAccentColor field of ThemeSettings.
 	//
 	// Use SetOutboxAccentColor and GetOutboxAccentColor helpers.
 	OutboxAccentColor int
-	// The fill to be used as a background for outgoing messages, in RGB24 format. If just
-	// one or two equal colors are provided, describes a solid fill of a background. If two
-	// different colors are provided, describes the top and bottom colors of a 0-degree
-	// gradient.If three or four colors are provided, describes a freeform gradient fill of a
-	// background.
+	// MessageColors field of ThemeSettings.
 	//
 	// Use SetMessageColors and GetMessageColors helpers.
 	MessageColors []int
-	// Wallpaper¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/wallpapers
+	// Wallpaper field of ThemeSettings.
 	//
 	// Use SetWallpaper and GetWallpaper helpers.
 	Wallpaper WallPaperClass

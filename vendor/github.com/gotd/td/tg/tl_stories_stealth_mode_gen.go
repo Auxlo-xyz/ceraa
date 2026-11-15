@@ -32,23 +32,14 @@ var (
 )
 
 // StoriesStealthMode represents TL type `storiesStealthMode#712e27fd`.
-// Information about the current stealth mode¹ session.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#stealth-mode
-//
-// See https://core.telegram.org/constructor/storiesStealthMode for reference.
 type StoriesStealthMode struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesStealthMode.
 	Flags bin.Fields
-	// The date up to which stealth mode will be active.
+	// ActiveUntilDate field of StoriesStealthMode.
 	//
 	// Use SetActiveUntilDate and GetActiveUntilDate helpers.
 	ActiveUntilDate int
-	// The date starting from which the user will be allowed to re-enable stealth mode again.
+	// CooldownUntilDate field of StoriesStealthMode.
 	//
 	// Use SetCooldownUntilDate and GetCooldownUntilDate helpers.
 	CooldownUntilDate int

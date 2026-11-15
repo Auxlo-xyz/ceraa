@@ -32,11 +32,8 @@ var (
 )
 
 // ChatTheme represents TL type `chatTheme#c3dffc04`.
-// A chat theme
-//
-// See https://core.telegram.org/constructor/chatTheme for reference.
 type ChatTheme struct {
-	// The emoji identifying the chat theme.
+	// Emoticon field of ChatTheme.
 	Emoticon string
 }
 
@@ -167,20 +164,10 @@ func (c *ChatTheme) GetEmoticon() (value string) {
 }
 
 // ChatThemeUniqueGift represents TL type `chatThemeUniqueGift#3458f9c8`.
-// A chat theme based on a collectible gift »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//
-// See https://core.telegram.org/constructor/chatThemeUniqueGift for reference.
 type ChatThemeUniqueGift struct {
-	// The owned collectible gift on which this theme is based, as a starGiftUnique¹
-	// constructor.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftUnique
+	// Gift field of ChatThemeUniqueGift.
 	Gift StarGiftClass
-	// Theme settings.
+	// ThemeSettings field of ChatThemeUniqueGift.
 	ThemeSettings []ThemeSettings
 }
 
@@ -359,8 +346,6 @@ func (c *ChatThemeUniqueGift) GetThemeSettings() (value []ThemeSettings) {
 const ChatThemeClassName = "ChatTheme"
 
 // ChatThemeClass represents ChatTheme generic type.
-//
-// See https://core.telegram.org/type/ChatTheme for reference.
 //
 // Constructors:
 //   - [ChatTheme]

@@ -32,29 +32,16 @@ var (
 )
 
 // InputSingleMedia represents TL type `inputSingleMedia#1cc6e91f`.
-// A single media in an album or grouped media¹ sent with messages.sendMultiMedia².
-//
-// Links:
-//  1. https://core.telegram.org/api/files#albums-grouped-media
-//  2. https://core.telegram.org/method/messages.sendMultiMedia
-//
-// See https://core.telegram.org/constructor/inputSingleMedia for reference.
 type InputSingleMedia struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputSingleMedia.
 	Flags bin.Fields
-	// The media
+	// Media field of InputSingleMedia.
 	Media InputMediaClass
-	// Unique client media ID required to prevent message resending
+	// RandomID field of InputSingleMedia.
 	RandomID int64
-	// A caption for the media
+	// Message field of InputSingleMedia.
 	Message string
-	// Message entities¹ for styled text
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of InputSingleMedia.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass

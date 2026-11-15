@@ -32,9 +32,6 @@ var (
 )
 
 // ChatPhotoEmpty represents TL type `chatPhotoEmpty#37c1011c`.
-// Group photo is not set.
-//
-// See https://core.telegram.org/constructor/chatPhotoEmpty for reference.
 type ChatPhotoEmpty struct {
 }
 
@@ -134,27 +131,18 @@ func (c *ChatPhotoEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // ChatPhoto represents TL type `chatPhoto#1c6e1c11`.
-// Group profile photo.
-//
-// See https://core.telegram.org/constructor/chatPhoto for reference.
 type ChatPhoto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatPhoto.
 	Flags bin.Fields
-	// Whether the user has an animated profile picture
+	// HasVideo field of ChatPhoto.
 	HasVideo bool
-	// Photo ID
+	// PhotoID field of ChatPhoto.
 	PhotoID int64
-	// Stripped thumbnail¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files#stripped-thumbnails
+	// StrippedThumb field of ChatPhoto.
 	//
 	// Use SetStrippedThumb and GetStrippedThumb helpers.
 	StrippedThumb []byte
-	// DC where this photo is stored
+	// DCID field of ChatPhoto.
 	DCID int
 }
 
@@ -406,8 +394,6 @@ func (c *ChatPhoto) GetDCID() (value int) {
 const ChatPhotoClassName = "ChatPhoto"
 
 // ChatPhotoClass represents ChatPhoto generic type.
-//
-// See https://core.telegram.org/type/ChatPhoto for reference.
 //
 // Constructors:
 //   - [ChatPhotoEmpty]

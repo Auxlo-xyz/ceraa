@@ -32,41 +32,24 @@ var (
 )
 
 // PaymentsSavedStarGifts represents TL type `payments.savedStarGifts#95f389b1`.
-// Represents a list of gifts¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/payments.savedStarGifts for reference.
 type PaymentsSavedStarGifts struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of PaymentsSavedStarGifts.
 	Flags bin.Fields
-	// Total number of results (can be less than the returned gifts, in which case
-	// next_offset will be set).
+	// Count field of PaymentsSavedStarGifts.
 	Count int
-	// Ternary value: can be not set, set&true, set&false. Can only be set for channels we
-	// own: the value indicates whether we enabled gift notifications¹ for this channel.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#notifications-for-received-channel-gifts
+	// ChatNotificationsEnabled field of PaymentsSavedStarGifts.
 	//
 	// Use SetChatNotificationsEnabled and GetChatNotificationsEnabled helpers.
 	ChatNotificationsEnabled bool
-	// Gifts
+	// Gifts field of PaymentsSavedStarGifts.
 	Gifts []SavedStarGift
-	// Offset to pass to payments.getSavedStarGifts¹ to fetch the next page of results.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.getSavedStarGifts
+	// NextOffset field of PaymentsSavedStarGifts.
 	//
 	// Use SetNextOffset and GetNextOffset helpers.
 	NextOffset string
-	// Channels mentioned in gifts
+	// Chats field of PaymentsSavedStarGifts.
 	Chats []ChatClass
-	// Users mentioned in gifts
+	// Users field of PaymentsSavedStarGifts.
 	Users []UserClass
 }
 

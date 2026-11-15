@@ -32,17 +32,14 @@ var (
 )
 
 // MessagesMessages represents TL type `messages.messages#1d73e7ea`.
-// Full list of messages with auxiliary data.
-//
-// See https://core.telegram.org/constructor/messages.messages for reference.
 type MessagesMessages struct {
-	// List of messages
+	// Messages field of MessagesMessages.
 	Messages []MessageClass
 	// Topics field of MessagesMessages.
 	Topics []ForumTopicClass
-	// List of chats mentioned in dialogs
+	// Chats field of MessagesMessages.
 	Chats []ChatClass
-	// List of users mentioned in messages and chats
+	// Users field of MessagesMessages.
 	Users []UserClass
 }
 
@@ -340,49 +337,32 @@ func (m *MessagesMessages) MapUsers() (value UserClassArray) {
 }
 
 // MessagesMessagesSlice represents TL type `messages.messagesSlice#5f206716`.
-// Incomplete list of messages and auxiliary data.
-//
-// See https://core.telegram.org/constructor/messages.messagesSlice for reference.
 type MessagesMessagesSlice struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesMessagesSlice.
 	Flags bin.Fields
-	// If set, indicates that the results may be inexact
+	// Inexact field of MessagesMessagesSlice.
 	Inexact bool
-	// Total number of messages in the list
+	// Count field of MessagesMessagesSlice.
 	Count int
-	// Rate to use in the offset_rate parameter in the next call to messages.searchGlobal¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/messages.searchGlobal
+	// NextRate field of MessagesMessagesSlice.
 	//
 	// Use SetNextRate and GetNextRate helpers.
 	NextRate int
-	// Indicates the absolute position of messages[0] within the total result set with count
-	// count. This is useful, for example, if the result was fetched using offset_id, and we
-	// need to display a progress/total counter (like photo 134 of 200, for all media in a
-	// chat, we could simply use photo ${offset_id_offset} of ${count}).
+	// OffsetIDOffset field of MessagesMessagesSlice.
 	//
 	// Use SetOffsetIDOffset and GetOffsetIDOffset helpers.
 	OffsetIDOffset int
-	// For global post searches »¹, the remaining amount of free searches, here
-	// query_is_free is related to the current call only, not to the next paginated call, and
-	// all subsequent pagination calls will always be free.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/search#posts-tab
+	// SearchFlood field of MessagesMessagesSlice.
 	//
 	// Use SetSearchFlood and GetSearchFlood helpers.
 	SearchFlood SearchPostsFlood
-	// List of messages
+	// Messages field of MessagesMessagesSlice.
 	Messages []MessageClass
 	// Topics field of MessagesMessagesSlice.
 	Topics []ForumTopicClass
-	// List of chats mentioned in messages
+	// Chats field of MessagesMessagesSlice.
 	Chats []ChatClass
-	// List of users mentioned in messages and chats
+	// Users field of MessagesMessagesSlice.
 	Users []UserClass
 }
 
@@ -886,41 +866,26 @@ func (m *MessagesMessagesSlice) MapUsers() (value UserClassArray) {
 }
 
 // MessagesChannelMessages represents TL type `messages.channelMessages#c776ba4e`.
-// Channel messages
-//
-// See https://core.telegram.org/constructor/messages.channelMessages for reference.
 type MessagesChannelMessages struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of MessagesChannelMessages.
 	Flags bin.Fields
-	// If set, returned results may be inexact
+	// Inexact field of MessagesChannelMessages.
 	Inexact bool
-	// Event count after generation¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Pts field of MessagesChannelMessages.
 	Pts int
-	// Total number of results were found server-side (may not be all included here)
+	// Count field of MessagesChannelMessages.
 	Count int
-	// Indicates the absolute position of messages[0] within the total result set with count
-	// count. This is useful, for example, if the result was fetched using offset_id, and we
-	// need to display a progress/total counter (like photo 134 of 200, for all media in a
-	// chat, we could simply use photo ${offset_id_offset} of ${count}.
+	// OffsetIDOffset field of MessagesChannelMessages.
 	//
 	// Use SetOffsetIDOffset and GetOffsetIDOffset helpers.
 	OffsetIDOffset int
-	// Found messages
+	// Messages field of MessagesChannelMessages.
 	Messages []MessageClass
-	// Forum topic¹ information
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum#forum-topics
+	// Topics field of MessagesChannelMessages.
 	Topics []ForumTopicClass
-	// Chats
+	// Chats field of MessagesChannelMessages.
 	Chats []ChatClass
-	// Users
+	// Users field of MessagesChannelMessages.
 	Users []UserClass
 }
 
@@ -1361,11 +1326,8 @@ func (c *MessagesChannelMessages) MapUsers() (value UserClassArray) {
 }
 
 // MessagesMessagesNotModified represents TL type `messages.messagesNotModified#74535f21`.
-// No new messages matching the query were found
-//
-// See https://core.telegram.org/constructor/messages.messagesNotModified for reference.
 type MessagesMessagesNotModified struct {
-	// Number of results found server-side by the given query
+	// Count field of MessagesMessagesNotModified.
 	Count int
 }
 
@@ -1500,8 +1462,6 @@ const MessagesMessagesClassName = "messages.Messages"
 
 // MessagesMessagesClass represents messages.Messages generic type.
 //
-// See https://core.telegram.org/type/messages.Messages for reference.
-//
 // Constructors:
 //   - [MessagesMessages]
 //   - [MessagesMessagesSlice]
@@ -1562,16 +1522,16 @@ type ModifiedMessagesMessages interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// List of messages
+	// Messages field of MessagesMessages.
 	GetMessages() (value []MessageClass)
 
 	// Topics field of MessagesMessages.
 	GetTopics() (value []ForumTopicClass)
 
-	// List of chats mentioned in dialogs
+	// Chats field of MessagesMessages.
 	GetChats() (value []ChatClass)
 
-	// List of users mentioned in messages and chats
+	// Users field of MessagesMessages.
 	GetUsers() (value []UserClass)
 }
 

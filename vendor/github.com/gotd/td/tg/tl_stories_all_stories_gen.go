@@ -32,24 +32,12 @@ var (
 )
 
 // StoriesAllStoriesNotModified represents TL type `stories.allStoriesNotModified#1158fe3e`.
-// The list of active (or active and hidden) stories¹ has not changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#watching-stories
-//
-// See https://core.telegram.org/constructor/stories.allStoriesNotModified for reference.
 type StoriesAllStoriesNotModified struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesAllStoriesNotModified.
 	Flags bin.Fields
-	// State to use to ask for updates
+	// State field of StoriesAllStoriesNotModified.
 	State string
-	// Current stealth mode¹ information
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#stealth-mode
+	// StealthMode field of StoriesAllStoriesNotModified.
 	StealthMode StoriesStealthMode
 }
 
@@ -221,37 +209,22 @@ func (a *StoriesAllStoriesNotModified) GetStealthMode() (value StoriesStealthMod
 }
 
 // StoriesAllStories represents TL type `stories.allStories#6efc5e81`.
-// Full list of active (or active and hidden) stories¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories#watching-stories
-//
-// See https://core.telegram.org/constructor/stories.allStories for reference.
 type StoriesAllStories struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of StoriesAllStories.
 	Flags bin.Fields
-	// Whether more results can be fetched as described here »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#watching-stories
+	// HasMore field of StoriesAllStories.
 	HasMore bool
-	// Total number of active (or active and hidden) stories
+	// Count field of StoriesAllStories.
 	Count int
-	// State to use for pagination
+	// State field of StoriesAllStories.
 	State string
-	// Stories
+	// PeerStories field of StoriesAllStories.
 	PeerStories []PeerStories
-	// Mentioned chats
+	// Chats field of StoriesAllStories.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of StoriesAllStories.
 	Users []UserClass
-	// Current stealth mode¹ information
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#stealth-mode
+	// StealthMode field of StoriesAllStories.
 	StealthMode StoriesStealthMode
 }
 
@@ -621,8 +594,6 @@ const StoriesAllStoriesClassName = "stories.AllStories"
 
 // StoriesAllStoriesClass represents stories.AllStories generic type.
 //
-// See https://core.telegram.org/type/stories.AllStories for reference.
-//
 // Constructors:
 //   - [StoriesAllStoriesNotModified]
 //   - [StoriesAllStories]
@@ -656,13 +627,10 @@ type StoriesAllStoriesClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// State to use to ask for updates
+	// State field of StoriesAllStoriesNotModified.
 	GetState() (value string)
 
-	// Current stealth mode¹ information
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stories#stealth-mode
+	// StealthMode field of StoriesAllStoriesNotModified.
 	GetStealthMode() (value StoriesStealthMode)
 
 	// AsModified tries to map StoriesAllStoriesClass to StoriesAllStories.

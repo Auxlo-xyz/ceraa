@@ -32,9 +32,6 @@ var (
 )
 
 // HelpPassportConfigNotModified represents TL type `help.passportConfigNotModified#bfb9f457`.
-// Password configuration not modified
-//
-// See https://core.telegram.org/constructor/help.passportConfigNotModified for reference.
 type HelpPassportConfigNotModified struct {
 }
 
@@ -134,19 +131,10 @@ func (p *HelpPassportConfigNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // HelpPassportConfig represents TL type `help.passportConfig#a098d6af`.
-// Telegram passport¹ configuration
-//
-// Links:
-//  1. https://core.telegram.org/passport
-//
-// See https://core.telegram.org/constructor/help.passportConfig for reference.
 type HelpPassportConfig struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of HelpPassportConfig.
 	Hash int
-	// Localization
+	// CountriesLangs field of HelpPassportConfig.
 	CountriesLangs DataJSON
 }
 
@@ -305,8 +293,6 @@ func (p *HelpPassportConfig) GetCountriesLangs() (value DataJSON) {
 const HelpPassportConfigClassName = "help.PassportConfig"
 
 // HelpPassportConfigClass represents help.PassportConfig generic type.
-//
-// See https://core.telegram.org/type/help.PassportConfig for reference.
 //
 // Constructors:
 //   - [HelpPassportConfigNotModified]

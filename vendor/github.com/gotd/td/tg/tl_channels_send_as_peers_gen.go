@@ -32,15 +32,12 @@ var (
 )
 
 // ChannelsSendAsPeers represents TL type `channels.sendAsPeers#f496b0c6`.
-// A list of peers that can be used to send messages in a specific group
-//
-// See https://core.telegram.org/constructor/channels.sendAsPeers for reference.
 type ChannelsSendAsPeers struct {
-	// Peers that can be used to send messages to the group
+	// Peers field of ChannelsSendAsPeers.
 	Peers []SendAsPeer
-	// Mentioned chats
+	// Chats field of ChannelsSendAsPeers.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of ChannelsSendAsPeers.
 	Users []UserClass
 }
 

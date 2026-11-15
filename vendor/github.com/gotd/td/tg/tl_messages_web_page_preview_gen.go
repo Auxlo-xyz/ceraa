@@ -32,19 +32,12 @@ var (
 )
 
 // MessagesWebPagePreview represents TL type `messages.webPagePreview#8c9a88ac`.
-// Represents a webpage preview.
-//
-// See https://core.telegram.org/constructor/messages.webPagePreview for reference.
 type MessagesWebPagePreview struct {
-	// The messageMediaWebPage¹ or a messageMediaEmpty² if there is no preview.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/messageMediaWebPage
-	//  2) https://core.telegram.org/constructor/messageMediaEmpty
+	// Media field of MessagesWebPagePreview.
 	Media MessageMediaClass
-	// Chats mentioned in the gift field.
+	// Chats field of MessagesWebPagePreview.
 	Chats []ChatClass
-	// Users mentioned within the media object.
+	// Users field of MessagesWebPagePreview.
 	Users []UserClass
 }
 

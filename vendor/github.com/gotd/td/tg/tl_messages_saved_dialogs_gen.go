@@ -32,23 +32,14 @@ var (
 )
 
 // MessagesSavedDialogs represents TL type `messages.savedDialogs#f83ae221`.
-// Represents some saved message dialogs »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/saved-messages
-//
-// See https://core.telegram.org/constructor/messages.savedDialogs for reference.
 type MessagesSavedDialogs struct {
-	// Saved message dialogs »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/saved-messages
+	// Dialogs field of MessagesSavedDialogs.
 	Dialogs []SavedDialogClass
-	// List of last messages from each saved dialog
+	// Messages field of MessagesSavedDialogs.
 	Messages []MessageClass
-	// Mentioned chats
+	// Chats field of MessagesSavedDialogs.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of MessagesSavedDialogs.
 	Users []UserClass
 }
 
@@ -346,22 +337,16 @@ func (s *MessagesSavedDialogs) MapUsers() (value UserClassArray) {
 }
 
 // MessagesSavedDialogsSlice represents TL type `messages.savedDialogsSlice#44ba9dd9`.
-// Incomplete list of saved message dialogs »¹ with messages and auxiliary data.
-//
-// Links:
-//  1. https://core.telegram.org/api/saved-messages
-//
-// See https://core.telegram.org/constructor/messages.savedDialogsSlice for reference.
 type MessagesSavedDialogsSlice struct {
-	// Total number of saved message dialogs
+	// Count field of MessagesSavedDialogsSlice.
 	Count int
-	// List of saved message dialogs
+	// Dialogs field of MessagesSavedDialogsSlice.
 	Dialogs []SavedDialogClass
-	// List of last messages from dialogs
+	// Messages field of MessagesSavedDialogsSlice.
 	Messages []MessageClass
-	// Mentioned chats
+	// Chats field of MessagesSavedDialogsSlice.
 	Chats []ChatClass
-	// Mentioned users
+	// Users field of MessagesSavedDialogsSlice.
 	Users []UserClass
 }
 
@@ -684,14 +669,8 @@ func (s *MessagesSavedDialogsSlice) MapUsers() (value UserClassArray) {
 }
 
 // MessagesSavedDialogsNotModified represents TL type `messages.savedDialogsNotModified#c01f6fe8`.
-// The saved dialogs haven't changed
-//
-// See https://core.telegram.org/constructor/messages.savedDialogsNotModified for reference.
 type MessagesSavedDialogsNotModified struct {
-	// Number of saved dialogs¹ found server-side by the query
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/saved-messages
+	// Count field of MessagesSavedDialogsNotModified.
 	Count int
 }
 
@@ -826,8 +805,6 @@ const MessagesSavedDialogsClassName = "messages.SavedDialogs"
 
 // MessagesSavedDialogsClass represents messages.SavedDialogs generic type.
 //
-// See https://core.telegram.org/type/messages.SavedDialogs for reference.
-//
 // Constructors:
 //   - [MessagesSavedDialogs]
 //   - [MessagesSavedDialogsSlice]
@@ -886,19 +863,16 @@ type ModifiedMessagesSavedDialogs interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Saved message dialogs »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/saved-messages
+	// Dialogs field of MessagesSavedDialogs.
 	GetDialogs() (value []SavedDialogClass)
 
-	// List of last messages from each saved dialog
+	// Messages field of MessagesSavedDialogs.
 	GetMessages() (value []MessageClass)
 
-	// Mentioned chats
+	// Chats field of MessagesSavedDialogs.
 	GetChats() (value []ChatClass)
 
-	// Mentioned users
+	// Users field of MessagesSavedDialogs.
 	GetUsers() (value []UserClass)
 }
 

@@ -32,31 +32,18 @@ var (
 )
 
 // ChannelParticipant represents TL type `channelParticipant#1bd54456`.
-// Channel/supergroup participant
-//
-// See https://core.telegram.org/constructor/channelParticipant for reference.
 type ChannelParticipant struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelParticipant.
 	Flags bin.Fields
-	// Participant user ID
+	// UserID field of ChannelParticipant.
 	UserID int64
-	// Date joined
+	// Date field of ChannelParticipant.
 	Date int
-	// If set, contains the expiration date of the current Telegram Star subscription period
-	// »¹ for the specified participant.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-subscriptions
+	// SubscriptionUntilDate field of ChannelParticipant.
 	//
 	// Use SetSubscriptionUntilDate and GetSubscriptionUntilDate helpers.
 	SubscriptionUntilDate int
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChannelParticipant.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -318,35 +305,22 @@ func (c *ChannelParticipant) GetRank() (value string, ok bool) {
 }
 
 // ChannelParticipantSelf represents TL type `channelParticipantSelf#a9478a1a`.
-// Myself
-//
-// See https://core.telegram.org/constructor/channelParticipantSelf for reference.
 type ChannelParticipantSelf struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelParticipantSelf.
 	Flags bin.Fields
-	// Whether I joined upon specific approval of an admin
+	// ViaRequest field of ChannelParticipantSelf.
 	ViaRequest bool
-	// User ID
+	// UserID field of ChannelParticipantSelf.
 	UserID int64
-	// User that invited me to the channel/supergroup
+	// InviterID field of ChannelParticipantSelf.
 	InviterID int64
-	// When did I join the channel/supergroup
+	// Date field of ChannelParticipantSelf.
 	Date int
-	// If set, contains the expiration date of the current Telegram Star subscription period
-	// »¹ for the specified participant.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-subscriptions
+	// SubscriptionUntilDate field of ChannelParticipantSelf.
 	//
 	// Use SetSubscriptionUntilDate and GetSubscriptionUntilDate helpers.
 	SubscriptionUntilDate int
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChannelParticipantSelf.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -666,23 +640,14 @@ func (c *ChannelParticipantSelf) GetRank() (value string, ok bool) {
 }
 
 // ChannelParticipantCreator represents TL type `channelParticipantCreator#2fe601d3`.
-// Channel/supergroup creator
-//
-// See https://core.telegram.org/constructor/channelParticipantCreator for reference.
 type ChannelParticipantCreator struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelParticipantCreator.
 	Flags bin.Fields
-	// User ID
+	// UserID field of ChannelParticipantCreator.
 	UserID int64
-	// Creator admin rights
+	// AdminRights field of ChannelParticipantCreator.
 	AdminRights ChatAdminRights
-	// The participant's tag »¹, defaults to "Owner" if not set.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChannelParticipantCreator.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -900,38 +865,26 @@ func (c *ChannelParticipantCreator) GetRank() (value string, ok bool) {
 }
 
 // ChannelParticipantAdmin represents TL type `channelParticipantAdmin#34c3bb53`.
-// Admin
-//
-// See https://core.telegram.org/constructor/channelParticipantAdmin for reference.
 type ChannelParticipantAdmin struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelParticipantAdmin.
 	Flags bin.Fields
-	// Can this admin promote other admins with the same permissions?
+	// CanEdit field of ChannelParticipantAdmin.
 	CanEdit bool
-	// Is this the current user
+	// Self field of ChannelParticipantAdmin.
 	Self bool
-	// Admin user ID
+	// UserID field of ChannelParticipantAdmin.
 	UserID int64
-	// User that invited the admin to the channel/group
+	// InviterID field of ChannelParticipantAdmin.
 	//
 	// Use SetInviterID and GetInviterID helpers.
 	InviterID int64
-	// User that promoted the user to admin
+	// PromotedBy field of ChannelParticipantAdmin.
 	PromotedBy int64
-	// When did the user join
+	// Date field of ChannelParticipantAdmin.
 	Date int
-	// Admin rights¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights
+	// AdminRights field of ChannelParticipantAdmin.
 	AdminRights ChatAdminRights
-	// The participant's tag »¹, defaults to "Admin" if not set.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChannelParticipantAdmin.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -1309,32 +1262,20 @@ func (c *ChannelParticipantAdmin) GetRank() (value string, ok bool) {
 }
 
 // ChannelParticipantBanned represents TL type `channelParticipantBanned#d5f0ad91`.
-// Banned/kicked user
-//
-// See https://core.telegram.org/constructor/channelParticipantBanned for reference.
 type ChannelParticipantBanned struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChannelParticipantBanned.
 	Flags bin.Fields
-	// Whether the user has left the group
+	// Left field of ChannelParticipantBanned.
 	Left bool
-	// The banned peer
+	// Peer field of ChannelParticipantBanned.
 	Peer PeerClass
-	// User was kicked by the specified admin
+	// KickedBy field of ChannelParticipantBanned.
 	KickedBy int64
-	// When did the user join the group
+	// Date field of ChannelParticipantBanned.
 	Date int
-	// Banned rights¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rights
+	// BannedRights field of ChannelParticipantBanned.
 	BannedRights ChatBannedRights
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChannelParticipantBanned.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -1640,11 +1581,8 @@ func (c *ChannelParticipantBanned) GetRank() (value string, ok bool) {
 }
 
 // ChannelParticipantLeft represents TL type `channelParticipantLeft#1b03f006`.
-// A participant that left the channel/supergroup
-//
-// See https://core.telegram.org/constructor/channelParticipantLeft for reference.
 type ChannelParticipantLeft struct {
-	// The peer that left
+	// Peer field of ChannelParticipantLeft.
 	Peer PeerClass
 }
 
@@ -1783,8 +1721,6 @@ func (c *ChannelParticipantLeft) GetPeer() (value PeerClass) {
 const ChannelParticipantClassName = "ChannelParticipant"
 
 // ChannelParticipantClass represents ChannelParticipant generic type.
-//
-// See https://core.telegram.org/type/ChannelParticipant for reference.
 //
 // Constructors:
 //   - [ChannelParticipant]

@@ -32,8 +32,6 @@ var (
 )
 
 // EphemeralWelcomeMessagesNotModified represents TL type `ephemeral.welcomeMessagesNotModified#59ffdb31`.
-//
-// See https://core.telegram.org/constructor/ephemeral.welcomeMessagesNotModified for reference.
 type EphemeralWelcomeMessagesNotModified struct {
 }
 
@@ -133,8 +131,6 @@ func (w *EphemeralWelcomeMessagesNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // EphemeralWelcomeMessages represents TL type `ephemeral.welcomeMessages#104fc872`.
-//
-// See https://core.telegram.org/constructor/ephemeral.welcomeMessages for reference.
 type EphemeralWelcomeMessages struct {
 	// Hash field of EphemeralWelcomeMessages.
 	Hash int64
@@ -312,8 +308,6 @@ func (w *EphemeralWelcomeMessages) GetMessages() (value []EphemeralMessage) {
 const EphemeralWelcomeMessagesClassName = "ephemeral.WelcomeMessages"
 
 // EphemeralWelcomeMessagesClass represents ephemeral.WelcomeMessages generic type.
-//
-// See https://core.telegram.org/type/ephemeral.WelcomeMessages for reference.
 //
 // Constructors:
 //   - [EphemeralWelcomeMessagesNotModified]

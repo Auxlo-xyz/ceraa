@@ -32,8 +32,6 @@ var (
 )
 
 // ShareThemeBackdropOption represents TL type `shareThemeBackdropOption#45c1d652`.
-//
-// See https://core.telegram.org/constructor/shareThemeBackdropOption for reference.
 type ShareThemeBackdropOption struct {
 	// BackdropID field of ShareThemeBackdropOption.
 	BackdropID int

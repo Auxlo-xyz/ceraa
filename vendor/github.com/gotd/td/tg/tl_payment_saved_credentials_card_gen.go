@@ -32,13 +32,10 @@ var (
 )
 
 // PaymentSavedCredentialsCard represents TL type `paymentSavedCredentialsCard#cdc27a1f`.
-// Saved credit card
-//
-// See https://core.telegram.org/constructor/paymentSavedCredentialsCard for reference.
 type PaymentSavedCredentialsCard struct {
-	// Card ID
+	// ID field of PaymentSavedCredentialsCard.
 	ID string
-	// Title
+	// Title field of PaymentSavedCredentialsCard.
 	Title string
 }
 

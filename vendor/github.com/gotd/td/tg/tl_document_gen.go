@@ -32,11 +32,8 @@ var (
 )
 
 // DocumentEmpty represents TL type `documentEmpty#36f8c871`.
-// Empty constructor, document doesn't exist.
-//
-// See https://core.telegram.org/constructor/documentEmpty for reference.
 type DocumentEmpty struct {
-	// Document ID or 0
+	// ID field of DocumentEmpty.
 	ID int64
 }
 
@@ -167,41 +164,32 @@ func (d *DocumentEmpty) GetID() (value int64) {
 }
 
 // Document represents TL type `document#8fd4c4d8`.
-// Document
-//
-// See https://core.telegram.org/constructor/document for reference.
 type Document struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Document.
 	Flags bin.Fields
-	// Document ID
+	// ID field of Document.
 	ID int64
-	// Check sum, dependent on document ID
+	// AccessHash field of Document.
 	AccessHash int64
-	// File reference¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/file-references
+	// FileReference field of Document.
 	FileReference []byte
-	// Creation date
+	// Date field of Document.
 	Date int
-	// MIME type
+	// MimeType field of Document.
 	MimeType string
-	// Size
+	// Size field of Document.
 	Size int64
-	// Thumbnails
+	// Thumbs field of Document.
 	//
 	// Use SetThumbs and GetThumbs helpers.
 	Thumbs []PhotoSizeClass
-	// Video thumbnails
+	// VideoThumbs field of Document.
 	//
 	// Use SetVideoThumbs and GetVideoThumbs helpers.
 	VideoThumbs []VideoSizeClass
-	// DC ID
+	// DCID field of Document.
 	DCID int
-	// Attributes
+	// Attributes field of Document.
 	Attributes []DocumentAttributeClass
 }
 
@@ -690,8 +678,6 @@ const DocumentClassName = "Document"
 
 // DocumentClass represents Document generic type.
 //
-// See https://core.telegram.org/type/Document for reference.
-//
 // Constructors:
 //   - [DocumentEmpty]
 //   - [Document]
@@ -725,7 +711,7 @@ type DocumentClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Document ID or 0
+	// ID field of DocumentEmpty.
 	GetID() (value int64)
 
 	// AsNotEmpty tries to map DocumentClass to Document.

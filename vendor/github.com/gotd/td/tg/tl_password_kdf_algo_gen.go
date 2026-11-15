@@ -32,10 +32,6 @@ var (
 )
 
 // PasswordKdfAlgoUnknown represents TL type `passwordKdfAlgoUnknown#d45ab096`.
-// Unknown KDF (most likely, the client is outdated and does not support the specified
-// KDF algorithm)
-//
-// See https://core.telegram.org/constructor/passwordKdfAlgoUnknown for reference.
 type PasswordKdfAlgoUnknown struct {
 }
 
@@ -135,32 +131,14 @@ func (p *PasswordKdfAlgoUnknown) DecodeBare(b *bin.Buffer) error {
 }
 
 // PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow represents TL type `passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow#3a912d4a`.
-// This key derivation algorithm defines that SRP 2FA login¹ must be used
-//
-// Links:
-//  1. https://core.telegram.org/api/srp
-//
-// See https://core.telegram.org/constructor/passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow for reference.
 type PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow struct {
-	// One of two salts used by the derivation function (see SRP 2FA login¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// Salt1 field of PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow.
 	Salt1 []byte
-	// One of two salts used by the derivation function (see SRP 2FA login¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// Salt2 field of PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow.
 	Salt2 []byte
-	// Base (see SRP 2FA login¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// G field of PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow.
 	G int
-	// 2048-bit modulus (see SRP 2FA login¹)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/srp
+	// P field of PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow.
 	P []byte
 }
 
@@ -371,8 +349,6 @@ func (p *PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow) GetP
 const PasswordKdfAlgoClassName = "PasswordKdfAlgo"
 
 // PasswordKdfAlgoClass represents PasswordKdfAlgo generic type.
-//
-// See https://core.telegram.org/type/PasswordKdfAlgo for reference.
 //
 // Constructors:
 //   - [PasswordKdfAlgoUnknown]

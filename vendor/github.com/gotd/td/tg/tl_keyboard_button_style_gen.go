@@ -32,29 +32,16 @@ var (
 )
 
 // KeyboardButtonStyle represents TL type `keyboardButtonStyle#4fdd3430`.
-// This constructor allows setting a custom background color and custom emoji label for a
-// button, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/buttons#button-styles
-//
-// See https://core.telegram.org/constructor/keyboardButtonStyle for reference.
 type KeyboardButtonStyle struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of KeyboardButtonStyle.
 	Flags bin.Fields
-	// A dark blue color, recommended for main actions.
+	// BgPrimary field of KeyboardButtonStyle.
 	BgPrimary bool
-	// A red color, recommended for destructive actions.
+	// BgDanger field of KeyboardButtonStyle.
 	BgDanger bool
-	// A green color, recommended for positive actions.
+	// BgSuccess field of KeyboardButtonStyle.
 	BgSuccess bool
-	// The ID of a custom emoji¹ to be displayed before the button's label.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/custom-emoji
+	// Icon field of KeyboardButtonStyle.
 	//
 	// Use SetIcon and GetIcon helpers.
 	Icon int64

@@ -32,15 +32,12 @@ var (
 )
 
 // AccountAutoDownloadSettings represents TL type `account.autoDownloadSettings#63cacf26`.
-// Media autodownload settings
-//
-// See https://core.telegram.org/constructor/account.autoDownloadSettings for reference.
 type AccountAutoDownloadSettings struct {
-	// Low data usage preset
+	// Low field of AccountAutoDownloadSettings.
 	Low AutoDownloadSettings
-	// Medium data usage preset
+	// Medium field of AccountAutoDownloadSettings.
 	Medium AutoDownloadSettings
-	// High data usage preset
+	// High field of AccountAutoDownloadSettings.
 	High AutoDownloadSettings
 }
 

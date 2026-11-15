@@ -32,20 +32,14 @@ var (
 )
 
 // QuickReply represents TL type `quickReply#697102b`.
-// A quick reply shortcut¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/business#quick-reply-shortcuts
-//
-// See https://core.telegram.org/constructor/quickReply for reference.
 type QuickReply struct {
-	// Unique shortcut ID.
+	// ShortcutID field of QuickReply.
 	ShortcutID int
-	// Shortcut name.
+	// Shortcut field of QuickReply.
 	Shortcut string
-	// ID of the last message in the shortcut.
+	// TopMessage field of QuickReply.
 	TopMessage int
-	// Total number of messages in the shortcut.
+	// Count field of QuickReply.
 	Count int
 }
 

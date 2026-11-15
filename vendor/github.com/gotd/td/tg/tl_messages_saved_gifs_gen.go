@@ -32,9 +32,6 @@ var (
 )
 
 // MessagesSavedGifsNotModified represents TL type `messages.savedGifsNotModified#e8025ca2`.
-// No new saved gifs were found
-//
-// See https://core.telegram.org/constructor/messages.savedGifsNotModified for reference.
 type MessagesSavedGifsNotModified struct {
 }
 
@@ -134,16 +131,10 @@ func (s *MessagesSavedGifsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // MessagesSavedGifs represents TL type `messages.savedGifs#84a02a0d`.
-// Saved gifs
-//
-// See https://core.telegram.org/constructor/messages.savedGifs for reference.
 type MessagesSavedGifs struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of MessagesSavedGifs.
 	Hash int64
-	// List of saved gifs
+	// Gifs field of MessagesSavedGifs.
 	Gifs []DocumentClass
 }
 
@@ -325,8 +316,6 @@ func (s *MessagesSavedGifs) MapGifs() (value DocumentClassArray) {
 const MessagesSavedGifsClassName = "messages.SavedGifs"
 
 // MessagesSavedGifsClass represents messages.SavedGifs generic type.
-//
-// See https://core.telegram.org/type/messages.SavedGifs for reference.
 //
 // Constructors:
 //   - [MessagesSavedGifsNotModified]

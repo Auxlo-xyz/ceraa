@@ -32,23 +32,16 @@ var (
 )
 
 // ReactionCount represents TL type `reactionCount#a3d1cb80`.
-// Reactions
-//
-// See https://core.telegram.org/constructor/reactionCount for reference.
 type ReactionCount struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ReactionCount.
 	Flags bin.Fields
-	// If set, indicates that the current user also sent this reaction. The integer value
-	// indicates when was the reaction added: the bigger the value, the newer the reaction.
+	// ChosenOrder field of ReactionCount.
 	//
 	// Use SetChosenOrder and GetChosenOrder helpers.
 	ChosenOrder int
-	// The reaction.
+	// Reaction field of ReactionCount.
 	Reaction ReactionClass
-	// Number of users that reacted with this emoji.
+	// Count field of ReactionCount.
 	Count int
 }
 

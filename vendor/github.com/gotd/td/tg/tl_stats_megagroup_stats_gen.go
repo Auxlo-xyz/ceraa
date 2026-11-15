@@ -32,46 +32,40 @@ var (
 )
 
 // StatsMegagroupStats represents TL type `stats.megagroupStats#ef7ff916`.
-// Supergroup statistics¹
-//
-// Links:
-//  1. https://core.telegram.org/api/stats
-//
-// See https://core.telegram.org/constructor/stats.megagroupStats for reference.
 type StatsMegagroupStats struct {
-	// Period in consideration
+	// Period field of StatsMegagroupStats.
 	Period StatsDateRangeDays
-	// Member count change for period in consideration
+	// Members field of StatsMegagroupStats.
 	Members StatsAbsValueAndPrev
-	// Message number change for period in consideration
+	// Messages field of StatsMegagroupStats.
 	Messages StatsAbsValueAndPrev
-	// Number of users that viewed messages, for range in consideration
+	// Viewers field of StatsMegagroupStats.
 	Viewers StatsAbsValueAndPrev
-	// Number of users that posted messages, for range in consideration
+	// Posters field of StatsMegagroupStats.
 	Posters StatsAbsValueAndPrev
-	// Supergroup growth graph (absolute subscriber count)
+	// GrowthGraph field of StatsMegagroupStats.
 	GrowthGraph StatsGraphClass
-	// Members growth (relative subscriber count)
+	// MembersGraph field of StatsMegagroupStats.
 	MembersGraph StatsGraphClass
-	// New members by source graph
+	// NewMembersBySourceGraph field of StatsMegagroupStats.
 	NewMembersBySourceGraph StatsGraphClass
-	// Subscriber language graph (pie chart)
+	// LanguagesGraph field of StatsMegagroupStats.
 	LanguagesGraph StatsGraphClass
-	// Message activity graph (stacked bar graph, message type)
+	// MessagesGraph field of StatsMegagroupStats.
 	MessagesGraph StatsGraphClass
-	// Group activity graph (deleted, modified messages, blocked users)
+	// ActionsGraph field of StatsMegagroupStats.
 	ActionsGraph StatsGraphClass
-	// Activity per hour graph (absolute)
+	// TopHoursGraph field of StatsMegagroupStats.
 	TopHoursGraph StatsGraphClass
-	// Activity per day of week graph (absolute)
+	// WeekdaysGraph field of StatsMegagroupStats.
 	WeekdaysGraph StatsGraphClass
-	// Info about most active group members
+	// TopPosters field of StatsMegagroupStats.
 	TopPosters []StatsGroupTopPoster
-	// Info about most active group admins
+	// TopAdmins field of StatsMegagroupStats.
 	TopAdmins []StatsGroupTopAdmin
-	// Info about most active group inviters
+	// TopInviters field of StatsMegagroupStats.
 	TopInviters []StatsGroupTopInviter
-	// Info about users mentioned in statistics
+	// Users field of StatsMegagroupStats.
 	Users []UserClass
 }
 

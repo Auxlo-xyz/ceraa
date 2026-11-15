@@ -32,26 +32,16 @@ var (
 )
 
 // BotVerifierSettings represents TL type `botVerifierSettings#a12aefff`.
-// Info about the current verifier bot »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/verification
-//
-// See https://core.telegram.org/constructor/botVerifierSettings for reference.
 type BotVerifierSettings struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of BotVerifierSettings.
 	Flags bin.Fields
-	// Indicates whether the bot is allowed to set a custom description field for individual
-	// verified peers, different from the custom_description provided here.
+	// CanModifyCustomDescription field of BotVerifierSettings.
 	CanModifyCustomDescription bool
-	// Verification icon
+	// Icon field of BotVerifierSettings.
 	Icon int64
-	// The name of the organization that provides the verification
+	// Company field of BotVerifierSettings.
 	Company string
-	// An optional default description for the verification
+	// CustomDescription field of BotVerifierSettings.
 	//
 	// Use SetCustomDescription and GetCustomDescription helpers.
 	CustomDescription TextWithEntities

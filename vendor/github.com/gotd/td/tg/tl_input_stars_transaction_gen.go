@@ -32,21 +32,12 @@ var (
 )
 
 // InputStarsTransaction represents TL type `inputStarsTransaction#206ae6d1`.
-// Used to fetch info about a Telegram Star transaction »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars#balance-and-transaction-history
-//
-// See https://core.telegram.org/constructor/inputStarsTransaction for reference.
 type InputStarsTransaction struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputStarsTransaction.
 	Flags bin.Fields
-	// If set, fetches info about the refund transaction for this transaction.
+	// Refund field of InputStarsTransaction.
 	Refund bool
-	// Transaction ID.
+	// ID field of InputStarsTransaction.
 	ID string
 }
 

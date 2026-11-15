@@ -32,82 +32,52 @@ var (
 )
 
 // SponsoredMessage represents TL type `sponsoredMessage#7dbf8673`.
-// A sponsored message¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/sponsored-messages
-//
-// See https://core.telegram.org/constructor/sponsoredMessage for reference.
 type SponsoredMessage struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of SponsoredMessage.
 	Flags bin.Fields
-	// Whether the message needs to be labeled as "recommended" instead of "sponsored"
+	// Recommended field of SponsoredMessage.
 	Recommended bool
-	// Whether this message can be reported as specified here »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/sponsored-messages#reporting-sponsored-messages
+	// CanReport field of SponsoredMessage.
 	CanReport bool
-	// Message ID
+	// RandomID field of SponsoredMessage.
 	RandomID []byte
-	// Contains the URL to open when the user clicks on the sponsored message.
+	// URL field of SponsoredMessage.
 	URL string
-	// Contains the title of the sponsored message.
+	// Title field of SponsoredMessage.
 	Title string
-	// Sponsored message
+	// Message field of SponsoredMessage.
 	Message string
-	// Message entities for styled text¹ in message.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// Entities field of SponsoredMessage.
 	//
 	// Use SetEntities and GetEntities helpers.
 	Entities []MessageEntityClass
-	// If set, contains a custom profile photo bubble that should be displayed for the
-	// sponsored message, like for messages sent in groups.
+	// Photo field of SponsoredMessage.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo PhotoClass
-	// If set, contains some media.
+	// Media field of SponsoredMessage.
 	//
 	// Use SetMedia and GetMedia helpers.
 	Media MessageMediaClass
-	// If set, the sponsored message should use the message accent color »¹ specified in
-	// color.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/colors
+	// Color field of SponsoredMessage.
 	//
 	// Use SetColor and GetColor helpers.
 	Color PeerColorClass
-	// Label of the sponsored message button.
+	// ButtonText field of SponsoredMessage.
 	ButtonText string
-	// If set, contains additional information about the sponsor to be shown along with the
-	// message.
+	// SponsorInfo field of SponsoredMessage.
 	//
 	// Use SetSponsorInfo and GetSponsorInfo helpers.
 	SponsorInfo string
-	// If set, contains additional information about the sponsored message to be shown along
-	// with the message.
+	// AdditionalInfo field of SponsoredMessage.
 	//
 	// Use SetAdditionalInfo and GetAdditionalInfo helpers.
 	AdditionalInfo string
-	// For sponsored messages to show on channel videos »¹, allow the user to hide the ad
-	// only after the specified amount of seconds.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/sponsored-messages#getting-sponsored-video-advertisements
+	// MinDisplayDuration field of SponsoredMessage.
 	//
 	// Use SetMinDisplayDuration and GetMinDisplayDuration helpers.
 	MinDisplayDuration int
-	// For sponsored messages to show on channel videos »¹, autohide the ad after after the
-	// specified amount of seconds.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/sponsored-messages#getting-sponsored-video-advertisements
+	// MaxDisplayDuration field of SponsoredMessage.
 	//
 	// Use SetMaxDisplayDuration and GetMaxDisplayDuration helpers.
 	MaxDisplayDuration int

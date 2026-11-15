@@ -32,13 +32,10 @@ var (
 )
 
 // PageCaption represents TL type `pageCaption#6f747657`.
-// Page caption
-//
-// See https://core.telegram.org/constructor/pageCaption for reference.
 type PageCaption struct {
-	// Caption
+	// Text field of PageCaption.
 	Text RichTextClass
-	// Credits
+	// Credit field of PageCaption.
 	Credit RichTextClass
 }
 

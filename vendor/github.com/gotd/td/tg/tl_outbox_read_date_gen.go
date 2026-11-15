@@ -32,11 +32,8 @@ var (
 )
 
 // OutboxReadDate represents TL type `outboxReadDate#3bb842ac`.
-// Exact read date of a private message we sent to another user.
-//
-// See https://core.telegram.org/constructor/outboxReadDate for reference.
 type OutboxReadDate struct {
-	// UNIX timestamp with the read date.
+	// Date field of OutboxReadDate.
 	Date int
 }
 

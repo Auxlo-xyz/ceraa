@@ -32,13 +32,10 @@ var (
 )
 
 // MessagesExportedChatInvite represents TL type `messages.exportedChatInvite#1871be50`.
-// Info about a chat invite
-//
-// See https://core.telegram.org/constructor/messages.exportedChatInvite for reference.
 type MessagesExportedChatInvite struct {
-	// Info about the chat invite
+	// Invite field of MessagesExportedChatInvite.
 	Invite ExportedChatInviteClass
-	// Mentioned users
+	// Users field of MessagesExportedChatInvite.
 	Users []UserClass
 }
 
@@ -222,15 +219,12 @@ func (e *MessagesExportedChatInvite) MapUsers() (value UserClassArray) {
 }
 
 // MessagesExportedChatInviteReplaced represents TL type `messages.exportedChatInviteReplaced#222600ef`.
-// The specified chat invite was replaced with another one
-//
-// See https://core.telegram.org/constructor/messages.exportedChatInviteReplaced for reference.
 type MessagesExportedChatInviteReplaced struct {
-	// The replaced chat invite
+	// Invite field of MessagesExportedChatInviteReplaced.
 	Invite ExportedChatInviteClass
-	// The invite that replaces the previous invite
+	// NewInvite field of MessagesExportedChatInviteReplaced.
 	NewInvite ExportedChatInviteClass
-	// Mentioned users
+	// Users field of MessagesExportedChatInviteReplaced.
 	Users []UserClass
 }
 
@@ -448,8 +442,6 @@ const MessagesExportedChatInviteClassName = "messages.ExportedChatInvite"
 
 // MessagesExportedChatInviteClass represents messages.ExportedChatInvite generic type.
 //
-// See https://core.telegram.org/type/messages.ExportedChatInvite for reference.
-//
 // Constructors:
 //   - [MessagesExportedChatInvite]
 //   - [MessagesExportedChatInviteReplaced]
@@ -483,12 +475,12 @@ type MessagesExportedChatInviteClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Info about the chat invite
+	// Invite field of MessagesExportedChatInvite.
 	GetInvite() (value ExportedChatInviteClass)
 
-	// Mentioned users
+	// Users field of MessagesExportedChatInvite.
 	GetUsers() (value []UserClass)
-	// Mentioned users
+	// Users field of MessagesExportedChatInvite.
 	MapUsers() (value UserClassArray)
 }
 

@@ -32,8 +32,6 @@ var (
 )
 
 // InputMessageReadMetric represents TL type `inputMessageReadMetric#402b4495`.
-//
-// See https://core.telegram.org/constructor/inputMessageReadMetric for reference.
 type InputMessageReadMetric struct {
 	// MsgID field of InputMessageReadMetric.
 	MsgID int

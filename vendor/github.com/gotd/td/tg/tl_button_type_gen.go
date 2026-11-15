@@ -32,8 +32,6 @@ var (
 )
 
 // ButtonTypeDefault represents TL type `buttonTypeDefault#c9dd90e9`.
-//
-// See https://core.telegram.org/constructor/buttonTypeDefault for reference.
 type ButtonTypeDefault struct {
 }
 
@@ -133,8 +131,6 @@ func (b *ButtonTypeDefault) DecodeBare(buf *bin.Buffer) error {
 }
 
 // ButtonTypeRequestPhone represents TL type `buttonTypeRequestPhone#df3d36f9`.
-//
-// See https://core.telegram.org/constructor/buttonTypeRequestPhone for reference.
 type ButtonTypeRequestPhone struct {
 }
 
@@ -234,8 +230,6 @@ func (b *ButtonTypeRequestPhone) DecodeBare(buf *bin.Buffer) error {
 }
 
 // ButtonTypeRequestGeoLocation represents TL type `buttonTypeRequestGeoLocation#9beee140`.
-//
-// See https://core.telegram.org/constructor/buttonTypeRequestGeoLocation for reference.
 type ButtonTypeRequestGeoLocation struct {
 }
 
@@ -335,8 +329,6 @@ func (b *ButtonTypeRequestGeoLocation) DecodeBare(buf *bin.Buffer) error {
 }
 
 // ButtonTypeRequestPoll represents TL type `buttonTypeRequestPoll#aacfff84`.
-//
-// See https://core.telegram.org/constructor/buttonTypeRequestPoll for reference.
 type ButtonTypeRequestPoll struct {
 	// Flags field of ButtonTypeRequestPoll.
 	Flags bin.Fields
@@ -508,8 +500,6 @@ func (b *ButtonTypeRequestPoll) GetQuiz() (value bool, ok bool) {
 }
 
 // ButtonTypeRequestPeer represents TL type `buttonTypeRequestPeer#4f58a237`.
-//
-// See https://core.telegram.org/constructor/buttonTypeRequestPeer for reference.
 type ButtonTypeRequestPeer struct {
 	// Flags field of ButtonTypeRequestPeer.
 	Flags bin.Fields
@@ -719,8 +709,6 @@ func (b *ButtonTypeRequestPeer) GetMaxQuantity() (value int) {
 }
 
 // InputButtonTypeRequestPeer represents TL type `inputButtonTypeRequestPeer#3fe268fe`.
-//
-// See https://core.telegram.org/constructor/inputButtonTypeRequestPeer for reference.
 type InputButtonTypeRequestPeer struct {
 	// Flags field of InputButtonTypeRequestPeer.
 	Flags bin.Fields
@@ -1035,8 +1023,6 @@ func (i *InputButtonTypeRequestPeer) GetMaxQuantity() (value int) {
 }
 
 // ButtonTypeSimpleWebView represents TL type `buttonTypeSimpleWebView#c01a597a`.
-//
-// See https://core.telegram.org/constructor/buttonTypeSimpleWebView for reference.
 type ButtonTypeSimpleWebView struct {
 	// URL field of ButtonTypeSimpleWebView.
 	URL string
@@ -1172,8 +1158,6 @@ func (b *ButtonTypeSimpleWebView) GetURL() (value string) {
 const ButtonTypeClassName = "ButtonType"
 
 // ButtonTypeClass represents ButtonType generic type.
-//
-// See https://core.telegram.org/type/ButtonType for reference.
 //
 // Constructors:
 //   - [ButtonTypeDefault]

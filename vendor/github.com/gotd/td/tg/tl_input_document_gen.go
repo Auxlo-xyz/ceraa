@@ -32,9 +32,6 @@ var (
 )
 
 // InputDocumentEmpty represents TL type `inputDocumentEmpty#72f0eaae`.
-// Empty constructor.
-//
-// See https://core.telegram.org/constructor/inputDocumentEmpty for reference.
 type InputDocumentEmpty struct {
 }
 
@@ -134,21 +131,12 @@ func (i *InputDocumentEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputDocument represents TL type `inputDocument#1abfb575`.
-// Defines a document for subsequent interaction.
-//
-// See https://core.telegram.org/constructor/inputDocument for reference.
 type InputDocument struct {
-	// Document ID
+	// ID field of InputDocument.
 	ID int64
-	// access_hash parameter from the document¹ constructor
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/document
+	// AccessHash field of InputDocument.
 	AccessHash int64
-	// File reference¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/file-references
+	// FileReference field of InputDocument.
 	FileReference []byte
 }
 
@@ -332,8 +320,6 @@ func (i *InputDocument) GetFileReference() (value []byte) {
 const InputDocumentClassName = "InputDocument"
 
 // InputDocumentClass represents InputDocument generic type.
-//
-// See https://core.telegram.org/type/InputDocument for reference.
 //
 // Constructors:
 //   - [InputDocumentEmpty]

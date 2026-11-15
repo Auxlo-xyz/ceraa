@@ -32,24 +32,12 @@ var (
 )
 
 // RestrictionReason represents TL type `restrictionReason#d072acb4`.
-// Restriction reason.
-// See here »¹ for the full flow to use for restricted or age-gated content.
-//
-// Links:
-//  1. https://core.telegram.org/api/age-verification
-//
-// See https://core.telegram.org/constructor/restrictionReason for reference.
 type RestrictionReason struct {
-	// Platform identifier (ios, android, wp, all, etc.), can be concatenated with a dash as
-	// separator (android-ios, ios-wp, etc)
+	// Platform field of RestrictionReason.
 	Platform string
-	// Restriction reason (porno, terms, etc.). Ignore this restriction reason if it is
-	// contained in the ignore_restriction_reasons »¹ client configuration parameter.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#ignore-restriction-reasons
+	// Reason field of RestrictionReason.
 	Reason string
-	// Error message to be shown to the user
+	// Text field of RestrictionReason.
 	Text string
 }
 

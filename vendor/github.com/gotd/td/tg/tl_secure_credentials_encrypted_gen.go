@@ -32,30 +32,12 @@ var (
 )
 
 // SecureCredentialsEncrypted represents TL type `secureCredentialsEncrypted#33f0ea47`.
-// Encrypted credentials required to decrypt telegram passport¹ data.
-//
-// Links:
-//  1. https://core.telegram.org/passport
-//
-// See https://core.telegram.org/constructor/secureCredentialsEncrypted for reference.
 type SecureCredentialsEncrypted struct {
-	// Encrypted JSON-serialized data with unique user's payload, data hashes and secrets
-	// required for EncryptedPassportElement decryption and authentication, as described in
-	// decrypting data »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport#decrypting-data
+	// Data field of SecureCredentialsEncrypted.
 	Data []byte
-	// Data hash for data authentication as described in decrypting data »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport#decrypting-data
+	// Hash field of SecureCredentialsEncrypted.
 	Hash []byte
-	// Secret, encrypted with the bot's public RSA key, required for data decryption as
-	// described in decrypting data »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/passport#decrypting-data
+	// Secret field of SecureCredentialsEncrypted.
 	Secret []byte
 }
 

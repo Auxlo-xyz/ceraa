@@ -32,15 +32,12 @@ var (
 )
 
 // MessagesMessageViews represents TL type `messages.messageViews#b6c4f543`.
-// View, forward counter + info about replies
-//
-// See https://core.telegram.org/constructor/messages.messageViews for reference.
 type MessagesMessageViews struct {
-	// View, forward counter + info about replies
+	// Views field of MessagesMessageViews.
 	Views []MessageViews
-	// Chats mentioned in constructor
+	// Chats field of MessagesMessageViews.
 	Chats []ChatClass
-	// Users mentioned in constructor
+	// Users field of MessagesMessageViews.
 	Users []UserClass
 }
 

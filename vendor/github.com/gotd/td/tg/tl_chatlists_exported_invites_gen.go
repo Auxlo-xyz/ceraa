@@ -32,21 +32,12 @@ var (
 )
 
 // ChatlistsExportedInvites represents TL type `chatlists.exportedInvites#10ab6dc7`.
-// Info about multiple chat folder deep links »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/links#chat-folder-links
-//
-// See https://core.telegram.org/constructor/chatlists.exportedInvites for reference.
 type ChatlistsExportedInvites struct {
-	// The chat folder deep links »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#chat-folder-links
+	// Invites field of ChatlistsExportedInvites.
 	Invites []ExportedChatlistInvite
-	// Related chat information
+	// Chats field of ChatlistsExportedInvites.
 	Chats []ChatClass
-	// Related user information
+	// Users field of ChatlistsExportedInvites.
 	Users []UserClass
 }
 

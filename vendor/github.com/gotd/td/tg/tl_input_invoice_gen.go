@@ -32,17 +32,10 @@ var (
 )
 
 // InputInvoiceMessage represents TL type `inputInvoiceMessage#c5b56859`.
-// An invoice contained in a messageMediaInvoice¹ message or paid media »².
-//
-// Links:
-//  1. https://core.telegram.org/constructor/messageMediaInvoice
-//  2. https://core.telegram.org/api/paid-media
-//
-// See https://core.telegram.org/constructor/inputInvoiceMessage for reference.
 type InputInvoiceMessage struct {
-	// Chat where the invoice/paid media was sent
+	// Peer field of InputInvoiceMessage.
 	Peer InputPeerClass
-	// Message ID
+	// MsgID field of InputInvoiceMessage.
 	MsgID int
 }
 
@@ -203,16 +196,8 @@ func (i *InputInvoiceMessage) GetMsgID() (value int) {
 }
 
 // InputInvoiceSlug represents TL type `inputInvoiceSlug#c326caef`.
-// An invoice slug taken from an invoice deep link¹ or from the premium_invoice_slug app
-// config parameter »²
-//
-// Links:
-//  1. https://core.telegram.org/api/links#invoice-links
-//  2. https://core.telegram.org/api/config#premium-invoice-slug
-//
-// See https://core.telegram.org/constructor/inputInvoiceSlug for reference.
 type InputInvoiceSlug struct {
-	// The invoice slug
+	// Slug field of InputInvoiceSlug.
 	Slug string
 }
 
@@ -343,31 +328,10 @@ func (i *InputInvoiceSlug) GetSlug() (value string) {
 }
 
 // InputInvoicePremiumGiftCode represents TL type `inputInvoicePremiumGiftCode#98986c0d`.
-// Used if the user wishes to start a channel/supergroup giveaway¹ or send some
-// giftcodes² to members of a channel/supergroup, in exchange for boosts³.
-//
-// Links:
-//  1. https://core.telegram.org/api/giveaways
-//  2. https://core.telegram.org/api/giveaways
-//  3. https://core.telegram.org/api/boost
-//
-// See https://core.telegram.org/constructor/inputInvoicePremiumGiftCode for reference.
 type InputInvoicePremiumGiftCode struct {
-	// Should be populated with inputStorePaymentPremiumGiveaway¹ for giveaways² and
-	// inputStorePaymentPremiumGiftCode³ for gifts⁴.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputStorePaymentPremiumGiveaway
-	//  2) https://core.telegram.org/api/giveaways
-	//  3) https://core.telegram.org/constructor/inputStorePaymentPremiumGiftCode
-	//  4) https://core.telegram.org/api/giveaways
+	// Purpose field of InputInvoicePremiumGiftCode.
 	Purpose InputStorePaymentPurposeClass
-	// Should be populated with one of the giveaway options returned by payments
-	// getPremiumGiftCodeOptions¹, see the giveaways »² documentation for more info.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.getPremiumGiftCodeOptions
-	//  2) https://core.telegram.org/api/giveaways
+	// Option field of InputInvoicePremiumGiftCode.
 	Option PremiumGiftCodeOption
 }
 
@@ -528,22 +492,8 @@ func (i *InputInvoicePremiumGiftCode) GetOption() (value PremiumGiftCodeOption) 
 }
 
 // InputInvoiceStars represents TL type `inputInvoiceStars#65f00ce3`.
-// Used to top up the Telegram Stars¹ balance of the current account or someone else's
-// account, or to start a Telegram Star giveaway »².
-//
-// Links:
-//  1. https://core.telegram.org/api/stars
-//  2. https://core.telegram.org/api/giveaways#star-giveaways
-//
-// See https://core.telegram.org/constructor/inputInvoiceStars for reference.
 type InputInvoiceStars struct {
-	// An inputStorePaymentStarsGiveaway¹, inputStorePaymentStarsTopup² or
-	// inputStorePaymentStarsGift³.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputStorePaymentStarsGiveaway
-	//  2) https://core.telegram.org/constructor/inputStorePaymentStarsTopup
-	//  3) https://core.telegram.org/constructor/inputStorePaymentStarsGift
+	// Purpose field of InputInvoiceStars.
 	Purpose InputStorePaymentPurposeClass
 }
 
@@ -679,17 +629,8 @@ func (i *InputInvoiceStars) GetPurpose() (value InputStorePaymentPurposeClass) {
 }
 
 // InputInvoiceChatInviteSubscription represents TL type `inputInvoiceChatInviteSubscription#34e793f1`.
-// Used to pay for a Telegram Star subscription »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/stars#star-subscriptions
-//
-// See https://core.telegram.org/constructor/inputInvoiceChatInviteSubscription for reference.
 type InputInvoiceChatInviteSubscription struct {
-	// The invitation link of the Telegram Star subscription »¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars#star-subscriptions
+	// Hash field of InputInvoiceChatInviteSubscription.
 	Hash string
 }
 
@@ -820,38 +761,18 @@ func (i *InputInvoiceChatInviteSubscription) GetHash() (value string) {
 }
 
 // InputInvoiceStarGift represents TL type `inputInvoiceStarGift#e8625e92`.
-// Used to buy a Telegram Star Gift, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGift for reference.
 type InputInvoiceStarGift struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputInvoiceStarGift.
 	Flags bin.Fields
-	// If set, your name will be hidden if the destination user decides to display the gift
-	// on their profile (they will still see that you sent the gift)
+	// HideName field of InputInvoiceStarGift.
 	HideName bool
-	// Also pay for an eventual upgrade of the gift to a collectible gift »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/gifts#collectible-gifts
+	// IncludeUpgrade field of InputInvoiceStarGift.
 	IncludeUpgrade bool
-	// Receiver of the gift.
+	// Peer field of InputInvoiceStarGift.
 	Peer InputPeerClass
-	// Identifier of the gift, from starGift¹.id
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGift
+	// GiftID field of InputInvoiceStarGift.
 	GiftID int64
-	// Optional message, attached with the gift. The maximum length for this field is
-	// specified in the stargifts_message_length_max client configuration value »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#stargifts-message-length-max
+	// Message field of InputInvoiceStarGift.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
@@ -1140,27 +1061,12 @@ func (i *InputInvoiceStarGift) GetMessage() (value TextWithEntities, ok bool) {
 }
 
 // InputInvoiceStarGiftUpgrade represents TL type `inputInvoiceStarGiftUpgrade#4d818d5d`.
-// Used to pay to upgrade a Gift to a collectible gift¹, see the collectible gifts »²
-// documentation for more info on the full flow.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#upgrade-a-gift-to-a-collectible-gift
-//  2. https://core.telegram.org/api/gifts#collectible-gifts
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGiftUpgrade for reference.
 type InputInvoiceStarGiftUpgrade struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputInvoiceStarGiftUpgrade.
 	Flags bin.Fields
-	// Set this flag to keep the original gift text, sender and receiver in the upgraded gift
-	// as a starGiftAttributeOriginalDetails¹ attribute.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeOriginalDetails
+	// KeepOriginalDetails field of InputInvoiceStarGiftUpgrade.
 	KeepOriginalDetails bool
-	// The identifier of the received gift to upgrade.
+	// Stargift field of InputInvoiceStarGiftUpgrade.
 	Stargift InputSavedStarGiftClass
 }
 
@@ -1345,18 +1251,10 @@ func (i *InputInvoiceStarGiftUpgrade) GetStargift() (value InputSavedStarGiftCla
 }
 
 // InputInvoiceStarGiftTransfer represents TL type `inputInvoiceStarGiftTransfer#4a5f5bd9`.
-// Used to pay to transfer a collectible gift to another peer¹, see the gifts »²
-// documentation for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#transferring-collectible-gifts
-//  2. https://core.telegram.org/api/gifts#transferring-collectible-gifts
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGiftTransfer for reference.
 type InputInvoiceStarGiftTransfer struct {
-	// The identifier of the received gift
+	// Stargift field of InputInvoiceStarGiftTransfer.
 	Stargift InputSavedStarGiftClass
-	// The destination peer
+	// ToID field of InputInvoiceStarGiftTransfer.
 	ToID InputPeerClass
 }
 
@@ -1522,29 +1420,14 @@ func (i *InputInvoiceStarGiftTransfer) GetToID() (value InputPeerClass) {
 }
 
 // InputInvoicePremiumGiftStars represents TL type `inputInvoicePremiumGiftStars#dabab2ef`.
-// Used to gift a Telegram Premium¹ subscription to another user, paying with Telegram
-// Stars².
-//
-// Links:
-//  1. https://core.telegram.org/api/premium
-//  2. https://core.telegram.org/api/stars
-//
-// See https://core.telegram.org/constructor/inputInvoicePremiumGiftStars for reference.
 type InputInvoicePremiumGiftStars struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputInvoicePremiumGiftStars.
 	Flags bin.Fields
-	// Who will receive the gifted subscription.
+	// UserID field of InputInvoicePremiumGiftStars.
 	UserID InputUserClass
-	// Duration of the subscription in months, must be one of the options with currency ==
-	// "XTR" returned by payments.getPremiumGiftCodeOptions¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/payments.getPremiumGiftCodeOptions
+	// Months field of InputInvoicePremiumGiftStars.
 	Months int
-	// Message attached with the gift.
+	// Message field of InputInvoicePremiumGiftStars.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
@@ -1767,22 +1650,10 @@ func (i *InputInvoicePremiumGiftStars) GetMessage() (value TextWithEntities, ok 
 }
 
 // InputInvoiceBusinessBotTransferStars represents TL type `inputInvoiceBusinessBotTransferStars#f4997e42`.
-// Transfer stars from the balance of a user account connected to a business bot¹, to
-// the balance of the business bot², see here »³ for more info on the full flow.
-//
-// Links:
-//  1. https://core.telegram.org/api/bots/connected-business-bots
-//  2. https://core.telegram.org/api/bots/connected-business-bots
-//  3. https://core.telegram.org/api/stars#transferring-stars-from-a-business-account-to-the-business-bot
-//
-// See https://core.telegram.org/constructor/inputInvoiceBusinessBotTransferStars for reference.
 type InputInvoiceBusinessBotTransferStars struct {
-	// Always inputUserSelf¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputUserSelf
+	// Bot field of InputInvoiceBusinessBotTransferStars.
 	Bot InputUserClass
-	// The number of stars to transfer.
+	// Stars field of InputInvoiceBusinessBotTransferStars.
 	Stars int64
 }
 
@@ -1943,27 +1814,16 @@ func (i *InputInvoiceBusinessBotTransferStars) GetStars() (value int64) {
 }
 
 // InputInvoiceStarGiftResale represents TL type `inputInvoiceStarGiftResale#e9b0c658`.
-// Used to buy a collectible gift¹ currently up on resale, see here² for more info on
-// the full flow.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#collectible-gifts
-//  2. https://core.telegram.org/api/gifts#reselling-collectible-gifts
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGiftResale for reference.
 type InputInvoiceStarGiftResale struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputInvoiceStarGiftResale.
 	Flags bin.Fields
-	// Buy the gift using TON.
+	// Ton field of InputInvoiceStarGiftResale.
 	Ton bool
 	// ShowName field of InputInvoiceStarGiftResale.
 	ShowName bool
-	// Slug of the gift to buy.
+	// Slug field of InputInvoiceStarGiftResale.
 	Slug string
-	// The receiver of the gift.
+	// ToID field of InputInvoiceStarGiftResale.
 	ToID InputPeerClass
 	// Message field of InputInvoiceStarGiftResale.
 	//
@@ -2254,21 +2114,10 @@ func (i *InputInvoiceStarGiftResale) GetMessage() (value TextWithEntities, ok bo
 }
 
 // InputInvoiceStarGiftPrepaidUpgrade represents TL type `inputInvoiceStarGiftPrepaidUpgrade#9a0b48b8`.
-// Separately prepay for the upgrade of a gift »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts#prepaying-for-someone-elses-upgrade
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGiftPrepaidUpgrade for reference.
 type InputInvoiceStarGiftPrepaidUpgrade struct {
-	// The peer that owns the gift.
+	// Peer field of InputInvoiceStarGiftPrepaidUpgrade.
 	Peer InputPeerClass
-	// The upgrade hash from messageActionStarGift¹.prepaid_upgrade_hash or savedStarGift²
-	// prepaid_upgrade_hash.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/messageActionStarGift
-	//  2) https://core.telegram.org/constructor/savedStarGift
+	// Hash field of InputInvoiceStarGiftPrepaidUpgrade.
 	Hash string
 }
 
@@ -2429,18 +2278,8 @@ func (i *InputInvoiceStarGiftPrepaidUpgrade) GetHash() (value string) {
 }
 
 // InputInvoicePremiumAuthCode represents TL type `inputInvoicePremiumAuthCode#3e77f614`.
-// Used to pay for login codes, in case of high cost of SMS verification codes for the
-// user's country/provider, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/auth#paid-auth
-//
-// See https://core.telegram.org/constructor/inputInvoicePremiumAuthCode for reference.
 type InputInvoicePremiumAuthCode struct {
-	// Must contain an inputStorePaymentAuthCode¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/inputStorePaymentAuthCode
+	// Purpose field of InputInvoicePremiumAuthCode.
 	Purpose InputStorePaymentPurposeClass
 }
 
@@ -2576,20 +2415,8 @@ func (i *InputInvoicePremiumAuthCode) GetPurpose() (value InputStorePaymentPurpo
 }
 
 // InputInvoiceStarGiftDropOriginalDetails represents TL type `inputInvoiceStarGiftDropOriginalDetails#923d8d1`.
-// Used to pay for for the removal of the starGiftAttributeOriginalDetails¹ attribute
-// from a collectible gift, see here »² for the full flow.
-//
-// Links:
-//  1. https://core.telegram.org/constructor/starGiftAttributeOriginalDetails
-//  2. https://core.telegram.org/api/gifts#dropping-the-original-details-of-an-upgraded-gift
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGiftDropOriginalDetails for reference.
 type InputInvoiceStarGiftDropOriginalDetails struct {
-	// The collectible gift whose starGiftAttributeOriginalDetails¹ attribute should be
-	// removed.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGiftAttributeOriginalDetails
+	// Stargift field of InputInvoiceStarGiftDropOriginalDetails.
 	Stargift InputSavedStarGiftClass
 }
 
@@ -2725,49 +2552,22 @@ func (i *InputInvoiceStarGiftDropOriginalDetails) GetStargift() (value InputSave
 }
 
 // InputInvoiceStarGiftAuctionBid represents TL type `inputInvoiceStarGiftAuctionBid#1ecafa10`.
-// Used to place a bid in a collectible gift auction »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/inputInvoiceStarGiftAuctionBid for reference.
 type InputInvoiceStarGiftAuctionBid struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputInvoiceStarGiftAuctionBid.
 	Flags bin.Fields
-	// If set, your name will be hidden if the destination peer decides to display the gift
-	// on their profile (they will still see that you sent the gift).    Must not be set when
-	// updating an existing bid, as the value cannot be changed for existing bids.
+	// HideName field of InputInvoiceStarGiftAuctionBid.
 	HideName bool
-	// Must be set when increasing an already existing bid.
+	// UpdateBid field of InputInvoiceStarGiftAuctionBid.
 	UpdateBid bool
-	// Identifier of the user or channel (only if channelFull¹.stargifts_available is set)
-	// that will receive the gift.
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/channelFull
+	// Peer field of InputInvoiceStarGiftAuctionBid.
 	//
 	// Use SetPeer and GetPeer helpers.
 	Peer InputPeerClass
-	// Identifier of the gift, from starGift¹.id
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/starGift
+	// GiftID field of InputInvoiceStarGiftAuctionBid.
 	GiftID int64
-	// Total amount of the bid in Telegram Stars¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
+	// BidAmount field of InputInvoiceStarGiftAuctionBid.
 	BidAmount int64
-	// Optional message that will be attached with the gift if we end up winning this round:
-	// the maximum length for this field is specified in the stargifts_message_length_max
-	// client configuration value »¹.    Must not be set when updating an existing bid, as
-	// the value cannot be changed for existing bids.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#stargifts-message-length-max
+	// Message field of InputInvoiceStarGiftAuctionBid.
 	//
 	// Use SetMessage and GetMessage helpers.
 	Message TextWithEntities
@@ -3103,8 +2903,6 @@ func (i *InputInvoiceStarGiftAuctionBid) GetMessage() (value TextWithEntities, o
 const InputInvoiceClassName = "InputInvoice"
 
 // InputInvoiceClass represents InputInvoice generic type.
-//
-// See https://core.telegram.org/type/InputInvoice for reference.
 //
 // Constructors:
 //   - [InputInvoiceMessage]

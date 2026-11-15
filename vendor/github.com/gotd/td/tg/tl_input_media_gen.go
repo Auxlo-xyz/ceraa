@@ -32,9 +32,6 @@ var (
 )
 
 // InputMediaEmpty represents TL type `inputMediaEmpty#9664f57f`.
-// Empty media content of a message.
-//
-// See https://core.telegram.org/constructor/inputMediaEmpty for reference.
 type InputMediaEmpty struct {
 }
 
@@ -134,29 +131,20 @@ func (i *InputMediaEmpty) DecodeBare(b *bin.Buffer) error {
 }
 
 // InputMediaUploadedPhoto represents TL type `inputMediaUploadedPhoto#7d8375da`.
-// Photo
-//
-// See https://core.telegram.org/constructor/inputMediaUploadedPhoto for reference.
 type InputMediaUploadedPhoto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaUploadedPhoto.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaUploadedPhoto.
 	Spoiler bool
 	// LivePhoto field of InputMediaUploadedPhoto.
 	LivePhoto bool
-	// The uploaded file¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files
+	// File field of InputMediaUploadedPhoto.
 	File InputFileClass
-	// Attached mask stickers
+	// Stickers field of InputMediaUploadedPhoto.
 	//
 	// Use SetStickers and GetStickers helpers.
 	Stickers []InputDocumentClass
-	// Time to live in seconds of self-destructing photo
+	// TTLSeconds field of InputMediaUploadedPhoto.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -543,22 +531,16 @@ func (i *InputMediaUploadedPhoto) MapStickers() (value InputDocumentClassArray, 
 }
 
 // InputMediaPhoto represents TL type `inputMediaPhoto#e3af4434`.
-// Forwarded photo
-//
-// See https://core.telegram.org/constructor/inputMediaPhoto for reference.
 type InputMediaPhoto struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaPhoto.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaPhoto.
 	Spoiler bool
 	// LivePhoto field of InputMediaPhoto.
 	LivePhoto bool
-	// Photo to be forwarded
+	// ID field of InputMediaPhoto.
 	ID InputPhotoClass
-	// Time to live in seconds of self-destructing photo
+	// TTLSeconds field of InputMediaPhoto.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -875,11 +857,8 @@ func (i *InputMediaPhoto) GetVideo() (value InputDocumentClass, ok bool) {
 }
 
 // InputMediaGeoPoint represents TL type `inputMediaGeoPoint#f9c44144`.
-// Map.
-//
-// See https://core.telegram.org/constructor/inputMediaGeoPoint for reference.
 type InputMediaGeoPoint struct {
-	// GeoPoint
+	// GeoPoint field of InputMediaGeoPoint.
 	GeoPoint InputGeoPointClass
 }
 
@@ -1015,17 +994,14 @@ func (i *InputMediaGeoPoint) GetGeoPoint() (value InputGeoPointClass) {
 }
 
 // InputMediaContact represents TL type `inputMediaContact#f8ab7dfb`.
-// Phone book contact
-//
-// See https://core.telegram.org/constructor/inputMediaContact for reference.
 type InputMediaContact struct {
-	// Phone number
+	// PhoneNumber field of InputMediaContact.
 	PhoneNumber string
-	// Contact's first name
+	// FirstName field of InputMediaContact.
 	FirstName string
-	// Contact's last name
+	// LastName field of InputMediaContact.
 	LastName string
-	// Contact vcard
+	// Vcard field of InputMediaContact.
 	Vcard string
 }
 
@@ -1231,52 +1207,38 @@ func (i *InputMediaContact) GetVcard() (value string) {
 }
 
 // InputMediaUploadedDocument represents TL type `inputMediaUploadedDocument#37c9330`.
-// New document
-//
-// See https://core.telegram.org/constructor/inputMediaUploadedDocument for reference.
 type InputMediaUploadedDocument struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaUploadedDocument.
 	Flags bin.Fields
-	// Whether to send the file as a video even if it doesn't have an audio track (i.e. if
-	// set, the documentAttributeAnimated¹ attribute will not be set even for videos without
-	// audio)
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/documentAttributeAnimated
+	// NosoundVideo field of InputMediaUploadedDocument.
 	NosoundVideo bool
-	// Force the media file to be uploaded as document
+	// ForceFile field of InputMediaUploadedDocument.
 	ForceFile bool
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaUploadedDocument.
 	Spoiler bool
-	// The uploaded file¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/files
+	// File field of InputMediaUploadedDocument.
 	File InputFileClass
-	// Thumbnail of the document, uploaded as for the file
+	// Thumb field of InputMediaUploadedDocument.
 	//
 	// Use SetThumb and GetThumb helpers.
 	Thumb InputFileClass
-	// MIME type of document
+	// MimeType field of InputMediaUploadedDocument.
 	MimeType string
-	// Attributes that specify the type of the document (video, audio, voice, sticker, etc.)
+	// Attributes field of InputMediaUploadedDocument.
 	Attributes []DocumentAttributeClass
-	// Attached stickers
+	// Stickers field of InputMediaUploadedDocument.
 	//
 	// Use SetStickers and GetStickers helpers.
 	Stickers []InputDocumentClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoCover field of InputMediaUploadedDocument.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover InputPhotoClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoTimestamp field of InputMediaUploadedDocument.
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
-	// Time to live in seconds of self-destructing document
+	// TTLSeconds field of InputMediaUploadedDocument.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -1858,33 +1820,26 @@ func (i *InputMediaUploadedDocument) MapStickers() (value InputDocumentClassArra
 }
 
 // InputMediaDocument represents TL type `inputMediaDocument#a8763ab5`.
-// Forwarded document
-//
-// See https://core.telegram.org/constructor/inputMediaDocument for reference.
 type InputMediaDocument struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaDocument.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaDocument.
 	Spoiler bool
-	// The document to be forwarded.
+	// ID field of InputMediaDocument.
 	ID InputDocumentClass
-	// Custom video cover.
+	// VideoCover field of InputMediaDocument.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover InputPhotoClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoTimestamp field of InputMediaDocument.
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
-	// Time to live of self-destructing document
+	// TTLSeconds field of InputMediaDocument.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
-	// Text query or emoji that was used by the user to find this sticker or GIF: used to
-	// improve search result relevance.
+	// Query field of InputMediaDocument.
 	//
 	// Use SetQuery and GetQuery helpers.
 	Query string
@@ -2252,22 +2207,18 @@ func (i *InputMediaDocument) GetQuery() (value string, ok bool) {
 }
 
 // InputMediaVenue represents TL type `inputMediaVenue#c13d1c11`.
-// Can be used to send a venue geolocation.
-//
-// See https://core.telegram.org/constructor/inputMediaVenue for reference.
 type InputMediaVenue struct {
-	// Geolocation
+	// GeoPoint field of InputMediaVenue.
 	GeoPoint InputGeoPointClass
-	// Venue name
+	// Title field of InputMediaVenue.
 	Title string
-	// Physical address of the venue
+	// Address field of InputMediaVenue.
 	Address string
-	// Venue provider: currently only "foursquare" and "gplaces" (Google Places) need to be
-	// supported
+	// Provider field of InputMediaVenue.
 	Provider string
-	// Venue ID in the provider's database
+	// VenueID field of InputMediaVenue.
 	VenueID string
-	// Venue type in the provider's database
+	// VenueType field of InputMediaVenue.
 	VenueType string
 }
 
@@ -2528,20 +2479,14 @@ func (i *InputMediaVenue) GetVenueType() (value string) {
 }
 
 // InputMediaPhotoExternal represents TL type `inputMediaPhotoExternal#e5bbfe1a`.
-// New photo that will be uploaded by the server using the specified URL
-//
-// See https://core.telegram.org/constructor/inputMediaPhotoExternal for reference.
 type InputMediaPhotoExternal struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaPhotoExternal.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaPhotoExternal.
 	Spoiler bool
-	// URL of the photo
+	// URL field of InputMediaPhotoExternal.
 	URL string
-	// Self-destruct time to live of photo
+	// TTLSeconds field of InputMediaPhotoExternal.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
@@ -2767,28 +2712,22 @@ func (i *InputMediaPhotoExternal) GetTTLSeconds() (value int, ok bool) {
 }
 
 // InputMediaDocumentExternal represents TL type `inputMediaDocumentExternal#779600f9`.
-// Document that will be downloaded by the telegram servers
-//
-// See https://core.telegram.org/constructor/inputMediaDocumentExternal for reference.
 type InputMediaDocumentExternal struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaDocumentExternal.
 	Flags bin.Fields
-	// Whether this media should be hidden behind a spoiler warning
+	// Spoiler field of InputMediaDocumentExternal.
 	Spoiler bool
-	// URL of the document
+	// URL field of InputMediaDocumentExternal.
 	URL string
-	// Self-destruct time to live of document
+	// TTLSeconds field of InputMediaDocumentExternal.
 	//
 	// Use SetTTLSeconds and GetTTLSeconds helpers.
 	TTLSeconds int
-	// Custom video cover.
+	// VideoCover field of InputMediaDocumentExternal.
 	//
 	// Use SetVideoCover and GetVideoCover helpers.
 	VideoCover InputPhotoClass
-	// Start playing the video at the specified timestamp (seconds).
+	// VideoTimestamp field of InputMediaDocumentExternal.
 	//
 	// Use SetVideoTimestamp and GetVideoTimestamp helpers.
 	VideoTimestamp int
@@ -3107,11 +3046,8 @@ func (i *InputMediaDocumentExternal) GetVideoTimestamp() (value int, ok bool) {
 }
 
 // InputMediaGame represents TL type `inputMediaGame#d33f43f3`.
-// A game
-//
-// See https://core.telegram.org/constructor/inputMediaGame for reference.
 type InputMediaGame struct {
-	// The game to forward
+	// ID field of InputMediaGame.
 	ID InputGameClass
 }
 
@@ -3247,55 +3183,32 @@ func (i *InputMediaGame) GetID() (value InputGameClass) {
 }
 
 // InputMediaInvoice represents TL type `inputMediaInvoice#405fef0d`.
-// Generated invoice of a bot payment¹
-//
-// Links:
-//  1. https://core.telegram.org/bots/payments
-//
-// See https://core.telegram.org/constructor/inputMediaInvoice for reference.
 type InputMediaInvoice struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaInvoice.
 	Flags bin.Fields
-	// Product name, 1-32 characters
+	// Title field of InputMediaInvoice.
 	Title string
-	// Product description, 1-255 characters
+	// Description field of InputMediaInvoice.
 	Description string
-	// URL of the product photo for the invoice. Can be a photo of the goods or a marketing
-	// image for a service. People like it better when they see what they are paying for.
+	// Photo field of InputMediaInvoice.
 	//
 	// Use SetPhoto and GetPhoto helpers.
 	Photo InputWebDocument
-	// The actual invoice
+	// Invoice field of InputMediaInvoice.
 	Invoice Invoice
-	// Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use
-	// for your internal processes.
+	// Payload field of InputMediaInvoice.
 	Payload []byte
-	// Payments provider token, obtained via Botfather¹
-	//
-	// Links:
-	//  1) https://t.me/botfather
+	// Provider field of InputMediaInvoice.
 	//
 	// Use SetProvider and GetProvider helpers.
 	Provider string
-	// JSON-encoded data about the invoice, which will be shared with the payment provider. A
-	// detailed description of required fields should be provided by the payment provider.
+	// ProviderData field of InputMediaInvoice.
 	ProviderData DataJSON
-	// Unique bot deep links start parameter¹. If present, forwarded copies of the sent
-	// message will have a URL button with a deep link² to the bot (instead of a Pay button)
-	// with the value used as the start parameter. If absent, forwarded copies of the sent
-	// message will have a Pay button, allowing multiple users to pay directly from the
-	// forwarded message, using the same invoice.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/links#bot-links
-	//  2) https://core.telegram.org/api/links#bot-links
+	// StartParam field of InputMediaInvoice.
 	//
 	// Use SetStartParam and GetStartParam helpers.
 	StartParam string
-	// Deprecated
+	// ExtendedMedia field of InputMediaInvoice.
 	//
 	// Use SetExtendedMedia and GetExtendedMedia helpers.
 	ExtendedMedia InputMediaClass
@@ -3725,38 +3638,22 @@ func (i *InputMediaInvoice) GetExtendedMedia() (value InputMediaClass, ok bool) 
 }
 
 // InputMediaGeoLive represents TL type `inputMediaGeoLive#971fa843`.
-// Live geolocation¹
-//
-// Links:
-//  1. https://core.telegram.org/api/live-location
-//
-// See https://core.telegram.org/constructor/inputMediaGeoLive for reference.
 type InputMediaGeoLive struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaGeoLive.
 	Flags bin.Fields
-	// Whether sending of the geolocation was stopped
+	// Stopped field of InputMediaGeoLive.
 	Stopped bool
-	// Current geolocation
+	// GeoPoint field of InputMediaGeoLive.
 	GeoPoint InputGeoPointClass
-	// For live locations¹, a direction in which the location moves, in degrees; 1-360.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/live-location
+	// Heading field of InputMediaGeoLive.
 	//
 	// Use SetHeading and GetHeading helpers.
 	Heading int
-	// Validity period of the current location
+	// Period field of InputMediaGeoLive.
 	//
 	// Use SetPeriod and GetPeriod helpers.
 	Period int
-	// For live locations¹, a maximum distance to another chat member for proximity alerts,
-	// in meters (0-100000)
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/live-location
+	// ProximityNotificationRadius field of InputMediaGeoLive.
 	//
 	// Use SetProximityNotificationRadius and GetProximityNotificationRadius helpers.
 	ProximityNotificationRadius int
@@ -4075,18 +3972,12 @@ func (i *InputMediaGeoLive) GetProximityNotificationRadius() (value int, ok bool
 }
 
 // InputMediaPoll represents TL type `inputMediaPoll#883a4108`.
-// A poll
-//
-// See https://core.telegram.org/constructor/inputMediaPoll for reference.
 type InputMediaPoll struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaPoll.
 	Flags bin.Fields
-	// The poll to send
+	// Poll field of InputMediaPoll.
 	Poll Poll
-	// Correct answer IDs (for quiz polls)
+	// CorrectAnswers field of InputMediaPoll.
 	//
 	// Use SetCorrectAnswers and GetCorrectAnswers helpers.
 	CorrectAnswers []int
@@ -4094,14 +3985,11 @@ type InputMediaPoll struct {
 	//
 	// Use SetAttachedMedia and GetAttachedMedia helpers.
 	AttachedMedia InputMediaClass
-	// Explanation of quiz solution
+	// Solution field of InputMediaPoll.
 	//
 	// Use SetSolution and GetSolution helpers.
 	Solution string
-	// Message entities for styled text¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/entities
+	// SolutionEntities field of InputMediaPoll.
 	//
 	// Use SetSolutionEntities and GetSolutionEntities helpers.
 	SolutionEntities []MessageEntityClass
@@ -4523,14 +4411,8 @@ func (i *InputMediaPoll) MapSolutionEntities() (value MessageEntityClassArray, o
 }
 
 // InputMediaDice represents TL type `inputMediaDice#e66fbf7b`.
-// Send a dice-based animated sticker¹
-//
-// Links:
-//  1. https://core.telegram.org/api/dice
-//
-// See https://core.telegram.org/constructor/inputMediaDice for reference.
 type InputMediaDice struct {
-	// The emoji, for now ,  and  are supported
+	// Emoticon field of InputMediaDice.
 	Emoticon string
 }
 
@@ -4661,13 +4543,10 @@ func (i *InputMediaDice) GetEmoticon() (value string) {
 }
 
 // InputMediaStory represents TL type `inputMediaStory#89fdd778`.
-// Forwarded story
-//
-// See https://core.telegram.org/constructor/inputMediaStory for reference.
 type InputMediaStory struct {
-	// Peer where the story was posted
+	// Peer field of InputMediaStory.
 	Peer InputPeerClass
-	// Story ID
+	// ID field of InputMediaStory.
 	ID int
 }
 
@@ -4828,26 +4707,16 @@ func (i *InputMediaStory) GetID() (value int) {
 }
 
 // InputMediaWebPage represents TL type `inputMediaWebPage#c21b8849`.
-// Specifies options that will be used to generate the link preview for the caption, or
-// even a standalone link preview without an attached message.
-//
-// See https://core.telegram.org/constructor/inputMediaWebPage for reference.
 type InputMediaWebPage struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaWebPage.
 	Flags bin.Fields
-	// If set, specifies that a large media preview should be used.
+	// ForceLargeMedia field of InputMediaWebPage.
 	ForceLargeMedia bool
-	// If set, specifies that a small media preview should be used.
+	// ForceSmallMedia field of InputMediaWebPage.
 	ForceSmallMedia bool
-	// If not set, a WEBPAGE_NOT_FOUND RPC error will be emitted if a webpage preview cannot
-	// be generated for the specified url; otherwise, no error will be emitted (unless the
-	// provided message is also empty, in which case a MESSAGE_EMPTY will be emitted,
-	// instead).
+	// Optional field of InputMediaWebPage.
 	Optional bool
-	// The URL to use for the link preview.
+	// URL field of InputMediaWebPage.
 	URL string
 }
 
@@ -5093,31 +4962,14 @@ func (i *InputMediaWebPage) GetURL() (value string) {
 }
 
 // InputMediaPaidMedia represents TL type `inputMediaPaidMedia#c4103386`.
-// Paid media, see here »¹ for more info.
-//
-// Links:
-//  1. https://core.telegram.org/api/paid-media
-//
-// See https://core.telegram.org/constructor/inputMediaPaidMedia for reference.
 type InputMediaPaidMedia struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of InputMediaPaidMedia.
 	Flags bin.Fields
-	// The price of the media in Telegram Stars¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
+	// StarsAmount field of InputMediaPaidMedia.
 	StarsAmount int64
-	// Photos or videos.
+	// ExtendedMedia field of InputMediaPaidMedia.
 	ExtendedMedia []InputMediaClass
-	// Bots only, specifies a custom payload that will then be passed in
-	// updateBotPurchasedPaidMedia¹ when a payment is made (this field will not be visible
-	// to the user)
-	//
-	// Links:
-	//  1) https://core.telegram.org/constructor/updateBotPurchasedPaidMedia
+	// Payload field of InputMediaPaidMedia.
 	//
 	// Use SetPayload and GetPayload helpers.
 	Payload string
@@ -5358,14 +5210,8 @@ func (i *InputMediaPaidMedia) MapExtendedMedia() (value InputMediaClassArray) {
 }
 
 // InputMediaTodo represents TL type `inputMediaTodo#9fc55fde`.
-// Creates a todo list »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/todo
-//
-// See https://core.telegram.org/constructor/inputMediaTodo for reference.
 type InputMediaTodo struct {
-	// The todo list.
+	// Todo field of InputMediaTodo.
 	Todo TodoList
 }
 
@@ -5496,8 +5342,6 @@ func (i *InputMediaTodo) GetTodo() (value TodoList) {
 }
 
 // InputMediaStakeDice represents TL type `inputMediaStakeDice#f3a9244a`.
-//
-// See https://core.telegram.org/constructor/inputMediaStakeDice for reference.
 type InputMediaStakeDice struct {
 	// GameHash field of InputMediaStakeDice.
 	GameHash string
@@ -5687,8 +5531,6 @@ func (i *InputMediaStakeDice) GetClientSeed() (value []byte) {
 const InputMediaClassName = "InputMedia"
 
 // InputMediaClass represents InputMedia generic type.
-//
-// See https://core.telegram.org/type/InputMedia for reference.
 //
 // Constructors:
 //   - [InputMediaEmpty]

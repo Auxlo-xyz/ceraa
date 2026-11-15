@@ -32,13 +32,10 @@ var (
 )
 
 // SecureValueHash represents TL type `secureValueHash#ed1ecdb0`.
-// Secure value hash
-//
-// See https://core.telegram.org/constructor/secureValueHash for reference.
 type SecureValueHash struct {
-	// Secure value type
+	// Type field of SecureValueHash.
 	Type SecureValueTypeClass
-	// Hash
+	// Hash field of SecureValueHash.
 	Hash []byte
 }
 

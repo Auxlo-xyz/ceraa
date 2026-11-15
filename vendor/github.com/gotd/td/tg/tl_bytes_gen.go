@@ -32,8 +32,6 @@ var (
 )
 
 // Bytes represents TL type `bytes#e937bb82`.
-//
-// See https://core.telegram.org/constructor/bytes for reference.
 type Bytes struct {
 }
 

@@ -32,14 +32,8 @@ var (
 )
 
 // PublicForwardMessage represents TL type `publicForwardMessage#1f2bf4a`.
-// Contains info about a forward of a story¹ as a message.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/publicForwardMessage for reference.
 type PublicForwardMessage struct {
-	// Info about the message with the reposted story.
+	// Message field of PublicForwardMessage.
 	Message MessageClass
 }
 
@@ -175,16 +169,10 @@ func (p *PublicForwardMessage) GetMessage() (value MessageClass) {
 }
 
 // PublicForwardStory represents TL type `publicForwardStory#edf3add0`.
-// Contains info about a forward of a story¹ as a repost by a public channel.
-//
-// Links:
-//  1. https://core.telegram.org/api/stories
-//
-// See https://core.telegram.org/constructor/publicForwardStory for reference.
 type PublicForwardStory struct {
-	// The channel that reposted the story.
+	// Peer field of PublicForwardStory.
 	Peer PeerClass
-	// The reposted story (may be different from the original story).
+	// Story field of PublicForwardStory.
 	Story StoryItemClass
 }
 
@@ -353,8 +341,6 @@ func (p *PublicForwardStory) GetStory() (value StoryItemClass) {
 const PublicForwardClassName = "PublicForward"
 
 // PublicForwardClass represents PublicForward generic type.
-//
-// See https://core.telegram.org/type/PublicForward for reference.
 //
 // Constructors:
 //   - [PublicForwardMessage]

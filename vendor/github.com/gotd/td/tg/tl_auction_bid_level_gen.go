@@ -32,21 +32,12 @@ var (
 )
 
 // AuctionBidLevel represents TL type `auctionBidLevel#310240cc`.
-// Describes a bid in an auction¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/auctions
-//
-// See https://core.telegram.org/constructor/auctionBidLevel for reference.
 type AuctionBidLevel struct {
-	// Position of the bid.
+	// Pos field of AuctionBidLevel.
 	Pos int
-	// Amount of the bid in Telegram Stars¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/stars
+	// Amount field of AuctionBidLevel.
 	Amount int64
-	// Date when the bid was placed.
+	// Date field of AuctionBidLevel.
 	Date int
 }
 

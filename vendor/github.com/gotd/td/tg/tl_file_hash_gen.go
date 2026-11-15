@@ -32,8 +32,6 @@ var (
 )
 
 // FileHash represents TL type `fileHash#f39b035c`.
-//
-// See https://core.telegram.org/constructor/fileHash for reference.
 type FileHash struct {
 	// Offset field of FileHash.
 	Offset int64

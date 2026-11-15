@@ -32,13 +32,10 @@ var (
 )
 
 // PaymentCharge represents TL type `paymentCharge#ea02c27e`.
-// Payment identifier
-//
-// See https://core.telegram.org/constructor/paymentCharge for reference.
 type PaymentCharge struct {
-	// Telegram payment identifier
+	// ID field of PaymentCharge.
 	ID string
-	// Provider payment identifier
+	// ProviderChargeID field of PaymentCharge.
 	ProviderChargeID string
 }
 

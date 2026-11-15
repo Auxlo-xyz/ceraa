@@ -32,12 +32,6 @@ var (
 )
 
 // PaymentsStarGiftsNotModified represents TL type `payments.starGiftsNotModified#a388a368`.
-// The list of available gifts »¹ hasn't changed.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/payments.starGiftsNotModified for reference.
 type PaymentsStarGiftsNotModified struct {
 }
 
@@ -137,23 +131,14 @@ func (s *PaymentsStarGiftsNotModified) DecodeBare(b *bin.Buffer) error {
 }
 
 // PaymentsStarGifts represents TL type `payments.starGifts#2ed82995`.
-// Available gifts »¹.
-//
-// Links:
-//  1. https://core.telegram.org/api/gifts
-//
-// See https://core.telegram.org/constructor/payments.starGifts for reference.
 type PaymentsStarGifts struct {
-	// Hash used for caching, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/offsets#hash-generation
+	// Hash field of PaymentsStarGifts.
 	Hash int
-	// List of available gifts.
+	// Gifts field of PaymentsStarGifts.
 	Gifts []StarGiftClass
-	// Chats mentioned in the gifts field.
+	// Chats field of PaymentsStarGifts.
 	Chats []ChatClass
-	// Users mentioned in the gifts field.
+	// Users field of PaymentsStarGifts.
 	Users []UserClass
 }
 
@@ -431,8 +416,6 @@ func (s *PaymentsStarGifts) MapUsers() (value UserClassArray) {
 const PaymentsStarGiftsClassName = "payments.StarGifts"
 
 // PaymentsStarGiftsClass represents payments.StarGifts generic type.
-//
-// See https://core.telegram.org/type/payments.StarGifts for reference.
 //
 // Constructors:
 //   - [PaymentsStarGiftsNotModified]

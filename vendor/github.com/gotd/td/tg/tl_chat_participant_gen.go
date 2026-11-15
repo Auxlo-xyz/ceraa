@@ -32,28 +32,16 @@ var (
 )
 
 // ChatParticipant represents TL type `chatParticipant#38e79fde`.
-// Basic group¹ member (not usable by supergroups).
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#basic-groups
-//
-// See https://core.telegram.org/constructor/chatParticipant for reference.
 type ChatParticipant struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatParticipant.
 	Flags bin.Fields
-	// Member user ID
+	// UserID field of ChatParticipant.
 	UserID int64
-	// ID of the user that added the member to the group
+	// InviterID field of ChatParticipant.
 	InviterID int64
-	// Date added to the group
+	// Date field of ChatParticipant.
 	Date int
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChatParticipant.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -296,24 +284,12 @@ func (c *ChatParticipant) GetRank() (value string, ok bool) {
 }
 
 // ChatParticipantCreator represents TL type `chatParticipantCreator#e1f867b8`.
-// Represents the creator of the basic group »¹
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#basic-groups
-//
-// See https://core.telegram.org/constructor/chatParticipantCreator for reference.
 type ChatParticipantCreator struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatParticipantCreator.
 	Flags bin.Fields
-	// ID of the user that created the group
+	// UserID field of ChatParticipantCreator.
 	UserID int64
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChatParticipantCreator.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -506,28 +482,16 @@ func (c *ChatParticipantCreator) GetRank() (value string, ok bool) {
 }
 
 // ChatParticipantAdmin represents TL type `chatParticipantAdmin#360d5d2`.
-// Basic group¹ admin (not usable by supergroups).
-//
-// Links:
-//  1. https://core.telegram.org/api/channel#basic-groups
-//
-// See https://core.telegram.org/constructor/chatParticipantAdmin for reference.
 type ChatParticipantAdmin struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of ChatParticipantAdmin.
 	Flags bin.Fields
-	// ID of a group member that is admin
+	// UserID field of ChatParticipantAdmin.
 	UserID int64
-	// ID of the user that added the member to the group
+	// InviterID field of ChatParticipantAdmin.
 	InviterID int64
-	// Date when the user was added
+	// Date field of ChatParticipantAdmin.
 	Date int
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChatParticipantAdmin.
 	//
 	// Use SetRank and GetRank helpers.
 	Rank string
@@ -774,8 +738,6 @@ const ChatParticipantClassName = "ChatParticipant"
 
 // ChatParticipantClass represents ChatParticipant generic type.
 //
-// See https://core.telegram.org/type/ChatParticipant for reference.
-//
 // Constructors:
 //   - [ChatParticipant]
 //   - [ChatParticipantCreator]
@@ -811,13 +773,10 @@ type ChatParticipantClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Member user ID
+	// UserID field of ChatParticipant.
 	GetUserID() (value int64)
 
-	// The participant's tag »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/rank
+	// Rank field of ChatParticipant.
 	GetRank() (value string, ok bool)
 }
 

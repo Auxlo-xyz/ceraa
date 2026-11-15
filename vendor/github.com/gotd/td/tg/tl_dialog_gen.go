@@ -32,72 +32,46 @@ var (
 )
 
 // Dialog represents TL type `dialog#fc89f7f3`.
-// Chat
-//
-// See https://core.telegram.org/constructor/dialog for reference.
 type Dialog struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of Dialog.
 	Flags bin.Fields
-	// Is the dialog pinned
+	// Pinned field of Dialog.
 	Pinned bool
-	// Whether the chat was manually marked as unread
+	// UnreadMark field of Dialog.
 	UnreadMark bool
-	// Users may also choose to display messages from all topics of a forum¹ as if they were
-	// sent to a normal group, using a "View as messages" setting in the local client.  This
-	// setting only affects the current account, and is synced to other logged in sessions
-	// using the channels.toggleViewForumAsMessages² method; invoking this method will
-	// update the value of this flag.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/forum
-	//  2) https://core.telegram.org/method/channels.toggleViewForumAsMessages
+	// ViewForumAsMessages field of Dialog.
 	ViewForumAsMessages bool
-	// The chat
+	// Peer field of Dialog.
 	Peer PeerClass
-	// The latest message ID
+	// TopMessage field of Dialog.
 	TopMessage int
-	// Position up to which all incoming messages are read.
+	// ReadInboxMaxID field of Dialog.
 	ReadInboxMaxID int
-	// Position up to which all outgoing messages are read.
+	// ReadOutboxMaxID field of Dialog.
 	ReadOutboxMaxID int
-	// Number of unread messages
+	// UnreadCount field of Dialog.
 	UnreadCount int
-	// Number of unread mentions¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/mentions
+	// UnreadMentionsCount field of Dialog.
 	UnreadMentionsCount int
-	// Number of unread reactions to messages you sent
+	// UnreadReactionsCount field of Dialog.
 	UnreadReactionsCount int
 	// UnreadPollVotesCount field of Dialog.
 	UnreadPollVotesCount int
-	// Notification settings
+	// NotifySettings field of Dialog.
 	NotifySettings PeerNotifySettings
-	// PTS¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/updates
+	// Pts field of Dialog.
 	//
 	// Use SetPts and GetPts helpers.
 	Pts int
-	// Message draft¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/drafts
+	// Draft field of Dialog.
 	//
 	// Use SetDraft and GetDraft helpers.
 	Draft DraftMessageClass
-	// Peer folder ID, for more info click here¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/folders#peer-folders
+	// FolderID field of Dialog.
 	//
 	// Use SetFolderID and GetFolderID helpers.
 	FolderID int
-	// Time-to-live of all messages sent in this dialog
+	// TTLPeriod field of Dialog.
 	//
 	// Use SetTTLPeriod and GetTTLPeriod helpers.
 	TTLPeriod int
@@ -731,30 +705,24 @@ func (d *Dialog) GetTTLPeriod() (value int, ok bool) {
 }
 
 // DialogFolder represents TL type `dialogFolder#71bd134c`.
-// Dialog in folder
-//
-// See https://core.telegram.org/constructor/dialogFolder for reference.
 type DialogFolder struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of DialogFolder.
 	Flags bin.Fields
-	// Is this folder pinned
+	// Pinned field of DialogFolder.
 	Pinned bool
-	// The folder
+	// Folder field of DialogFolder.
 	Folder Folder
-	// Peer in folder
+	// Peer field of DialogFolder.
 	Peer PeerClass
-	// Latest message ID of dialog
+	// TopMessage field of DialogFolder.
 	TopMessage int
-	// Number of unread muted peers in folder
+	// UnreadMutedPeersCount field of DialogFolder.
 	UnreadMutedPeersCount int
-	// Number of unread unmuted peers in folder
+	// UnreadUnmutedPeersCount field of DialogFolder.
 	UnreadUnmutedPeersCount int
-	// Number of unread messages from muted peers in folder
+	// UnreadMutedMessagesCount field of DialogFolder.
 	UnreadMutedMessagesCount int
-	// Number of unread messages from unmuted peers in folder
+	// UnreadUnmutedMessagesCount field of DialogFolder.
 	UnreadUnmutedMessagesCount int
 }
 
@@ -1089,8 +1057,6 @@ func (d *DialogFolder) GetUnreadUnmutedMessagesCount() (value int) {
 }
 
 // DialogCommunity represents TL type `dialogCommunity#f78a0973`.
-//
-// See https://core.telegram.org/constructor/dialogCommunity for reference.
 type DialogCommunity struct {
 	// Flags field of DialogCommunity.
 	Flags bin.Fields
@@ -1307,8 +1273,6 @@ const DialogClassName = "Dialog"
 
 // DialogClass represents Dialog generic type.
 //
-// See https://core.telegram.org/type/Dialog for reference.
-//
 // Constructors:
 //   - [Dialog]
 //   - [DialogFolder]
@@ -1344,7 +1308,7 @@ type DialogClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Is the dialog pinned
+	// Pinned field of Dialog.
 	GetPinned() (value bool)
 }
 

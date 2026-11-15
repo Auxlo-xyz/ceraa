@@ -32,8 +32,6 @@ var (
 )
 
 // WalletSecretPhraseParts represents TL type `wallet.secretPhraseParts#e6d0ef01`.
-//
-// See https://core.telegram.org/constructor/wallet.secretPhraseParts for reference.
 type WalletSecretPhraseParts struct {
 	// Token field of WalletSecretPhraseParts.
 	Token string

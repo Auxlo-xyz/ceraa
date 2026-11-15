@@ -32,30 +32,24 @@ var (
 )
 
 // WebAuthorization represents TL type `webAuthorization#a6f8f452`.
-// Represents a bot logged in using the Telegram login widget¹
-//
-// Links:
-//  1. https://core.telegram.org/widgets/login
-//
-// See https://core.telegram.org/constructor/webAuthorization for reference.
 type WebAuthorization struct {
-	// Authorization hash
+	// Hash field of WebAuthorization.
 	Hash int64
-	// Bot ID
+	// BotID field of WebAuthorization.
 	BotID int64
-	// The domain name of the website on which the user has logged in.
+	// Domain field of WebAuthorization.
 	Domain string
-	// Browser user-agent
+	// Browser field of WebAuthorization.
 	Browser string
-	// Platform
+	// Platform field of WebAuthorization.
 	Platform string
-	// When was the web session created
+	// DateCreated field of WebAuthorization.
 	DateCreated int
-	// When was the web session last active
+	// DateActive field of WebAuthorization.
 	DateActive int
-	// IP address
+	// IP field of WebAuthorization.
 	IP string
-	// Region, determined from IP address
+	// Region field of WebAuthorization.
 	Region string
 }
 

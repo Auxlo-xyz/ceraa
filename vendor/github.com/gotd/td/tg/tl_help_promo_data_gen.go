@@ -32,11 +32,8 @@ var (
 )
 
 // HelpPromoDataEmpty represents TL type `help.promoDataEmpty#98f6ac75`.
-// No PSA/MTProxy info is available
-//
-// See https://core.telegram.org/constructor/help.promoDataEmpty for reference.
 type HelpPromoDataEmpty struct {
-	// Re-fetch PSA/MTProxy info after the specified number of seconds
+	// Expires field of HelpPromoDataEmpty.
 	Expires int
 }
 
@@ -167,60 +164,36 @@ func (p *HelpPromoDataEmpty) GetExpires() (value int) {
 }
 
 // HelpPromoData represents TL type `help.promoData#8a4d87a`.
-// A set of useful suggestions and a PSA/MTProxy sponsored peer, see here »¹ for more
-// info.
-//
-// Links:
-//  1. https://core.telegram.org/api/config#suggestions
-//
-// See https://core.telegram.org/constructor/help.promoData for reference.
 type HelpPromoData struct {
-	// Flags, see TL conditional fields¹
-	//
-	// Links:
-	//  1) https://core.telegram.org/mtproto/TL-combinators#conditional-fields
+	// Flags field of HelpPromoData.
 	Flags bin.Fields
-	// Set when connecting using an MTProxy that has configured an associated peer (that will
-	// be passed in peer, i.e. the channel that sponsored the MTProxy) that should be pinned
-	// on top of the chat list.
+	// Proxy field of HelpPromoData.
 	Proxy bool
-	// Unixtime when to re-invoke help.getPromoData¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/method/help.getPromoData
+	// Expires field of HelpPromoData.
 	Expires int
-	// MTProxy/PSA peer
+	// Peer field of HelpPromoData.
 	//
 	// Use SetPeer and GetPeer helpers.
 	Peer PeerClass
-	// For Public Service Announcement peers, indicates the type of the PSA.
+	// PsaType field of HelpPromoData.
 	//
 	// Use SetPsaType and GetPsaType helpers.
 	PsaType string
-	// For Public Service Announcement peers, contains the PSA itself.
+	// PsaMessage field of HelpPromoData.
 	//
 	// Use SetPsaMessage and GetPsaMessage helpers.
 	PsaMessage string
-	// Contains a list of pending suggestions »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#basic-suggestions
+	// PendingSuggestions field of HelpPromoData.
 	PendingSuggestions []string
-	// Contains a list of inverted suggestions »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#inverted-suggestions
+	// DismissedSuggestions field of HelpPromoData.
 	DismissedSuggestions []string
-	// Contains a list of custom pending suggestions »¹.
-	//
-	// Links:
-	//  1) https://core.telegram.org/api/config#custom-suggestions
+	// CustomPendingSuggestion field of HelpPromoData.
 	//
 	// Use SetCustomPendingSuggestion and GetCustomPendingSuggestion helpers.
 	CustomPendingSuggestion PendingSuggestion
-	// Chat info
+	// Chats field of HelpPromoData.
 	Chats []ChatClass
-	// User info
+	// Users field of HelpPromoData.
 	Users []UserClass
 }
 
@@ -757,8 +730,6 @@ const HelpPromoDataClassName = "help.PromoData"
 
 // HelpPromoDataClass represents help.PromoData generic type.
 //
-// See https://core.telegram.org/type/help.PromoData for reference.
-//
 // Constructors:
 //   - [HelpPromoDataEmpty]
 //   - [HelpPromoData]
@@ -792,7 +763,7 @@ type HelpPromoDataClass interface {
 	// Zero returns true if current object has a zero value.
 	Zero() bool
 
-	// Re-fetch PSA/MTProxy info after the specified number of seconds
+	// Expires field of HelpPromoDataEmpty.
 	GetExpires() (value int)
 
 	// AsNotEmpty tries to map HelpPromoDataClass to HelpPromoData.

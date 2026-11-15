@@ -32,13 +32,10 @@ var (
 )
 
 // ExportedMessageLink represents TL type `exportedMessageLink#5dab1af4`.
-// Link to a message in a supergroup/channel
-//
-// See https://core.telegram.org/constructor/exportedMessageLink for reference.
 type ExportedMessageLink struct {
-	// URL
+	// Link field of ExportedMessageLink.
 	Link string
-	// Embed code
+	// HTML field of ExportedMessageLink.
 	HTML string
 }
 

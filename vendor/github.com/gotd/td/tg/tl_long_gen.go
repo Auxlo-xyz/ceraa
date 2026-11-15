@@ -32,8 +32,6 @@ var (
 )
 
 // Long represents TL type `long#22076cba`.
-//
-// See https://core.telegram.org/constructor/long for reference.
 type Long struct {
 }
 
