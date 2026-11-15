@@ -2,6 +2,7 @@ package waMsgTransport
 
 import (
 	"go.mau.fi/whatsmeow/proto/armadilloutil"
+	"go.mau.fi/whatsmeow/proto/instamadilloTransportPayload"
 	"go.mau.fi/whatsmeow/proto/waMsgApplication"
 )
 
@@ -14,3 +15,6 @@ func (msg *MessageTransport_Payload) DecodeFB() (*waMsgApplication.MessageApplic
 	return armadilloutil.Unmarshal(&waMsgApplication.MessageApplication{}, msg.GetApplicationPayload(), FBMessageApplicationVersion)
 }
 
+func (msg *MessageTransport_Payload) DecodeIG() (*instamadilloTransportPayload.TransportPayload, error) {
+	return armadilloutil.Unmarshal(&instamadilloTransportPayload.TransportPayload{}, msg.GetApplicationPayload(), IGMessageApplicationVersion)
+}

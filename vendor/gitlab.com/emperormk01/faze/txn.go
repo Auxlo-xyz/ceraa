@@ -1,6 +1,7 @@
 package faze
 
 import (
+	"bytes"
 	"context"
 	"sort"
 	"sync"
@@ -82,27 +83,14 @@ func (t *Txn) Get(key []byte) ([]byte, error) {
 		return e.Value, nil
 	}
 	t.mu.Unlock()
-	t.db.mu.RLock()
-	var found bool
-	var e core.Entry
-	if x, ok := t.db.mem.Get(key, t.readSeq); ok {
-		e, found = x, true
-	}
-	if !found {
-		for _, m := range t.db.imms {
-			if x, ok := m.Get(key, t.readSeq); ok {
-				e, found = x, true
-				break
-			}
-		}
-	}
-	t.db.mu.RUnlock()
-	if !found {
-		var derr error
-		e, found, derr = t.db.getEntryBelow(key, t.readSeq)
-		if derr != nil {
-			return nil, derr
-		}
+	// The read routes through d.getEntry, the same walk plain Get uses:
+	// memtable and immutable hits are derefVLog'd (a vlog-bound value
+	// comes back as data, not a raw pointer), L0 files get their span
+	// and bloom prechecks, L1+ uses the sorted level views, and errors
+	// surface instead of being swallowed.
+	e, found, err := t.db.getEntry(key, t.readSeq)
+	if err != nil {
+		return nil, err
 	}
 	t.mu.Lock()
 	t.reads[string(key)] = struct{}{}
@@ -127,16 +115,10 @@ func (t *Txn) Scan(start, end []byte) ([]core.Entry, error) {
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	merged := map[string]core.Entry{}
-	for _, e := range base {
-		merged[string(e.Key)] = e
-		t.reads[string(e.Key)] = struct{}{}
-	}
+	// base is sorted and the writes sort too, so a 2-way merge builds
+	// the result directly instead of parking every row in a map.
+	writes := make([]core.Entry, 0, len(t.writes))
 	for k, e := range t.writes {
-		if e.IsTomb() {
-			delete(merged, k)
-			continue
-		}
 		if e.CompareKey([]byte(k)) != 0 {
 			e.Key = []byte(k)
 		}
@@ -146,14 +128,39 @@ func (t *Txn) Scan(start, end []byte) ([]core.Entry, error) {
 		if end != nil && e.CompareKey(end) > 0 {
 			continue
 		}
-		merged[k] = e
-		t.reads[k] = struct{}{}
+		writes = append(writes, e)
 	}
-	out := make([]core.Entry, 0, len(merged))
-	for _, e := range merged {
-		out = append(out, e)
+	sort.Slice(writes, func(i, j int) bool { return bytes.Compare(writes[i].Key, writes[j].Key) < 0 })
+	out := make([]core.Entry, 0, len(base)+len(writes))
+	i, j := 0, 0
+	for i < len(base) || j < len(writes) {
+		if j >= len(writes) {
+			out = append(out, base[i])
+			t.reads[string(base[i].Key)] = struct{}{}
+			i++
+			continue
+		}
+		if i < len(base) {
+			switch bytes.Compare(base[i].Key, writes[j].Key) {
+			case -1:
+				out = append(out, base[i])
+				t.reads[string(base[i].Key)] = struct{}{}
+				i++
+				continue
+			case 0:
+				// The transaction's own write shadows the base row;
+				// the key was still read either way.
+				t.reads[string(base[i].Key)] = struct{}{}
+				i++
+			}
+		}
+		e := writes[j]
+		t.reads[string(e.Key)] = struct{}{}
+		j++
+		if !e.IsTomb() {
+			out = append(out, e)
+		}
 	}
-	sort.Slice(out, func(i, j int) bool { return core.Compare(out[i], out[j]) < 0 })
 	return out, nil
 }
 
@@ -217,10 +224,15 @@ func (t *Txn) Commit() error {
 	// writer validating against the same keys must see this commit.
 	// The claim is dropped below if the write itself fails, so a
 	// failed commit never wedges the key.
+	// Prune before claiming (see DB.Put): the generational drop keys
+	// off conflictMaxSeq, which this commit is about to raise to seq.
+	t.db.pruneConflicts()
 	for _, e := range entries {
 		t.db.conflicts[string(e.Key)] = seq
 	}
-	t.db.pruneConflicts()
+	if seq > t.db.conflictMaxSeq {
+		t.db.conflictMaxSeq = seq
+	}
 	t.db.applying.Add(1) // the apply (d.commit below) runs outside the lock; Recover waits for it
 	t.db.commitMu.Unlock()
 
@@ -259,8 +271,34 @@ func (t *Txn) Rollback() {
 // future transaction reads at seq >= the oldest active snapshot, so a
 // key last written at or before that seq can never conflict.
 func (d *DB) pruneConflicts() {
+	n := len(d.conflicts)
+	if n == 0 {
+		return
+	}
 	minSnap := d.minActiveSeq()
 	if minSnap == 0 {
+		return
+	}
+	if n > d.conflictPeak {
+		d.conflictPeak = n
+	}
+	// Generational drop: every claim in the map was made at or before
+	// conflictMaxSeq, so once minSnap passes it no active or future
+	// reader can conflict on any of them. One allocation replaces the
+	// whole scan, and the fresh map releases the old buckets (Go maps
+	// never shrink on their own).
+	if minSnap >= d.conflictMaxSeq {
+		d.conflicts = make(map[string]uint64)
+		d.conflictPeak = 0
+		d.pruneMinSnap = minSnap
+		d.pruneNextLen = 64
+		return
+	}
+	// Otherwise prune only when something changed worth acting on:
+	// minSnap advanced past the last pass, or the map has grown a
+	// quarter past the last pass's size. A snapshot pinning minSnap
+	// steady no longer turns every write into an O(n) scan.
+	if minSnap <= d.pruneMinSnap && n < d.pruneNextLen {
 		return
 	}
 	for k, s := range d.conflicts {
@@ -268,4 +306,18 @@ func (d *DB) pruneConflicts() {
 			delete(d.conflicts, k)
 		}
 	}
+	// Go maps never shrink buckets on delete; once the live set falls
+	// to a quarter of the peak, rebuild so the buckets don't park at
+	// the high-water mark.
+	rem := len(d.conflicts)
+	if rem == 0 || (d.conflictPeak > 256 && rem <= d.conflictPeak/4) {
+		fresh := make(map[string]uint64, rem)
+		for k, s := range d.conflicts {
+			fresh[k] = s
+		}
+		d.conflicts = fresh
+		d.conflictPeak = rem
+	}
+	d.pruneMinSnap = minSnap
+	d.pruneNextLen = len(d.conflicts)/4 + 64
 }

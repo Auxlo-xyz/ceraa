@@ -2,6 +2,7 @@ package faze
 
 import (
 	"bytes"
+	"sync/atomic"
 
 	"gitlab.com/emperormk01/faze/internal/core"
 	"gitlab.com/emperormk01/faze/internal/memtable"
@@ -31,16 +32,23 @@ type Iterator struct {
 	have bool
 
 	// Overlay (Txn.Iterator): buffered writes win over storage.
-	overlay []core.Entry // live buffered puts, key-ordered
-	ovIdx   int
-	hide    map[string]struct{} // keys a buffered write shadows
-	pend    *core.Entry         // eligible storage entry not yet yielded
+	overlay   []core.Entry // live buffered puts, key-ordered
+	ovIdx     int
+	hide      map[string]struct{} // keys a buffered write shadows
+	pend      *core.Entry         // eligible storage entry not yet yielded
+	pendOwned bool                // pend's value is bytes the iterator allocated
+
+	// keysOnly walks keys without materializing values: no value-log
+	// dereference, no value copies. Entry()'s Value is nil in this
+	// mode.
+	keysOnly bool
 
 	pinSeq uint64 // read point registered in db.snaps; released on Close
+	pinned bool   // true whenever pinSeq was registered, even at seq 0
 
-	// releases frees the SST reader borrows this iterator holds; run
-	// once, at Close.
-	releases []func()
+	// releases holds the SST reader entries this iterator borrows;
+	// released once, at Close.
+	releases []*readerEntry
 }
 
 // newIteratorAt assembles the merged source list at read sequence at.
@@ -85,7 +93,20 @@ func (d *DB) newIteratorAt(start, end []byte, at uint64) *Iterator {
 		return it
 	}
 	for lv := 1; lv < len(d.levels); lv++ {
-		if !addSources(append([]string(nil), d.levels[lv]...)) {
+		names := append([]string(nil), d.levels[lv]...)
+		files, sortedOK := d.sortedView(lv)
+		if !sortedOK {
+			names = append([]string(nil), d.levels[lv]...)
+			files, sortedOK = d.sortedLevel(lv, names, atomic.LoadInt64(&d.sortedGen[lv]))
+		}
+		if sortedOK {
+			lo, hi := spanWindow(files, start, end)
+			names = make([]string, 0, hi-lo)
+			for _, lf := range files[lo:hi] {
+				names = append(names, lf.name)
+			}
+		}
+		if !addSources(names) {
 			d.mu.RUnlock()
 			return it
 		}
@@ -109,6 +130,30 @@ func (d *DB) NewIterator(start, end []byte) *Iterator {
 		d.snaps = append(d.snaps, at)
 		d.snapMu.Unlock()
 		it.pinSeq = at
+		it.pinned = true
+	}
+	return it
+}
+
+// NewKeyIterator walks live keys in [start, end) at the current
+// visible sequence without materializing values: a keys-only pass
+// never dereferences value-log pointers and never copies value bytes,
+// so sweeping a large keyspace by key costs key-sized reads only.
+// Entry()'s Value is nil in this mode. Close it when done: it holds a
+// read point that holds back compaction.
+func (d *DB) NewKeyIterator(start, end []byte) *Iterator {
+	if d.closed.Load() {
+		return &Iterator{err: ErrClosed}
+	}
+	at := d.visibleSeq.Load()
+	it := d.newIteratorAt(start, end, at)
+	it.keysOnly = true
+	if it.err == nil {
+		d.snapMu.Lock()
+		d.snaps = append(d.snaps, at)
+		d.snapMu.Unlock()
+		it.pinSeq = at
+		it.pinned = true
 	}
 	return it
 }
@@ -123,6 +168,7 @@ func (t *Txn) Iterator(start, end []byte) *Iterator {
 		t.db.snaps = append(t.db.snaps, t.readSeq)
 		t.db.snapMu.Unlock()
 		it.pinSeq = t.readSeq
+		it.pinned = true
 	}
 	t.mu.Lock()
 	for k, e := range t.writes {
@@ -163,14 +209,14 @@ func (it *Iterator) Next() bool {
 		}
 		if it.ovIdx < len(it.overlay) &&
 			(it.pend == nil || bytes.Compare(it.overlay[it.ovIdx].Key, it.pend.Key) < 0) {
-			it.yield(it.overlay[it.ovIdx])
+			it.yield(it.overlay[it.ovIdx], false)
 			it.ovIdx++
 			return true
 		}
 		if it.pend == nil {
 			return false
 		}
-		it.yield(*it.pend)
+		it.yield(*it.pend, it.pendOwned)
 		it.pend = nil
 		return true
 	}
@@ -208,21 +254,33 @@ func (it *Iterator) fetch() bool {
 			continue
 		}
 		ee := e
-		if ee.Kind == core.KindVPut {
+		owned := false
+		if ee.Kind == core.KindVPut && !it.keysOnly {
 			de, derr := it.db.derefVLog(ee)
 			if derr != nil {
 				it.err = derr
 				return false
 			}
 			ee = de
+			owned = true // derefVLog returned bytes it just allocated
 		}
 		it.pend = &ee
+		it.pendOwned = owned
 		return true
 	}
 }
 
-func (it *Iterator) yield(e core.Entry) {
-	it.cur = copyEntry(e)
+// yield parks the next entry in it.cur without copying: the iterator's
+// contract says decoded buffers are reused between Next calls, so a
+// caller copies whatever it keeps past the next step (every internal
+// consumer does). Storage entries borrow their block's bytes, keys-only
+// rows never materialize values, and an owned entry's value is bytes
+// just read from the value log that nobody else writes.
+func (it *Iterator) yield(e core.Entry, owned bool) {
+	if it.keysOnly {
+		e.Value = nil // keys-only pass: values are never materialized
+	}
+	it.cur = e
 	it.last = append(it.last[:0], e.Key...)
 	it.have = true
 }
@@ -239,11 +297,11 @@ func (it *Iterator) Close() {
 		it.m.Close()
 		it.m = nil
 	}
-	for _, f := range it.releases {
-		f()
+	for _, e := range it.releases {
+		e.release()
 	}
 	it.releases = nil
-	if it.pinSeq != 0 && it.db != nil {
+	if it.pinned && it.db != nil {
 		seq := it.pinSeq
 		it.pinSeq = 0
 		it.db.snapMu.Lock()
@@ -255,6 +313,31 @@ func (it *Iterator) Close() {
 		}
 		it.db.snapMu.Unlock()
 	}
+}
+
+// derefCopy owns what a read-path caller keeps: the key always (the
+// reader borrow dies at return), the value only when it is inline
+// bytes. A value-log pointer needs no copy: derefVLog replaces it
+// with bytes freshly read from the log.
+func derefCopy(e core.Entry) core.Entry {
+	if e.Kind == core.KindVPut {
+		c := e
+		c.Key = append([]byte(nil), e.Key...)
+		return c
+	}
+	return copyEntry(e)
+}
+
+// valueCopy owns what a value-only read keeps: Get discards the key,
+// so only the value needs a private copy. A value-log pointer needs no
+// copy: derefVLog replaces it with bytes freshly read from the log.
+func valueCopy(e core.Entry) core.Entry {
+	if e.Kind == core.KindVPut {
+		return e
+	}
+	c := e
+	c.Value = append([]byte(nil), e.Value...)
+	return c
 }
 
 func copyEntry(e core.Entry) core.Entry {

@@ -10,6 +10,7 @@
 package sst
 
 import (
+	"bytes"
 	"runtime"
 	"sync/atomic"
 
@@ -52,12 +53,14 @@ type Writer struct {
 	f         *os.File
 	blockSize int
 	buf       []byte
+	outBuf    []byte // reused per flushed block: crc + length header + payload
 	index     []indexEntry
 	count     uint64
 	minSeq    uint64
 	maxSeq    uint64
 	first     bool
 	prevKey   []byte
+	prevSeq   uint64
 	hashes    []uint64 // one hash per distinct key, for the bloom filter
 	firstKey  []byte
 	offset    int64
@@ -107,7 +110,7 @@ func (w *Writer) Add(e core.Entry) {
 	}
 	if w.first {
 		w.first = false
-	} else if core.Compare(e, core.Entry{Key: w.prevKey}) < 0 {
+	} else if core.Compare(e, core.Entry{Key: w.prevKey, Seq: w.prevSeq}) < 0 {
 		w.err = errors.New("sst: entries added out of order")
 		return
 	}
@@ -130,6 +133,7 @@ func (w *Writer) Add(e core.Entry) {
 		}
 		newKey := w.first || !bytesEqual(w.prevKey, e.Key)
 		w.prevKey = append(w.prevKey[:0], e.Key...)
+		w.prevSeq = e.Seq
 		if newKey {
 			w.hashes = append(w.hashes, hashKey(e.Key))
 			if w.firstKey == nil {
@@ -176,6 +180,7 @@ func (w *Writer) Add(e core.Entry) {
 
 	newKey := w.first || !bytesEqual(w.prevKey, e.Key)
 	w.prevKey = append(w.prevKey[:0], e.Key...)
+	w.prevSeq = e.Seq
 	if newKey {
 		w.hashes = append(w.hashes, hashKey(e.Key))
 		if w.firstKey == nil {
@@ -213,18 +218,18 @@ func (w *Writer) flushBlock(lastEntryStart int, lastKey []byte) {
 	if w.fc != nil {
 		payload = w.fc.Seal(payload, encrypt.BlockAAD(encrypt.BlockData, uint64(w.offset)))
 	}
-	out := make([]byte, 0, len(payload)+8)
-	out = binary.LittleEndian.AppendUint32(out, crc32.Checksum(payload, crcTable))
-	out = binary.LittleEndian.AppendUint32(out, uint32(len(payload)))
-	out = append(out, payload...)
-	if _, err := w.f.Write(out); err != nil {
+	w.outBuf = w.outBuf[:0]
+	w.outBuf = binary.LittleEndian.AppendUint32(w.outBuf, crc32.Checksum(payload, crcTable))
+	w.outBuf = binary.LittleEndian.AppendUint32(w.outBuf, uint32(len(payload)))
+	w.outBuf = append(w.outBuf, payload...)
+	if _, err := w.f.Write(w.outBuf); err != nil {
 		w.err = err
 		return
 	}
 	blk := make([]byte, len(lastKey))
 	copy(blk, lastKey)
-	w.index = append(w.index, indexEntry{lastKey: blk, offset: w.offset, size: uint32(len(out))})
-	w.offset += int64(len(out))
+	w.index = append(w.index, indexEntry{lastKey: blk, offset: w.offset, size: uint32(len(w.outBuf))})
+	w.offset += int64(len(w.outBuf))
 	w.buf = w.buf[:0]
 }
 
@@ -234,17 +239,11 @@ func (w *Writer) Finish() error {
 		w.f.Close()
 		return w.err
 	}
-	// Flush any partial trailing block; the trailing entry's key is the
-	// block's last key, so track it as we go. Rebuild: we stored prevKey
-	// but need the key at block end; decode it from buf while writing.
+	// Flush any partial trailing block. The last entry added carries
+	// the block's final key, which prevKey already holds: no need to
+	// decode the buffer tail.
 	if len(w.buf) > 0 {
-		// decode last entry's key from the buffer tail
-		k, err := lastKeyInBlock(w.buf)
-		if err != nil {
-			w.f.Close()
-			return err
-		}
-		w.flushBlock(0, k)
+		w.flushBlock(0, w.prevKey)
 	}
 	// Index block: count, then keys, then offset/size pairs.
 	idx := binary.AppendUvarint(make([]byte, 0, 64*len(w.index)), uint64(len(w.index)))
@@ -371,58 +370,7 @@ func buildBloom(hashes []uint64) []byte {
 }
 
 func bytesEqual(a, b []byte) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
-// lastKeyInBlock decodes the final entry's key from a data block buffer.
-func lastKeyInBlock(b []byte) ([]byte, error) {
-	var k []byte
-	var seq uint64
-	var vlen uint64
-	pos := 0
-	for pos < len(b) {
-		kl, n := binary.Uvarint(b[pos:])
-		if n <= 0 {
-			return nil, fmt.Errorf("sst: bad block: %w", core.ErrCorrupt)
-		}
-		pos += n + int(kl)
-		pos++ // kind
-		seq, n = binary.Uvarint(b[pos:])
-		pos += n
-		pos += 8 // v4 write time
-		vlen, n = binary.Uvarint(b[pos:])
-		pos += n + int(vlen)
-		if pos > len(b) {
-			return nil, errors.New("sst: bad block tail")
-		}
-	}
-	// re-decode last key
-	pos = 0
-	for {
-		kl, n := binary.Uvarint(b[pos:])
-		kstart := pos + n
-		next := kstart + int(kl) + 1
-		_, n2 := binary.Uvarint(b[next:])
-		next += n2
-		next += 8 // v4 write time
-		vl, n3 := binary.Uvarint(b[next:])
-		next += n3 + int(vl)
-		if next >= len(b) {
-			return append([]byte(nil), b[kstart:kstart+int(kl)]...), nil
-		}
-		_ = k
-		_ = seq
-		_ = vlen
-		pos = next
-	}
+	return bytes.Equal(a, b)
 }
 
 // Reader reads one SST file. Index is memory-resident; blocks are read
@@ -495,16 +443,21 @@ type Reader struct {
 	bloomOff     int64
 	bloomLen     uint64
 	firstKey     []byte
+	firstKeyOnce sync.Once           // guards the lazy block-0 decode of firstKey
 	fc           *encrypt.FileCipher // at-rest decryption; nil = plaintext file
 	cache        *blockCache         // bounded cache of crc-verified data blocks
+	shared       *Cache              // DB-wide shared block cache (replaces the private one when set)
+	fid          uint64              // file id keying this reader's blocks in the shared cache
 	closed       bool                // set by Close; the finalizer counts misses
 }
 
 // Open opens an SST file for reading. cfg decrypts an encrypted file;
 // a nil cfg on an encrypted file is refused (encrypt.ErrEncrypted).
-// cacheBytes bounds the reader's data-block cache (<=0 = default). A
-// reader serves blocks by pread through that cache instead of mapping
-// the whole file, so an open reader pins a few MB, not its file's size.
+// cacheBytes bounds the reader's data-block cache (0 = default,
+// negative = no private cache; OpenShared supplies a shared one
+// instead). A reader serves blocks by pread through that cache instead
+// of mapping the whole file, so an open reader pins a few MB, not its
+// file's size.
 func Open(path string, cfg *encrypt.Config, cacheBytes int64) (*Reader, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -633,8 +586,14 @@ func Open(path string, cfg *encrypt.Config, cacheBytes int64) (*Reader, error) {
 		return nil, fmt.Errorf("sst: %s bad index", path)
 	}
 	pos += n
-	var keys [][]byte
-	var metas []indexEntry
+	if count > uint64(len(indexPayload)) {
+		f.Close()
+		return nil, fmt.Errorf("sst: %s bad index", path)
+	}
+	// The index decodes in place: every block's last key stays a slice
+	// of indexPayload, which the entries keep alive. One allocation
+	// per open file instead of one per block.
+	metas := make([]indexEntry, count)
 	for i := uint64(0); i < count; i++ {
 		kl, n := binary.Uvarint(indexPayload[pos:])
 		if n <= 0 || pos+int(kl) > len(indexPayload) {
@@ -642,23 +601,24 @@ func Open(path string, cfg *encrypt.Config, cacheBytes int64) (*Reader, error) {
 			return nil, fmt.Errorf("sst: %s bad index", path)
 		}
 		pos += n
-		key := append([]byte(nil), indexPayload[pos:pos+int(kl)]...)
+		metas[i].lastKey = indexPayload[pos : pos+int(kl)]
 		pos += int(kl)
-		keys = append(keys, key)
 	}
 	// offsets+sizes follow
-	for _, k := range keys {
+	for i := range metas {
 		if len(indexPayload)-pos < 12 {
 			f.Close()
 			return nil, fmt.Errorf("sst: %s short index tail", path)
 		}
-		off := binary.LittleEndian.Uint64(indexPayload[pos:])
-		sz := binary.LittleEndian.Uint32(indexPayload[pos+8:])
+		metas[i].offset = int64(binary.LittleEndian.Uint64(indexPayload[pos:]))
+		metas[i].size = binary.LittleEndian.Uint32(indexPayload[pos+8:])
 		pos += 12
-		metas = append(metas, indexEntry{lastKey: k, offset: int64(off), size: sz})
 	}
-	r := &Reader{f: f, cache: newBlockCache(cacheBytes), index: metas, count: count, minSeq: minSeq, maxSeq: maxSeq, ver: ver,
+	r := &Reader{f: f, index: metas, count: count, minSeq: minSeq, maxSeq: maxSeq, ver: ver,
 		bloomOff: bloomOff, bloomLen: bloomLen, fc: fc}
+	if cacheBytes >= 0 {
+		r.cache = newBlockCache(cacheBytes)
+	}
 	// Diagnostic: a Reader finalized without Close means a leak.
 	// Tooling counts these.
 	runtime.SetFinalizer(r, func(r *Reader) {
@@ -666,6 +626,24 @@ func Open(path string, cfg *encrypt.Config, cacheBytes int64) (*Reader, error) {
 			unclosedReaders.Add(1)
 		}
 	})
+	return r, nil
+}
+
+// OpenShared opens an SST reader that serves data blocks from a
+// DB-wide shared Cache instead of a private per-reader cache. fid
+// identifies the file in that cache's keys; callers pass each file's
+// immutable id so blocks from different files never collide. A nil
+// shared cache falls back to Open's private cache.
+func OpenShared(path string, cfg *encrypt.Config, fid uint64, shared *Cache) (*Reader, error) {
+	if shared == nil {
+		return Open(path, cfg, 0)
+	}
+	r, err := Open(path, cfg, -1)
+	if err != nil {
+		return nil, err
+	}
+	r.shared = shared
+	r.fid = fid
 	return r, nil
 }
 
@@ -703,25 +681,24 @@ func (r *Reader) MayContain(key []byte) bool {
 }
 
 // FirstKey returns the file's smallest key (lazily decoded from block 0).
+// sync.Once makes the lazy decode race-free and decode-only-the-key keeps
+// block 0's values from being materialized just to learn a span boundary.
 func (r *Reader) FirstKey() []byte {
-	if r.firstKey != nil {
-		return r.firstKey
-	}
-	if len(r.index) == 0 {
-		return nil
-	}
-	b, err := r.Block(0)
-	if err != nil {
-		return nil
-	}
-	e, n := decodeEntry(b, r.ver >= 4)
-	if n <= 0 {
-		return nil
-	}
-	r.mu.Lock()
-	r.firstKey = e.Key
-	r.mu.Unlock()
-	return e.Key
+	r.firstKeyOnce.Do(func() {
+		if len(r.index) == 0 {
+			return
+		}
+		b, err := r.Block(0)
+		if err != nil {
+			return
+		}
+		kl, n := binary.Uvarint(b)
+		if n <= 0 || kl > uint64(len(b)-n) {
+			return
+		}
+		r.firstKey = append([]byte(nil), b[n:n+int(kl)]...)
+	})
+	return r.firstKey
 }
 
 // readChecksummed reads a crc-prefixed block at off. With fc set the
@@ -733,6 +710,38 @@ func readChecksummed(f *os.File, off int64, fc *encrypt.FileCipher, kind byte) (
 	}
 	length := binary.LittleEndian.Uint32(hdr[4:8])
 	payload := make([]byte, length)
+	if _, err := f.ReadAt(payload, off+8); err != nil {
+		return nil, err
+	}
+	if got := crc32.Checksum(payload, crcTable); got != binary.LittleEndian.Uint32(hdr[0:4]) {
+		return nil, fmt.Errorf("sst: checksum mismatch: %w", core.ErrCorrupt)
+	}
+	if fc != nil {
+		plain, err := fc.Open(payload, encrypt.BlockAAD(kind, uint64(off)))
+		if err != nil {
+			return nil, fmt.Errorf("sst: block decrypt: %w", err)
+		}
+		return plain, nil
+	}
+	return payload, nil
+}
+
+// readChecksummedInto is readChecksummed with a caller-provided buffer:
+// the payload is read into dst (grown as needed) instead of a fresh
+// allocation. Streaming callers use it so a whole-file pass allocates
+// the block storage once instead of per block. A decrypted block is
+// still decoded into fresh memory; the plaintext must not alias the
+// encrypted payload.
+func readChecksummedInto(f *os.File, off int64, fc *encrypt.FileCipher, kind byte, dst []byte) ([]byte, error) {
+	var hdr [8]byte
+	if _, err := f.ReadAt(hdr[:], off); err != nil {
+		return nil, err
+	}
+	length := binary.LittleEndian.Uint32(hdr[4:8])
+	if cap(dst) < int(length) {
+		dst = make([]byte, length)
+	}
+	payload := dst[:length]
 	if _, err := f.ReadAt(payload, off+8); err != nil {
 		return nil, err
 	}
@@ -776,14 +785,29 @@ func (r *Reader) FindBlock(key []byte) int {
 // than the cache capacity is read fresh on every call.
 func (r *Reader) Block(i int) ([]byte, error) {
 	ie := r.index[i]
-	if b, ok := r.cache.get(ie.offset); ok {
+	if r.shared != nil {
+		if b, ok := r.shared.get(r.fid, ie.offset); ok {
+			return b, nil
+		}
+		b, err := readChecksummed(r.f, ie.offset, r.fc, encrypt.BlockData)
+		if err != nil {
+			return nil, err
+		}
+		r.shared.put(r.fid, ie.offset, b)
 		return b, nil
+	}
+	if r.cache != nil {
+		if b, ok := r.cache.get(ie.offset); ok {
+			return b, nil
+		}
 	}
 	b, err := readChecksummed(r.f, ie.offset, r.fc, encrypt.BlockData)
 	if err != nil {
 		return nil, err
 	}
-	r.cache.put(ie.offset, b)
+	if r.cache != nil {
+		r.cache.put(ie.offset, b)
+	}
 	return b, nil
 }
 
@@ -802,50 +826,86 @@ func (r *Reader) Get(key []byte, at uint64) (core.Entry, bool, error) {
 }
 
 // decodeGet scans a data block for key's newest version <= at.
-// decodeScratch is a reusable decode buffer pair.
-type decodeScratch struct {
-	key, val []byte
-}
-
-var scratchPool = sync.Pool{New: func() any { return new(decodeScratch) }}
-
-// decodeGet scans a block for key's newest version <= at, decoding into
-// pooled scratch buffers and copying only the winning entry.
+// decodeGet scans a block for key's newest version <= at and returns a
+// borrowed entry aliasing the block's bytes; the caller copies what it
+// keeps (db.getEntry copies the winning value once).
 func decodeGet(b []byte, key []byte, at uint64, hasTime bool) (core.Entry, bool) {
-	sc := scratchPool.Get().(*decodeScratch)
-	defer scratchPool.Put(sc)
 	var best core.Entry
 	found := false
 	pos := 0
 	for pos < len(b) {
-		e, n := decodeEntryInto(b[pos:], sc.key, sc.val, hasTime)
+		// Decode just the key length and compare the raw key bytes in
+		// place first. A non-matching entry skips the rest of its
+		// header and value without any decode at all; only an actual
+		// key match pays for a decode.
+		kl, n := binary.Uvarint(b[pos:])
 		if n <= 0 {
 			return core.Entry{}, false
 		}
-		sc.key, sc.val = e.Key, e.Value
-		pos += n
-		c := e.CompareKey(key)
+		keyStart := pos + n
+		if kl > uint64(len(b)-keyStart) {
+			return core.Entry{}, false
+		}
+		c := bytes.Compare(b[keyStart:keyStart+int(kl)], key)
 		if c < 0 {
+			next := skipEntry(b, keyStart+int(kl), hasTime)
+			if next <= 0 {
+				return core.Entry{}, false
+			}
+			pos = next
 			continue
 		}
 		if c > 0 {
 			break
 		}
+		e, n := decodeEntryBorrowed(b[pos:], hasTime)
+		if n <= 0 {
+			return core.Entry{}, false
+		}
+		pos += n
 		if e.Seq <= at && (!found || e.Seq > best.Seq) {
-			// Winner: copy out of the scratch buffers.
-			best.Key = append([]byte(nil), e.Key...)
-			best.Value = append([]byte(nil), e.Value...)
-			best.Seq, best.Kind = e.Seq, e.Kind
-			found = true
+			best, found = e, true
 		}
 	}
 	return best, found
 }
 
-// decodeEntryInto decodes one entry into reusable key/value buffers
-// (append semantics; the buffers grow as needed). The returned Entry
-// aliases the buffers and stays valid only until the next decode.
-func decodeEntryInto(b []byte, keyBuf, valBuf []byte, hasTime bool) (core.Entry, int) {
+// skipEntry advances pos past kind+seq+optional write time+value length
+// and value, starting just after an entry's key bytes. It walks the
+// same fields decodeEntryInto does, without decoding them. Returns the
+// next entry's offset, or 0 on a malformed or truncated entry.
+func skipEntry(b []byte, pos int, hasTime bool) int {
+	if pos >= len(b) {
+		return 0
+	}
+	pos++ // kind
+	_, n := binary.Uvarint(b[pos:])
+	if n <= 0 {
+		return 0
+	}
+	pos += n
+	if hasTime {
+		if pos+8 > len(b) {
+			return 0
+		}
+		pos += 8
+	}
+	vl, n := binary.Uvarint(b[pos:])
+	if n <= 0 {
+		return 0
+	}
+	pos += n
+	if vl > uint64(len(b)-pos) {
+		return 0
+	}
+	return pos + int(vl)
+}
+
+// decodeEntryBorrowed decodes one entry borrowing the block's bytes:
+// key and value subslice b directly (3-index capped, so an append on a
+// borrowed slice cannot stomp a neighbour). The result is valid only
+// while the block stays alive; internal consumers copy what they keep.
+func decodeEntryBorrowed(b []byte, hasTime bool) (core.Entry, int) {
 	pos := 0
 	kl, n := binary.Uvarint(b[pos:])
 	if n <= 0 {
@@ -855,7 +915,7 @@ func decodeEntryInto(b []byte, keyBuf, valBuf []byte, hasTime bool) (core.Entry,
 	if kl > uint64(len(b)-pos) {
 		return core.Entry{}, 0
 	}
-	keyBuf = append(keyBuf[:0], b[pos:pos+int(kl)]...)
+	key := b[pos : pos+int(kl) : pos+int(kl)]
 	pos += int(kl)
 	if pos >= len(b) {
 		return core.Entry{}, 0
@@ -883,9 +943,9 @@ func decodeEntryInto(b []byte, keyBuf, valBuf []byte, hasTime bool) (core.Entry,
 	if vl > uint64(len(b)-pos) {
 		return core.Entry{}, 0
 	}
-	valBuf = append(valBuf[:0], b[pos:pos+int(vl)]...)
+	val := b[pos : pos+int(vl) : pos+int(vl)]
 	pos += int(vl)
-	return core.Entry{Key: keyBuf, Value: valBuf, Seq: seq, Kind: kind, WriteTime: wt}, pos
+	return core.Entry{Key: key, Value: val, Seq: seq, Kind: kind, WriteTime: wt}, pos
 }
 
 // decodeEntry decodes one entry; returns bytes consumed, or n<=0 on error.
@@ -937,6 +997,32 @@ func (r *Reader) Iter() *BlockIter {
 	return &BlockIter{r: r, blockIdx: 0}
 }
 
+// IterUncached returns a streaming iterator that never inserts blocks
+// into the shared or private cache. A block the read path already
+// cached is still used (a free hit, and the cached bytes are
+// immutable); a miss reads into the iterator's own double buffer
+// instead of caching. Built for whole-file streaming (compaction,
+// verify), where cold blocks would otherwise evict hot ones from a
+// cache sized for a working set. Entries stay valid until the
+// iterator loads the block after next: mergeIter's copy-on-Next
+// contract keeps that safe, anything retained longer must copy.
+func (r *Reader) IterUncached() *BlockIter {
+	return &BlockIter{r: r, blockIdx: 0, uncached: true}
+}
+
+// cachedBlock returns block i's payload only when it is already in the
+// shared or private cache. It never reads or inserts.
+func (r *Reader) cachedBlock(i int) ([]byte, bool) {
+	ie := r.index[i]
+	if r.shared != nil {
+		return r.shared.get(r.fid, ie.offset)
+	}
+	if r.cache != nil {
+		return r.cache.get(ie.offset)
+	}
+	return nil, false
+}
+
 // SeekGE returns an iterator positioned BEFORE the first entry with
 // key >= start and seq <= at; the caller's first Next() yields it.
 func (r *Reader) SeekGE(start []byte, at uint64) (*BlockIter, error) {
@@ -951,7 +1037,7 @@ func (r *Reader) SeekGE(start []byte, at uint64) (*BlockIter, error) {
 		}
 		it.buf, it.pos = b, 0
 		for it.pos < len(it.buf) {
-			e, n := decodeEntryInto(it.buf[it.pos:], it.keyBuf, it.valBuf, r.ver >= 4)
+			e, n := decodeEntryBorrowed(it.buf[it.pos:], r.ver >= 4)
 			if n <= 0 {
 				return nil, fmt.Errorf("sst: bad block: %w", core.ErrCorrupt)
 			}
