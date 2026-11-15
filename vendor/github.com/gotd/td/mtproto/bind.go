@@ -5,12 +5,39 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/gotd/log"
+	"github.com/gotd/td/bin"
 
 	"github.com/gotd/td/crypto"
 	"github.com/gotd/td/rpc"
-	"github.com/gotd/td/tg"
 	"github.com/gotd/td/tgerr"
 )
+
+// bindTempAuthKeyRequest encodes auth.bindTempAuthKey#67d4509f by hand: the
+// tg package no longer ships in the vendored tree.
+type bindTempAuthKeyRequest struct {
+	PermAuthKeyID    int64
+	Nonce            int64
+	ExpiresAt        int
+	EncryptedMessage []byte
+}
+
+func (r *bindTempAuthKeyRequest) Encode(b *bin.Buffer) error {
+	b.PutID(0x67d4509f)
+	b.PutLong(r.PermAuthKeyID)
+	b.PutLong(r.Nonce)
+	b.PutInt(r.ExpiresAt)
+	b.PutBytes(r.EncryptedMessage)
+	return nil
+}
+
+// bindBoolDecoder decodes the bool response of auth.bindTempAuthKey.
+type bindBoolDecoder struct{ ok bool }
+
+func (d *bindBoolDecoder) Decode(b *bin.Buffer) error {
+	v, err := b.Bool()
+	d.ok = v
+	return err
+}
 
 const maxBindTempAuthKeyAttempts = 3
 
@@ -23,7 +50,7 @@ func (c *Conn) bindTempAuthKey(ctx context.Context) error {
 		}
 		lastErr = err
 
-		if tgerr.Is(err, tg.ErrEncryptedMessageInvalid) {
+		if tgerr.Is(err, "ENCRYPTED_MESSAGE_INVALID") {
 			if err := c.handleBindEncryptedMessageInvalid(attempt); err != nil {
 				return err
 			}
@@ -87,19 +114,19 @@ func (c *Conn) bindTempAuthKeyAttempt(ctx context.Context) error {
 		return errors.Wrap(err, "encrypt bind message")
 	}
 
-	req := &tg.AuthBindTempAuthKeyRequest{
+	req := &bindTempAuthKeyRequest{
 		PermAuthKeyID:    s.PermKey.IntID(),
 		Nonce:            nonce,
 		ExpiresAt:        int(expiresAt),
 		EncryptedMessage: encryptedMessage,
 	}
 
-	var result tg.BoolBox
+	result := &bindBoolDecoder{}
 	call := rpc.Request{
 		MsgID:  msgID,
 		SeqNo:  seqNo,
 		Input:  req,
-		Output: &result,
+		Output: result,
 	}
 	c.log.Debug(ctx, "Binding temporary auth key",
 		log.Int64("temp_key_id", s.Key.IntID()),
@@ -121,7 +148,7 @@ func (c *Conn) bindTempAuthKeyAttempt(ctx context.Context) error {
 		}
 	}
 
-	if _, ok := result.Bool.(*tg.BoolTrue); !ok {
+	if !result.ok {
 		return errors.New("temp auth key bind rejected")
 	}
 	c.log.Info(ctx, "Temporary auth key bound",
