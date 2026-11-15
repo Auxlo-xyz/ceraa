@@ -116,19 +116,6 @@ func (s *InputRichMessageClassArray) Pop() (v InputRichMessageClass, ok bool) {
 	return v, true
 }
 
-// AsInputRichMessage returns copy with only InputRichMessage constructors.
-func (s InputRichMessageClassArray) AsInputRichMessage() (to InputRichMessageArray) {
-	for _, elem := range s {
-		value, ok := elem.(*InputRichMessage)
-		if !ok {
-			continue
-		}
-		to = append(to, *value)
-	}
-
-	return to
-}
-
 // AsInputRichMessageHTML returns copy with only InputRichMessageHTML constructors.
 func (s InputRichMessageClassArray) AsInputRichMessageHTML() (to InputRichMessageHTMLArray) {
 	for _, elem := range s {
@@ -153,88 +140,6 @@ func (s InputRichMessageClassArray) AsInputRichMessageMarkdown() (to InputRichMe
 	}
 
 	return to
-}
-
-// InputRichMessageArray is adapter for slice of InputRichMessage.
-type InputRichMessageArray []InputRichMessage
-
-// Sort sorts slice of InputRichMessage.
-func (s InputRichMessageArray) Sort(less func(a, b InputRichMessage) bool) InputRichMessageArray {
-	sort.Slice(s, func(i, j int) bool {
-		return less(s[i], s[j])
-	})
-	return s
-}
-
-// SortStable sorts slice of InputRichMessage.
-func (s InputRichMessageArray) SortStable(less func(a, b InputRichMessage) bool) InputRichMessageArray {
-	sort.SliceStable(s, func(i, j int) bool {
-		return less(s[i], s[j])
-	})
-	return s
-}
-
-// Retain filters in-place slice of InputRichMessage.
-func (s InputRichMessageArray) Retain(keep func(x InputRichMessage) bool) InputRichMessageArray {
-	n := 0
-	for _, x := range s {
-		if keep(x) {
-			s[n] = x
-			n++
-		}
-	}
-	s = s[:n]
-
-	return s
-}
-
-// First returns first element of slice (if exists).
-func (s InputRichMessageArray) First() (v InputRichMessage, ok bool) {
-	if len(s) < 1 {
-		return
-	}
-	return s[0], true
-}
-
-// Last returns last element of slice (if exists).
-func (s InputRichMessageArray) Last() (v InputRichMessage, ok bool) {
-	if len(s) < 1 {
-		return
-	}
-	return s[len(s)-1], true
-}
-
-// PopFirst returns first element of slice (if exists) and deletes it.
-func (s *InputRichMessageArray) PopFirst() (v InputRichMessage, ok bool) {
-	if s == nil || len(*s) < 1 {
-		return
-	}
-
-	a := *s
-	v = a[0]
-
-	// Delete by index from SliceTricks.
-	copy(a[0:], a[1:])
-	var zero InputRichMessage
-	a[len(a)-1] = zero
-	a = a[:len(a)-1]
-	*s = a
-
-	return v, true
-}
-
-// Pop returns last element of slice (if exists) and deletes it.
-func (s *InputRichMessageArray) Pop() (v InputRichMessage, ok bool) {
-	if s == nil || len(*s) < 1 {
-		return
-	}
-
-	a := *s
-	v = a[len(a)-1]
-	a = a[:len(a)-1]
-	*s = a
-
-	return v, true
 }
 
 // InputRichMessageHTMLArray is adapter for slice of InputRichMessageHTML.

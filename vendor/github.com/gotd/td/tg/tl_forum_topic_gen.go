@@ -214,7 +214,7 @@ type ForumTopic struct {
 	// Draft field of ForumTopic.
 	//
 	// Use SetDraft and GetDraft helpers.
-	Draft DraftMessageClass
+	Draft DraftMessageEmpty
 }
 
 // ForumTopicTypeID is TL type id of ForumTopic.
@@ -303,7 +303,7 @@ func (f *ForumTopic) Zero() bool {
 	if !(f.NotifySettings.Zero()) {
 		return false
 	}
-	if !(f.Draft == nil) {
+	if !(f.Draft.Zero()) {
 		return false
 	}
 
@@ -342,7 +342,7 @@ func (f *ForumTopic) FillFrom(from interface {
 	GetUnreadPollVotesCount() (value int)
 	GetFromID() (value PeerClass)
 	GetNotifySettings() (value PeerNotifySettings)
-	GetDraft() (value DraftMessageClass, ok bool)
+	GetDraft() (value DraftMessageEmpty, ok bool)
 }) {
 	f.My = from.GetMy()
 	f.Closed = from.GetClosed()
@@ -520,7 +520,7 @@ func (f *ForumTopic) SetFlags() {
 	if !(f.IconEmojiID == 0) {
 		f.Flags.Set(0)
 	}
-	if !(f.Draft == nil) {
+	if !(f.Draft.Zero()) {
 		f.Flags.Set(4)
 	}
 }
@@ -573,9 +573,6 @@ func (f *ForumTopic) EncodeBare(b *bin.Buffer) error {
 		return fmt.Errorf("unable to encode forumTopic#fcdad815: field notify_settings: %w", err)
 	}
 	if f.Flags.Has(4) {
-		if f.Draft == nil {
-			return fmt.Errorf("unable to encode forumTopic#fcdad815: field draft is nil")
-		}
 		if err := f.Draft.Encode(b); err != nil {
 			return fmt.Errorf("unable to encode forumTopic#fcdad815: field draft: %w", err)
 		}
@@ -714,11 +711,9 @@ func (f *ForumTopic) DecodeBare(b *bin.Buffer) error {
 		}
 	}
 	if f.Flags.Has(4) {
-		value, err := DecodeDraftMessage(b)
-		if err != nil {
+		if err := f.Draft.Decode(b); err != nil {
 			return fmt.Errorf("unable to decode forumTopic#fcdad815: field draft: %w", err)
 		}
-		f.Draft = value
 	}
 	return nil
 }
@@ -968,14 +963,14 @@ func (f *ForumTopic) GetNotifySettings() (value PeerNotifySettings) {
 }
 
 // SetDraft sets value of Draft conditional field.
-func (f *ForumTopic) SetDraft(value DraftMessageClass) {
+func (f *ForumTopic) SetDraft(value DraftMessageEmpty) {
 	f.Flags.Set(4)
 	f.Draft = value
 }
 
 // GetDraft returns value of Draft conditional field and
 // boolean which is true if field was set.
-func (f *ForumTopic) GetDraft() (value DraftMessageClass, ok bool) {
+func (f *ForumTopic) GetDraft() (value DraftMessageEmpty, ok bool) {
 	if f == nil {
 		return
 	}

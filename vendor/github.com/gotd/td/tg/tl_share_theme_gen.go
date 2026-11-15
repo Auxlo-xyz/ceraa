@@ -512,143 +512,6 @@ func (s *ShareThemeGift) GetStargift() (value StarGiftClass) {
 	return s.Stargift
 }
 
-// InputShareThemeGift represents TL type `inputShareThemeGift#3fb92b5b`.
-type InputShareThemeGift struct {
-	// Stargift field of InputShareThemeGift.
-	Stargift InputSavedStarGiftClass
-}
-
-// InputShareThemeGiftTypeID is TL type id of InputShareThemeGift.
-const InputShareThemeGiftTypeID = 0x3fb92b5b
-
-// construct implements constructor of ShareThemeClass.
-func (i InputShareThemeGift) construct() ShareThemeClass { return &i }
-
-// Ensuring interfaces in compile-time for InputShareThemeGift.
-var (
-	_ bin.Encoder     = &InputShareThemeGift{}
-	_ bin.Decoder     = &InputShareThemeGift{}
-	_ bin.BareEncoder = &InputShareThemeGift{}
-	_ bin.BareDecoder = &InputShareThemeGift{}
-
-	_ ShareThemeClass = &InputShareThemeGift{}
-)
-
-func (i *InputShareThemeGift) Zero() bool {
-	if i == nil {
-		return true
-	}
-	if !(i.Stargift == nil) {
-		return false
-	}
-
-	return true
-}
-
-// String implements fmt.Stringer.
-func (i *InputShareThemeGift) String() string {
-	if i == nil {
-		return "InputShareThemeGift(nil)"
-	}
-	type Alias InputShareThemeGift
-	return fmt.Sprintf("InputShareThemeGift%+v", Alias(*i))
-}
-
-// FillFrom fills InputShareThemeGift from given interface.
-func (i *InputShareThemeGift) FillFrom(from interface {
-	GetStargift() (value InputSavedStarGiftClass)
-}) {
-	i.Stargift = from.GetStargift()
-}
-
-// TypeID returns type id in TL schema.
-//
-// See https://core.telegram.org/mtproto/TL-tl#remarks.
-func (*InputShareThemeGift) TypeID() uint32 {
-	return InputShareThemeGiftTypeID
-}
-
-// TypeName returns name of type in TL schema.
-func (*InputShareThemeGift) TypeName() string {
-	return "inputShareThemeGift"
-}
-
-// TypeInfo returns info about TL type.
-func (i *InputShareThemeGift) TypeInfo() tdp.Type {
-	typ := tdp.Type{
-		Name: "inputShareThemeGift",
-		ID:   InputShareThemeGiftTypeID,
-	}
-	if i == nil {
-		typ.Null = true
-		return typ
-	}
-	typ.Fields = []tdp.Field{
-		{
-			Name:       "Stargift",
-			SchemaName: "stargift",
-		},
-	}
-	return typ
-}
-
-// Encode implements bin.Encoder.
-func (i *InputShareThemeGift) Encode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputShareThemeGift#3fb92b5b as nil")
-	}
-	b.PutID(InputShareThemeGiftTypeID)
-	return i.EncodeBare(b)
-}
-
-// EncodeBare implements bin.BareEncoder.
-func (i *InputShareThemeGift) EncodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't encode inputShareThemeGift#3fb92b5b as nil")
-	}
-	if i.Stargift == nil {
-		return fmt.Errorf("unable to encode inputShareThemeGift#3fb92b5b: field stargift is nil")
-	}
-	if err := i.Stargift.Encode(b); err != nil {
-		return fmt.Errorf("unable to encode inputShareThemeGift#3fb92b5b: field stargift: %w", err)
-	}
-	return nil
-}
-
-// Decode implements bin.Decoder.
-func (i *InputShareThemeGift) Decode(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputShareThemeGift#3fb92b5b to nil")
-	}
-	if err := b.ConsumeID(InputShareThemeGiftTypeID); err != nil {
-		return fmt.Errorf("unable to decode inputShareThemeGift#3fb92b5b: %w", err)
-	}
-	return i.DecodeBare(b)
-}
-
-// DecodeBare implements bin.BareDecoder.
-func (i *InputShareThemeGift) DecodeBare(b *bin.Buffer) error {
-	if i == nil {
-		return fmt.Errorf("can't decode inputShareThemeGift#3fb92b5b to nil")
-	}
-	{
-		value, err := DecodeInputSavedStarGift(b)
-		if err != nil {
-			return fmt.Errorf("unable to decode inputShareThemeGift#3fb92b5b: field stargift: %w", err)
-		}
-		i.Stargift = value
-	}
-	return nil
-}
-
-// GetStargift returns value of Stargift field.
-func (i *InputShareThemeGift) GetStargift() (value InputSavedStarGiftClass) {
-	if i == nil {
-		return
-	}
-	return i.Stargift
-}
-
 // ShareThemeClassName is schema name of ShareThemeClass.
 const ShareThemeClassName = "ShareTheme"
 
@@ -658,7 +521,6 @@ const ShareThemeClassName = "ShareTheme"
 //   - [ShareThemeDefault]
 //   - [ShareThemeEmojiBackdrop]
 //   - [ShareThemeGift]
-//   - [InputShareThemeGift]
 //
 // Example:
 //
@@ -670,7 +532,6 @@ const ShareThemeClassName = "ShareTheme"
 //	case *tg.ShareThemeDefault: // shareThemeDefault#95ace84f
 //	case *tg.ShareThemeEmojiBackdrop: // shareThemeEmojiBackdrop#64b334e1
 //	case *tg.ShareThemeGift: // shareThemeGift#ebece66d
-//	case *tg.InputShareThemeGift: // inputShareThemeGift#3fb92b5b
 //	default: panic(v)
 //	}
 type ShareThemeClass interface {
@@ -716,13 +577,6 @@ func DecodeShareTheme(buf *bin.Buffer) (ShareThemeClass, error) {
 	case ShareThemeGiftTypeID:
 		// Decoding shareThemeGift#ebece66d.
 		v := ShareThemeGift{}
-		if err := v.Decode(buf); err != nil {
-			return nil, fmt.Errorf("unable to decode ShareThemeClass: %w", err)
-		}
-		return &v, nil
-	case InputShareThemeGiftTypeID:
-		// Decoding inputShareThemeGift#3fb92b5b.
-		v := InputShareThemeGift{}
 		if err := v.Decode(buf); err != nil {
 			return nil, fmt.Errorf("unable to decode ShareThemeClass: %w", err)
 		}

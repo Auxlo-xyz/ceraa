@@ -129,32 +129,6 @@ func (s UpdatesDifferenceClassArray) AsUpdatesDifferenceEmpty() (to UpdatesDiffe
 	return to
 }
 
-// AsUpdatesDifference returns copy with only UpdatesDifference constructors.
-func (s UpdatesDifferenceClassArray) AsUpdatesDifference() (to UpdatesDifferenceArray) {
-	for _, elem := range s {
-		value, ok := elem.(*UpdatesDifference)
-		if !ok {
-			continue
-		}
-		to = append(to, *value)
-	}
-
-	return to
-}
-
-// AsUpdatesDifferenceSlice returns copy with only UpdatesDifferenceSlice constructors.
-func (s UpdatesDifferenceClassArray) AsUpdatesDifferenceSlice() (to UpdatesDifferenceSliceArray) {
-	for _, elem := range s {
-		value, ok := elem.(*UpdatesDifferenceSlice)
-		if !ok {
-			continue
-		}
-		to = append(to, *value)
-	}
-
-	return to
-}
-
 // AsUpdatesDifferenceTooLong returns copy with only UpdatesDifferenceTooLong constructors.
 func (s UpdatesDifferenceClassArray) AsUpdatesDifferenceTooLong() (to UpdatesDifferenceTooLongArray) {
 	for _, elem := range s {
@@ -166,6 +140,61 @@ func (s UpdatesDifferenceClassArray) AsUpdatesDifferenceTooLong() (to UpdatesDif
 	}
 
 	return to
+}
+
+// AppendOnlyNotEmpty appends only NotEmpty constructors to
+// given slice.
+func (s UpdatesDifferenceClassArray) AppendOnlyNotEmpty(to []*UpdatesDifferenceTooLong) []*UpdatesDifferenceTooLong {
+	for _, elem := range s {
+		value, ok := elem.AsNotEmpty()
+		if !ok {
+			continue
+		}
+		to = append(to, value)
+	}
+
+	return to
+}
+
+// AsNotEmpty returns copy with only NotEmpty constructors.
+func (s UpdatesDifferenceClassArray) AsNotEmpty() (to []*UpdatesDifferenceTooLong) {
+	return s.AppendOnlyNotEmpty(to)
+}
+
+// FirstAsNotEmpty returns first element of slice (if exists).
+func (s UpdatesDifferenceClassArray) FirstAsNotEmpty() (v *UpdatesDifferenceTooLong, ok bool) {
+	value, ok := s.First()
+	if !ok {
+		return
+	}
+	return value.AsNotEmpty()
+}
+
+// LastAsNotEmpty returns last element of slice (if exists).
+func (s UpdatesDifferenceClassArray) LastAsNotEmpty() (v *UpdatesDifferenceTooLong, ok bool) {
+	value, ok := s.Last()
+	if !ok {
+		return
+	}
+	return value.AsNotEmpty()
+}
+
+// PopFirstAsNotEmpty returns element of slice (if exists).
+func (s *UpdatesDifferenceClassArray) PopFirstAsNotEmpty() (v *UpdatesDifferenceTooLong, ok bool) {
+	value, ok := s.PopFirst()
+	if !ok {
+		return
+	}
+	return value.AsNotEmpty()
+}
+
+// PopAsNotEmpty returns element of slice (if exists).
+func (s *UpdatesDifferenceClassArray) PopAsNotEmpty() (v *UpdatesDifferenceTooLong, ok bool) {
+	value, ok := s.Pop()
+	if !ok {
+		return
+	}
+	return value.AsNotEmpty()
 }
 
 // UpdatesDifferenceEmptyArray is adapter for slice of UpdatesDifferenceEmpty.
@@ -262,170 +291,6 @@ func (s UpdatesDifferenceEmptyArray) SortStableByDate() UpdatesDifferenceEmptyAr
 	return s.SortStable(func(a, b UpdatesDifferenceEmpty) bool {
 		return a.GetDate() < b.GetDate()
 	})
-}
-
-// UpdatesDifferenceArray is adapter for slice of UpdatesDifference.
-type UpdatesDifferenceArray []UpdatesDifference
-
-// Sort sorts slice of UpdatesDifference.
-func (s UpdatesDifferenceArray) Sort(less func(a, b UpdatesDifference) bool) UpdatesDifferenceArray {
-	sort.Slice(s, func(i, j int) bool {
-		return less(s[i], s[j])
-	})
-	return s
-}
-
-// SortStable sorts slice of UpdatesDifference.
-func (s UpdatesDifferenceArray) SortStable(less func(a, b UpdatesDifference) bool) UpdatesDifferenceArray {
-	sort.SliceStable(s, func(i, j int) bool {
-		return less(s[i], s[j])
-	})
-	return s
-}
-
-// Retain filters in-place slice of UpdatesDifference.
-func (s UpdatesDifferenceArray) Retain(keep func(x UpdatesDifference) bool) UpdatesDifferenceArray {
-	n := 0
-	for _, x := range s {
-		if keep(x) {
-			s[n] = x
-			n++
-		}
-	}
-	s = s[:n]
-
-	return s
-}
-
-// First returns first element of slice (if exists).
-func (s UpdatesDifferenceArray) First() (v UpdatesDifference, ok bool) {
-	if len(s) < 1 {
-		return
-	}
-	return s[0], true
-}
-
-// Last returns last element of slice (if exists).
-func (s UpdatesDifferenceArray) Last() (v UpdatesDifference, ok bool) {
-	if len(s) < 1 {
-		return
-	}
-	return s[len(s)-1], true
-}
-
-// PopFirst returns first element of slice (if exists) and deletes it.
-func (s *UpdatesDifferenceArray) PopFirst() (v UpdatesDifference, ok bool) {
-	if s == nil || len(*s) < 1 {
-		return
-	}
-
-	a := *s
-	v = a[0]
-
-	// Delete by index from SliceTricks.
-	copy(a[0:], a[1:])
-	var zero UpdatesDifference
-	a[len(a)-1] = zero
-	a = a[:len(a)-1]
-	*s = a
-
-	return v, true
-}
-
-// Pop returns last element of slice (if exists) and deletes it.
-func (s *UpdatesDifferenceArray) Pop() (v UpdatesDifference, ok bool) {
-	if s == nil || len(*s) < 1 {
-		return
-	}
-
-	a := *s
-	v = a[len(a)-1]
-	a = a[:len(a)-1]
-	*s = a
-
-	return v, true
-}
-
-// UpdatesDifferenceSliceArray is adapter for slice of UpdatesDifferenceSlice.
-type UpdatesDifferenceSliceArray []UpdatesDifferenceSlice
-
-// Sort sorts slice of UpdatesDifferenceSlice.
-func (s UpdatesDifferenceSliceArray) Sort(less func(a, b UpdatesDifferenceSlice) bool) UpdatesDifferenceSliceArray {
-	sort.Slice(s, func(i, j int) bool {
-		return less(s[i], s[j])
-	})
-	return s
-}
-
-// SortStable sorts slice of UpdatesDifferenceSlice.
-func (s UpdatesDifferenceSliceArray) SortStable(less func(a, b UpdatesDifferenceSlice) bool) UpdatesDifferenceSliceArray {
-	sort.SliceStable(s, func(i, j int) bool {
-		return less(s[i], s[j])
-	})
-	return s
-}
-
-// Retain filters in-place slice of UpdatesDifferenceSlice.
-func (s UpdatesDifferenceSliceArray) Retain(keep func(x UpdatesDifferenceSlice) bool) UpdatesDifferenceSliceArray {
-	n := 0
-	for _, x := range s {
-		if keep(x) {
-			s[n] = x
-			n++
-		}
-	}
-	s = s[:n]
-
-	return s
-}
-
-// First returns first element of slice (if exists).
-func (s UpdatesDifferenceSliceArray) First() (v UpdatesDifferenceSlice, ok bool) {
-	if len(s) < 1 {
-		return
-	}
-	return s[0], true
-}
-
-// Last returns last element of slice (if exists).
-func (s UpdatesDifferenceSliceArray) Last() (v UpdatesDifferenceSlice, ok bool) {
-	if len(s) < 1 {
-		return
-	}
-	return s[len(s)-1], true
-}
-
-// PopFirst returns first element of slice (if exists) and deletes it.
-func (s *UpdatesDifferenceSliceArray) PopFirst() (v UpdatesDifferenceSlice, ok bool) {
-	if s == nil || len(*s) < 1 {
-		return
-	}
-
-	a := *s
-	v = a[0]
-
-	// Delete by index from SliceTricks.
-	copy(a[0:], a[1:])
-	var zero UpdatesDifferenceSlice
-	a[len(a)-1] = zero
-	a = a[:len(a)-1]
-	*s = a
-
-	return v, true
-}
-
-// Pop returns last element of slice (if exists) and deletes it.
-func (s *UpdatesDifferenceSliceArray) Pop() (v UpdatesDifferenceSlice, ok bool) {
-	if s == nil || len(*s) < 1 {
-		return
-	}
-
-	a := *s
-	v = a[len(a)-1]
-	a = a[:len(a)-1]
-	*s = a
-
-	return v, true
 }
 
 // UpdatesDifferenceTooLongArray is adapter for slice of UpdatesDifferenceTooLong.

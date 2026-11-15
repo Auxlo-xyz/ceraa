@@ -2641,14 +2641,6 @@ type StarGiftClass interface {
 	GetReleasedBy() (value PeerClass, ok bool)
 }
 
-// AsInputStarGiftAuction tries to map StarGift to InputStarGiftAuction.
-func (s *StarGift) AsInputStarGiftAuction() *InputStarGiftAuction {
-	value := new(InputStarGiftAuction)
-	value.GiftID = s.GetID()
-
-	return value
-}
-
 // DecodeStarGift implements binary de-serialization for StarGiftClass.
 func DecodeStarGift(buf *bin.Buffer) (StarGiftClass, error) {
 	id, err := buf.PeekID()

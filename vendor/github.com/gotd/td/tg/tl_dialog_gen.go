@@ -66,7 +66,7 @@ type Dialog struct {
 	// Draft field of Dialog.
 	//
 	// Use SetDraft and GetDraft helpers.
-	Draft DraftMessageClass
+	Draft DraftMessageEmpty
 	// FolderID field of Dialog.
 	//
 	// Use SetFolderID and GetFolderID helpers.
@@ -139,7 +139,7 @@ func (d *Dialog) Zero() bool {
 	if !(d.Pts == 0) {
 		return false
 	}
-	if !(d.Draft == nil) {
+	if !(d.Draft.Zero()) {
 		return false
 	}
 	if !(d.FolderID == 0) {
@@ -176,7 +176,7 @@ func (d *Dialog) FillFrom(from interface {
 	GetUnreadPollVotesCount() (value int)
 	GetNotifySettings() (value PeerNotifySettings)
 	GetPts() (value int, ok bool)
-	GetDraft() (value DraftMessageClass, ok bool)
+	GetDraft() (value DraftMessageEmpty, ok bool)
 	GetFolderID() (value int, ok bool)
 	GetTTLPeriod() (value int, ok bool)
 }) {
@@ -322,7 +322,7 @@ func (d *Dialog) SetFlags() {
 	if !(d.Pts == 0) {
 		d.Flags.Set(0)
 	}
-	if !(d.Draft == nil) {
+	if !(d.Draft.Zero()) {
 		d.Flags.Set(1)
 	}
 	if !(d.FolderID == 0) {
@@ -371,9 +371,6 @@ func (d *Dialog) EncodeBare(b *bin.Buffer) error {
 		b.PutInt(d.Pts)
 	}
 	if d.Flags.Has(1) {
-		if d.Draft == nil {
-			return fmt.Errorf("unable to encode dialog#fc89f7f3: field draft is nil")
-		}
 		if err := d.Draft.Encode(b); err != nil {
 			return fmt.Errorf("unable to encode dialog#fc89f7f3: field draft: %w", err)
 		}
@@ -480,11 +477,9 @@ func (d *Dialog) DecodeBare(b *bin.Buffer) error {
 		d.Pts = value
 	}
 	if d.Flags.Has(1) {
-		value, err := DecodeDraftMessage(b)
-		if err != nil {
+		if err := d.Draft.Decode(b); err != nil {
 			return fmt.Errorf("unable to decode dialog#fc89f7f3: field draft: %w", err)
 		}
-		d.Draft = value
 	}
 	if d.Flags.Has(4) {
 		value, err := b.Int()
@@ -651,14 +646,14 @@ func (d *Dialog) GetPts() (value int, ok bool) {
 }
 
 // SetDraft sets value of Draft conditional field.
-func (d *Dialog) SetDraft(value DraftMessageClass) {
+func (d *Dialog) SetDraft(value DraftMessageEmpty) {
 	d.Flags.Set(1)
 	d.Draft = value
 }
 
 // GetDraft returns value of Draft conditional field and
 // boolean which is true if field was set.
-func (d *Dialog) GetDraft() (value DraftMessageClass, ok bool) {
+func (d *Dialog) GetDraft() (value DraftMessageEmpty, ok bool) {
 	if d == nil {
 		return
 	}

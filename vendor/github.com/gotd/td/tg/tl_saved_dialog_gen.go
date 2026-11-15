@@ -271,7 +271,7 @@ type MonoForumDialog struct {
 	// Draft field of MonoForumDialog.
 	//
 	// Use SetDraft and GetDraft helpers.
-	Draft DraftMessageClass
+	Draft DraftMessageEmpty
 }
 
 // MonoForumDialogTypeID is TL type id of MonoForumDialog.
@@ -321,7 +321,7 @@ func (m *MonoForumDialog) Zero() bool {
 	if !(m.UnreadReactionsCount == 0) {
 		return false
 	}
-	if !(m.Draft == nil) {
+	if !(m.Draft.Zero()) {
 		return false
 	}
 
@@ -347,7 +347,7 @@ func (m *MonoForumDialog) FillFrom(from interface {
 	GetReadOutboxMaxID() (value int)
 	GetUnreadCount() (value int)
 	GetUnreadReactionsCount() (value int)
-	GetDraft() (value DraftMessageClass, ok bool)
+	GetDraft() (value DraftMessageEmpty, ok bool)
 }) {
 	m.UnreadMark = from.GetUnreadMark()
 	m.NopaidMessagesException = from.GetNopaidMessagesException()
@@ -437,7 +437,7 @@ func (m *MonoForumDialog) SetFlags() {
 	if !(m.NopaidMessagesException == false) {
 		m.Flags.Set(4)
 	}
-	if !(m.Draft == nil) {
+	if !(m.Draft.Zero()) {
 		m.Flags.Set(1)
 	}
 }
@@ -472,9 +472,6 @@ func (m *MonoForumDialog) EncodeBare(b *bin.Buffer) error {
 	b.PutInt(m.UnreadCount)
 	b.PutInt(m.UnreadReactionsCount)
 	if m.Flags.Has(1) {
-		if m.Draft == nil {
-			return fmt.Errorf("unable to encode monoForumDialog#64407ea7: field draft is nil")
-		}
 		if err := m.Draft.Encode(b); err != nil {
 			return fmt.Errorf("unable to encode monoForumDialog#64407ea7: field draft: %w", err)
 		}
@@ -548,11 +545,9 @@ func (m *MonoForumDialog) DecodeBare(b *bin.Buffer) error {
 		m.UnreadReactionsCount = value
 	}
 	if m.Flags.Has(1) {
-		value, err := DecodeDraftMessage(b)
-		if err != nil {
+		if err := m.Draft.Decode(b); err != nil {
 			return fmt.Errorf("unable to decode monoForumDialog#64407ea7: field draft: %w", err)
 		}
-		m.Draft = value
 	}
 	return nil
 }
@@ -644,14 +639,14 @@ func (m *MonoForumDialog) GetUnreadReactionsCount() (value int) {
 }
 
 // SetDraft sets value of Draft conditional field.
-func (m *MonoForumDialog) SetDraft(value DraftMessageClass) {
+func (m *MonoForumDialog) SetDraft(value DraftMessageEmpty) {
 	m.Flags.Set(1)
 	m.Draft = value
 }
 
 // GetDraft returns value of Draft conditional field and
 // boolean which is true if field was set.
-func (m *MonoForumDialog) GetDraft() (value DraftMessageClass, ok bool) {
+func (m *MonoForumDialog) GetDraft() (value DraftMessageEmpty, ok bool) {
 	if m == nil {
 		return
 	}

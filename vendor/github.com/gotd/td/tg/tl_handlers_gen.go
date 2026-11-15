@@ -200,46 +200,6 @@ func (u UpdateDispatcher) OnNewAuthorization(handler NewAuthorizationHandler) {
 	}
 }
 
-// NewEncryptedMessageHandler is a NewEncryptedMessage event handler.
-type NewEncryptedMessageHandler func(ctx context.Context, e Entities, update *UpdateNewEncryptedMessage) error
-
-// OnNewEncryptedMessage sets NewEncryptedMessage handler.
-func (u UpdateDispatcher) OnNewEncryptedMessage(handler NewEncryptedMessageHandler) {
-	u.handlers[UpdateNewEncryptedMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateNewEncryptedMessage))
-	}
-}
-
-// EncryptedChatTypingHandler is a EncryptedChatTyping event handler.
-type EncryptedChatTypingHandler func(ctx context.Context, e Entities, update *UpdateEncryptedChatTyping) error
-
-// OnEncryptedChatTyping sets EncryptedChatTyping handler.
-func (u UpdateDispatcher) OnEncryptedChatTyping(handler EncryptedChatTypingHandler) {
-	u.handlers[UpdateEncryptedChatTypingTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateEncryptedChatTyping))
-	}
-}
-
-// EncryptionHandler is a Encryption event handler.
-type EncryptionHandler func(ctx context.Context, e Entities, update *UpdateEncryption) error
-
-// OnEncryption sets Encryption handler.
-func (u UpdateDispatcher) OnEncryption(handler EncryptionHandler) {
-	u.handlers[UpdateEncryptionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateEncryption))
-	}
-}
-
-// EncryptedMessagesReadHandler is a EncryptedMessagesRead event handler.
-type EncryptedMessagesReadHandler func(ctx context.Context, e Entities, update *UpdateEncryptedMessagesRead) error
-
-// OnEncryptedMessagesRead sets EncryptedMessagesRead handler.
-func (u UpdateDispatcher) OnEncryptedMessagesRead(handler EncryptedMessagesReadHandler) {
-	u.handlers[UpdateEncryptedMessagesReadTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateEncryptedMessagesRead))
-	}
-}
-
 // ChatParticipantAddHandler is a ChatParticipantAdd event handler.
 type ChatParticipantAddHandler func(ctx context.Context, e Entities, update *UpdateChatParticipantAdd) error
 
@@ -330,16 +290,6 @@ func (u UpdateDispatcher) OnReadHistoryOutbox(handler ReadHistoryOutboxHandler) 
 	}
 }
 
-// WebPageHandler is a WebPage event handler.
-type WebPageHandler func(ctx context.Context, e Entities, update *UpdateWebPage) error
-
-// OnWebPage sets WebPage handler.
-func (u UpdateDispatcher) OnWebPage(handler WebPageHandler) {
-	u.handlers[UpdateWebPageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWebPage))
-	}
-}
-
 // ReadMessagesContentsHandler is a ReadMessagesContents event handler.
 type ReadMessagesContentsHandler func(ctx context.Context, e Entities, update *UpdateReadMessagesContents) error
 
@@ -417,46 +367,6 @@ type ChatParticipantAdminHandler func(ctx context.Context, e Entities, update *U
 func (u UpdateDispatcher) OnChatParticipantAdmin(handler ChatParticipantAdminHandler) {
 	u.handlers[UpdateChatParticipantAdminTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdateChatParticipantAdmin))
-	}
-}
-
-// NewStickerSetHandler is a NewStickerSet event handler.
-type NewStickerSetHandler func(ctx context.Context, e Entities, update *UpdateNewStickerSet) error
-
-// OnNewStickerSet sets NewStickerSet handler.
-func (u UpdateDispatcher) OnNewStickerSet(handler NewStickerSetHandler) {
-	u.handlers[UpdateNewStickerSetTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateNewStickerSet))
-	}
-}
-
-// StickerSetsOrderHandler is a StickerSetsOrder event handler.
-type StickerSetsOrderHandler func(ctx context.Context, e Entities, update *UpdateStickerSetsOrder) error
-
-// OnStickerSetsOrder sets StickerSetsOrder handler.
-func (u UpdateDispatcher) OnStickerSetsOrder(handler StickerSetsOrderHandler) {
-	u.handlers[UpdateStickerSetsOrderTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStickerSetsOrder))
-	}
-}
-
-// StickerSetsHandler is a StickerSets event handler.
-type StickerSetsHandler func(ctx context.Context, e Entities, update *UpdateStickerSets) error
-
-// OnStickerSets sets StickerSets handler.
-func (u UpdateDispatcher) OnStickerSets(handler StickerSetsHandler) {
-	u.handlers[UpdateStickerSetsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStickerSets))
-	}
-}
-
-// SavedGifsHandler is a SavedGifs event handler.
-type SavedGifsHandler func(ctx context.Context, e Entities, update *UpdateSavedGifs) error
-
-// OnSavedGifs sets SavedGifs handler.
-func (u UpdateDispatcher) OnSavedGifs(handler SavedGifsHandler) {
-	u.handlers[UpdateSavedGifsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSavedGifs))
 	}
 }
 
@@ -540,26 +450,6 @@ func (u UpdateDispatcher) OnDraftMessage(handler DraftMessageHandler) {
 	}
 }
 
-// ReadFeaturedStickersHandler is a ReadFeaturedStickers event handler.
-type ReadFeaturedStickersHandler func(ctx context.Context, e Entities, update *UpdateReadFeaturedStickers) error
-
-// OnReadFeaturedStickers sets ReadFeaturedStickers handler.
-func (u UpdateDispatcher) OnReadFeaturedStickers(handler ReadFeaturedStickersHandler) {
-	u.handlers[UpdateReadFeaturedStickersTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateReadFeaturedStickers))
-	}
-}
-
-// RecentStickersHandler is a RecentStickers event handler.
-type RecentStickersHandler func(ctx context.Context, e Entities, update *UpdateRecentStickers) error
-
-// OnRecentStickers sets RecentStickers handler.
-func (u UpdateDispatcher) OnRecentStickers(handler RecentStickersHandler) {
-	u.handlers[UpdateRecentStickersTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateRecentStickers))
-	}
-}
-
 // ConfigHandler is a Config event handler.
 type ConfigHandler func(ctx context.Context, e Entities, update *UpdateConfig) error
 
@@ -577,16 +467,6 @@ type PtsChangedHandler func(ctx context.Context, e Entities, update *UpdatePtsCh
 func (u UpdateDispatcher) OnPtsChanged(handler PtsChangedHandler) {
 	u.handlers[UpdatePtsChangedTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdatePtsChanged))
-	}
-}
-
-// ChannelWebPageHandler is a ChannelWebPage event handler.
-type ChannelWebPageHandler func(ctx context.Context, e Entities, update *UpdateChannelWebPage) error
-
-// OnChannelWebPage sets ChannelWebPage handler.
-func (u UpdateDispatcher) OnChannelWebPage(handler ChannelWebPageHandler) {
-	u.handlers[UpdateChannelWebPageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateChannelWebPage))
 	}
 }
 
@@ -660,36 +540,6 @@ func (u UpdateDispatcher) OnPhoneCall(handler PhoneCallHandler) {
 	}
 }
 
-// LangPackTooLongHandler is a LangPackTooLong event handler.
-type LangPackTooLongHandler func(ctx context.Context, e Entities, update *UpdateLangPackTooLong) error
-
-// OnLangPackTooLong sets LangPackTooLong handler.
-func (u UpdateDispatcher) OnLangPackTooLong(handler LangPackTooLongHandler) {
-	u.handlers[UpdateLangPackTooLongTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateLangPackTooLong))
-	}
-}
-
-// LangPackHandler is a LangPack event handler.
-type LangPackHandler func(ctx context.Context, e Entities, update *UpdateLangPack) error
-
-// OnLangPack sets LangPack handler.
-func (u UpdateDispatcher) OnLangPack(handler LangPackHandler) {
-	u.handlers[UpdateLangPackTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateLangPack))
-	}
-}
-
-// FavedStickersHandler is a FavedStickers event handler.
-type FavedStickersHandler func(ctx context.Context, e Entities, update *UpdateFavedStickers) error
-
-// OnFavedStickers sets FavedStickers handler.
-func (u UpdateDispatcher) OnFavedStickers(handler FavedStickersHandler) {
-	u.handlers[UpdateFavedStickersTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateFavedStickers))
-	}
-}
-
 // ChannelReadMessagesContentsHandler is a ChannelReadMessagesContents event handler.
 type ChannelReadMessagesContentsHandler func(ctx context.Context, e Entities, update *UpdateChannelReadMessagesContents) error
 
@@ -707,26 +557,6 @@ type ContactsResetHandler func(ctx context.Context, e Entities, update *UpdateCo
 func (u UpdateDispatcher) OnContactsReset(handler ContactsResetHandler) {
 	u.handlers[UpdateContactsResetTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdateContactsReset))
-	}
-}
-
-// ChannelAvailableMessagesHandler is a ChannelAvailableMessages event handler.
-type ChannelAvailableMessagesHandler func(ctx context.Context, e Entities, update *UpdateChannelAvailableMessages) error
-
-// OnChannelAvailableMessages sets ChannelAvailableMessages handler.
-func (u UpdateDispatcher) OnChannelAvailableMessages(handler ChannelAvailableMessagesHandler) {
-	u.handlers[UpdateChannelAvailableMessagesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateChannelAvailableMessages))
-	}
-}
-
-// DialogUnreadMarkHandler is a DialogUnreadMark event handler.
-type DialogUnreadMarkHandler func(ctx context.Context, e Entities, update *UpdateDialogUnreadMark) error
-
-// OnDialogUnreadMark sets DialogUnreadMark handler.
-func (u UpdateDispatcher) OnDialogUnreadMark(handler DialogUnreadMarkHandler) {
-	u.handlers[UpdateDialogUnreadMarkTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDialogUnreadMark))
 	}
 }
 
@@ -750,16 +580,6 @@ func (u UpdateDispatcher) OnChatDefaultBannedRights(handler ChatDefaultBannedRig
 	}
 }
 
-// FolderPeersHandler is a FolderPeers event handler.
-type FolderPeersHandler func(ctx context.Context, e Entities, update *UpdateFolderPeers) error
-
-// OnFolderPeers sets FolderPeers handler.
-func (u UpdateDispatcher) OnFolderPeers(handler FolderPeersHandler) {
-	u.handlers[UpdateFolderPeersTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateFolderPeers))
-	}
-}
-
 // PeerSettingsHandler is a PeerSettings event handler.
 type PeerSettingsHandler func(ctx context.Context, e Entities, update *UpdatePeerSettings) error
 
@@ -767,16 +587,6 @@ type PeerSettingsHandler func(ctx context.Context, e Entities, update *UpdatePee
 func (u UpdateDispatcher) OnPeerSettings(handler PeerSettingsHandler) {
 	u.handlers[UpdatePeerSettingsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdatePeerSettings))
-	}
-}
-
-// PeerLocatedHandler is a PeerLocated event handler.
-type PeerLocatedHandler func(ctx context.Context, e Entities, update *UpdatePeerLocated) error
-
-// OnPeerLocated sets PeerLocated handler.
-func (u UpdateDispatcher) OnPeerLocated(handler PeerLocatedHandler) {
-	u.handlers[UpdatePeerLocatedTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePeerLocated))
 	}
 }
 
@@ -800,26 +610,6 @@ func (u UpdateDispatcher) OnDeleteScheduledMessages(handler DeleteScheduledMessa
 	}
 }
 
-// ThemeHandler is a Theme event handler.
-type ThemeHandler func(ctx context.Context, e Entities, update *UpdateTheme) error
-
-// OnTheme sets Theme handler.
-func (u UpdateDispatcher) OnTheme(handler ThemeHandler) {
-	u.handlers[UpdateThemeTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateTheme))
-	}
-}
-
-// GeoLiveViewedHandler is a GeoLiveViewed event handler.
-type GeoLiveViewedHandler func(ctx context.Context, e Entities, update *UpdateGeoLiveViewed) error
-
-// OnGeoLiveViewed sets GeoLiveViewed handler.
-func (u UpdateDispatcher) OnGeoLiveViewed(handler GeoLiveViewedHandler) {
-	u.handlers[UpdateGeoLiveViewedTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGeoLiveViewed))
-	}
-}
-
 // LoginTokenHandler is a LoginToken event handler.
 type LoginTokenHandler func(ctx context.Context, e Entities, update *UpdateLoginToken) error
 
@@ -837,56 +627,6 @@ type MessagePollVoteHandler func(ctx context.Context, e Entities, update *Update
 func (u UpdateDispatcher) OnMessagePollVote(handler MessagePollVoteHandler) {
 	u.handlers[UpdateMessagePollVoteTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdateMessagePollVote))
-	}
-}
-
-// DialogFilterHandler is a DialogFilter event handler.
-type DialogFilterHandler func(ctx context.Context, e Entities, update *UpdateDialogFilter) error
-
-// OnDialogFilter sets DialogFilter handler.
-func (u UpdateDispatcher) OnDialogFilter(handler DialogFilterHandler) {
-	u.handlers[UpdateDialogFilterTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDialogFilter))
-	}
-}
-
-// DialogFilterOrderHandler is a DialogFilterOrder event handler.
-type DialogFilterOrderHandler func(ctx context.Context, e Entities, update *UpdateDialogFilterOrder) error
-
-// OnDialogFilterOrder sets DialogFilterOrder handler.
-func (u UpdateDispatcher) OnDialogFilterOrder(handler DialogFilterOrderHandler) {
-	u.handlers[UpdateDialogFilterOrderTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDialogFilterOrder))
-	}
-}
-
-// DialogFiltersHandler is a DialogFilters event handler.
-type DialogFiltersHandler func(ctx context.Context, e Entities, update *UpdateDialogFilters) error
-
-// OnDialogFilters sets DialogFilters handler.
-func (u UpdateDispatcher) OnDialogFilters(handler DialogFiltersHandler) {
-	u.handlers[UpdateDialogFiltersTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDialogFilters))
-	}
-}
-
-// PhoneCallSignalingDataHandler is a PhoneCallSignalingData event handler.
-type PhoneCallSignalingDataHandler func(ctx context.Context, e Entities, update *UpdatePhoneCallSignalingData) error
-
-// OnPhoneCallSignalingData sets PhoneCallSignalingData handler.
-func (u UpdateDispatcher) OnPhoneCallSignalingData(handler PhoneCallSignalingDataHandler) {
-	u.handlers[UpdatePhoneCallSignalingDataTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePhoneCallSignalingData))
-	}
-}
-
-// ChannelMessageForwardsHandler is a ChannelMessageForwards event handler.
-type ChannelMessageForwardsHandler func(ctx context.Context, e Entities, update *UpdateChannelMessageForwards) error
-
-// OnChannelMessageForwards sets ChannelMessageForwards handler.
-func (u UpdateDispatcher) OnChannelMessageForwards(handler ChannelMessageForwardsHandler) {
-	u.handlers[UpdateChannelMessageForwardsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateChannelMessageForwards))
 	}
 }
 
@@ -960,36 +700,6 @@ func (u UpdateDispatcher) OnChat(handler ChatHandler) {
 	}
 }
 
-// GroupCallParticipantsHandler is a GroupCallParticipants event handler.
-type GroupCallParticipantsHandler func(ctx context.Context, e Entities, update *UpdateGroupCallParticipants) error
-
-// OnGroupCallParticipants sets GroupCallParticipants handler.
-func (u UpdateDispatcher) OnGroupCallParticipants(handler GroupCallParticipantsHandler) {
-	u.handlers[UpdateGroupCallParticipantsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGroupCallParticipants))
-	}
-}
-
-// GroupCallHandler is a GroupCall event handler.
-type GroupCallHandler func(ctx context.Context, e Entities, update *UpdateGroupCall) error
-
-// OnGroupCall sets GroupCall handler.
-func (u UpdateDispatcher) OnGroupCall(handler GroupCallHandler) {
-	u.handlers[UpdateGroupCallTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGroupCall))
-	}
-}
-
-// PeerHistoryTTLHandler is a PeerHistoryTTL event handler.
-type PeerHistoryTTLHandler func(ctx context.Context, e Entities, update *UpdatePeerHistoryTTL) error
-
-// OnPeerHistoryTTL sets PeerHistoryTTL handler.
-func (u UpdateDispatcher) OnPeerHistoryTTL(handler PeerHistoryTTLHandler) {
-	u.handlers[UpdatePeerHistoryTTLTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePeerHistoryTTL))
-	}
-}
-
 // ChatParticipantHandler is a ChatParticipant event handler.
 type ChatParticipantHandler func(ctx context.Context, e Entities, update *UpdateChatParticipant) error
 
@@ -1007,26 +717,6 @@ type ChannelParticipantHandler func(ctx context.Context, e Entities, update *Upd
 func (u UpdateDispatcher) OnChannelParticipant(handler ChannelParticipantHandler) {
 	u.handlers[UpdateChannelParticipantTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdateChannelParticipant))
-	}
-}
-
-// BotStoppedHandler is a BotStopped event handler.
-type BotStoppedHandler func(ctx context.Context, e Entities, update *UpdateBotStopped) error
-
-// OnBotStopped sets BotStopped handler.
-func (u UpdateDispatcher) OnBotStopped(handler BotStoppedHandler) {
-	u.handlers[UpdateBotStoppedTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotStopped))
-	}
-}
-
-// GroupCallConnectionHandler is a GroupCallConnection event handler.
-type GroupCallConnectionHandler func(ctx context.Context, e Entities, update *UpdateGroupCallConnection) error
-
-// OnGroupCallConnection sets GroupCallConnection handler.
-func (u UpdateDispatcher) OnGroupCallConnection(handler GroupCallConnectionHandler) {
-	u.handlers[UpdateGroupCallConnectionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGroupCallConnection))
 	}
 }
 
@@ -1070,46 +760,6 @@ func (u UpdateDispatcher) OnMessageReactions(handler MessageReactionsHandler) {
 	}
 }
 
-// AttachMenuBotsHandler is a AttachMenuBots event handler.
-type AttachMenuBotsHandler func(ctx context.Context, e Entities, update *UpdateAttachMenuBots) error
-
-// OnAttachMenuBots sets AttachMenuBots handler.
-func (u UpdateDispatcher) OnAttachMenuBots(handler AttachMenuBotsHandler) {
-	u.handlers[UpdateAttachMenuBotsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateAttachMenuBots))
-	}
-}
-
-// WebViewResultSentHandler is a WebViewResultSent event handler.
-type WebViewResultSentHandler func(ctx context.Context, e Entities, update *UpdateWebViewResultSent) error
-
-// OnWebViewResultSent sets WebViewResultSent handler.
-func (u UpdateDispatcher) OnWebViewResultSent(handler WebViewResultSentHandler) {
-	u.handlers[UpdateWebViewResultSentTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWebViewResultSent))
-	}
-}
-
-// BotMenuButtonHandler is a BotMenuButton event handler.
-type BotMenuButtonHandler func(ctx context.Context, e Entities, update *UpdateBotMenuButton) error
-
-// OnBotMenuButton sets BotMenuButton handler.
-func (u UpdateDispatcher) OnBotMenuButton(handler BotMenuButtonHandler) {
-	u.handlers[UpdateBotMenuButtonTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotMenuButton))
-	}
-}
-
-// SavedRingtonesHandler is a SavedRingtones event handler.
-type SavedRingtonesHandler func(ctx context.Context, e Entities, update *UpdateSavedRingtones) error
-
-// OnSavedRingtones sets SavedRingtones handler.
-func (u UpdateDispatcher) OnSavedRingtones(handler SavedRingtonesHandler) {
-	u.handlers[UpdateSavedRingtonesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSavedRingtones))
-	}
-}
-
 // TranscribedAudioHandler is a TranscribedAudio event handler.
 type TranscribedAudioHandler func(ctx context.Context, e Entities, update *UpdateTranscribedAudio) error
 
@@ -1120,66 +770,6 @@ func (u UpdateDispatcher) OnTranscribedAudio(handler TranscribedAudioHandler) {
 	}
 }
 
-// ReadFeaturedEmojiStickersHandler is a ReadFeaturedEmojiStickers event handler.
-type ReadFeaturedEmojiStickersHandler func(ctx context.Context, e Entities, update *UpdateReadFeaturedEmojiStickers) error
-
-// OnReadFeaturedEmojiStickers sets ReadFeaturedEmojiStickers handler.
-func (u UpdateDispatcher) OnReadFeaturedEmojiStickers(handler ReadFeaturedEmojiStickersHandler) {
-	u.handlers[UpdateReadFeaturedEmojiStickersTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateReadFeaturedEmojiStickers))
-	}
-}
-
-// UserEmojiStatusHandler is a UserEmojiStatus event handler.
-type UserEmojiStatusHandler func(ctx context.Context, e Entities, update *UpdateUserEmojiStatus) error
-
-// OnUserEmojiStatus sets UserEmojiStatus handler.
-func (u UpdateDispatcher) OnUserEmojiStatus(handler UserEmojiStatusHandler) {
-	u.handlers[UpdateUserEmojiStatusTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateUserEmojiStatus))
-	}
-}
-
-// RecentEmojiStatusesHandler is a RecentEmojiStatuses event handler.
-type RecentEmojiStatusesHandler func(ctx context.Context, e Entities, update *UpdateRecentEmojiStatuses) error
-
-// OnRecentEmojiStatuses sets RecentEmojiStatuses handler.
-func (u UpdateDispatcher) OnRecentEmojiStatuses(handler RecentEmojiStatusesHandler) {
-	u.handlers[UpdateRecentEmojiStatusesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateRecentEmojiStatuses))
-	}
-}
-
-// RecentReactionsHandler is a RecentReactions event handler.
-type RecentReactionsHandler func(ctx context.Context, e Entities, update *UpdateRecentReactions) error
-
-// OnRecentReactions sets RecentReactions handler.
-func (u UpdateDispatcher) OnRecentReactions(handler RecentReactionsHandler) {
-	u.handlers[UpdateRecentReactionsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateRecentReactions))
-	}
-}
-
-// MoveStickerSetToTopHandler is a MoveStickerSetToTop event handler.
-type MoveStickerSetToTopHandler func(ctx context.Context, e Entities, update *UpdateMoveStickerSetToTop) error
-
-// OnMoveStickerSetToTop sets MoveStickerSetToTop handler.
-func (u UpdateDispatcher) OnMoveStickerSetToTop(handler MoveStickerSetToTopHandler) {
-	u.handlers[UpdateMoveStickerSetToTopTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateMoveStickerSetToTop))
-	}
-}
-
-// MessageExtendedMediaHandler is a MessageExtendedMedia event handler.
-type MessageExtendedMediaHandler func(ctx context.Context, e Entities, update *UpdateMessageExtendedMedia) error
-
-// OnMessageExtendedMedia sets MessageExtendedMedia handler.
-func (u UpdateDispatcher) OnMessageExtendedMedia(handler MessageExtendedMediaHandler) {
-	u.handlers[UpdateMessageExtendedMediaTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateMessageExtendedMedia))
-	}
-}
-
 // UserHandler is a User event handler.
 type UserHandler func(ctx context.Context, e Entities, update *UpdateUser) error
 
@@ -1187,96 +777,6 @@ type UserHandler func(ctx context.Context, e Entities, update *UpdateUser) error
 func (u UpdateDispatcher) OnUser(handler UserHandler) {
 	u.handlers[UpdateUserTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdateUser))
-	}
-}
-
-// AutoSaveSettingsHandler is a AutoSaveSettings event handler.
-type AutoSaveSettingsHandler func(ctx context.Context, e Entities, update *UpdateAutoSaveSettings) error
-
-// OnAutoSaveSettings sets AutoSaveSettings handler.
-func (u UpdateDispatcher) OnAutoSaveSettings(handler AutoSaveSettingsHandler) {
-	u.handlers[UpdateAutoSaveSettingsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateAutoSaveSettings))
-	}
-}
-
-// StoryHandler is a Story event handler.
-type StoryHandler func(ctx context.Context, e Entities, update *UpdateStory) error
-
-// OnStory sets Story handler.
-func (u UpdateDispatcher) OnStory(handler StoryHandler) {
-	u.handlers[UpdateStoryTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStory))
-	}
-}
-
-// ReadStoriesHandler is a ReadStories event handler.
-type ReadStoriesHandler func(ctx context.Context, e Entities, update *UpdateReadStories) error
-
-// OnReadStories sets ReadStories handler.
-func (u UpdateDispatcher) OnReadStories(handler ReadStoriesHandler) {
-	u.handlers[UpdateReadStoriesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateReadStories))
-	}
-}
-
-// StoryIDHandler is a StoryID event handler.
-type StoryIDHandler func(ctx context.Context, e Entities, update *UpdateStoryID) error
-
-// OnStoryID sets StoryID handler.
-func (u UpdateDispatcher) OnStoryID(handler StoryIDHandler) {
-	u.handlers[UpdateStoryIDTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStoryID))
-	}
-}
-
-// StoriesStealthModeHandler is a StoriesStealthMode event handler.
-type StoriesStealthModeHandler func(ctx context.Context, e Entities, update *UpdateStoriesStealthMode) error
-
-// OnStoriesStealthMode sets StoriesStealthMode handler.
-func (u UpdateDispatcher) OnStoriesStealthMode(handler StoriesStealthModeHandler) {
-	u.handlers[UpdateStoriesStealthModeTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStoriesStealthMode))
-	}
-}
-
-// SentStoryReactionHandler is a SentStoryReaction event handler.
-type SentStoryReactionHandler func(ctx context.Context, e Entities, update *UpdateSentStoryReaction) error
-
-// OnSentStoryReaction sets SentStoryReaction handler.
-func (u UpdateDispatcher) OnSentStoryReaction(handler SentStoryReactionHandler) {
-	u.handlers[UpdateSentStoryReactionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSentStoryReaction))
-	}
-}
-
-// BotChatBoostHandler is a BotChatBoost event handler.
-type BotChatBoostHandler func(ctx context.Context, e Entities, update *UpdateBotChatBoost) error
-
-// OnBotChatBoost sets BotChatBoost handler.
-func (u UpdateDispatcher) OnBotChatBoost(handler BotChatBoostHandler) {
-	u.handlers[UpdateBotChatBoostTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotChatBoost))
-	}
-}
-
-// ChannelViewForumAsMessagesHandler is a ChannelViewForumAsMessages event handler.
-type ChannelViewForumAsMessagesHandler func(ctx context.Context, e Entities, update *UpdateChannelViewForumAsMessages) error
-
-// OnChannelViewForumAsMessages sets ChannelViewForumAsMessages handler.
-func (u UpdateDispatcher) OnChannelViewForumAsMessages(handler ChannelViewForumAsMessagesHandler) {
-	u.handlers[UpdateChannelViewForumAsMessagesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateChannelViewForumAsMessages))
-	}
-}
-
-// PeerWallpaperHandler is a PeerWallpaper event handler.
-type PeerWallpaperHandler func(ctx context.Context, e Entities, update *UpdatePeerWallpaper) error
-
-// OnPeerWallpaper sets PeerWallpaper handler.
-func (u UpdateDispatcher) OnPeerWallpaper(handler PeerWallpaperHandler) {
-	u.handlers[UpdatePeerWallpaperTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePeerWallpaper))
 	}
 }
 
@@ -1297,516 +797,6 @@ type BotMessageReactionsHandler func(ctx context.Context, e Entities, update *Up
 func (u UpdateDispatcher) OnBotMessageReactions(handler BotMessageReactionsHandler) {
 	u.handlers[UpdateBotMessageReactionsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
 		return handler(ctx, e, update.(*UpdateBotMessageReactions))
-	}
-}
-
-// SavedDialogPinnedHandler is a SavedDialogPinned event handler.
-type SavedDialogPinnedHandler func(ctx context.Context, e Entities, update *UpdateSavedDialogPinned) error
-
-// OnSavedDialogPinned sets SavedDialogPinned handler.
-func (u UpdateDispatcher) OnSavedDialogPinned(handler SavedDialogPinnedHandler) {
-	u.handlers[UpdateSavedDialogPinnedTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSavedDialogPinned))
-	}
-}
-
-// PinnedSavedDialogsHandler is a PinnedSavedDialogs event handler.
-type PinnedSavedDialogsHandler func(ctx context.Context, e Entities, update *UpdatePinnedSavedDialogs) error
-
-// OnPinnedSavedDialogs sets PinnedSavedDialogs handler.
-func (u UpdateDispatcher) OnPinnedSavedDialogs(handler PinnedSavedDialogsHandler) {
-	u.handlers[UpdatePinnedSavedDialogsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePinnedSavedDialogs))
-	}
-}
-
-// SavedReactionTagsHandler is a SavedReactionTags event handler.
-type SavedReactionTagsHandler func(ctx context.Context, e Entities, update *UpdateSavedReactionTags) error
-
-// OnSavedReactionTags sets SavedReactionTags handler.
-func (u UpdateDispatcher) OnSavedReactionTags(handler SavedReactionTagsHandler) {
-	u.handlers[UpdateSavedReactionTagsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSavedReactionTags))
-	}
-}
-
-// SMSJobHandler is a SMSJob event handler.
-type SMSJobHandler func(ctx context.Context, e Entities, update *UpdateSMSJob) error
-
-// OnSMSJob sets SMSJob handler.
-func (u UpdateDispatcher) OnSMSJob(handler SMSJobHandler) {
-	u.handlers[UpdateSMSJobTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSMSJob))
-	}
-}
-
-// QuickRepliesHandler is a QuickReplies event handler.
-type QuickRepliesHandler func(ctx context.Context, e Entities, update *UpdateQuickReplies) error
-
-// OnQuickReplies sets QuickReplies handler.
-func (u UpdateDispatcher) OnQuickReplies(handler QuickRepliesHandler) {
-	u.handlers[UpdateQuickRepliesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateQuickReplies))
-	}
-}
-
-// NewQuickReplyHandler is a NewQuickReply event handler.
-type NewQuickReplyHandler func(ctx context.Context, e Entities, update *UpdateNewQuickReply) error
-
-// OnNewQuickReply sets NewQuickReply handler.
-func (u UpdateDispatcher) OnNewQuickReply(handler NewQuickReplyHandler) {
-	u.handlers[UpdateNewQuickReplyTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateNewQuickReply))
-	}
-}
-
-// DeleteQuickReplyHandler is a DeleteQuickReply event handler.
-type DeleteQuickReplyHandler func(ctx context.Context, e Entities, update *UpdateDeleteQuickReply) error
-
-// OnDeleteQuickReply sets DeleteQuickReply handler.
-func (u UpdateDispatcher) OnDeleteQuickReply(handler DeleteQuickReplyHandler) {
-	u.handlers[UpdateDeleteQuickReplyTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDeleteQuickReply))
-	}
-}
-
-// QuickReplyMessageHandler is a QuickReplyMessage event handler.
-type QuickReplyMessageHandler func(ctx context.Context, e Entities, update *UpdateQuickReplyMessage) error
-
-// OnQuickReplyMessage sets QuickReplyMessage handler.
-func (u UpdateDispatcher) OnQuickReplyMessage(handler QuickReplyMessageHandler) {
-	u.handlers[UpdateQuickReplyMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateQuickReplyMessage))
-	}
-}
-
-// DeleteQuickReplyMessagesHandler is a DeleteQuickReplyMessages event handler.
-type DeleteQuickReplyMessagesHandler func(ctx context.Context, e Entities, update *UpdateDeleteQuickReplyMessages) error
-
-// OnDeleteQuickReplyMessages sets DeleteQuickReplyMessages handler.
-func (u UpdateDispatcher) OnDeleteQuickReplyMessages(handler DeleteQuickReplyMessagesHandler) {
-	u.handlers[UpdateDeleteQuickReplyMessagesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDeleteQuickReplyMessages))
-	}
-}
-
-// BotBusinessConnectHandler is a BotBusinessConnect event handler.
-type BotBusinessConnectHandler func(ctx context.Context, e Entities, update *UpdateBotBusinessConnect) error
-
-// OnBotBusinessConnect sets BotBusinessConnect handler.
-func (u UpdateDispatcher) OnBotBusinessConnect(handler BotBusinessConnectHandler) {
-	u.handlers[UpdateBotBusinessConnectTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotBusinessConnect))
-	}
-}
-
-// BotNewBusinessMessageHandler is a BotNewBusinessMessage event handler.
-type BotNewBusinessMessageHandler func(ctx context.Context, e Entities, update *UpdateBotNewBusinessMessage) error
-
-// OnBotNewBusinessMessage sets BotNewBusinessMessage handler.
-func (u UpdateDispatcher) OnBotNewBusinessMessage(handler BotNewBusinessMessageHandler) {
-	u.handlers[UpdateBotNewBusinessMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotNewBusinessMessage))
-	}
-}
-
-// BotEditBusinessMessageHandler is a BotEditBusinessMessage event handler.
-type BotEditBusinessMessageHandler func(ctx context.Context, e Entities, update *UpdateBotEditBusinessMessage) error
-
-// OnBotEditBusinessMessage sets BotEditBusinessMessage handler.
-func (u UpdateDispatcher) OnBotEditBusinessMessage(handler BotEditBusinessMessageHandler) {
-	u.handlers[UpdateBotEditBusinessMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotEditBusinessMessage))
-	}
-}
-
-// BotDeleteBusinessMessageHandler is a BotDeleteBusinessMessage event handler.
-type BotDeleteBusinessMessageHandler func(ctx context.Context, e Entities, update *UpdateBotDeleteBusinessMessage) error
-
-// OnBotDeleteBusinessMessage sets BotDeleteBusinessMessage handler.
-func (u UpdateDispatcher) OnBotDeleteBusinessMessage(handler BotDeleteBusinessMessageHandler) {
-	u.handlers[UpdateBotDeleteBusinessMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotDeleteBusinessMessage))
-	}
-}
-
-// NewStoryReactionHandler is a NewStoryReaction event handler.
-type NewStoryReactionHandler func(ctx context.Context, e Entities, update *UpdateNewStoryReaction) error
-
-// OnNewStoryReaction sets NewStoryReaction handler.
-func (u UpdateDispatcher) OnNewStoryReaction(handler NewStoryReactionHandler) {
-	u.handlers[UpdateNewStoryReactionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateNewStoryReaction))
-	}
-}
-
-// StarsBalanceHandler is a StarsBalance event handler.
-type StarsBalanceHandler func(ctx context.Context, e Entities, update *UpdateStarsBalance) error
-
-// OnStarsBalance sets StarsBalance handler.
-func (u UpdateDispatcher) OnStarsBalance(handler StarsBalanceHandler) {
-	u.handlers[UpdateStarsBalanceTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStarsBalance))
-	}
-}
-
-// BusinessBotCallbackQueryHandler is a BusinessBotCallbackQuery event handler.
-type BusinessBotCallbackQueryHandler func(ctx context.Context, e Entities, update *UpdateBusinessBotCallbackQuery) error
-
-// OnBusinessBotCallbackQuery sets BusinessBotCallbackQuery handler.
-func (u UpdateDispatcher) OnBusinessBotCallbackQuery(handler BusinessBotCallbackQueryHandler) {
-	u.handlers[UpdateBusinessBotCallbackQueryTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBusinessBotCallbackQuery))
-	}
-}
-
-// StarsRevenueStatusHandler is a StarsRevenueStatus event handler.
-type StarsRevenueStatusHandler func(ctx context.Context, e Entities, update *UpdateStarsRevenueStatus) error
-
-// OnStarsRevenueStatus sets StarsRevenueStatus handler.
-func (u UpdateDispatcher) OnStarsRevenueStatus(handler StarsRevenueStatusHandler) {
-	u.handlers[UpdateStarsRevenueStatusTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStarsRevenueStatus))
-	}
-}
-
-// BotPurchasedPaidMediaHandler is a BotPurchasedPaidMedia event handler.
-type BotPurchasedPaidMediaHandler func(ctx context.Context, e Entities, update *UpdateBotPurchasedPaidMedia) error
-
-// OnBotPurchasedPaidMedia sets BotPurchasedPaidMedia handler.
-func (u UpdateDispatcher) OnBotPurchasedPaidMedia(handler BotPurchasedPaidMediaHandler) {
-	u.handlers[UpdateBotPurchasedPaidMediaTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotPurchasedPaidMedia))
-	}
-}
-
-// PaidReactionPrivacyHandler is a PaidReactionPrivacy event handler.
-type PaidReactionPrivacyHandler func(ctx context.Context, e Entities, update *UpdatePaidReactionPrivacy) error
-
-// OnPaidReactionPrivacy sets PaidReactionPrivacy handler.
-func (u UpdateDispatcher) OnPaidReactionPrivacy(handler PaidReactionPrivacyHandler) {
-	u.handlers[UpdatePaidReactionPrivacyTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePaidReactionPrivacy))
-	}
-}
-
-// SentPhoneCodeHandler is a SentPhoneCode event handler.
-type SentPhoneCodeHandler func(ctx context.Context, e Entities, update *UpdateSentPhoneCode) error
-
-// OnSentPhoneCode sets SentPhoneCode handler.
-func (u UpdateDispatcher) OnSentPhoneCode(handler SentPhoneCodeHandler) {
-	u.handlers[UpdateSentPhoneCodeTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSentPhoneCode))
-	}
-}
-
-// GroupCallChainBlocksHandler is a GroupCallChainBlocks event handler.
-type GroupCallChainBlocksHandler func(ctx context.Context, e Entities, update *UpdateGroupCallChainBlocks) error
-
-// OnGroupCallChainBlocks sets GroupCallChainBlocks handler.
-func (u UpdateDispatcher) OnGroupCallChainBlocks(handler GroupCallChainBlocksHandler) {
-	u.handlers[UpdateGroupCallChainBlocksTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGroupCallChainBlocks))
-	}
-}
-
-// ReadMonoForumInboxHandler is a ReadMonoForumInbox event handler.
-type ReadMonoForumInboxHandler func(ctx context.Context, e Entities, update *UpdateReadMonoForumInbox) error
-
-// OnReadMonoForumInbox sets ReadMonoForumInbox handler.
-func (u UpdateDispatcher) OnReadMonoForumInbox(handler ReadMonoForumInboxHandler) {
-	u.handlers[UpdateReadMonoForumInboxTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateReadMonoForumInbox))
-	}
-}
-
-// ReadMonoForumOutboxHandler is a ReadMonoForumOutbox event handler.
-type ReadMonoForumOutboxHandler func(ctx context.Context, e Entities, update *UpdateReadMonoForumOutbox) error
-
-// OnReadMonoForumOutbox sets ReadMonoForumOutbox handler.
-func (u UpdateDispatcher) OnReadMonoForumOutbox(handler ReadMonoForumOutboxHandler) {
-	u.handlers[UpdateReadMonoForumOutboxTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateReadMonoForumOutbox))
-	}
-}
-
-// MonoForumNoPaidExceptionHandler is a MonoForumNoPaidException event handler.
-type MonoForumNoPaidExceptionHandler func(ctx context.Context, e Entities, update *UpdateMonoForumNoPaidException) error
-
-// OnMonoForumNoPaidException sets MonoForumNoPaidException handler.
-func (u UpdateDispatcher) OnMonoForumNoPaidException(handler MonoForumNoPaidExceptionHandler) {
-	u.handlers[UpdateMonoForumNoPaidExceptionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateMonoForumNoPaidException))
-	}
-}
-
-// GroupCallMessageHandler is a GroupCallMessage event handler.
-type GroupCallMessageHandler func(ctx context.Context, e Entities, update *UpdateGroupCallMessage) error
-
-// OnGroupCallMessage sets GroupCallMessage handler.
-func (u UpdateDispatcher) OnGroupCallMessage(handler GroupCallMessageHandler) {
-	u.handlers[UpdateGroupCallMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGroupCallMessage))
-	}
-}
-
-// GroupCallEncryptedMessageHandler is a GroupCallEncryptedMessage event handler.
-type GroupCallEncryptedMessageHandler func(ctx context.Context, e Entities, update *UpdateGroupCallEncryptedMessage) error
-
-// OnGroupCallEncryptedMessage sets GroupCallEncryptedMessage handler.
-func (u UpdateDispatcher) OnGroupCallEncryptedMessage(handler GroupCallEncryptedMessageHandler) {
-	u.handlers[UpdateGroupCallEncryptedMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateGroupCallEncryptedMessage))
-	}
-}
-
-// PinnedForumTopicHandler is a PinnedForumTopic event handler.
-type PinnedForumTopicHandler func(ctx context.Context, e Entities, update *UpdatePinnedForumTopic) error
-
-// OnPinnedForumTopic sets PinnedForumTopic handler.
-func (u UpdateDispatcher) OnPinnedForumTopic(handler PinnedForumTopicHandler) {
-	u.handlers[UpdatePinnedForumTopicTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePinnedForumTopic))
-	}
-}
-
-// PinnedForumTopicsHandler is a PinnedForumTopics event handler.
-type PinnedForumTopicsHandler func(ctx context.Context, e Entities, update *UpdatePinnedForumTopics) error
-
-// OnPinnedForumTopics sets PinnedForumTopics handler.
-func (u UpdateDispatcher) OnPinnedForumTopics(handler PinnedForumTopicsHandler) {
-	u.handlers[UpdatePinnedForumTopicsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdatePinnedForumTopics))
-	}
-}
-
-// DeleteGroupCallMessagesHandler is a DeleteGroupCallMessages event handler.
-type DeleteGroupCallMessagesHandler func(ctx context.Context, e Entities, update *UpdateDeleteGroupCallMessages) error
-
-// OnDeleteGroupCallMessages sets DeleteGroupCallMessages handler.
-func (u UpdateDispatcher) OnDeleteGroupCallMessages(handler DeleteGroupCallMessagesHandler) {
-	u.handlers[UpdateDeleteGroupCallMessagesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDeleteGroupCallMessages))
-	}
-}
-
-// StarGiftAuctionStateHandler is a StarGiftAuctionState event handler.
-type StarGiftAuctionStateHandler func(ctx context.Context, e Entities, update *UpdateStarGiftAuctionState) error
-
-// OnStarGiftAuctionState sets StarGiftAuctionState handler.
-func (u UpdateDispatcher) OnStarGiftAuctionState(handler StarGiftAuctionStateHandler) {
-	u.handlers[UpdateStarGiftAuctionStateTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStarGiftAuctionState))
-	}
-}
-
-// StarGiftAuctionUserStateHandler is a StarGiftAuctionUserState event handler.
-type StarGiftAuctionUserStateHandler func(ctx context.Context, e Entities, update *UpdateStarGiftAuctionUserState) error
-
-// OnStarGiftAuctionUserState sets StarGiftAuctionUserState handler.
-func (u UpdateDispatcher) OnStarGiftAuctionUserState(handler StarGiftAuctionUserStateHandler) {
-	u.handlers[UpdateStarGiftAuctionUserStateTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStarGiftAuctionUserState))
-	}
-}
-
-// EmojiGameInfoHandler is a EmojiGameInfo event handler.
-type EmojiGameInfoHandler func(ctx context.Context, e Entities, update *UpdateEmojiGameInfo) error
-
-// OnEmojiGameInfo sets EmojiGameInfo handler.
-func (u UpdateDispatcher) OnEmojiGameInfo(handler EmojiGameInfoHandler) {
-	u.handlers[UpdateEmojiGameInfoTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateEmojiGameInfo))
-	}
-}
-
-// StarGiftCraftFailHandler is a StarGiftCraftFail event handler.
-type StarGiftCraftFailHandler func(ctx context.Context, e Entities, update *UpdateStarGiftCraftFail) error
-
-// OnStarGiftCraftFail sets StarGiftCraftFail handler.
-func (u UpdateDispatcher) OnStarGiftCraftFail(handler StarGiftCraftFailHandler) {
-	u.handlers[UpdateStarGiftCraftFailTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateStarGiftCraftFail))
-	}
-}
-
-// ChatParticipantRankHandler is a ChatParticipantRank event handler.
-type ChatParticipantRankHandler func(ctx context.Context, e Entities, update *UpdateChatParticipantRank) error
-
-// OnChatParticipantRank sets ChatParticipantRank handler.
-func (u UpdateDispatcher) OnChatParticipantRank(handler ChatParticipantRankHandler) {
-	u.handlers[UpdateChatParticipantRankTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateChatParticipantRank))
-	}
-}
-
-// ManagedBotHandler is a ManagedBot event handler.
-type ManagedBotHandler func(ctx context.Context, e Entities, update *UpdateManagedBot) error
-
-// OnManagedBot sets ManagedBot handler.
-func (u UpdateDispatcher) OnManagedBot(handler ManagedBotHandler) {
-	u.handlers[UpdateManagedBotTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateManagedBot))
-	}
-}
-
-// BotGuestChatQueryHandler is a BotGuestChatQuery event handler.
-type BotGuestChatQueryHandler func(ctx context.Context, e Entities, update *UpdateBotGuestChatQuery) error
-
-// OnBotGuestChatQuery sets BotGuestChatQuery handler.
-func (u UpdateDispatcher) OnBotGuestChatQuery(handler BotGuestChatQueryHandler) {
-	u.handlers[UpdateBotGuestChatQueryTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotGuestChatQuery))
-	}
-}
-
-// AiComposeTonesHandler is a AiComposeTones event handler.
-type AiComposeTonesHandler func(ctx context.Context, e Entities, update *UpdateAiComposeTones) error
-
-// OnAiComposeTones sets AiComposeTones handler.
-func (u UpdateDispatcher) OnAiComposeTones(handler AiComposeTonesHandler) {
-	u.handlers[UpdateAiComposeTonesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateAiComposeTones))
-	}
-}
-
-// JoinChatWebViewDecisionHandler is a JoinChatWebViewDecision event handler.
-type JoinChatWebViewDecisionHandler func(ctx context.Context, e Entities, update *UpdateJoinChatWebViewDecision) error
-
-// OnJoinChatWebViewDecision sets JoinChatWebViewDecision handler.
-func (u UpdateDispatcher) OnJoinChatWebViewDecision(handler JoinChatWebViewDecisionHandler) {
-	u.handlers[UpdateJoinChatWebViewDecisionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateJoinChatWebViewDecision))
-	}
-}
-
-// NewBotConnectionHandler is a NewBotConnection event handler.
-type NewBotConnectionHandler func(ctx context.Context, e Entities, update *UpdateNewBotConnection) error
-
-// OnNewBotConnection sets NewBotConnection handler.
-func (u UpdateDispatcher) OnNewBotConnection(handler NewBotConnectionHandler) {
-	u.handlers[UpdateNewBotConnectionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateNewBotConnection))
-	}
-}
-
-// WebBrowserSettingsHandler is a WebBrowserSettings event handler.
-type WebBrowserSettingsHandler func(ctx context.Context, e Entities, update *UpdateWebBrowserSettings) error
-
-// OnWebBrowserSettings sets WebBrowserSettings handler.
-func (u UpdateDispatcher) OnWebBrowserSettings(handler WebBrowserSettingsHandler) {
-	u.handlers[UpdateWebBrowserSettingsTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWebBrowserSettings))
-	}
-}
-
-// WebBrowserExceptionHandler is a WebBrowserException event handler.
-type WebBrowserExceptionHandler func(ctx context.Context, e Entities, update *UpdateWebBrowserException) error
-
-// OnWebBrowserException sets WebBrowserException handler.
-func (u UpdateDispatcher) OnWebBrowserException(handler WebBrowserExceptionHandler) {
-	u.handlers[UpdateWebBrowserExceptionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWebBrowserException))
-	}
-}
-
-// NewEphemeralMessageHandler is a NewEphemeralMessage event handler.
-type NewEphemeralMessageHandler func(ctx context.Context, e Entities, update *UpdateNewEphemeralMessage) error
-
-// OnNewEphemeralMessage sets NewEphemeralMessage handler.
-func (u UpdateDispatcher) OnNewEphemeralMessage(handler NewEphemeralMessageHandler) {
-	u.handlers[UpdateNewEphemeralMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateNewEphemeralMessage))
-	}
-}
-
-// DeleteEphemeralMessagesHandler is a DeleteEphemeralMessages event handler.
-type DeleteEphemeralMessagesHandler func(ctx context.Context, e Entities, update *UpdateDeleteEphemeralMessages) error
-
-// OnDeleteEphemeralMessages sets DeleteEphemeralMessages handler.
-func (u UpdateDispatcher) OnDeleteEphemeralMessages(handler DeleteEphemeralMessagesHandler) {
-	u.handlers[UpdateDeleteEphemeralMessagesTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateDeleteEphemeralMessages))
-	}
-}
-
-// EditEphemeralMessageHandler is a EditEphemeralMessage event handler.
-type EditEphemeralMessageHandler func(ctx context.Context, e Entities, update *UpdateEditEphemeralMessage) error
-
-// OnEditEphemeralMessage sets EditEphemeralMessage handler.
-func (u UpdateDispatcher) OnEditEphemeralMessage(handler EditEphemeralMessageHandler) {
-	u.handlers[UpdateEditEphemeralMessageTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateEditEphemeralMessage))
-	}
-}
-
-// EphemeralBotCallbackQueryHandler is a EphemeralBotCallbackQuery event handler.
-type EphemeralBotCallbackQueryHandler func(ctx context.Context, e Entities, update *UpdateEphemeralBotCallbackQuery) error
-
-// OnEphemeralBotCallbackQuery sets EphemeralBotCallbackQuery handler.
-func (u UpdateDispatcher) OnEphemeralBotCallbackQuery(handler EphemeralBotCallbackQueryHandler) {
-	u.handlers[UpdateEphemeralBotCallbackQueryTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateEphemeralBotCallbackQuery))
-	}
-}
-
-// BotStarsSubscriptionHandler is a BotStarsSubscription event handler.
-type BotStarsSubscriptionHandler func(ctx context.Context, e Entities, update *UpdateBotStarsSubscription) error
-
-// OnBotStarsSubscription sets BotStarsSubscription handler.
-func (u UpdateDispatcher) OnBotStarsSubscription(handler BotStarsSubscriptionHandler) {
-	u.handlers[UpdateBotStarsSubscriptionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateBotStarsSubscription))
-	}
-}
-
-// WalletStateHandler is a WalletState event handler.
-type WalletStateHandler func(ctx context.Context, e Entities, update *UpdateWalletState) error
-
-// OnWalletState sets WalletState handler.
-func (u UpdateDispatcher) OnWalletState(handler WalletStateHandler) {
-	u.handlers[UpdateWalletStateTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWalletState))
-	}
-}
-
-// SentWalletTransactionHandler is a SentWalletTransaction event handler.
-type SentWalletTransactionHandler func(ctx context.Context, e Entities, update *UpdateSentWalletTransaction) error
-
-// OnSentWalletTransaction sets SentWalletTransaction handler.
-func (u UpdateDispatcher) OnSentWalletTransaction(handler SentWalletTransactionHandler) {
-	u.handlers[UpdateSentWalletTransactionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateSentWalletTransaction))
-	}
-}
-
-// WalletGaslessInfoHandler is a WalletGaslessInfo event handler.
-type WalletGaslessInfoHandler func(ctx context.Context, e Entities, update *UpdateWalletGaslessInfo) error
-
-// OnWalletGaslessInfo sets WalletGaslessInfo handler.
-func (u UpdateDispatcher) OnWalletGaslessInfo(handler WalletGaslessInfoHandler) {
-	u.handlers[UpdateWalletGaslessInfoTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWalletGaslessInfo))
-	}
-}
-
-// WalletTonConnectSessionHandler is a WalletTonConnectSession event handler.
-type WalletTonConnectSessionHandler func(ctx context.Context, e Entities, update *UpdateWalletTonConnectSession) error
-
-// OnWalletTonConnectSession sets WalletTonConnectSession handler.
-func (u UpdateDispatcher) OnWalletTonConnectSession(handler WalletTonConnectSessionHandler) {
-	u.handlers[UpdateWalletTonConnectSessionTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWalletTonConnectSession))
-	}
-}
-
-// WalletTonConnectPendingDisconnectHandler is a WalletTonConnectPendingDisconnect event handler.
-type WalletTonConnectPendingDisconnectHandler func(ctx context.Context, e Entities, update *UpdateWalletTonConnectPendingDisconnect) error
-
-// OnWalletTonConnectPendingDisconnect sets WalletTonConnectPendingDisconnect handler.
-func (u UpdateDispatcher) OnWalletTonConnectPendingDisconnect(handler WalletTonConnectPendingDisconnectHandler) {
-	u.handlers[UpdateWalletTonConnectPendingDisconnectTypeID] = func(ctx context.Context, e Entities, update UpdateClass) error {
-		return handler(ctx, e, update.(*UpdateWalletTonConnectPendingDisconnect))
 	}
 }
 
