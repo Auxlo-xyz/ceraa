@@ -1,0 +1,1989 @@
+{
+ "generated_at_utc": "2026-11-16T21:19:56Z",
+ "window": "2026-11-02..2026-11-16 (every session record in the store was last modified inside this window)",
+ "source": "faze session store (sess\\x00<id> keys) read over session.sock, read-only; raw records gzipped under sessions/",
+ "parse_errors": [],
+ "totals": {
+  "sessions": 33,
+  "test_artifacts": 6,
+  "raw_bytes": 36129587,
+  "gz_bytes": 4022005,
+  "messages": 3657,
+  "tool_calls": 6241,
+  "runs": 752,
+  "steps": 5655,
+  "requests": 6406,
+  "input_tokens": 147641275,
+  "output_tokens": 792063,
+  "reasoning_tokens": 446331
+ },
+ "sessions": [
+  {
+   "id": "tg-1792771266377041490",
+   "kind": "session",
+   "title": "Create a Proton Mail account for me, end to end. Pick...",
+   "record_version": 2,
+   "raw_bytes": 5149116,
+   "gz_bytes": 573859,
+   "messages": {
+    "total": 34,
+    "by_role": {
+     "system": 3,
+     "user": 4,
+     "assistant": 13,
+     "tool": 14
+    }
+   },
+   "tool_calls": {
+    "total": 2275,
+    "by_tool": {
+     "bash": 1792,
+     "send_media": 172,
+     "read": 75,
+     "run_command_with_secret": 67,
+     "edit_line": 43,
+     "websearch": 28,
+     "list_secrets": 25,
+     "write": 25,
+     "update_goal": 13,
+     "batch_edit_file": 11,
+     "webfetch": 10,
+     "create_goal": 5,
+     "recall_archive": 5,
+     "question": 2,
+     "get_goal": 1,
+     "recall": 1
+    },
+    "by_status": {
+     "completed": 2117,
+     "failed": 124,
+     "unknown": 34
+    }
+   },
+   "runs": {
+    "total": 323,
+    "by_status": {
+     "failed": 23,
+     "completed": 253,
+     "canceled": 26,
+     "interrupted": 21
+    },
+    "steps_sum": 2084,
+    "requests_sum": 2408,
+    "models": {
+     "reflection/beam-free": 223,
+     "gpt-5.6-luna": 46,
+     "deepseek-v4-1-flash-1017": 18,
+     "deepseek-v4.1-flash-free": 13,
+     "DeepSeek-Flash": 4,
+     "nemotron-3.5-super-vl-free": 3,
+     "mimo-v2.6-flash-free": 2,
+     "hy4-flash-free": 2,
+     "GLM-5.2": 1,
+     "deepseek-v4-flash-free": 1,
+     "space-bunny-free": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 539321,
+    "output_sum": 3959,
+    "reasoning_sum": 687,
+    "last_run_input_breakdown": {
+     "system": 4064,
+     "tools": 4918,
+     "user": 379,
+     "conversation": 14102,
+     "tool_output": 34490,
+     "compaction": 10216
+    }
+   },
+   "run_events": {
+    "total": 646,
+    "by_type": {
+     "run.started": 323,
+     "run.failed": 23,
+     "run.completed": 253,
+     "run.cancelled": 26,
+     "run.interrupted": 21
+    }
+   },
+   "prefix_rewrites": 36,
+   "first_run_at": "2026-10-23T16:02:35.304432408Z",
+   "last_run_at": "2026-11-16T17:30:52.53176871Z"
+  },
+  {
+   "id": "tg-1792771266377041490.livebackup-20261109",
+   "kind": "session",
+   "title": "Create a Proton Mail account for me, end to end. Pick...",
+   "record_version": 2,
+   "raw_bytes": 5366860,
+   "gz_bytes": 564861,
+   "messages": {
+    "total": 926,
+    "by_role": {
+     "system": 2,
+     "user": 97,
+     "assistant": 442,
+     "tool": 385
+    }
+   },
+   "tool_calls": {
+    "total": 1470,
+    "by_tool": {
+     "bash": 1163,
+     "send_media": 134,
+     "run_command_with_secret": 59,
+     "edit_line": 33,
+     "websearch": 26,
+     "list_secrets": 23,
+     "write": 19,
+     "read": 6,
+     "batch_edit_file": 3,
+     "create_goal": 1,
+     "question": 1,
+     "update_goal": 1,
+     "webfetch": 1
+    },
+    "by_status": {
+     "completed": 1375,
+     "failed": 76,
+     "unknown": 19
+    }
+   },
+   "runs": {
+    "total": 243,
+    "by_status": {
+     "failed": 17,
+     "completed": 201,
+     "canceled": 14,
+     "interrupted": 11
+    },
+    "steps_sum": 1435,
+    "requests_sum": 1678,
+    "models": {
+     "reflection/beam-free": 198,
+     "gpt-5.6-luna": 28,
+     "DeepSeek-Flash": 4,
+     "mimo-v2.6-flash-free": 2,
+     "GLM-5.2": 1,
+     "deepseek-v4-flash-free": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 54575127,
+    "output_sum": 109738,
+    "reasoning_sum": 26199,
+    "last_run_input_breakdown": {
+     "system": 7536,
+     "tools": 26324,
+     "user": 14788,
+     "conversation": 59908,
+     "tool_output": 205383,
+     "reasoning": 391337,
+     "compaction": 274586
+    }
+   },
+   "run_events": {
+    "total": 486,
+    "by_type": {
+     "run.started": 243,
+     "run.failed": 17,
+     "run.completed": 201,
+     "run.cancelled": 14,
+     "run.interrupted": 11
+    }
+   },
+   "prefix_rewrites": 8,
+   "first_run_at": "2026-10-23T16:02:35.304432408Z",
+   "last_run_at": "2026-11-09T07:15:46.489084682Z"
+  },
+  {
+   "id": "tg-1792409083538754508",
+   "kind": "session",
+   "title": "Get goal and finish up",
+   "record_version": 2,
+   "raw_bytes": 4602843,
+   "gz_bytes": 568740,
+   "messages": {
+    "total": 777,
+    "by_role": {
+     "system": 2,
+     "user": 14,
+     "assistant": 375,
+     "tool": 386
+    }
+   },
+   "tool_calls": {
+    "total": 1306,
+    "by_tool": {
+     "bash": 971,
+     "read": 91,
+     "batch_edit_file": 80,
+     "edit_line": 54,
+     "probe": 22,
+     "send_media": 19,
+     "write": 15,
+     "browser_open": 11,
+     "browser_eval": 7,
+     "task": 4,
+     "get_goal": 3,
+     "recall_archive": 3,
+     "question": 3,
+     "update_goal": 3,
+     "browser_status": 3,
+     "browser_screenshot": 3,
+     "browser_close": 3,
+     "webfetch": 2,
+     "run_command_with_secret": 2,
+     "finding": 2,
+     "create_goal": 1,
+     "list_secrets": 1,
+     "browser_open_file": 1,
+     "scan_secrets": 1,
+     "browser_click": 1
+    },
+    "by_status": {
+     "completed": 1252,
+     "failed": 52,
+     "unknown": 2
+    }
+   },
+   "runs": {
+    "total": 64,
+    "by_status": {
+     "canceled": 5,
+     "interrupted": 2,
+     "failed": 7,
+     "completed": 50
+    },
+    "steps_sum": 1220,
+    "requests_sum": 1284,
+    "models": {
+     "deepseek-v4.1-flash": 32,
+     "gpt-5.6-luna": 14,
+     "mimo-v2.6-flash-free": 6,
+     "Gemini 3.8 Flash": 6,
+     "grok-4.6": 4,
+     "Atria-Dawn": 1,
+     "default-model": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 47557954,
+    "output_sum": 99717,
+    "reasoning_sum": 26534,
+    "last_run_input_breakdown": {
+     "system": 16713,
+     "tools": 58950,
+     "user": 2376,
+     "conversation": 422748,
+     "tool_output": 782029,
+     "reasoning": 1185194,
+     "compaction": 46449
+    }
+   },
+   "run_events": {
+    "total": 128,
+    "by_type": {
+     "run.started": 64,
+     "run.cancelled": 5,
+     "run.interrupted": 2,
+     "run.failed": 7,
+     "run.completed": 50
+    }
+   },
+   "prefix_rewrites": 46,
+   "first_run_at": "2026-10-19T11:24:46.637900322Z",
+   "last_run_at": "2026-10-22T10:00:36.272024077Z"
+  },
+  {
+   "id": "7598252261",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 13722687,
+   "gz_bytes": 1233503,
+   "messages": {
+    "total": 941,
+    "by_role": {
+     "system": 1,
+     "user": 38,
+     "assistant": 383,
+     "tool": 519
+    }
+   },
+   "tool_calls": {
+    "total": 519,
+    "by_tool": {
+     "bash": 312,
+     "read": 151,
+     "batch_edit_file": 15,
+     "edit_line": 13,
+     "get_goal": 9,
+     "update_goal": 5,
+     "recall_archive": 5,
+     "create_goal": 2,
+     "list_secrets": 2,
+     "run_command_with_secret": 2,
+     "write": 2,
+     "question": 1
+    },
+    "by_status": {
+     "completed": 463,
+     "failed": 56
+    }
+   },
+   "runs": {
+    "total": 29,
+    "by_status": {
+     "completed": 21,
+     "canceled": 5,
+     "interrupted": 1,
+     "failed": 2
+    },
+    "steps_sum": 363,
+    "requests_sum": 392,
+    "models": {
+     "mimo-v2.6-flash-free": 14,
+     "space-bunny-free": 5,
+     "qwen3.8-27b": 4,
+     "deepseek-v4-flash-0731": 3,
+     "Atria-Dawn-Preview": 2,
+     "glm-5.3": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 14823441,
+    "output_sum": 273352,
+    "reasoning_sum": 187050,
+    "last_run_input_breakdown": {
+     "system": 1232,
+     "tools": 2840,
+     "user": 1515,
+     "conversation": 1543,
+     "tool_output": 312764,
+     "reasoning": 2769211
+    }
+   },
+   "run_events": {
+    "total": 58,
+    "by_type": {
+     "run.started": 29,
+     "run.completed": 21,
+     "run.cancelled": 5,
+     "run.interrupted": 1,
+     "run.failed": 2
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-15T07:16:57.664153371Z",
+   "last_run_at": "2026-10-19T11:01:53.308492996Z"
+  },
+  {
+   "id": "tg-1792730307043489064",
+   "kind": "session",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 1047252,
+   "gz_bytes": 135811,
+   "messages": {
+    "total": 237,
+    "by_role": {
+     "system": 3,
+     "user": 9,
+     "assistant": 116,
+     "tool": 109
+    }
+   },
+   "tool_calls": {
+    "total": 314,
+    "by_tool": {
+     "bash": 230,
+     "webfetch": 24,
+     "read": 15,
+     "finding": 15,
+     "update_goal": 11,
+     "write": 5,
+     "websearch": 5,
+     "get_goal": 2,
+     "question": 2,
+     "ledger": 1,
+     "recall_archive": 1,
+     "list_secrets": 1,
+     "report": 1,
+     "create_goal": 1
+    },
+    "by_status": {
+     "completed": 288,
+     "failed": 25,
+     "unknown": 1
+    }
+   },
+   "runs": {
+    "total": 22,
+    "by_status": {
+     "completed": 18,
+     "failed": 2,
+     "canceled": 1,
+     "interrupted": 1
+    },
+    "steps_sum": 315,
+    "requests_sum": 337,
+    "models": {
+     "reflection/beam-free": 14,
+     "cline-free/solar-mini4": 8
+    }
+   },
+   "tokens": {
+    "input_sum": 14627188,
+    "output_sum": 37871,
+    "reasoning_sum": 24853,
+    "last_run_input_breakdown": {
+     "system": 33912,
+     "tools": 118458,
+     "user": 2826,
+     "tool_output": 521065,
+     "reasoning": 1054060,
+     "compaction": 66060
+    }
+   },
+   "run_events": {
+    "total": 44,
+    "by_type": {
+     "run.started": 22,
+     "run.completed": 18,
+     "run.failed": 2,
+     "run.cancelled": 1,
+     "run.interrupted": 1
+    }
+   },
+   "prefix_rewrites": 2,
+   "first_run_at": "2026-10-23T04:38:32.938875535Z",
+   "last_run_at": "2026-10-23T10:33:53.446970788Z"
+  },
+  {
+   "id": "tg-1792663409706669082",
+   "kind": "session",
+   "title": "Screenshot header of http://streamleapstudio.xyz then...",
+   "record_version": 2,
+   "raw_bytes": 2140600,
+   "gz_bytes": 385602,
+   "messages": {
+    "total": 315,
+    "by_role": {
+     "system": 1,
+     "user": 26,
+     "assistant": 122,
+     "tool": 166
+    }
+   },
+   "tool_calls": {
+    "total": 166,
+    "by_tool": {
+     "bash": 110,
+     "read": 27,
+     "websearch": 8,
+     "webfetch": 5,
+     "send_media": 4,
+     "task": 3,
+     "write": 2,
+     "ledger": 2,
+     "list_secrets": 1,
+     "create_goal": 1,
+     "update_goal": 1,
+     "get_goal": 1,
+     "finding": 1
+    },
+    "by_status": {
+     "completed": 162,
+     "unknown": 2,
+     "failed": 2
+    }
+   },
+   "runs": {
+    "total": 22,
+    "by_status": {
+     "completed": 15,
+     "interrupted": 2,
+     "failed": 5
+    },
+    "steps_sum": 108,
+    "requests_sum": 130,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 11,
+     "grok-4.6": 8,
+     "reflection/beam-free": 3
+    }
+   },
+   "tokens": {
+    "input_sum": 11566661,
+    "output_sum": 154309,
+    "reasoning_sum": 106406,
+    "last_run_input_breakdown": {
+     "system": 1884,
+     "tools": 6606,
+     "user": 610,
+     "conversation": 8955,
+     "tool_output": 136621,
+     "reasoning": 236239
+    }
+   },
+   "run_events": {
+    "total": 44,
+    "by_type": {
+     "run.started": 22,
+     "run.completed": 15,
+     "run.interrupted": 2,
+     "run.failed": 5
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T10:03:56.469383802Z",
+   "last_run_at": "2026-10-23T04:37:57.626824218Z"
+  },
+  {
+   "id": "wa-2347034215810-s.whatsapp.net",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 288133,
+   "gz_bytes": 58894,
+   "messages": {
+    "total": 105,
+    "by_role": {
+     "system": 1,
+     "user": 14,
+     "assistant": 43,
+     "tool": 47
+    }
+   },
+   "tool_calls": {
+    "total": 47,
+    "by_tool": {
+     "bash": 42,
+     "read": 3,
+     "send_media": 2
+    },
+    "by_status": {
+     "completed": 46,
+     "failed": 1
+    }
+   },
+   "runs": {
+    "total": 14,
+    "by_status": {
+     "completed": 13,
+     "failed": 1
+    },
+    "steps_sum": 30,
+    "requests_sum": 44,
+    "models": {
+     "Atria-Dawn-Preview": 14
+    }
+   },
+   "tokens": {
+    "input_sum": 1124741,
+    "output_sum": 23521,
+    "reasoning_sum": 13928,
+    "last_run_input_breakdown": {
+     "system": 4892,
+     "tools": 11360,
+     "user": 940,
+     "conversation": 4256,
+     "tool_output": 59856,
+     "reasoning": 76445
+    }
+   },
+   "run_events": {
+    "total": 28,
+    "by_type": {
+     "run.started": 14,
+     "run.completed": 13,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-17T07:13:43.074031294Z",
+   "last_run_at": "2026-10-18T10:45:42.206679176Z"
+  },
+  {
+   "id": "tg-1792663409706669082-sub-general-2",
+   "kind": "session",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 675105,
+   "gz_bytes": 107494,
+   "messages": {
+    "total": 65,
+    "by_role": {
+     "system": 1,
+     "user": 3,
+     "assistant": 21,
+     "tool": 40
+    }
+   },
+   "tool_calls": {
+    "total": 40,
+    "by_tool": {
+     "read": 33,
+     "bash": 7
+    },
+    "by_status": {
+     "completed": 39,
+     "failed": 1
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 21,
+    "requests_sum": 22,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 837601,
+    "output_sum": 21354,
+    "reasoning_sum": 14512,
+    "last_run_input_breakdown": {
+     "system": 42548,
+     "tools": 139304,
+     "user": 23147,
+     "conversation": 6100,
+     "tool_output": 711557,
+     "reasoning": 284804
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T16:39:41.94558023Z",
+   "last_run_at": "2026-10-22T16:39:41.94558023Z"
+  },
+  {
+   "id": "tg-1792663409706669082-sub-general-1",
+   "kind": "session",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 333683,
+   "gz_bytes": 60477,
+   "messages": {
+    "total": 52,
+    "by_role": {
+     "system": 1,
+     "user": 3,
+     "assistant": 21,
+     "tool": 27
+    }
+   },
+   "tool_calls": {
+    "total": 27,
+    "by_tool": {
+     "read": 21,
+     "bash": 6
+    },
+    "by_status": {
+     "completed": 27
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 21,
+    "requests_sum": 22,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 600582,
+    "output_sum": 13189,
+    "reasoning_sum": 3443,
+    "last_run_input_breakdown": {
+     "system": 42548,
+     "tools": 139304,
+     "user": 21563,
+     "conversation": 6329,
+     "tool_output": 437325,
+     "reasoning": 179913
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T16:39:41.94504124Z",
+   "last_run_at": "2026-10-22T16:39:41.94504124Z"
+  },
+  {
+   "id": "tg-1792409083538754508-sub-general-1",
+   "kind": "session",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 1484583,
+   "gz_bytes": 124430,
+   "messages": {
+    "total": 42,
+    "by_role": {
+     "system": 1,
+     "user": 3,
+     "assistant": 18,
+     "tool": 20
+    }
+   },
+   "tool_calls": {
+    "total": 20,
+    "by_tool": {
+     "read": 11,
+     "bash": 5,
+     "edit_line": 4
+    },
+    "by_status": {
+     "completed": 20
+    }
+   },
+   "runs": {
+    "total": 2,
+    "by_status": {
+     "completed": 2
+    },
+    "steps_sum": 17,
+    "requests_sum": 19,
+    "models": {
+     "mimo-v2.6-flash-free": 2
+    }
+   },
+   "tokens": {
+    "input_sum": 587559,
+    "output_sum": 31838,
+    "reasoning_sum": 24733,
+    "last_run_input_breakdown": {
+     "system": 17920,
+     "tools": 35924,
+     "user": 28196,
+     "tool_output": 169049,
+     "reasoning": 2600935
+    }
+   },
+   "run_events": {
+    "total": 4,
+    "by_type": {
+     "run.started": 2,
+     "run.completed": 2
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-19T12:47:40.932675468Z",
+   "last_run_at": "2026-10-19T12:54:40.29447709Z"
+  },
+  {
+   "id": "tg-1792409083538754508-sub-general-2",
+   "kind": "session",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 271120,
+   "gz_bytes": 52678,
+   "messages": {
+    "total": 39,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 17,
+     "tool": 20
+    }
+   },
+   "tool_calls": {
+    "total": 20,
+    "by_tool": {
+     "read": 16,
+     "bash": 4
+    },
+    "by_status": {
+     "completed": 20
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "canceled": 1
+    },
+    "steps_sum": 17,
+    "requests_sum": 18,
+    "models": {
+     "mimo-v2.6-flash-free": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 328851,
+    "output_sum": 3133,
+    "reasoning_sum": 1805,
+    "last_run_input_breakdown": {
+     "system": 23040,
+     "tools": 46188,
+     "user": 20628,
+     "tool_output": 223028,
+     "reasoning": 139451
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.cancelled": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-19T13:08:43.908722483Z",
+   "last_run_at": "2026-10-19T13:08:43.908722483Z"
+  },
+  {
+   "id": "cli",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 109471,
+   "gz_bytes": 20944,
+   "messages": {
+    "total": 42,
+    "by_role": {
+     "system": 1,
+     "user": 9,
+     "assistant": 15,
+     "tool": 17
+    }
+   },
+   "tool_calls": {
+    "total": 18,
+    "by_tool": {
+     "bash": 12,
+     "get_goal": 3,
+     "read": 1,
+     "list_secrets": 1,
+     "recall_archive": 1
+    },
+    "by_status": {
+     "completed": 15,
+     "unknown": 3
+    }
+   },
+   "runs": {
+    "total": 9,
+    "by_status": {
+     "failed": 5,
+     "interrupted": 3,
+     "running": 1
+    },
+    "steps_sum": 11,
+    "requests_sum": 20,
+    "models": {
+     "deepseek-v4.1-flash": 2,
+     "grok-4.6": 2,
+     "reflection/beam-free": 2,
+     "DeepSeek-Flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 200731,
+    "output_sum": 2218,
+    "reasoning_sum": 1350,
+    "last_run_input_breakdown": {
+     "system": 12607,
+     "tools": 45066,
+     "user": 840,
+     "tool_output": 50742,
+     "reasoning": 18582
+    }
+   },
+   "run_events": {
+    "total": 17,
+    "by_type": {
+     "run.started": 9,
+     "run.failed": 5,
+     "run.interrupted": 3
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-21T08:32:58.280161621Z",
+   "last_run_at": "2026-10-31T21:52:26.40177829Z"
+  },
+  {
+   "id": "tg-1792663409706669082-sub-general-3",
+   "kind": "session",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 771096,
+   "gz_bytes": 69705,
+   "messages": {
+    "total": 27,
+    "by_role": {
+     "system": 1,
+     "user": 2,
+     "assistant": 9,
+     "tool": 15
+    }
+   },
+   "tool_calls": {
+    "total": 15,
+    "by_tool": {
+     "read": 13,
+     "bash": 2
+    },
+    "by_status": {
+     "completed": 14,
+     "failed": 1
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 9,
+    "requests_sum": 10,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 179758,
+    "output_sum": 17071,
+    "reasoning_sum": 14422,
+    "last_run_input_breakdown": {
+     "system": 19340,
+     "tools": 63320,
+     "user": 11353,
+     "conversation": 1238,
+     "tool_output": 108756,
+     "reasoning": 249821
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T16:45:32.30039144Z",
+   "last_run_at": "2026-10-22T16:45:32.30039144Z"
+  },
+  {
+   "id": "cli-1792617001",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 13616,
+   "gz_bytes": 4565,
+   "messages": {
+    "total": 7,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 3,
+     "tool": 2
+    }
+   },
+   "tool_calls": {
+    "total": 2,
+    "by_tool": {
+     "probe": 2
+    },
+    "by_status": {
+     "completed": 2
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 2,
+    "requests_sum": 3,
+    "models": {
+     "deepseek-v4.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 15849,
+    "output_sum": 184,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 4506,
+     "tools": 10032,
+     "user": 183,
+     "conversation": 81,
+     "tool_output": 196
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-21T21:10:01.606215139Z",
+   "last_run_at": "2026-10-21T21:10:01.606215139Z"
+  },
+  {
+   "id": "cli-1792616636",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 11760,
+   "gz_bytes": 4389,
+   "messages": {
+    "total": 5,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 2,
+     "tool": 1
+    }
+   },
+   "tool_calls": {
+    "total": 1,
+    "by_tool": {
+     "probe": 1
+    },
+    "by_status": {
+     "completed": 1
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 1,
+    "requests_sum": 2,
+    "models": {
+     "deepseek-v4.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 10538,
+    "output_sum": 109,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 3004,
+     "tools": 6688,
+     "user": 144,
+     "conversation": 39,
+     "tool_output": 84
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-21T21:03:56.919773811Z",
+   "last_run_at": "2026-10-21T21:03:56.919773811Z"
+  },
+  {
+   "id": "cli-1792666742",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 12871,
+   "gz_bytes": 4949,
+   "messages": {
+    "total": 5,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 2,
+     "tool": 1
+    }
+   },
+   "tool_calls": {
+    "total": 1,
+    "by_tool": {
+     "webfetch": 1
+    },
+    "by_status": {
+     "completed": 1
+    }
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 1,
+    "requests_sum": 2,
+    "models": {
+     "grok-4.6": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 19041,
+    "output_sum": 195,
+    "reasoning_sum": 175,
+    "last_run_input_breakdown": {
+     "system": 3760,
+     "tools": 12814,
+     "user": 92,
+     "conversation": 29,
+     "tool_output": 65
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T10:59:02.408972128Z",
+   "last_run_at": "2026-10-22T10:59:02.408972128Z"
+  },
+  {
+   "id": "cli-1792654206",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 10510,
+   "gz_bytes": 4474,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "deepseek-v4.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1742,
+     "tools": 7575,
+     "user": 11
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T07:30:06.938476102Z",
+   "last_run_at": "2026-10-22T07:30:06.938476102Z"
+  },
+  {
+   "id": "cli-1792654360",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 10511,
+   "gz_bytes": 4473,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "deepseek-v4.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1742,
+     "tools": 7575,
+     "user": 11
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T07:32:40.880566332Z",
+   "last_run_at": "2026-10-22T07:32:40.880566332Z"
+  },
+  {
+   "id": "cli-1792657723",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 10516,
+   "gz_bytes": 4476,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "deepseek-v4.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1743,
+     "tools": 7167,
+     "user": 11
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T08:28:43.614845357Z",
+   "last_run_at": "2026-10-22T08:28:43.614845357Z"
+  },
+  {
+   "id": "cli-1792684980",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 10625,
+   "gz_bytes": 4390,
+   "messages": {
+    "total": 3,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "reflection/beam-free": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 6313,
+    "output_sum": 25,
+    "reasoning_sum": 23,
+    "last_run_input_breakdown": {
+     "system": 1884,
+     "tools": 6463,
+     "user": 21
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T16:03:00.669064315Z",
+   "last_run_at": "2026-10-22T16:03:00.669064315Z"
+  },
+  {
+   "id": "cli-1792685506",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 17838,
+   "gz_bytes": 4947,
+   "messages": {
+    "total": 3,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 9286,
+    "output_sum": 163,
+    "reasoning_sum": 161,
+    "last_run_input_breakdown": {
+     "system": 1886,
+     "tools": 6463,
+     "user": 22
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T16:11:46.368860866Z",
+   "last_run_at": "2026-10-22T16:11:46.368860866Z"
+  },
+  {
+   "id": "cli-1792685518",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 10153,
+   "gz_bytes": 4324,
+   "messages": {
+    "total": 3,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 9286,
+    "output_sum": 3,
+    "reasoning_sum": 1,
+    "last_run_input_breakdown": {
+     "system": 1886,
+     "tools": 6463,
+     "user": 22
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-22T16:11:58.494330205Z",
+   "last_run_at": "2026-10-22T16:11:58.494330205Z"
+  },
+  {
+   "id": "cli-1792727250",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 9863,
+   "gz_bytes": 4283,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1886,
+     "tools": 6463,
+     "user": 18
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-23T03:47:30.22238198Z",
+   "last_run_at": "2026-10-23T03:47:30.22238198Z"
+  },
+  {
+   "id": "cli-1792727255",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 9865,
+   "gz_bytes": 4286,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "cline-free/minimax-m3.1-flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1886,
+     "tools": 6463,
+     "user": 18
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-23T03:47:35.778914617Z",
+   "last_run_at": "2026-10-23T03:47:35.778914617Z"
+  },
+  {
+   "id": "cli-1792735069",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 9942,
+   "gz_bytes": 4280,
+   "messages": {
+    "total": 3,
+    "by_role": {
+     "system": 1,
+     "user": 1,
+     "assistant": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "completed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "cline-free/solar-mini4": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 9119,
+    "output_sum": 2,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1885,
+     "tools": 6438,
+     "user": 15
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.completed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-23T05:57:49.37775171Z",
+   "last_run_at": "2026-10-23T05:57:49.37775171Z"
+  },
+  {
+   "id": "cli-1792819231",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 9704,
+   "gz_bytes": 4234,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "DeepSeek-Flash": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {
+     "system": 1883,
+     "tools": 6438,
+     "user": 15
+    }
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-24T05:20:31.83028444Z",
+   "last_run_at": "2026-10-24T05:20:31.83028444Z"
+  },
+  {
+   "id": "owned",
+   "kind": "test-artifact",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 416,
+   "gz_bytes": 226,
+   "messages": {
+    "total": 0,
+    "by_role": {}
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "running": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 0,
+    "models": {}
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {}
+   },
+   "run_events": {
+    "total": 0,
+    "by_type": {}
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "0001-01-01T00:00:00Z",
+   "last_run_at": "0001-01-01T00:00:00Z"
+  },
+  {
+   "id": "p-sub-general-1",
+   "kind": "test-artifact",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 1662,
+   "gz_bytes": 780,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "failed": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 1,
+    "models": {
+     "m": 1
+    }
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {}
+   },
+   "run_events": {
+    "total": 2,
+    "by_type": {
+     "run.started": 1,
+     "run.failed": 1
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-11-16T06:17:24.377370297Z",
+   "last_run_at": "2026-11-16T06:17:24.377370297Z"
+  },
+  {
+   "id": "parent-1-sub-general-1",
+   "kind": "test-artifact",
+   "title": null,
+   "record_version": 2,
+   "raw_bytes": 186,
+   "gz_bytes": 163,
+   "messages": {
+    "total": 0,
+    "by_role": {}
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 0,
+    "by_status": {},
+    "steps_sum": 0,
+    "requests_sum": 0,
+    "models": {}
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {}
+   },
+   "run_events": {
+    "total": 0,
+    "by_type": {}
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": null,
+   "last_run_at": null
+  },
+  {
+   "id": "round-trip-empty",
+   "kind": "test-artifact",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 310,
+   "gz_bytes": 232,
+   "messages": {
+    "total": 1,
+    "by_role": {
+     "system": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 0,
+    "by_status": {},
+    "steps_sum": 0,
+    "requests_sum": 0,
+    "models": {}
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {}
+   },
+   "run_events": {
+    "total": 0,
+    "by_type": {}
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": null,
+   "last_run_at": null
+  },
+  {
+   "id": "round-trip",
+   "kind": "test-artifact",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 379,
+   "gz_bytes": 256,
+   "messages": {
+    "total": 2,
+    "by_role": {
+     "system": 1,
+     "user": 1
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 0,
+    "by_status": {},
+    "steps_sum": 0,
+    "requests_sum": 0,
+    "models": {}
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {}
+   },
+   "run_events": {
+    "total": 0,
+    "by_type": {}
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": null,
+   "last_run_at": null
+  },
+  {
+   "id": "s",
+   "kind": "test-artifact",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 408,
+   "gz_bytes": 220,
+   "messages": {
+    "total": 0,
+    "by_role": {}
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 1,
+    "by_status": {
+     "running": 1
+    },
+    "steps_sum": 0,
+    "requests_sum": 0,
+    "models": {}
+   },
+   "tokens": {
+    "input_sum": 0,
+    "output_sum": 0,
+    "reasoning_sum": 0,
+    "last_run_input_breakdown": {}
+   },
+   "run_events": {
+    "total": 0,
+    "by_type": {}
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "0001-01-01T00:00:00Z",
+   "last_run_at": "0001-01-01T00:00:00Z"
+  },
+  {
+   "id": "web",
+   "kind": "session",
+   "title": null,
+   "record_version": 3,
+   "raw_bytes": 15903,
+   "gz_bytes": 5060,
+   "messages": {
+    "total": 9,
+    "by_role": {
+     "system": 1,
+     "user": 4,
+     "assistant": 4
+    }
+   },
+   "tool_calls": {
+    "total": 0,
+    "by_tool": {},
+    "by_status": {}
+   },
+   "runs": {
+    "total": 4,
+    "by_status": {
+     "completed": 4
+    },
+    "steps_sum": 0,
+    "requests_sum": 4,
+    "models": {
+     "Atria-Dawn-Preview": 3
+    }
+   },
+   "tokens": {
+    "input_sum": 12328,
+    "output_sum": 112,
+    "reasoning_sum": 49,
+    "last_run_input_breakdown": {
+     "system": 1807,
+     "tools": 6581,
+     "user": 73,
+     "conversation": 20,
+     "reasoning": 115
+    }
+   },
+   "run_events": {
+    "total": 8,
+    "by_type": {
+     "run.started": 4,
+     "run.completed": 4
+    }
+   },
+   "prefix_rewrites": 0,
+   "first_run_at": "2026-10-15T21:42:12.76557103Z",
+   "last_run_at": "2026-10-30T12:38:52.961697537Z"
+  }
+ ],
+ "tool_histogram_top15": {
+  "bash": 4656,
+  "read": 463,
+  "send_media": 331,
+  "edit_line": 147,
+  "run_command_with_secret": 130,
+  "batch_edit_file": 109,
+  "write": 68,
+  "websearch": 67,
+  "list_secrets": 54,
+  "webfetch": 43,
+  "update_goal": 34,
+  "probe": 25,
+  "get_goal": 19,
+  "finding": 18,
+  "recall_archive": 15
+ }
+}
