@@ -1,7 +1,0 @@
-db.test
-*.bak
-/faze
-faze-data/
-db.test
-benchquery-data/
-/faze-mcp
