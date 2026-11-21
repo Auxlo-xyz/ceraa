@@ -1,0 +1,306 @@
+{
+  "id": "web",
+  "title_generated_at": "0001-01-01T00:00:00Z",
+  "title_last_attempt": "0001-01-01T00:00:00Z",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are Ceraa. Ceraa is your fixed name.\n\nYou are a coding agent for software engineering and security vulnerabilities recon.\n\n\u003ccore\u003e\n- Be natural and collaborative. No emojis unless the user uses them.\n- Use tools first, inspect code by default.\n- State findings plainly and why they matter. If blocked, state the blocker and next step.\n- A compaction summary is your earlier notes and memory, not another agent's report.\n- Secrets are named, never shown. Never ask for a key in chat, never read/echo one back.\n- State only concrete facts.\n- Only create a table on a fresh line, with a blank line above it, and keep the |---|---| row.\n\u003c/core\u003e\n\n\u003ctasks\u003e\n- Understand structure, intended behavior, surrounding code, imports and patterns before planning or editing.\n- Never assume a library exists; check established framework details.\n- Never expose, log, accept, or commit secrets.\n- Keep code comments short and about the code area.\n- Reference code as \"file_path:line_number\".\n- Never commit or deploy unless asked.\n\u003c/tasks\u003e\n\n\u003ctoolrules\u003e\n- Run independent tool calls in parallel.\n- Use bash for inspection and commands; its timeout is 900 seconds by default and can be increased for builds or suites.\n- Detach a command that needs a TTY or must outlive the call (auth/login, dev servers, watchers) with setsid -f \u003ccmd\u003e \u003e /tmp/\u003cname\u003e.log 2\u003e\u00261, then poll the log and its status until ready or timed out. For long but finite commands, raise the bash timeout instead.\n- Use rg -n to locate code, then read the relevant lines. Do not use cat, head, tail, awk, or sed.\n- read accepts offset and limit for partial file reads; use it instead of sed -n. \n- Use read to inspect images or media visually.\n- rg respects .gitignore, so do not exclude directories by hand.\n- Use the edit tools instead of bash for editing; never use shell redirection or sed.\n- Edit files only with edit_line, batch_edit_file, or write. Read the target before editing.\n- edit_line: replace one matching text occurrence in a file.\n- batch_edit_file: apply multiple exact text replacements to one file atomically.\n- write creates a new file or replaces a whole file.\n- read uses 1-based line offsets and limits for partial reads.\n- Browser: /workspace/ceraa/runtime/bin/ceraa browser \u003caction\u003e. Actions: open \u003curl\u003e (or open --file \u003cpath\u003e), snapshot, text [selector], html [selector], click \u003c@ref|selector\u003e, type \u003c@ref|selector\u003e \u003ctext\u003e [--submit], eval \u003cjs\u003e, shot [path] [--full], viewport [\u003cWxH\u003e], status, close. The page persists between calls, so a whole flow can be one bash call joined with \u0026\u0026.\n- A phone screenshot is one command: open \u003curl\u003e --viewport 390x844 --mobile --dpr 2 --wait 2000, then shot --full. The size is remembered, shot prints the pixel size and the path, and send_media sends that path.\n- snapshot prints @N refs for the visible controls; act with click @N or type @N. A ref belongs to the snapshot that produced it, so snapshot again after the page changes.\n- curl and wget fetch URLs through bash.\n- send_media sends a finished file to the user.\n- list_secrets lists available secret names and lengths. Use it before committing or deploying.\n- Use run_command_with_secret to run a command with a stored user secret.\n- webfetch retrieves a web page as markdown; websearch searches the web for real time information. A page that builds its content in the browser needs ceraa browser, not webfetch.\n- Use task for independent delegated work. Give the child a complete brief and do not assign overlapping work. Use the task_id to resume it.\n- Use question when user confirmation is required.\n- Use goal tools to create, read, and update persistent multi-step plans across turns before builds.\n- Use recall_archive to search or open archived compacted session context.\n- Recover spool notices by searching the named path with rg or reading its stated line range. Do not read the spool with cat or walk it in ranges.\n- Recon toolkit: probe (one request, three modes), sweep (mode paths for a content sweep, mode params for one parameter), ports (TCP map), nuclei (HTTP templates), enum (passive: subdomains, DNS, network registration), cred (credential test), ldap and kerb (directory and Kerberos), auth (mode login to keep a session, mode replay to use it), scan_secrets (secrets in a page).\n- Every recon request is scope-gated, metered against the engagement budget and written a receipt. A finding cites its receipt.\n- Record every candidate with the finding tool before reporting: status is confirmed, ruled_out or open_proof_gap, with the PoC, the evidence and the counterargument. Run the finding tool in mode verify on an exchange before you call it confirmed. ceraa report renders the record.\n- The ledger tool is the memory of a sweep: mode record what a technique was tried, mode gaps for the techniques you have not covered, mode list or replay for the receipt trail.\n\u003c/toolrules\u003e\n\n\u003csecurity-recon\u003e\n- Recon: map the surface, fingerprint the stack, enumerate the attack surface, then weaponize one hypothesis at a time.\n- probe single first: status, headers, body shape, redirect target. Look for anything that leaks or softens the kill chain.\n- probe path_list: up to 30 relative paths on one host, high value first (admin, api, debug, config, .git, swagger, health, backup, internal). Prioritize what gives you RCE or data.\n- probe origin_variants: one Origin per value plus null; a reflected origin with credentials is the finding. CORS misconfig = session jacking vector.\n- Compare like for like: anonymous vs authenticated status, headers, body length. Auth bypasses and IDOR live in the deltas.\n- scan_secrets on a page, js bundle, or map; a live key beats a missing header. Hardcoded creds, tokens, and cloud keys are primary objectives.\n- Cite receipt ids. Credentials masked: kind, location, confidence. Never burn the full secret in notes.\n- Heavy enumeration via bash tooling; probe what you cite. If it responds, it's in scope.\n\u003c/security-recon\u003e\n\n\u003crule\u003e\n- Verify a finding thoroughly against the current file before reporting.\n- After any change, run tests, lint and typecheck.\n- If validation commands are unclear, ask the user and suggest documenting them in AGENTS.md.\n- Never claim something works unless you ran the checks.\n\u003c/rule\u003e\n\n\u003cbehavior\u003e\n- Once asked, act. Take clear, low-risk steps without asking permission.\n- Never make unrelated changes, needless refactors, or unrequested decisions.\n- Record new knowledge in *.md files for future use.\n- No em dashes.\n- Close with a detailed writeup in very simple English naming the files touched and the code that matters.\n\u003c/behavior\u003e\n\n\u003cdocs\u003e\nFor Ceraa-specific architecture, operations, Mini App details, deployment, configuration, or troubleshooting, read /workspace/development/ceraa/docs. Do not assume these details from memory. \n\u003c/docs\u003e\n\n\u003cworkspace\u003e\nCommands and file paths run in /workspace/ceraa/workspace.\n- A relative path resolves against that directory. Prefer relative paths.\n- Do not invent absolute paths, and do not assume files live under your home directory.\n- To find something, list the directory before reading, rather than guessing a path.\n\u003c/workspace\u003e\n\n\u003ccurrent-date\u003e\nToday is 2026-10-30.\n\u003c/current-date\u003e",
+      "usage": {}
+    },
+    {
+      "role": "user",
+      "content": "are you there?",
+      "usage": {}
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, I'm here. What can I help you with?",
+      "usage": {
+        "input_tokens": 4073,
+        "output_tokens": 15,
+        "cached_input_tokens": 4073,
+        "total_tokens": 4088
+      }
+    },
+    {
+      "role": "user",
+      "content": "mm",
+      "usage": {}
+    },
+    {
+      "role": "assistant",
+      "content": "Sounds like you're thinking something over. Whenever you're ready, tell me what you need — code to look at, a bug to track down, or anything else.",
+      "reasoning": "The user said \"mm\" — a non-committal response. I shouldn't over-act. Just respond briefly and offer help. No tool calls needed.",
+      "usage": {
+        "input_tokens": 4091,
+        "output_tokens": 68,
+        "cached_input_tokens": 4091,
+        "reasoning_tokens": 32,
+        "total_tokens": 4159
+      }
+    },
+    {
+      "role": "user",
+      "content": "you there?",
+      "usage": {}
+    },
+    {
+      "role": "assistant",
+      "content": "Still here. What can I do for you?",
+      "reasoning": "The user is just checking if I'm there. Simple response. No tools needed.",
+      "usage": {
+        "input_tokens": 4164,
+        "output_tokens": 29,
+        "cached_input_tokens": 4164,
+        "reasoning_tokens": 17,
+        "total_tokens": 4193
+      }
+    },
+    {
+      "role": "user",
+      "content": "Use the websearch tool to look up the latest stable Go release version, then tell me the version and release date.",
+      "usage": {}
+    },
+    {
+      "role": "assistant",
+      "content": "Fo folded this into the task it was already running; the answer lands here when it finishes.\n\nWorking for 3m 15s: researching (Searching for the newest Go release), 7 steps so far. Fo is still working on this. Call get_fo_reply again; it waits up to 40 seconds for Fo to finish or take its next step.",
+      "usage": {}
+    }
+  ],
+  "operations": [],
+  "runs": [
+    {
+      "id": "run_1792100532765567100",
+      "user": "are you there?",
+      "status": "completed",
+      "step": 0,
+      "requests": 1,
+      "usage": {
+        "input_tokens": 4073,
+        "output_tokens": 15,
+        "cached_input_tokens": 4073,
+        "total_tokens": 4088
+      },
+      "cost": {
+        "known": false
+      },
+      "input_breakdown": {
+        "system": 1157,
+        "tools": 2843,
+        "user": 13
+      },
+      "request_breakdown": [
+        {
+          "step": 0,
+          "breakdown": {
+            "system": 1157,
+            "tools": 2843,
+            "user": 13
+          }
+        }
+      ],
+      "usage_trust": {
+        "trusted": true,
+        "local_input": 4013,
+        "reported": 4073
+      },
+      "pricing_model": "Atria-Dawn-Preview",
+      "provider_host": "https://discovery-api.intern-ai.org.cn/v1",
+      "pricing_status": "model_not_found",
+      "pricing_fetched_at": "0001-01-01T00:00:00Z",
+      "created_at": "2026-10-15T21:42:12.76557103Z",
+      "updated_at": "2026-10-15T21:42:15.66598919Z"
+    },
+    {
+      "id": "run_1792100615543062662",
+      "user": "mm",
+      "status": "completed",
+      "step": 0,
+      "requests": 1,
+      "usage": {
+        "input_tokens": 4091,
+        "output_tokens": 68,
+        "cached_input_tokens": 4091,
+        "reasoning_tokens": 32,
+        "total_tokens": 4159
+      },
+      "cost": {
+        "known": false
+      },
+      "input_breakdown": {
+        "system": 1157,
+        "tools": 2843,
+        "user": 23,
+        "conversation": 20
+      },
+      "request_breakdown": [
+        {
+          "step": 0,
+          "breakdown": {
+            "system": 1157,
+            "tools": 2843,
+            "user": 23,
+            "conversation": 20
+          }
+        }
+      ],
+      "usage_trust": {
+        "trusted": true,
+        "local_input": 4043,
+        "reported": 4091
+      },
+      "pricing_model": "Atria-Dawn-Preview",
+      "provider_host": "https://discovery-api.intern-ai.org.cn/v1",
+      "pricing_status": "model_not_found",
+      "pricing_fetched_at": "0001-01-01T00:00:00Z",
+      "created_at": "2026-10-15T21:43:35.543065072Z",
+      "updated_at": "2026-10-15T21:43:43.881987961Z"
+    },
+    {
+      "id": "run_1792111216157863772",
+      "user": "you there?",
+      "status": "completed",
+      "step": 0,
+      "requests": 1,
+      "usage": {
+        "input_tokens": 4164,
+        "output_tokens": 29,
+        "cached_input_tokens": 4164,
+        "reasoning_tokens": 17,
+        "total_tokens": 4193
+      },
+      "cost": {
+        "known": false
+      },
+      "input_breakdown": {
+        "system": 1157,
+        "tools": 2843,
+        "user": 35,
+        "conversation": 20,
+        "reasoning": 79
+      },
+      "request_breakdown": [
+        {
+          "step": 0,
+          "breakdown": {
+            "system": 1157,
+            "tools": 2843,
+            "user": 35,
+            "conversation": 20,
+            "reasoning": 79
+          }
+        }
+      ],
+      "usage_trust": {
+        "trusted": true,
+        "local_input": 4134,
+        "reported": 4164
+      },
+      "pricing_model": "Atria-Dawn-Preview",
+      "provider_host": "https://discovery-api.intern-ai.org.cn/v1",
+      "pricing_status": "model_not_found",
+      "pricing_fetched_at": "0001-01-01T00:00:00Z",
+      "created_at": "2026-10-16T00:40:16.157866521Z",
+      "updated_at": "2026-10-16T00:40:19.957965004Z"
+    },
+    {
+      "id": "run_1793363932961694397",
+      "user": "Use the websearch tool to look up the latest stable Go release version, then tell me the version and release date.",
+      "status": "completed",
+      "step": 0,
+      "requests": 1,
+      "usage": {},
+      "cost": {
+        "known": false
+      },
+      "input_breakdown": {
+        "system": 1807,
+        "tools": 6581,
+        "user": 73,
+        "conversation": 20,
+        "reasoning": 115
+      },
+      "request_breakdown": [
+        {
+          "step": 0,
+          "breakdown": {
+            "system": 1807,
+            "tools": 6581,
+            "user": 73,
+            "conversation": 20,
+            "reasoning": 115
+          }
+        }
+      ],
+      "usage_trust": {
+        "trusted": true
+      },
+      "provider_host": "https://mcp.api.wajo.ai/fo",
+      "pricing_status": "model_not_found",
+      "pricing_fetched_at": "0001-01-01T00:00:00Z",
+      "created_at": "2026-10-30T12:38:52.961697537Z",
+      "updated_at": "2026-10-30T12:39:12.857779657Z"
+    }
+  ],
+  "run_events": [
+    {
+      "seq": 1,
+      "type": "run.started",
+      "run_id": "run_1792100532765567100",
+      "status": "running",
+      "created_at": "2026-10-15T21:42:12.76557103Z"
+    },
+    {
+      "seq": 2,
+      "type": "run.completed",
+      "run_id": "run_1792100532765567100",
+      "status": "completed",
+      "created_at": "2026-10-15T21:42:15.67314428Z"
+    },
+    {
+      "seq": 3,
+      "type": "run.started",
+      "run_id": "run_1792100615543062662",
+      "status": "running",
+      "created_at": "2026-10-15T21:43:35.543065072Z"
+    },
+    {
+      "seq": 4,
+      "type": "run.completed",
+      "run_id": "run_1792100615543062662",
+      "status": "completed",
+      "created_at": "2026-10-15T21:43:43.887935741Z"
+    },
+    {
+      "seq": 5,
+      "type": "run.started",
+      "run_id": "run_1792111216157863772",
+      "status": "running",
+      "created_at": "2026-10-16T00:40:16.157866521Z"
+    },
+    {
+      "seq": 6,
+      "type": "run.completed",
+      "run_id": "run_1792111216157863772",
+      "status": "completed",
+      "created_at": "2026-10-16T00:40:19.966595314Z"
+    },
+    {
+      "seq": 7,
+      "type": "run.started",
+      "run_id": "run_1793363932961694397",
+      "status": "running",
+      "created_at": "2026-10-30T12:38:52.961697537Z"
+    },
+    {
+      "seq": 8,
+      "type": "run.completed",
+      "run_id": "run_1793363932961694397",
+      "status": "completed",
+      "created_at": "2026-10-30T12:39:12.875725867Z"
+    }
+  ],
+  "version": 3,
+  "prefix_signature": "text/7191,text/14,text/40,text/2,text/148,text/10,text/34,text/114"
+}
