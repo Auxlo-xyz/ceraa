@@ -1,0 +1,545 @@
+package goal
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"ceraa/internal/sessiondb"
+)
+
+type Status string
+
+const (
+	StatusActive    Status = "active"
+	StatusPaused    Status = "paused"
+	StatusCompleted Status = "completed"
+	StatusBlocked   Status = "blocked"
+)
+
+// SessionKey is the record key for one session's goal. Every session sharing
+// a goal store owns its own record, so a create_goal or todowrite in one
+// session no longer overwrites another session's plan mid-run.
+func SessionKey(sessionID string) string {
+	if trimmed := strings.TrimSpace(sessionID); trimmed != "" {
+		return "session:" + trimmed
+	}
+	return "session:default"
+}
+
+// GlobalKey is the legacy record key from before goals were scoped per
+// session. Nothing writes it anymore: Load falls back to it for records
+// written by older releases, and the first session-scoped Save retires it.
+const GlobalKey = "global"
+
+// A plan item. The goal carries its own plan so the model can read back what it
+// committed to: a list that is only ever written is indistinguishable from a list
+// nobody keeps.
+type Todo struct {
+	Content  string `json:"content"`
+	Status   string `json:"status"`
+	Priority string `json:"priority"`
+	// CriticalPath marks the items a run should clear first: the ones the rest
+	// of the plan waits on even when no item names them in BlockedBy.
+	CriticalPath   bool     `json:"critical_path,omitempty"`
+	BlockedBy      []string `json:"blocked_by,omitempty"`
+	TimeboxMinutes int      `json:"timebox_minutes,omitempty"`
+}
+
+const (
+	TodoPending    = "pending"
+	TodoInProgress = "in_progress"
+	TodoCompleted  = "completed"
+	TodoCancelled  = "cancelled"
+)
+
+// ParseTodos decodes the plan argument a tool carries, whatever JSON shape it
+// arrived in. One decoder for both writers keeps the legacy todowrite path and
+// update_goal agreeing on what a valid item is.
+func ParseTodos(value any) ([]Todo, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var todos []Todo
+	if err := json.Unmarshal(data, &todos); err != nil {
+		return nil, err
+	}
+	return todos, nil
+}
+
+// ParseDecisions decodes the decisions argument a tool carries, whatever JSON
+// shape it arrived in, mirroring ParseTodos. One decoder for both writers
+// keeps update_goal and anything else that writes decisions agreeing on what
+// a valid one is.
+func ParseDecisions(value any) ([]Decision, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var decisions []Decision
+	if err := json.Unmarshal(data, &decisions); err != nil {
+		return nil, err
+	}
+	return decisions, nil
+}
+
+// ParseInvariants decodes the invariants argument a tool carries, mirroring
+// ParseTodos.
+func ParseInvariants(value any) ([]string, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var invariants []string
+	if err := json.Unmarshal(data, &invariants); err != nil {
+		return nil, err
+	}
+	return invariants, nil
+}
+
+type Goal struct {
+	Objective         string        `json:"objective"`
+	Todos             []Todo        `json:"todos,omitempty"`
+	Status            Status        `json:"status"`
+	Iterations        int           `json:"iterations,omitempty"`
+	Reason            string        `json:"reason,omitempty"`
+	Invariants        []string      `json:"invariants,omitempty"`
+	Decisions         []Decision    `json:"decisions,omitempty"`
+	Deadline          *time.Time    `json:"deadline,omitempty"`
+	RunBudgetDuration time.Duration `json:"run_budget_duration,omitempty"`
+	TargetEndAt       *time.Time    `json:"target_end_at,omitempty"`
+	CreatedAt         time.Time     `json:"created_at"`
+	UpdatedAt         time.Time     `json:"updated_at"`
+}
+
+// Decision is one settled architecture choice the goal locks in: what was
+// chosen, what it beat, and why. The rejected alternative and the reason are
+// the parts a later summariser drops first, and the parts that stop the same
+// argument being re-run after a compaction boundary.
+type Decision struct {
+	Choice   string `json:"choice"`
+	Rejected string `json:"rejected,omitempty"`
+	Why      string `json:"why,omitempty"`
+}
+
+type Store struct {
+	mu  sync.Mutex
+	dir string
+}
+
+func New(dir string) (*Store, error) {
+	if strings.TrimSpace(dir) == "" {
+		dir = "sessions"
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	return &Store{dir: dir}, nil
+}
+
+func (s *Store) path(sessionID string) string {
+	return filepath.Join(s.dir, sessionID+".goal.json")
+}
+
+// docName is the faze document holding this store's goal for sessionID. The
+// store's directory is the identity, so two stores pointed at different
+// directories never share a document.
+func (s *Store) docName(sessionID string) string {
+	return sessiondb.DocName("goal", s.dir) + "/" + sessionID
+}
+
+func (s *Store) Load(sessionID string) (Goal, bool, error) {
+	value, ok, err := s.load(sessionID)
+	if err != nil || ok || sessionID == GlobalKey {
+		return value, ok, err
+	}
+	// Upgrade bridge: records written before goals were scoped per session
+	// live under GlobalKey. A session that has not written a goal of its own
+	// yet reads the legacy record rather than finding nothing, and the first
+	// session-scoped write retires it. Read-only: the fallback never copies
+	// the legacy record into the session key.
+	return s.load(GlobalKey)
+}
+
+func (s *Store) load(sessionID string) (Goal, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	raw, ok, err := sessiondb.DocLoad(s.docName(sessionID), s.path(sessionID))
+	if err != nil {
+		return Goal{}, false, err
+	}
+	if !ok {
+		return Goal{}, false, nil
+	}
+	var value Goal
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return Goal{}, false, fmt.Errorf("decode goal: %w", err)
+	}
+	return value, true, nil
+}
+
+// Save persists the goal and returns what it persisted, with the timestamps the
+// store filled in. Returning the value matters because value is a parameter: a
+// caller that encodes its own copy after Save reports a zeroed created_at,
+// which is what create_goal answered with while the file on disk was right.
+func (s *Store) Save(sessionID string, value Goal) (Goal, error) {
+	saved, err := s.save(sessionID, value)
+	if err != nil {
+		return Goal{}, err
+	}
+	// A session-scoped write completes the upgrade from the one legacy
+	// global record: once a session owns a goal of its own, a record left
+	// under GlobalKey is a zombie every fresh session would adopt through
+	// Load's fallback, so the first real write retires it. Best effort.
+	if sessionID != GlobalKey {
+		_ = s.Clear(GlobalKey)
+	}
+	return saved, nil
+}
+
+func (s *Store) save(sessionID string, value Goal) (Goal, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if value.Status == "" {
+		value.Status = StatusActive
+	}
+	if value.CreatedAt.IsZero() {
+		value.CreatedAt = time.Now()
+	}
+	value.UpdatedAt = time.Now()
+	data, err := json.MarshalIndent(value, "", "  ")
+	if err != nil {
+		return Goal{}, err
+	}
+	if perr := sessiondb.DocPut(s.docName(sessionID), data); perr == nil {
+		return value, nil
+	}
+	path := s.path(sessionID)
+	tmp, err := os.CreateTemp(s.dir, "."+filepath.Base(path)+".tmp-*")
+	if err != nil {
+		return Goal{}, err
+	}
+	name := tmp.Name()
+	defer os.Remove(name)
+	if err := tmp.Chmod(0o600); err != nil {
+		_ = tmp.Close()
+		return Goal{}, err
+	}
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return Goal{}, err
+	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		return Goal{}, err
+	}
+	if err := tmp.Close(); err != nil {
+		return Goal{}, err
+	}
+	if err := os.Rename(name, path); err != nil {
+		return Goal{}, err
+	}
+	return value, nil
+}
+
+func (s *Store) Clear(sessionID string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_ = sessiondb.DocDelete(s.docName(sessionID))
+	err := os.Remove(s.path(sessionID))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	return err
+}
+
+// statusRank orders a plan the way a run should work it: what is in flight
+// leads, then what is queued, then what is finished.
+func statusRank(status string) int {
+	switch status {
+	case TodoInProgress:
+		return 0
+	case TodoPending:
+		return 1
+	case TodoCompleted:
+		return 2
+	default:
+		return 3
+	}
+}
+
+func priorityRank(priority string) int {
+	switch priority {
+	case "high":
+		return 0
+	case "medium":
+		return 1
+	default:
+		return 2
+	}
+}
+
+// dependents counts the items waiting on one item: the plan's own read of its
+// critical path, from BlockedBy references to the item's content. Matching
+// runs both directions and case-insensitively, so a reference to "the cache
+// fix" still finds the item written as "ship the cache fix".
+func dependents(content string, todos []Todo) int {
+	needle := strings.ToLower(strings.TrimSpace(content))
+	if needle == "" {
+		return 0
+	}
+	count := 0
+	for _, other := range todos {
+		for _, blocker := range other.BlockedBy {
+			ref := strings.ToLower(strings.TrimSpace(blocker))
+			if len(ref) < 3 {
+				continue
+			}
+			if strings.Contains(ref, needle) || strings.Contains(needle, ref) {
+				count++
+				break
+			}
+		}
+	}
+	return count
+}
+
+// Render lays a plan out as readable lines, for a reply that carries the plan
+// itself. A bare count would leave the model unable to see what it set.
+//
+// The order is triage, not the order the plan was written in: what is in
+// flight leads, then what unblocks the most work, then critical-path items,
+// then free items ahead of blocked ones. Each line carries its lock facts, so
+// a reader can see why it sorts where it does.
+func Render(todos []Todo) string {
+	if len(todos) == 0 {
+		return "No items."
+	}
+	ordered := make([]Todo, len(todos))
+	copy(ordered, todos)
+	sort.SliceStable(ordered, func(i, j int) bool {
+		a, b := ordered[i], ordered[j]
+		if d := statusRank(a.Status) - statusRank(b.Status); d != 0 {
+			return d < 0
+		}
+		if d := dependents(b.Content, todos) - dependents(a.Content, todos); d != 0 {
+			return d < 0
+		}
+		if a.CriticalPath != b.CriticalPath {
+			return a.CriticalPath
+		}
+		if d := len(a.BlockedBy) - len(b.BlockedBy); d != 0 {
+			return d < 0
+		}
+		return priorityRank(a.Priority) < priorityRank(b.Priority)
+	})
+	var b strings.Builder
+	for _, t := range ordered {
+		mark := "  "
+		switch t.Status {
+		case TodoInProgress:
+			mark = ">>"
+		case TodoCompleted:
+			mark = "OK"
+		case TodoCancelled:
+			mark = "--"
+		}
+		line := fmt.Sprintf("%s [%s] %s (%s)", mark, t.Status, t.Content, t.Priority)
+		if t.CriticalPath {
+			line += " [critical]"
+		}
+		if len(t.BlockedBy) > 0 {
+			line += " blocked by: " + strings.Join(t.BlockedBy, ", ")
+		}
+		if t.TimeboxMinutes > 0 {
+			line += fmt.Sprintf(" (timebox %dm)", t.TimeboxMinutes)
+		}
+		b.WriteString(line + "\n")
+	}
+	return strings.TrimRight(b.String(), "\n")
+}
+
+// RenderTriageHeader summarises the pacing facts around a goal: how long it
+// has been active, and what remains before its deadline, target end and run
+// budget are spent. A fact the goal does not carry is simply absent from the
+// line, and the line is empty when the goal has no creation time to measure
+// from.
+func RenderTriageHeader(g Goal) string {
+	if g.CreatedAt.IsZero() {
+		return ""
+	}
+	parts := []string{"active " + formatSpan(time.Since(g.CreatedAt))}
+	if g.Deadline != nil {
+		parts = append(parts, deadlinePhrase("deadline", *g.Deadline))
+	}
+	if g.TargetEndAt != nil {
+		parts = append(parts, deadlinePhrase("target end", *g.TargetEndAt))
+	}
+	if g.RunBudgetDuration > 0 {
+		parts = append(parts, "run budget "+formatSpan(g.RunBudgetDuration))
+	}
+	return strings.Join(parts, "; ")
+}
+
+
+// PacingVerdict says whether the goal's own pacing facts still leave room
+// for another autonomous continuation. Empty means yes; a non-empty string
+// names the fact that is spent, in the goal's own words. A run stops
+// continuing on a verdict instead of grinding past a deadline the goal
+// itself carries.
+func PacingVerdict(g Goal) string {
+	if g.Deadline != nil {
+		if remaining := time.Until(*g.Deadline); remaining <= 0 {
+			return "deadline passed " + formatSpan(-remaining) + " ago"
+		}
+	}
+	if g.RunBudgetDuration > 0 && !g.CreatedAt.IsZero() {
+		if spent := time.Since(g.CreatedAt); spent > g.RunBudgetDuration {
+			return "run budget " + formatSpan(g.RunBudgetDuration) + " spent"
+		}
+	}
+	return ""
+}
+
+// RenderActive is the per-turn block for a live goal: the objective, the
+// pacing facts, and the open plan. RenderPin is the verbatim block the
+// folded memory must carry whole; this one rides every request while the
+// run is hot, so it stays short. It states the goal's state and nothing
+// else: the continuation prompts carry the imperative, and a user turn that
+// happens to land mid-goal must still be answered like a user turn.
+func RenderActive(g Goal) string {
+	var b strings.Builder
+	b.WriteString("Active goal: " + strings.TrimSpace(g.Objective) + "\n")
+	if triage := RenderTriageHeader(g); triage != "" {
+		b.WriteString(triage + "\n")
+	}
+	var open []string
+	for _, item := range g.Todos {
+		if item.Status == TodoCompleted || item.Status == TodoCancelled {
+			continue
+		}
+		line := "- [" + item.Status + "] " + strings.TrimSpace(item.Content)
+		if priority := strings.TrimSpace(item.Priority); priority != "" {
+			line += " (" + priority + ")"
+		}
+		open = append(open, line)
+	}
+	switch {
+	case len(open) == 0:
+		b.WriteString("No open plan items\n")
+	case len(open) <= 6:
+		b.WriteString("Open plan:\n")
+		for _, line := range open {
+			b.WriteString(line + "\n")
+		}
+	default:
+		b.WriteString("Open plan:\n")
+		for _, line := range open[:6] {
+			b.WriteString(line + "\n")
+		}
+		b.WriteString(fmt.Sprintf("...and %d more open items; get_goal shows the full plan\n", len(open)-6))
+	}
+	return strings.TrimRight(b.String(), "\n")
+}
+
+func deadlinePhrase(label string, at time.Time) string {
+	remaining := time.Until(at).Round(time.Minute)
+	if remaining >= 0 {
+		return fmt.Sprintf("%s in %s", label, formatSpan(remaining))
+	}
+	return fmt.Sprintf("%s passed %s ago", label, formatSpan(-remaining))
+}
+
+func formatSpan(d time.Duration) string {
+	d = d.Round(time.Minute)
+	if d < time.Minute {
+		return "<1m"
+	}
+	hours := int(d / time.Hour)
+	minutes := int(d/time.Minute) % 60
+	if hours > 0 {
+		return fmt.Sprintf("%dh%02dm", hours, minutes)
+	}
+	return fmt.Sprintf("%dm", minutes)
+}
+
+// RenderLocked formats the goal's locked architecture context as the block a
+// compaction summariser must carry across the fold verbatim. One line per
+// item: invariants first, then decisions with their rejected alternative and
+// reason when the goal recorded them. Empty when the goal locks nothing, so a
+// caller can treat the return value as presence itself.
+func (g Goal) RenderLocked() string {
+	var lines []string
+	for _, invariant := range g.Invariants {
+		if trimmed := strings.TrimSpace(invariant); trimmed != "" {
+			lines = append(lines, "- Invariant: "+trimmed)
+		}
+	}
+	for _, decision := range g.Decisions {
+		line := "- Decision: " + strings.TrimSpace(decision.Choice)
+		if rejected := strings.TrimSpace(decision.Rejected); rejected != "" {
+			line += " (rejected: " + rejected + ")"
+		}
+		if why := strings.TrimSpace(decision.Why); why != "" {
+			line += " (why: " + why + ")"
+		}
+		lines = append(lines, line)
+	}
+	return strings.Join(lines, "\n")
+}
+
+// RenderPin renders the goal's whole locked state as the deterministic block a
+// compaction summariser must carry across the fold verbatim: the objective and
+// its reason, the live plan with statuses, the pacing facts as absolute times,
+// and the architecture lock. RenderLocked alone covered invariants and
+// decisions, so a goal with an objective and a plan but neither locked
+// nothing, and every fold re-summarised away the parts that pin the work.
+// Empty only when the goal carries no objective and locks nothing, so a
+// caller can treat the return value as presence itself.
+func (g Goal) RenderPin() string {
+	var lines []string
+	if objective := strings.TrimSpace(g.Objective); objective != "" {
+		lines = append(lines, "Objective: "+objective)
+	}
+	if reason := strings.TrimSpace(g.Reason); reason != "" {
+		lines = append(lines, "Reason: "+reason)
+	}
+	for _, item := range g.Todos {
+		if item.Status == TodoCompleted || item.Status == TodoCancelled {
+			continue
+		}
+		line := "- Todo [" + item.Status + "]: " + strings.TrimSpace(item.Content)
+		if priority := strings.TrimSpace(item.Priority); priority != "" {
+			line += " (priority: " + priority + ")"
+		}
+		if item.CriticalPath {
+			line += " (critical path)"
+		}
+		if len(item.BlockedBy) > 0 {
+			line += " (blocked by: " + strings.Join(item.BlockedBy, ", ") + ")"
+		}
+		if item.TimeboxMinutes > 0 {
+			line += fmt.Sprintf(" (timebox: %dm)", item.TimeboxMinutes)
+		}
+		lines = append(lines, line)
+	}
+	if g.Deadline != nil {
+		lines = append(lines, "Deadline: "+g.Deadline.UTC().Format(time.RFC3339))
+	}
+	if g.TargetEndAt != nil {
+		lines = append(lines, "Target end: "+g.TargetEndAt.UTC().Format(time.RFC3339))
+	}
+	if g.RunBudgetDuration > 0 {
+		lines = append(lines, "Run budget: "+g.RunBudgetDuration.String())
+	}
+	if locked := g.RenderLocked(); locked != "" {
+		lines = append(lines, locked)
+	}
+	return strings.Join(lines, "\n")
+}

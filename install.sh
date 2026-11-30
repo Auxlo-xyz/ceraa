@@ -1,0 +1,276 @@
+#!/usr/bin/env sh
+# Install Ceraa from a prebuilt binary.
+#
+# The release contains compiled binaries only. The system prompt and Mini App are
+# embedded, so installation does not need source or sidecar assets. The
+# self-update helper is the one exception: it ships as a repo file, not a
+# release asset, so install.sh fetches it from the installed tag.
+#
+# Usage:
+#   curl -fsSL https://gitlab.com/auxloxyz/ceraa/-/raw/main/install.sh | sh
+#   curl -fsSL https://gitlab.com/auxloxyz/ceraa/-/raw/main/install.sh | sh -s -- --version v0.2.0
+#
+# Options, passed after `--`:
+#   --version VERSION   release tag to install (default: the latest release)
+#   --dir PATH          install directory (default: /usr/local/bin, else ~/.local/bin)
+#   --verify-only       check the download and checksum, then stop
+set -eu
+
+# REPO is the GitLab project path, percent-encoded as the API asks for it.
+REPO="auxloxyz%2Fceraa"
+VERSION=""
+INSTALL_DIR=""
+VERIFY_ONLY=0
+
+die() { echo "install: $*" >&2; exit 1; }
+info() { echo "install: $*"; }
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --version) VERSION="${2:?--version needs a value}"; shift 2 ;;
+    --dir) INSTALL_DIR="${2:?--dir needs a value}"; shift 2 ;;
+    --verify-only) VERIFY_ONLY=1; shift ;;
+    -h|--help)
+      sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0 ;;
+    *) die "unknown option $1" ;;
+  esac
+done
+
+need() { command -v "$1" >/dev/null 2>&1 || die "$1 is required but not on PATH"; }
+need uname
+need tar
+
+# Platform detection. The release names files ceraa-<os>-<arch>, so this only has
+# to agree with the names built by the release workflow.
+os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+case "$os" in
+  linux)  os="linux" ;;
+  darwin) os="darwin" ;;
+  *) die "unsupported operating system: $os (this release ships linux and darwin builds)" ;;
+esac
+
+arch="$(uname -m)"
+case "$arch" in
+  x86_64|amd64)  arch="amd64" ;;
+  aarch64|arm64) arch="arm64" ;;
+  *) die "unsupported architecture: $arch (this release ships amd64 and arm64 builds)" ;;
+esac
+
+asset="ceraa-$os-$arch"
+
+# Resolve the release. The API is used rather than the /releases/latest redirect so
+# a wrong tag produces a clear message instead of an HTML page.
+# Resolve the release. The API is used rather than the /releases/latest redirect so
+# a wrong tag produces a clear message instead of an HTML page. The release JSON
+# is fetched in both cases: it names the tag when none was asked for, and it
+# carries the URLs the release's assets actually live at.
+if [ -z "$VERSION" ]; then
+  api="https://gitlab.com/api/v4/projects/$REPO/releases/permalink/latest"
+  info "resolving the latest release"
+else
+  api="https://gitlab.com/api/v4/projects/$REPO/releases/$VERSION"
+fi
+body="$(curl -fsSL "$api")" || die "could not reach $api"
+if [ -z "$VERSION" ]; then
+  VERSION="$(printf '%s' "$body" | sed -n 's/.*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)"
+  [ -n "$VERSION" ] || die "could not read a tag_name from the GitLab API response"
+fi
+info "installing $VERSION ($asset)"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT INT TERM
+
+# The release's own asset links are where the bytes live; the package registry
+# path stays as the fallback for a release that names no links.
+base="https://gitlab.com/api/v4/projects/$REPO/packages/generic/ceraa/$VERSION"
+link_url() {
+  _rest="${body#*\"name\":\"$1\",\"url\":\"}"
+  [ "$_rest" = "$body" ] && return 1
+  printf '%s' "${_rest%%\"*}"
+}
+sums_url="$(link_url SHA256SUMS || true)"
+asset_url="$(link_url "$asset" || true)"
+gzipped=0
+if [ -z "$asset_url" ]; then
+  # Since v1.1.0 the unpacked binaries ship gzipped: they outgrew the ~50 MB
+  # upload cap. The plain name is tried first so a release that carries raw
+  # binaries again keeps working with no changes here.
+  asset_url="$(link_url "$asset.gz" || true)"
+  gzipped=1
+fi
+[ -n "$sums_url" ] || sums_url="$base/SHA256SUMS"
+[ -n "$asset_url" ] || asset_url="$base/$asset"
+dl="$asset"
+if [ "$gzipped" -eq 1 ]; then dl="$asset.gz"; fi
+info "downloading"
+curl -fsSL -o "$tmp/$dl" "$asset_url" || die "download failed: $asset_url"
+curl -fsSL -o "$tmp/SHA256SUMS" "$sums_url" || die "download failed: $sums_url"
+# Match by suffix and not by prefix: a substring match would also accept
+# "ceraa-linux-amd64-notreally".
+info "verifying checksum"
+verify() {
+  name="$1"
+  ( cd "$tmp" && grep " $name\$" SHA256SUMS > "$tmp/expected" ) \
+    || die "no checksum for $name in SHA256SUMS"
+  want="$(awk '{print $1}' "$tmp/expected")"
+  got="$(sha256sum "$tmp/$name" | awk '{print $1}')"
+  [ "$want" = "$got" ] || die "checksum mismatch for $name
+  expected $want
+  got      $got
+The download is corrupt or was tampered with. Do not run it."
+}
+verify "$dl"
+if [ "$VERIFY_ONLY" -eq 1 ]; then
+  info "checksum OK. Not installing because --verify-only was passed."
+  exit 0
+fi
+
+# A gzipped download is unpacked and the inner binary is verified against the
+# raw hash that SHA256SUMS also lists.
+if [ "$gzipped" -eq 1 ]; then
+  need gzip
+  info "gunzipping"
+  gunzip -c "$tmp/$dl" > "$tmp/$asset" || die "gunzip failed for $dl"
+  verify "$asset"
+fi
+
+# Install location. A system directory needs root, and asking for sudo in a pipe
+# is a bad idea, so an unwritable /usr/local/bin falls back to ~/.local/bin.
+if [ -z "$INSTALL_DIR" ]; then
+  if [ -w /usr/local/bin ] 2>/dev/null || [ "$(id -u)" = "0" ]; then
+    INSTALL_DIR=/usr/local/bin
+  else
+    INSTALL_DIR="$HOME/.local/bin"
+  fi
+fi
+mkdir -p "$INSTALL_DIR" || die "could not create $INSTALL_DIR"
+[ -w "$INSTALL_DIR" ] || die "$INSTALL_DIR is not writable"
+
+chmod 0755 "$tmp/$asset"
+mv "$tmp/$asset" "$INSTALL_DIR/ceraa" || die "could not write $INSTALL_DIR/ceraa"
+
+info "installed $INSTALL_DIR/ceraa"
+
+# The self-update helper lives in the repo, not among the release assets, so it
+# is fetched from the installed tag; tags that predate it fall back to main.
+selfup_raw() {
+  curl -fsSL "https://gitlab.com/api/v4/projects/$REPO/repository/files/scripts%2Fselfupdate.sh/raw?ref=$1" 2>/dev/null
+}
+selfup="$(selfup_raw "$VERSION")"
+[ -n "$selfup" ] || selfup="$(selfup_raw main)"
+case "$selfup" in
+  *selfupdate*)
+    printf '%s\n' "$selfup" > "$tmp/selfupdate.sh"
+    chmod 0755 "$tmp/selfupdate.sh"
+    mv "$tmp/selfupdate.sh" "$INSTALL_DIR/ceraa-selfupdate" || die "could not write $INSTALL_DIR/ceraa-selfupdate"
+    info "installed $INSTALL_DIR/ceraa-selfupdate"
+    ;;
+  *)
+    info "could not fetch scripts/selfupdate.sh; install it from a repo checkout if you want the self-update helper"
+    ;;
+esac
+
+# The faze store lives in a Rust cdylib that must sit next to the binary:
+# ceraa dlopens libfaze_cdylib.so from its own directory at startup. Same
+# dist branch as the binary, same checksum discipline; a leg that cannot
+# resolve warns and leaves the ceraa install standing (a static-era binary
+# runs without the library).
+if [ "$os/$arch" = "linux/amd64" ]; then
+  solib=libfaze_cdylib.so
+  if curl -fsSL -o "$tmp/$solib" "https://gitlab.com/auxloxyz/ceraa/-/raw/dist-$VERSION/dist/$solib"; then
+    if curl -fsSL -o "$tmp/$solib.sum" "https://gitlab.com/auxloxyz/ceraa/-/raw/dist-$VERSION/dist/SHA256SUMS"; then
+      sowant="$(awk -v f="$solib" '$2==f{print $1}' "$tmp/$solib.sum")"
+      sogot="$(sha256sum "$tmp/$solib" | awk '{print $1}')"
+      if [ "$sowant" = "$sogot" ] && [ -n "$sowant" ]; then
+        if mv "$tmp/$solib" "$INSTALL_DIR/$solib"; then
+          info "installed $INSTALL_DIR/$solib"
+        else
+          info "could not write $INSTALL_DIR/$solib: ceraa will not start if its binary needs it"
+        fi
+      else
+        rm -f "$tmp/$solib"
+        info "skipping $solib: checksum missing or mismatch, do not trust the download"
+      fi
+    else
+      rm -f "$tmp/$solib"
+      info "skipping $solib: could not download the dist branch SHA256SUMS"
+    fi
+  else
+    info "skipping $solib: could not download it from the dist-$VERSION branch"
+  fi
+else
+  info "skipping libfaze_cdylib.so: it ships a linux/amd64 build only (this platform is $os/$arch)"
+fi
+
+# Companions. Browsing lives in the standalone ocellus CLI (the inbuilt
+# browser was removed) and the security set lives in the anomis CLI, so a
+# ceraa install pulls both alongside. Each comes from its own latest release,
+# checksum-verified the same way; a leg that cannot resolve (no release yet,
+# no build for this platform) warns and leaves the ceraa install standing.
+companion() { # name repo note
+  name="$1"
+  repo="$2"
+  note="$3"
+  if [ "$os/$arch" != "linux/amd64" ]; then
+    info "skipping $name: it ships linux/amd64 builds only (this platform is $os/$arch)"
+    return 0
+  fi
+  api_repo="$(printf '%s' "$repo" | sed 's|/|%2F|g')"
+  cver="$(curl -fsSL "https://gitlab.com/api/v4/projects/$api_repo/releases" | grep -o '"tag_name":"[^"]*"' | sed 's/"tag_name":"\(.*\)"/\1/' | awk '
+    {
+      v = $0; sub(/^v/, "", v)
+      split(v, a, ".")
+      k = (a[1] + 0) * 1000000 + (a[2] + 0) * 1000 + (a[3] + 0)
+      if (k > bestk) { bestk = k; best = "v" v }
+    }
+    END { print best }')" || {
+    info "skipping $name: could not read its release list from gitlab"
+    return 0
+  }
+  if [ -z "$cver" ]; then
+    info "skipping $name: no release published yet"
+    return 0
+  fi
+  # The dist branches name their files with the version: ocellus-0.1.1-linux-amd64.
+  cas="$name-${cver#v}-$os-$arch"
+  curl -fsSL -o "$tmp/$cas" "https://gitlab.com/$repo/-/raw/dist-$cver/$cas" || {
+    info "skipping $name: could not download $cas from its dist-$cver branch"
+    return 0
+  }
+  curl -fsSL -o "$tmp/$cas.sum" "https://gitlab.com/$repo/-/raw/dist-$cver/SHA256SUMS" || {
+    info "skipping $name: could not download its SHA256SUMS"
+    return 0
+  }
+  cwant="$(awk -v f="$cas" '$2==f{print $1}' "$tmp/$cas.sum")"
+  cgot="$(sha256sum "$tmp/$cas" | awk '{print $1}')"
+  if [ "$cwant" != "$cgot" ]; then
+    info "skipping $name: checksum mismatch, do not trust the download"
+    return 0
+  fi
+  chmod 0755 "$tmp/$cas"
+  if ! mv "$tmp/$cas" "$INSTALL_DIR/$name"; then
+    info "skipping $name: could not write $INSTALL_DIR/$name"
+    return 0
+  fi
+  info "installed $INSTALL_DIR/$name ($cver)"
+  info "$note"
+}
+
+companion ocellus "emperormk01/ocellus" "first \`ocellus open\` downloads its own chrome build (~615 MB) to ~/.config/ocellus/browser"
+companion anomis "emperormk01/anomis" "anomis keeps its state under ~/.config/anomis"
+
+# The prompt is compiled into the binary and cannot be overridden at runtime.
+
+case ":$PATH:" in
+  *":$INSTALL_DIR:"*) ;;
+  *)
+    info ""
+    info "$INSTALL_DIR is not on your PATH. Add this to your shell profile:"
+    info "    export PATH=\"\$PATH:$INSTALL_DIR\""
+    info ""
+    ;;
+esac
+
+info "run 'ceraa chat' to start, or 'ceraa setup' for the Telegram bridge"
+info "check for updates with 'ceraa-selfupdate --check'"

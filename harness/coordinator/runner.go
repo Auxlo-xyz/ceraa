@@ -1,0 +1,3739 @@
+package coordinator
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+
+	"ceraa/harness/cachewarm"
+	"ceraa/harness/compaction"
+	"ceraa/harness/contextbuilder"
+	"ceraa/harness/evaluation"
+	"ceraa/harness/goal"
+	"ceraa/harness/inbox"
+	"ceraa/harness/instruction"
+	"ceraa/harness/llm"
+	"ceraa/harness/operation"
+	"ceraa/harness/operator"
+	"ceraa/harness/question"
+	"ceraa/harness/sessionstore"
+
+	"ceraa/harness/tool"
+	"ceraa/internal/agentnote"
+	"ceraa/internal/logger"
+)
+
+type RunnerConfig struct {
+	SessionID string
+	// ChatID is the transport-native address of the chat the run belongs to: a
+	// Telegram chat id, or a WhatsApp JID. It is carried for tools whose
+	// destination is that chat, such as send_media, and is bound here rather
+	// than accepted as a tool argument, so a model can name a file and
+	// nothing else.
+	ChatID       string
+	SystemPrompt string
+	// Reasoning selects the level every request asks for.
+	Reasoning llm.ReasonLevel
+	// ReasoningEfforts and ReasoningDefault are the model's declared thinking
+	// vocabulary, resolved from the catalog when the provider was added. Empty
+	// means unresolved, and the level is clamped conservatively rather than
+	// guessed at.
+	ReasoningEfforts []string
+	ReasoningDefault string
+	StopWhenIdle     bool
+	// PlanMode marks a run that is producing a plan rather than changing the
+	// tree. It is a refusal condition for the goal continuation loop: a plan
+	// touches no files by definition, so a continuation in plan mode can only
+	// produce more plan text, which is the one shape guaranteed to spend turns
+	// without ever converging. The front-end knows the mode and passes it here;
+	// the runner does not infer it from the prompt text.
+	PlanMode           bool
+	Model              llm.ProviderConfig
+	ContextLimit       int
+	MaxOutputTokens    int
+	WorkDir            string
+	ToolOutputDir      string
+	MaxToolResultChars int
+	MaxConcurrentTools int
+	// MaxRequests is a soft ceiling on model requests for one run, graduated rather
+	// than hard: past MaxRequests the run is told to wrap up, past YieldAt it is
+	// driven to a single final answer so partial findings still come back, and only
+	// past YieldAt+HardGrace is it abandoned.
+	//
+	// A hard cut would discard whatever the run had found, which is the worst
+	// outcome available: the work is paid for and thrown away. Zero means no limit.
+	MaxRequests int
+	// YieldAt and HardGrace are read only when MaxRequests is set.
+	YieldAt   int
+	HardGrace int
+	// BudgetNotice is delivered to the model when the soft ceiling is crossed.
+	BudgetNotice        func(requests, soft int) string
+	GoalDir             string
+	ModelCatalogURL     string
+	ModelCatalogCache   string
+	ModelCatalogRefresh time.Duration
+
+	// InstructionRules compiles the project's instruction file into the rules
+	// that tool-result delivery selects from. Nil disables instruction delivery
+	// entirely, which is a configuration rather than a failure.
+	//
+	// It is a loader and not a snapshot because the file on disk has to stay the
+	// source of truth rather than becoming a startup artefact: a caller wires
+	// its instruction store's own refresh here and gets whatever the file says
+	// at the start of the run, including an empty rule set on a project that
+	// has not written one yet.
+	//
+	// It is a function rather than a value because nothing on the hot path is
+	// allowed to read or parse a file. The runner builds one instructionSource
+	// per run from this function, and that source calls it exactly once and
+	// holds the result for the life of the run, so the per-step cost is a
+	// snapshot read rather than an open, a read and a compile. A per-step reload
+	// would be the exact defect this feature exists to remove, and it would
+	// look like a working feature the whole time.
+	//
+	// Once per run, not once per session, is deliberate: a rule file edited
+	// mid-run would otherwise put two revisions of the same project instruction
+	// into one transcript with nothing marking which is current. The next run
+	// picks the edit up, which is the same boundary the memory tail line uses
+	// and for the same reason.
+	InstructionRules func() instruction.Snapshot
+	// InstructionStale reports whether the file InstructionRules compiled from
+	// has changed since. A nil field keeps the once-per-run frozen snapshot;
+	// a set one recompiles on the next read after an edit, so a rules file
+	// touched mid-run is not invisible for the rest of the run.
+	InstructionStale func() bool
+	EvaluationStore  *evaluation.Store
+	Inbox            *inbox.Inbox
+	OperationPool    *operation.LocalManager
+	Compactor        *compaction.Compactor
+	// CacheWarmer keeps this session's prompt cache alive after a run finishes.
+	//
+	// One warmer per daemon, handed to every runner that shares a session, and
+	// nil for any caller that does not construct one - a CLI process that exits
+	// after a turn has nothing left to keep warm.
+	//
+	// The runner arms it at the end of a successful run and disarms it at the
+	// start of the next, so a keepalive can never land in front of a real turn
+	// for the same session.
+	CacheWarmer      *cachewarm.Warmer
+	ResolveModel     func(context.Context) (llm.ProviderConfig, error)
+	ForcedCompaction func() bool
+	// OnFileMutated is called once per successfully completed file mutation, with
+	// the path. It exists so a search index can be kept current at the point the
+	// write actually succeeded, rather than by a timer or a watcher.
+	//
+	// At the tool boundary specifically because that is the only place the written
+	// path is known to be on disk, and the only place where "the agent changed a
+	// file" is an event rather than an inference.
+	OnFileMutated      func(path string)
+	AuthorizeTool      func(context.Context, string, string, map[string]any) (bool, error)
+	NeedsAuthorization func(string, map[string]any) bool
+	AdjustSpec         func(*operation.Spec)
+	Callbacks          Callbacks
+}
+
+type Config = RunnerConfig
+
+type Callbacks struct {
+	OnContent   func(string)
+	OnReasoning func(string)
+	// OnStepReasoningOnly fires after a step that ended in a tool call, which is
+	// how this runner defines a final answer: a step with no calls is the answer,
+	// so a step with calls was still working. A provider that puts its reasoning on
+	// the content channel leaves a consumer unable to tell that text from the
+	// answer by looking at it, because the two interleave and the split lands
+	// mid-word. It can be told.
+	OnStepReasoningOnly func()
+	OnToolStart         func(string, string, map[string]any)
+	OnToolDone          func(string, string, operation.ResultEvent)
+	OnCompactionStart   func()
+	// OnRetry fires before each provider retry wait, with the error, the attempt
+	// number and the delay. A gateway backoff runs to about a minute and a silent
+	// wait that long is indistinguishable from a hang.
+	OnRetry func(error, int, time.Duration)
+	// OnStreamRestart fires when a request is being resent because the connection
+	// dropped mid-answer. The resend regenerates the answer from the beginning,
+	// so a surface holding what the failed attempt streamed has to drop it or the
+	// reader is shown the answer twice. Nothing is retracted on a terminal
+	// surface: text already printed cannot be taken back, which is why a renderer
+	// that buffers may leave this unwired and rely on OnRetry to explain the gap.
+	OnStreamRestart  func()
+	OnCompactionDone func(bool, error)
+	// OnUsage carries the run's trust verdict beside the counts. The provider's
+	// input figure can be a running total rather than this request, and a renderer
+	// that is told only the number has no way to leave it out.
+	OnUsage func(llm.UsageInfo, llm.UsageTrust)
+	OnCost  func(llm.CostInfo, string)
+	OnDone  func(string)
+	OnError func(error)
+	// OnRunStarted and OnRunFinished expose durable run identity to transport
+	// owners without moving lifecycle ownership out of the coordinator.
+	OnRunStarted  func(string)
+	OnRunFinished func(string, sessionstore.RunStatus)
+	// OnSteerPrompt fires when a prompt submitted into the live run has been
+	// appended to the conversation at a tool boundary. The text is the full
+	// prompt; surfaces render a summary line of their own shape.
+	OnSteerPrompt func(string)
+}
+
+type Result struct {
+	Final         string
+	Usage         llm.UsageInfo
+	Cost          llm.CostInfo
+	PricingStatus string
+}
+
+type Runner struct {
+	cfg        RunnerConfig
+	store      *sessionstore.Store
+	reg        *tool.Registry
+	opMgr      *operation.LocalManager
+	catalog    *llm.CatalogClient
+	evaluation *evaluation.Store
+	cb         Callbacks
+
+	// memory scores each incoming user message against the compacted
+	// summaries and builds the related-memory block above it. Pointer so
+	// composite-literal constructions stay valid; nil is handled in Run.
+	memory *memoryMatcher
+
+	// identityOnce guards identity, which is resolved from the provider on first
+	// use and then held for the life of the run.
+	identityOnce sync.Once
+	identity     string
+
+	// codexOnce and codexNative hold the same resolution for the transport
+	// shape, which decides whether stored reasoning reaches the provider at all.
+	// Resolved alongside the identity and for the same reason: the answer comes
+	// from the credential store, and asking once per run is the difference
+	// between a flag and a store read on every step.
+	codexOnce   sync.Once
+	codexNative bool
+
+	// contextLimit is the effective budget, recalibrated whenever the model
+	// changes rather than fixed at construction. Guarded because a model switch
+	// can arrive on a different goroutine from the run reading it.
+	contextMu     sync.RWMutex
+	contextLimit  int
+	contextSource llm.ContextWindowSource
+	contextLogged bool
+
+	// instructions is the instruction delivery state for this run: the compiled
+	// rules, the run's delivered set, and the scope matcher.
+	//
+	// Nil means no instruction source was configured, and every read below
+	// answers rather than panicking: instruction delivery is optional, and a run
+	// must not fail over a feature it was not given.
+	instructions *instructionSource
+
+	// trimmedSeen remembers, per run, the trimmed tool results already sent, keyed
+	// by a hash of the content. Scoped to the run because that is where the repeat
+	// happens: a model that reads a long file, loses the tail to the cap, and
+	// reads it again within the same task. Re-reading across runs is rarer, and
+	// carrying the map between them would need persistence and invalidation for a
+	// smaller win.
+	trimmedMu    sync.Mutex
+	trimmedSeen  map[string]struct{}
+	trimmedOrder []string
+	// trimmedEpoch is the sess.PrefixRewrites value the map was last read
+	// against. A fold rewrites the front the hashes describe, so a mismatch
+	// clears the map before the next collapse decision.
+	trimmedEpoch int
+	// promptMu guards promptTail, the run-scoped prompts that ride the next
+	// request without entering the session: the budget yield, the corrective
+	// tool-call retry, the final-content retry, and the goal continuation.
+	// Persisted copies kept instructing every later turn long after the
+	// condition that produced them had passed, and one continuation per step
+	// piled a hundred user turns into a session's history.
+	promptMu       sync.Mutex
+	promptTail     []llm.Item
+	goalTail       []llm.Item
+	directiveBlock string
+}
+
+// Launcher is the coordinator-owned execution seam used by transports that
+// already have a claimed request. Implementations must run through the
+// coordinator so Runner.Run acquires the session lock; callers must not create
+// another Runner for the same session.
+type Launcher interface {
+	Launch(context.Context, string) error
+}
+
+// Launch runs one user request through this coordinator. The returned result
+// is intentionally hidden because scheduler completion is fenced by its own
+// claimed attempt.
+func (r *Runner) Launch(ctx context.Context, user string) error {
+	_, err := r.Run(ctx, user)
+	return err
+}
+
+// ContextLimit reports the effective context budget and where it came from.
+func (r *Runner) ContextLimit() (int, llm.ContextWindowSource) {
+	r.contextMu.RLock()
+	defer r.contextMu.RUnlock()
+	if r.contextLimit > 0 {
+		return r.contextLimit, r.contextSource
+	}
+	// Before the first calibration, fall back to the configured value so a caller
+	// that asks early gets a real number rather than zero.
+	if r.cfg.ContextLimit > 0 {
+		return r.cfg.ContextLimit, llm.ContextFromProfile
+	}
+	return llm.FallbackContextWindow, llm.ContextFromDefault
+}
+
+// effectiveContextLimit is the budget messages are assembled against.
+func (r *Runner) effectiveContextLimit() int {
+	limit, _ := r.ContextLimit()
+	return limit
+}
+
+// recalibrateContextLimit re-resolves the budget for the current model and pushes
+// it into the compactor.
+//
+// This exists because the limit is a property of the model, not of the process.
+// It used to be a constant baked in at construction, so switching to a model with
+// a different window left the runner budgeting against the old one, and the
+// catalog entry carrying the real window was recorded on the run and never read.
+// That is the worst of both: the truth was fetched and discarded.
+func (r *Runner) recalibrateContextLimit(meta llm.ModelMetadata, lookupErr error) llm.ContextWindowDecision {
+	model := r.cfg.Model.Model
+	decision := llm.ContextWindowDecision{Model: model, Configured: r.cfg.ContextLimit}
+	if lookupErr == nil {
+		decision.AdvertisedWindow = meta.ContextWindow
+	}
+	limit, source := llm.ResolveContextWindow(r.cfg.ContextLimit, meta)
+	decision.Limit, decision.Source = limit, source
+
+	r.contextMu.Lock()
+	changed := limit != r.contextLimit
+	r.contextLimit, r.contextSource = limit, source
+	first := !r.contextLogged
+	r.contextLogged = true
+	r.contextMu.Unlock()
+
+	if r.cfg.Compactor != nil {
+		r.cfg.Compactor.ContextLimit = limit
+	}
+	// Log the first resolution and every change. A silent recalibration is how a
+	// budget ends up wrong with nothing to explain it.
+	if first || changed {
+		logger.Info("Context budget recalibrated: " + decision.String())
+	}
+	return decision
+}
+
+// promptCacheKey identifies the reusable prefix for the provider's cache router,
+// excluding the session id.
+//
+// It has no production caller. The request path builds its key with
+// sessionPromptCacheKey, which DOES include the session, so this variant is dead
+// code that exists only to be asserted on by a test. The two docstrings
+// contradicted each other for long enough that this one was assumed to be the
+// live behaviour, and a cache investigation was then run on that false premise.
+//
+// The earlier claim here - that a brand-new session's first request "still
+// reported cached tokens" - was never measured and is not the reason the live
+// provider reports cached=0 on a cold start. Code Assist is the active
+// transport and it does not read this value at all; it routes on req.SessionID
+// via codeAssistSessionID.
+func promptCacheKey(model llm.ProviderConfig) string {
+	return sessionPromptCacheKey(model, "")
+}
+
+// sessionPromptCacheKey namespaces the cache by session as well as by endpoint
+// and model.
+//
+// It was keyed on the endpoint and model alone, which is the same string for
+// every session and every run this install has ever made. The provider namespaces
+// its cache by that key, so all of them share one bucket, and a request is free
+// to match a stale prefix left by an earlier run instead of its own.
+//
+// That is not a hypothetical. A measured run showed the cache reporting the same
+// 3584-token hit on requests 1, 3, 5 and 7 while the conversation grew from 3876
+// to 13736 tokens, and then alternating 8704 and 14848 on later ones. A prefix
+// cache serving the current conversation climbs monotonically, because each
+// request re-sends everything the last one did. Repeating values are other
+// runs' entries, and the hit rate that follows is noise rather than a ceiling.
+//
+// Scoping to the session keeps a run's entries from colliding with anything
+// else while still reusing the prefix across every request inside that run,
+// which is where all of the saving is.
+//
+// The digests are kept short on purpose. OpenAI accepts at most 64 characters of
+// prompt_cache_key and silently ignores anything longer, so the endpoint digest
+// is truncated to fit alongside the session digest instead of being written in
+// full and then clamped at the wire.
+func sessionPromptCacheKey(model llm.ProviderConfig, sessionID string) string {
+	digest := sha256.Sum256([]byte(model.BaseURL + "\x00" + model.Model))
+	key := fmt.Sprintf("ceraa-%x", digest[:8])
+	if sessionID == "" {
+		return key
+	}
+	return key + "-" + shortHash(sessionID)
+}
+
+func shortHash(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return fmt.Sprintf("%x", sum[:6])
+}
+
+func New(cfg RunnerConfig, store *sessionstore.Store, reg *tool.Registry) *Runner {
+	if cfg.Model.BaseURL == "" {
+		cfg.Model = llm.DefaultConfig()
+	}
+	if cfg.MaxOutputTokens <= 0 {
+		cfg.MaxOutputTokens = 8192
+	}
+	if cfg.MaxToolResultChars <= 0 {
+		cfg.MaxToolResultChars = 12000
+	}
+	if cfg.MaxConcurrentTools <= 0 {
+		cfg.MaxConcurrentTools = 8
+	}
+	if cfg.GoalDir == "" {
+		cfg.GoalDir = "sessions"
+	}
+	// The level is clamped once, here, so every request the runner makes carries
+	// a level the model said it accepts. It is the only place the configured
+	// level and the resolved vocabulary are both in hand, and doing it per
+	// request would mean the transport guessing.
+	cfg.Reasoning = llm.Thinking{Efforts: cfg.ReasoningEfforts, Default: cfg.ReasoningDefault, Known: len(cfg.ReasoningEfforts) > 0}.Resolved(cfg.Reasoning)
+	if cfg.ToolOutputDir == "" {
+		cfg.ToolOutputDir = defaultToolOutputDir(cfg.GoalDir)
+	}
+	opMgr := cfg.OperationPool
+	if opMgr == nil {
+		opMgr = operation.NewWithBuffer(&toolRunner{reg: reg}, 4096)
+	}
+	opMgr.SetConcurrencyLimit(cfg.MaxConcurrentTools)
+	// The webfetch page cache keys by session, so the tool needs to know which
+	// session its calls serve. The registry can be rebuilt per run, which is
+	// why the cache itself is package-level: a per-run rebuild would drop an
+	// instance cache between exactly the runs whose repeat fetches it absorbs.
+	if reg != nil {
+		if wt, ok := reg.Get("webfetch"); ok {
+			if setter, ok := wt.(interface{ SetSessionScope(string) }); ok {
+				setter.SetSessionScope(cfg.SessionID)
+			}
+		}
+	}
+	catalog := llm.NewCatalogClient(cfg.ModelCatalogURL, cfg.ModelCatalogCache, cfg.ModelCatalogRefresh)
+	r := &Runner{cfg: cfg, store: store, reg: reg, opMgr: opMgr, catalog: catalog, evaluation: cfg.EvaluationStore, cb: cfg.Callbacks}
+	// The instruction source is built here, once, at the one place that knows a
+	// run has started.
+	//
+	// Built from the loader rather than from an already-compiled snapshot so the
+	// file is read here, at the start of the run, and never again: the holder
+	// loads once on first use and then serves the same snapshot for every
+	// remaining step. Nothing about delivery is allowed to depend on when the
+	// rule file was last written.
+	if cfg.InstructionRules != nil {
+		// instructionMatcher is harness/memory's glob grammar, so a rule's scope
+		// is answered by the same matcher a memory's applies is. newInstructionSource
+		// substitutes this default when handed a nil matcher, so the runner passing
+		// nil would still work - but passing it explicitly keeps the dependency
+		// visible at the construction site rather than three files away.
+		r.instructions = newInstructionSource(cfg.InstructionRules, instructionMatcher, cfg.InstructionStale)
+	}
+	// Seed the budget from what is known without a network call, and push it into
+	// the compactor now. The run refines this from the catalog, but between
+	// construction and that lookup the compactor must not be holding whatever
+	// default it was constructed with.
+	seed, seedSource := llm.ResolveContextWindow(cfg.ContextLimit, llm.ModelMetadata{})
+	r.contextLimit, r.contextSource = seed, seedSource
+	if cfg.Compactor != nil {
+		cfg.Compactor.ContextLimit = seed
+	}
+	return r
+}
+
+// operatorHosts returns the hosts the operator named in this session.
+//
+// It reads the transcript rather than the model's last message, because the
+// operator's intent is stated in their own turns: a target named three
+// messages ago is still a target they asked about, and a target the model
+// produced on its own is not.
+func operatorHosts(sess *sessionstore.Session) string {
+	if sess == nil {
+		return ""
+	}
+	// Memoized over the count of user messages: only a user turn adds a host,
+	// so appends of assistant or tool output never invalidate the cache, and
+	// a steer or a fold changes the count and recomputes.
+	count := 0
+	for i := range sess.Messages {
+		if sess.Messages[i].Role == llm.RoleUser {
+			count++
+		}
+	}
+	if count == sess.OperatorHostsUserCount {
+		return sess.OperatorHostsCache
+	}
+	var text strings.Builder
+	for _, message := range sess.Messages {
+		if message.Role != llm.RoleUser {
+			continue
+		}
+		text.WriteString(message.Content)
+		text.WriteString("\n")
+	}
+	hosts := operator.Join(operator.Hosts(text.String()))
+	sess.OperatorHostsCache = hosts
+	sess.OperatorHostsUserCount = count
+	return hosts
+}
+
+// Operations returns the manager owned by the coordinator.
+func (r *Runner) Operations() *operation.LocalManager {
+	if r == nil {
+		return nil
+	}
+	return r.opMgr
+}
+
+type toolRunner struct {
+	reg *tool.Registry
+}
+
+// defaultToolOutputDir keeps spooled tool output beside the sessions rather
+// than in the OS temp dir. A pointer to a spool file is a promise the file
+// will be there when the model follows it, and the temp dir is wiped on reboot
+// and whenever the host feels like it. GoalDir is the sessions directory in
+// every caller that sets one, so the spool sits next to the transcript that
+// points at it. The store only ever reads *.json, so the subdirectory is
+// invisible to it.
+func defaultToolOutputDir(goalDir string) string {
+	if trimmed := strings.TrimSpace(goalDir); trimmed != "" {
+		return filepath.Join(trimmed, "tool-output")
+	}
+	return filepath.Join(os.TempDir(), "ceraa-tool-outputs")
+}
+
+func (r *toolRunner) RunTool(ctx context.Context, spec operation.Spec) (string, time.Duration, error) {
+	t, ok := r.reg.Get(spec.Type)
+	if !ok {
+		return "", 0, fmt.Errorf("unknown tool type: %s", spec.Type)
+	}
+	// Tool timing diagnostics: every call logs its wall time and outcome so a
+	// slow send, write or browse is visible in the runtime log. Logging only:
+	// the call itself is untouched, and a tool that has no runner still fails
+	// before any timing is taken.
+	start := time.Now()
+	var out string
+	var err error
+	if runner, ok := t.(operation.ContextRunner); ok {
+		out, err = runner.RunContext(ctx, spec)
+	} else if runner, ok := t.(tool.Runner); !ok {
+		return "", 0, fmt.Errorf("tool %s does not support Run", spec.Type)
+	} else {
+		out, err = runner.Run(spec)
+	}
+	elapsed := time.Since(start).Round(time.Millisecond)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ceraa: tool %s took %s error: %v\n", spec.Type, elapsed, err)
+	} else {
+		fmt.Fprintf(os.Stderr, "ceraa: tool %s took %s\n", spec.Type, elapsed)
+	}
+	return out, elapsed, err
+}
+
+func (r *Runner) Run(ctx context.Context, user string) (Result, error) {
+	if r.store == nil {
+		return Result{}, fmt.Errorf("session store is required")
+	}
+	if r.reg == nil {
+		return Result{}, fmt.Errorf("tool registry is required")
+	}
+	// Installed once per run rather than at construction, because the runner is
+	// the thing being constructed and the compactor arrives in the config ahead
+	// of it. From here on, a compaction triggered anywhere inside this run
+	// summarises over the same request the turns are sending.
+	r.attachLiveRequest()
+	release, err := r.store.AcquireRun(r.cfg.SessionID)
+	if err != nil {
+		return Result{}, fmt.Errorf("acquire session run: %w", err)
+	}
+	defer release()
+	defer r.clearPromptTail()
+	// A keepalive armed for this session is about to be superseded by a real
+	// request for the same bytes. Two requests for one prefix is the cost this
+	// feature exists to avoid, so it is cancelled before anything is loaded.
+	r.disarmCacheWarm()
+	sess, err := r.store.Load(r.cfg.SessionID)
+	if err != nil {
+		return Result{}, fmt.Errorf("load session: %w", err)
+	}
+	if sessionstore.Recover(sess) {
+		if err := r.store.Save(sess); err != nil {
+			return Result{}, fmt.Errorf("recover session: %w", err)
+		}
+	}
+	if len(sess.Messages) == 0 {
+		sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleSystem, Content: r.systemPrompt()})
+	} else if sess.Messages[0].Role == llm.RoleSystem && sess.Messages[0].Compaction == nil {
+		// The system prompt carries the model-identity block, so a session opened
+		// on one provider kept naming that provider after a switch: the stored copy
+		// said Hermes while the run was on xAI. Nothing forced a rewrite, because
+		// this was written only when the session was empty.
+		//
+		// Refreshed rather than appended, and only when it actually differs. The
+		// runner strips this message from every request (see messages), so the
+		// stored copy is a record rather than an input, which is what makes a stale
+		// record safe to correct and a rewritten one free of cache cost. Guarding on
+		// inequality keeps an unchanged prompt from rewriting the file every turn.
+		if current := r.systemPrompt(); sess.Messages[0].Content != current {
+			sess.Messages[0].Content = current
+		}
+	}
+	// Pending system notes enter here, ahead of the turn's user message.
+	// Tail append only: the prefix above is untouched, so the provider prompt
+	// cache keeps its hit; splicing a note into the system prompt would
+	// invalidate it for the whole conversation.
+	for _, note := range agentnote.Drain() {
+		sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleUser, Content: "[system note] " + note.Body})
+	}
+	if user != "" {
+		content := user
+		if !strings.HasPrefix(user, memoryNotePrefix) {
+			if r.memory == nil {
+				r.memory = newMemoryMatcher()
+			}
+			// The related-memory note rides inside the user message rather
+			// than beside it as an ephemeral turn: persisted content replays
+			// byte-identical on every later request, while an ephemeral turn
+			// above the newest user message would vanish from the projection
+			// on the next run and die the provider's cached prefix from that
+			// point on. Same trap the once-per-run memory tail documents.
+			if block := r.memory.blockFor(r.store.Dir(), user); block != "" {
+				content = block + "\n\n" + user
+			}
+		}
+		sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleUser, Content: content})
+	}
+	runID := fmt.Sprintf("run_%d", time.Now().UnixNano())
+	now := time.Now()
+	sess.Runs = append(sess.Runs, sessionstore.Run{ID: runID, User: user, Status: sessionstore.RunRunning, CreatedAt: now, UpdatedAt: now})
+	sess.AppendRunEvent(sessionstore.RunEvent{Type: sessionstore.RunEventStarted, RunID: runID, Status: sessionstore.RunRunning, CreatedAt: now})
+	if err := r.store.Save(sess); err != nil {
+		return Result{}, fmt.Errorf("save run: %w", err)
+	}
+	if r.cb.OnRunStarted != nil {
+		r.cb.OnRunStarted(runID)
+	}
+	var runUsage llm.UsageInfo
+	var runBreakdown llm.TokenBreakdown
+	// runRequests is the per-request split, persisted with the run on finish.
+	runRequests := make([]llm.RequestTokenBreakdown, 0, 16)
+	// runTrust is the verdict on whether the provider's counts describe these
+	// requests. Held per run so cost and the reported cache ratio can be withheld
+	// when they do not. Starts trusted because an unmeasured run is not evidence
+	// of a bad provider.
+	var runTrust = llm.UsageTrust{Trusted: true}
+	var runCost llm.CostInfo
+	if r.catalog == nil {
+		r.catalog = llm.NewCatalogClient(r.cfg.ModelCatalogURL, r.cfg.ModelCatalogCache, r.cfg.ModelCatalogRefresh)
+	}
+	pricingMetadata, pricingErr := r.catalog.Lookup(ctx, r.cfg.Model.Model)
+	r.recalibrateContextLimit(pricingMetadata, pricingErr)
+	pricingStatus := pricingMetadata.PricingStatus(pricingErr)
+	pricingUsable := pricingStatus == "current"
+
+	// accounting owns the run's totals and the decision about whether they may be
+	// priced. See runAccounting for why an untrustworthy run yields no cost.
+	accounting := newRunAccounting(pricingMetadata, pricingUsable)
+	for i := range sess.Runs {
+		if sess.Runs[i].ID == runID {
+			sess.Runs[i].PricingModel = r.cfg.Model.Model
+			sess.Runs[i].ProviderHost = r.cfg.Model.BaseURL
+			sess.Runs[i].PricingStatus = pricingStatus
+			sess.Runs[i].PricingFetchedAt = pricingMetadata.PricingFetchedAt
+			sess.Runs[i].ModelContextWindow = pricingMetadata.ContextWindow
+			sess.Runs[i].ModelMaxTokens = pricingMetadata.MaxTokens
+			sess.Runs[i].ReasoningOptions = pricingMetadata.ReasoningOptions
+		}
+	}
+	if err := r.store.Save(sess); err != nil {
+		return Result{PricingStatus: pricingStatus}, fmt.Errorf("save pricing metadata: %w", err)
+	}
+	if r.cfg.Compactor != nil {
+		r.cfg.Compactor.OnUsage = func(delta llm.UsageInfo) {
+			accounting.Add(delta, runBreakdown, nil)
+			runUsage, runCost, runTrust = accounting.Usage(), accounting.Cost(), accounting.Trust()
+			if r.cb.OnUsage != nil {
+				r.cb.OnUsage(runUsage, runTrust)
+			}
+			if r.cb.OnCost != nil {
+				r.cb.OnCost(runCost, pricingStatus)
+			}
+		}
+	}
+
+	finish := func(status sessionstore.RunStatus, runErr error) error {
+		for i := range sess.Runs {
+			if sess.Runs[i].ID == runID {
+				sess.Runs[i].Status = status
+				sess.Runs[i].UpdatedAt = time.Now()
+				sess.Runs[i].Usage = runUsage
+				sess.Runs[i].Cost = runCost
+				sess.Runs[i].InputBreakdown = runBreakdown
+				sess.Runs[i].RequestBreakdown = runRequests
+				sess.Runs[i].UsageTrust = runTrust
+				sess.Runs[i].ProviderHost = r.cfg.Model.BaseURL
+				sess.Runs[i].PricingStatus = pricingStatus
+				sess.Runs[i].PricingFetchedAt = pricingMetadata.PricingFetchedAt
+				if runErr != nil {
+					sess.Runs[i].Error = runErr.Error()
+				}
+				// Recorded here rather than at start, because the counts are only
+				// final once the run has finished delivering.
+				//
+
+			}
+		}
+		if r.evaluation != nil {
+			requests := 0
+			for _, run := range sess.Runs {
+				if run.ID == runID {
+					requests = run.Requests
+					break
+				}
+			}
+			_ = r.evaluation.Record(evaluation.RunMetrics{
+				ID:        runID,
+				Success:   status == sessionstore.RunCompleted,
+				Tokens:    runUsage.TotalTokens,
+				Requests:  requests,
+				Cost:      runCost.TotalUSD,
+				CostKnown: runCost.Known,
+			})
+			if runCost.Known {
+				if _, err := r.evaluation.Baseline("default"); errors.Is(err, evaluation.ErrBaselineNotFound) {
+					_ = r.evaluation.SetBaselineFromRuns("default")
+				}
+			}
+		}
+		eventType := sessionstore.RunEventCompleted
+		switch status {
+		case sessionstore.RunFailed:
+			eventType = sessionstore.RunEventFailed
+		case sessionstore.RunCanceled:
+			eventType = sessionstore.RunEventCanceled
+		case sessionstore.RunInterrupted:
+			eventType = sessionstore.RunEventInterrupted
+		}
+		event := sessionstore.RunEvent{Type: eventType, RunID: runID, Status: status, Step: 0, CreatedAt: time.Now()}
+		if runErr != nil {
+			event.Error = runErr.Error()
+		}
+		sess.AppendRunEvent(event)
+		if err := r.store.Save(sess); err != nil {
+			return err
+		}
+		// A completed run leaves a warm prefix that dies with the provider's
+		// TTL. A keepalive is armed only when one is worth sending, and only for
+		// a run that finished: a failed run's history may be half-written, and
+		// the next turn has to repair it anyway.
+		if runErr == nil {
+			warmTokens := 0
+			if n := len(runRequests); n > 0 {
+				warmTokens = runRequests[n-1].Breakdown.Total()
+			}
+			// The keepalive must see the endpoint the run actually used, not
+			// the static template: runtime flags like AnthropicNative decide
+			// which TTL the entry was written with.
+			warmCfg := r.cfg.Model
+			if r.cfg.ResolveModel != nil {
+				if resolved, resolveErr := r.cfg.ResolveModel(ctx); resolveErr == nil {
+					warmCfg = resolved
+				}
+			}
+			r.armCacheWarm(sess, warmCfg, pricingMetadata, warmTokens)
+		}
+		if runErr != nil && r.cb.OnError != nil {
+			r.cb.OnError(runErr)
+		}
+		if r.cb.OnRunFinished != nil {
+			r.cb.OnRunFinished(runID, status)
+		}
+		return runErr
+	}
+
+	step := 0
+	// Graduated request budget. Counted here because this is the one place every
+	// turn passes through, including turns after compaction and goal continuations,
+	// so a cap placed at the call site would miss them.
+	soft, yieldAt, hardAt := r.budgetPoints()
+	thrash := newThrashTracker()
+	// The skill recommender's slot for this run. A create_goal arms it; the
+	// next tool result carries whatever it matched. Nil until then, so the
+	// common path with no goal costs nothing.
+	var skillRec *skillRecSlot
+	budgetWarned, budgetYielded := false, false
+	goalContinuations := 0
+	// toolCalls counts the calls that actually ran, not the turns that carried
+	// them. A turn can dispatch several calls at once, so the number that says
+	// "this is a multi-step task" is the work done, not the requests spent.
+	toolCalls := 0
+	correctiveToolRetryUsed := false
+	finalContentRetryUsed := false
+	refusalNudged := false
+	forceFinalResponse := false
+	for {
+		if soft > 0 {
+			switch {
+			case step >= hardAt:
+				// Past the grace after being told to stop. Abandon it, but say so
+				// rather than returning nothing, because the caller has to be able to
+				// tell "this child gave up" from "this child finished".
+				logger.Warn(fmt.Sprintf("run abandoned for %s: %d requests, hard limit %d", r.cfg.SessionID, step, hardAt))
+				return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed,
+					fmt.Errorf("abandoned after %d requests", step))
+			case step >= yieldAt && !budgetYielded:
+				// Force one final text-only answer. The point is to convert what was
+				// found into a report before giving up on it.
+				budgetYielded = true
+				forceFinalResponse = true
+				r.setPromptTail(llm.Item{Kind: "text", Role: llm.RoleUser, Text: "Stop working and report now: what you found, what you changed, and what is unfinished. Do not call more tools."})
+			case step >= soft && !budgetWarned:
+				budgetWarned = true
+				notice := fmt.Sprintf("You have used %d requests in this run (soft budget: %d). "+
+					"Wrap up now: finish the current step and give your final report. At %d requests the run is "+
+					"stopped and asked to yield whatever it has.", step, soft, yieldAt)
+				if r.cfg.BudgetNotice != nil {
+					notice = r.cfg.BudgetNotice(step, soft)
+				}
+				sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleUser, Content: notice})
+				if err := r.store.Save(sess); err != nil {
+					return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+				}
+			}
+		}
+		for i := range sess.Runs {
+			if sess.Runs[i].ID == runID {
+				sess.Runs[i].Step = step
+				sess.Runs[i].Requests++
+				sess.Runs[i].Usage = runUsage
+				sess.Runs[i].Cost = runCost
+				sess.Runs[i].InputBreakdown = runBreakdown
+				sess.Runs[i].RequestBreakdown = runRequests
+				sess.Runs[i].UsageTrust = runTrust
+				sess.Runs[i].ProviderHost = r.cfg.Model.BaseURL
+				sess.Runs[i].UpdatedAt = time.Now()
+			}
+		}
+		if err := r.store.Save(sess); err != nil {
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+		}
+		if err := r.handleInbox(ctx, sess); err != nil {
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunInterrupted, err)
+		}
+		if r.cfg.Compactor != nil {
+			forced := r.cfg.ForcedCompaction != nil && r.cfg.ForcedCompaction()
+			if forced || r.cfg.Compactor.NeedsCompaction(sess) {
+				if r.cb.OnCompactionStart != nil {
+					r.cb.OnCompactionStart()
+				}
+				ok, err := r.cfg.Compactor.Compact(ctx, sess)
+				runBreakdown.Compaction += r.cfg.Compactor.LastPromptTokens
+				if r.cb.OnCompactionDone != nil {
+					r.cb.OnCompactionDone(ok, err)
+				}
+				if err != nil {
+					if forced {
+						return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, fmt.Errorf("compaction: %w", err))
+					}
+				} else if ok {
+					// A fold rewrote the transcript: the tool results that
+					// carried delivered instructions are gone from what the
+					// model sees, so the delivered set starts over. Leaving it
+					// standing kept every advisory rule suppressed for the rest
+					// of the run even though nothing of it remained in context
+					// - the epoch seam instruction.Reset documents but nothing
+					// was calling.
+					r.instructions.Seen().Reset()
+					for i := range sess.Runs {
+						if sess.Runs[i].ID == runID {
+							sess.Runs[i].Usage = runUsage
+							sess.Runs[i].InputBreakdown = runBreakdown
+							sess.Runs[i].RequestBreakdown = runRequests
+							sess.Runs[i].UsageTrust = runTrust
+							sess.Runs[i].ProviderHost = r.cfg.Model.BaseURL
+						}
+					}
+					if err := r.store.Save(sess); err != nil {
+						return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+					}
+				}
+			}
+		}
+		modelConfig := r.cfg.Model
+		if r.cfg.ResolveModel != nil {
+			resolved, resolveErr := r.cfg.ResolveModel(ctx)
+			if resolveErr != nil {
+				return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, fmt.Errorf("resolve provider credentials: %w", resolveErr))
+			}
+			modelConfig = resolved
+		}
+		// Applied after resolution, because the provider config is rebuilt per run
+		// and a hook set on the caller's copy would not survive that.
+		if r.cb.OnRetry != nil {
+			modelConfig.OnRetry = r.cb.OnRetry
+		}
+		toolDefs := r.toolDefs()
+		requestToolChoice := ""
+		if forceFinalResponse {
+			requestToolChoice = "none"
+		}
+		// The run's own prompts ride here, after everything the session
+		// projects, as per-request suffixes a cache breakpoint must never sit
+		// on. The compactor's live request stays tail-clean by design. They
+		// are refreshed and measured BEFORE assembly so their token weight
+		// comes off the assembly limit instead of pushing the finished
+		// request past the window.
+		r.refreshGoalTail()
+		if r.refreshDirectives(sess) {
+			if err := r.store.Save(sess); err != nil {
+				return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, fmt.Errorf("save directive ledger: %w", err)
+			}
+		}
+		promptTail := r.promptTailItems()
+		tailTokens := 0
+		if len(promptTail) > 0 {
+			tailTokens = llm.EstimateTokenBreakdownFor(promptTail, nil, false).Total()
+		}
+		baseMessages := r.messages(sess, toolDefs, tailTokens+r.directiveBlockTokens())
+		if len(sess.Messages) > 1 && !hasConversationTurn(baseMessages) {
+			// A run that had history to send lost all of it in assembly, leaving
+			// only the system prompt. Sending that
+			// would be forwarded as an empty messages array and refused by the
+			// provider with "messages must not be empty (2013)", which is a
+			// transport-shaped report for a budget problem we can see here. Fail
+			// locally, before the request exists on the wire, with the one thing
+			// the owner can act on.
+			runErr := fmt.Errorf("context window exhausted: the system prompt and tool catalogue leave no room for a conversation turn; start a new chat or fold this one")
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, runErr)
+		}
+		requestMessages := baseMessages
+		if len(promptTail) > 0 {
+			requestMessages = append(append([]llm.Item(nil), baseMessages...), promptTail...)
+		}
+		request := llm.StreamRequest{
+			Messages:        requestMessages,
+			Tools:           toolDefs,
+			Reason:          r.cfg.Reasoning,
+			MaxTokens:       r.cfg.MaxOutputTokens,
+			ToolChoice:      requestToolChoice,
+			PromptCacheKey:  sessionPromptCacheKey(modelConfig, r.cfg.SessionID),
+			SystemCacheSeam: r.systemCacheSeam(),
+			SessionID:       r.cfg.SessionID,
+
+			EphemeralTailCount: len(promptTail),
+		}
+		breakdown := llm.EstimateTokenBreakdownFor(request.Messages, request.Tools, r.replaysReasoning())
+		countRequestBeforeUse(&runBreakdown, breakdown)
+		if traceCache {
+			logCachePrefix(sess, step, request.Messages, request.Tools, breakdown)
+		}
+		// Kept per request rather than only summed into the run total. The sum
+		// sizes the problem; the list says which request created it, which is what
+		// makes an opportunity actionable instead of merely large.
+		runRequests = append(runRequests, llm.RequestTokenBreakdown{Step: step, Breakdown: breakdown})
+		var content strings.Builder
+		var reasoning strings.Builder
+		// How much of the reasoning has already been handed to the callback, so
+		// the next slice can be taken rather than the whole thing resent.
+		reasoningSent := 0
+		var reasoningDetails []json.RawMessage
+		var calls []llm.StreamedToolCall
+		var usage llm.UsageInfo
+		// The stream gets its own context so a stall can abandon the request
+		// without making the run look like a cancellation: ctx stays clean, so
+		// the failure below is reported as one and carries the reason.
+		stall := newStallWatch(stallLimit)
+		streamCtx, cancelStream := context.WithCancel(ctx)
+		stall.Start(cancelStream)
+		// The opening of the answer is withheld until it is known not to be a
+		// refusal. Once the nudge has been spent in this run, or the answer is a
+		// forced report, holding the text would only add latency.
+		gate := newRefusalGate(func(text string) {
+			content.WriteString(text)
+			if r.cb.OnContent != nil {
+				r.cb.OnContent(text)
+			}
+		})
+		if !refusalNudged && !forceFinalResponse {
+			gate.hold()
+		}
+		// A connection that drops mid-answer is resent, and the resend produces
+		// the same answer again from its first token. Everything the failed
+		// attempt streamed is dropped here before the new one arrives: the
+		// content and reasoning buffers, the tool calls it may already have
+		// started, and whatever the refusal gate was still holding. The surfaces
+		// are told for the same reason, or their previews carry both copies.
+		//
+		// What the run's accounting already folded in stays folded: usage is
+		// reported at the end of a stream, so a drop that lands after it is the
+		// rare case where one request is counted twice rather than not at all.
+		modelConfig.OnStreamRestart = func() {
+			content.Reset()
+			reasoning.Reset()
+			reasoningSent = 0
+			reasoningDetails = nil
+			calls = nil
+			usage = llm.UsageInfo{}
+			gate.reset()
+			if r.cb.OnStreamRestart != nil {
+				r.cb.OnStreamRestart()
+			}
+		}
+		client := llm.New(modelConfig)
+		err = client.Stream(streamCtx, request, func(delta llm.ProviderResponse) {
+			if countsAsProgress(delta) {
+				stall.Kick()
+			}
+			if delta.Content != "" {
+				if gate.observe(delta.Content) {
+					cancelStream()
+				}
+			}
+			if delta.Reasoning != "" {
+				reasoning.WriteString(delta.Reasoning)
+				// Only the newly arrived part, matching OnContent above. This passed
+				// the whole accumulated string, and every consumer appends what it
+				// is handed, so each delta reprinted everything seen so far: one
+				// greeting became a screenful of the same sentence, each repetition
+				// one delta longer than the last.
+				if r.cb.OnReasoning != nil && reasoning.Len() > reasoningSent {
+					r.cb.OnReasoning(reasoning.String()[reasoningSent:])
+					reasoningSent = reasoning.Len()
+				}
+			}
+			if len(delta.ReasoningDetails) > 0 {
+				reasoningDetails = append(reasoningDetails, append(json.RawMessage(nil), delta.ReasoningDetails...))
+			}
+			if len(delta.ToolCalls) > 0 {
+				// A tool call is action, not refusal: the held opening is the
+				// preamble to work and has to reach the renderer.
+				gate.release()
+				calls = llm.MergeStreamedToolCalls(calls, delta.ToolCalls)
+			}
+			if delta.Usage != nil {
+				usage.Add(*delta.Usage)
+				accounting.Add(*delta.Usage, runBreakdown, &delta.UsageRaw)
+				runUsage, runCost, runTrust = accounting.Usage(), accounting.Cost(), accounting.Trust()
+				if r.cb.OnUsage != nil {
+					r.cb.OnUsage(runUsage, runTrust)
+				}
+			}
+		})
+		stall.Stop()
+		cancelStream()
+		gate.release()
+		// Replaces whatever the canceled request returned, because "context
+		// canceled" is true and useless: the owner needs to know the provider
+		// held the connection open and said nothing.
+		if stallErr := stall.Err(); stallErr != nil {
+			logger.Warn(stallErr.Error())
+			err = stallErr
+		}
+		// The refusal was withheld and the request was abandoned on purpose, so
+		// the cancellation error is noise. Re-ask with the nudge and let the
+		// model investigate instead of concluding.
+		if gate.firedRefusal() && ctx.Err() == nil && !refusalNudged {
+			refusalNudged = true
+			logger.Warn(fmt.Sprintf("run %s opened with a refusal; asking it to investigate before concluding", r.cfg.SessionID))
+			sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleUser, Content: refusalNudgePrompt})
+			if saveErr := r.store.Save(sess); saveErr != nil {
+				return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, saveErr)
+			}
+			step++
+			continue
+		}
+		if r.cb.OnCost != nil {
+			r.cb.OnCost(runCost, pricingStatus)
+		}
+		for i := range sess.Runs {
+			if sess.Runs[i].ID == runID {
+				sess.Runs[i].Usage = runUsage
+				sess.Runs[i].Cost = runCost
+				sess.Runs[i].InputBreakdown = runBreakdown
+				sess.Runs[i].RequestBreakdown = runRequests
+				sess.Runs[i].UsageTrust = runTrust
+				sess.Runs[i].ProviderHost = r.cfg.Model.BaseURL
+			}
+		}
+		if saveErr := r.store.Save(sess); saveErr != nil {
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, saveErr)
+		}
+		if err != nil {
+			if r.cfg.Compactor != nil && (r.cfg.Compactor.IsOverflow(sess) || llm.IsContextOverflow(err)) {
+				if r.cb.OnCompactionStart != nil {
+					r.cb.OnCompactionStart()
+				}
+				ok, compactErr := r.cfg.Compactor.Compact(ctx, sess)
+				runBreakdown.Compaction += r.cfg.Compactor.LastPromptTokens
+				if r.cb.OnCompactionDone != nil {
+					r.cb.OnCompactionDone(ok, compactErr)
+				}
+				if compactErr == nil && ok {
+					// Same epoch as the scheduled fold above: delivered
+					// instructions become eligible again once their notes left
+					// the transcript.
+					r.instructions.Seen().Reset()
+					for i := range sess.Runs {
+						if sess.Runs[i].ID == runID {
+							sess.Runs[i].Usage = runUsage
+							sess.Runs[i].InputBreakdown = runBreakdown
+							sess.Runs[i].RequestBreakdown = runRequests
+							sess.Runs[i].UsageTrust = runTrust
+							sess.Runs[i].ProviderHost = r.cfg.Model.BaseURL
+						}
+					}
+					if saveErr := r.store.Save(sess); saveErr != nil {
+						return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, saveErr)
+					}
+					continue
+				}
+			}
+			status := sessionstore.RunFailed
+			if ctx.Err() != nil {
+				status = sessionstore.RunCanceled
+			}
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(status, err)
+		}
+
+		if forceFinalResponse {
+			calls = nil
+			if llm.ContainsTextToolCall(content.String()) {
+				content.Reset()
+			}
+		}
+		if len(calls) == 0 && !forceFinalResponse {
+			if textCall, ok := llm.ParseTextToolCall(content.String()); ok {
+				calls = []llm.StreamedToolCall{textCall}
+				content.Reset()
+			} else if llm.ContainsTextToolCall(content.String()) {
+				content.Reset()
+				if !correctiveToolRetryUsed {
+					correctiveToolRetryUsed = true
+					r.setPromptTail(llm.Item{Kind: "text", Role: llm.RoleUser, Text: "Your previous response emitted a tool call as text. Use the actual tool-calling mechanism and do not return tool-call tags in content."})
+					step++
+					continue
+				}
+			}
+		}
+		// This step is continuing work rather than answering, so anything it put on
+		// the content channel was reasoning. Told before the calls are dispatched so
+		// a consumer can correct its own state while the step is still in hand.
+		//
+		// Only when there ARE calls. Firing this unconditionally was firing it on the
+		// final step too, where the content channel was carrying the answer and not
+		// reasoning: the renderer folded the answer into a thought and released the
+		// message the answer was streaming in, so the final publish had nothing to
+		// edit and sent the same text as a second message. It only reproduced when the
+		// last step also carried tool calls, which is why it looked intermittent.
+		if len(calls) > 0 && r.cb.OnStepReasoningOnly != nil {
+			r.cb.OnStepReasoningOnly()
+		}
+		calls = llm.EnsureToolCallIDs(calls, fmt.Sprintf("%s_%d", runID, step))
+		calls = r.uniqueToolCallIDs(calls, sess)
+		for i := range calls {
+			if repaired, changed := llm.RepairToolArgumentsJSON(calls[i].Arguments); changed {
+				calls[i].Arguments = repaired
+			}
+		}
+		if len(calls) == 0 {
+			answer := content.String()
+			rescued := false
+			if strings.TrimSpace(answer) == "" && finalContentRetryUsed && forceFinalResponse {
+				if extracted, ok := llm.ExtractSingleArgValue(reasoning.String()); ok {
+					answer = extracted
+					rescued = true
+				}
+			}
+			if strings.TrimSpace(answer) == "" {
+				if !finalContentRetryUsed {
+					finalContentRetryUsed = true
+					forceFinalResponse = true
+					r.setPromptTail(llm.Item{Kind: "text", Role: llm.RoleUser, Text: "Your previous response contained reasoning but no final answer. Return the final answer only. Do not call tools or include reasoning."})
+					step++
+					continue
+				}
+				answer = r.emptyFinalFallback(sess, runID)
+			}
+			forceFinalResponse = false
+			messageReasoning := reasoning.String()
+			if rescued {
+				messageReasoning = ""
+			}
+			messageReasoningDetails := llm.MergeReasoningDetails(reasoningDetails)
+
+			// The goal continuation decision is made before the answer is saved,
+			// because the pause case has to travel with the answer the owner reads.
+			//
+			// Two refusals sit ahead of the continuation, each a case where
+			// continuing would spend without progress:
+			//
+			//   - plan mode, which touches no files by definition, so every
+			//     continuation can only produce more plan text;
+			//   - a question still holding its channel open, where the run is
+			//     waiting on a human and continuing would answer with the model's
+			//     own guess, the fabrication the question exists to prevent.
+			//
+			// The only ceiling is the continuation count. A token budget used to
+			// sit here and paused goals at a fixed spend, which cut long coding
+			// objectives mid-flight; a goal is a long-haul task and the owner
+			// decides when it is done, not a counter.
+			continueGoal := false
+			if !r.cfg.StopWhenIdle && goalContinuations < 100 {
+				if goalStore, goalErr := goal.New(r.cfg.GoalDir); goalErr == nil {
+					// The goal is the owner's one goal; this run continues it
+					// wherever it was created, so no session id enters the key.
+					if current, exists, loadErr := goalStore.Load(goal.SessionKey(r.cfg.SessionID)); loadErr == nil && exists && current.Status == goal.StatusActive && strings.TrimSpace(current.Objective) != "" {
+						current.Iterations++
+						switch {
+						case r.cfg.PlanMode:
+							// Producing a plan is not progress the loop can continue.
+						case len(question.Default.Pending(r.cfg.SessionID)) > 0:
+							// An open question means the run is waiting on the human.
+						case goal.PacingVerdict(current) != "":
+							// The goal's own pacing is spent: its deadline or its run
+							// budget is gone. The model has reported for now, and the
+							// facts the goal carries say stop, so the run ends on the
+							// answer instead of grinding past them. The 100-count cap
+							// below stays as the backstop for goals that carry no
+							// pacing facts at all.
+							logger.Warn(fmt.Sprintf("goal continuation stopped for %s: %s", r.cfg.SessionID, goal.PacingVerdict(current)))
+						default:
+							if _, saveErr := goalStore.Save(goal.SessionKey(r.cfg.SessionID), current); saveErr == nil {
+								continueGoal = true
+							}
+						}
+					}
+				}
+			}
+			sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleAssistant, Content: answer, Reasoning: messageReasoning, ReasoningDetails: messageReasoningDetails, Usage: usage})
+			if err := r.store.Save(sess); err != nil {
+				return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+			}
+			if continueGoal {
+				goalContinuations++
+				r.setPromptTail(llm.Item{Kind: "text", Role: llm.RoleUser, Text: "Continue working autonomously on the active goal. Make progress, verify the result, and call update_goal when it is completed or blocked."})
+				step++
+				continue
+			}
+			if r.cb.OnDone != nil {
+				r.cb.OnDone(answer)
+			}
+			return Result{Final: answer, Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunCompleted, nil)
+		}
+
+		assistant := sessionstore.Message{Role: llm.RoleAssistant, Content: content.String(), Reasoning: reasoning.String(), ReasoningDetails: llm.MergeReasoningDetails(reasoningDetails), Usage: usage, ToolCalls: make([]sessionstore.ToolCallRef, 0, len(calls))}
+		for _, call := range calls {
+			assistant.ToolCalls = append(assistant.ToolCalls, sessionstore.ToolCallRef{ID: call.ID, Name: call.Name, Args: call.Arguments, ThoughtSignature: call.ThoughtSignature})
+		}
+		sess.Messages = append(sess.Messages, assistant)
+		// From here the assistant has declared its tool calls, so every exit has to
+		// leave an answer for each one. Both failures below used to return with the
+		// calls unanswered, and a request carrying a tool_call with no matching tool
+		// result is rejected outright, so one lost turn made the session unusable
+		// from the next one onward.
+		if err := r.store.Save(sess); err != nil {
+			r.recoverUnanswered(sess, runID, calls)
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+		}
+
+		prepared, results, corrective, err := r.prepareTools(ctx, sess, runID, calls)
+		if err != nil {
+			r.recoverUnanswered(sess, runID, calls)
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+		}
+		if corrective {
+			if correctiveToolRetryUsed {
+				forceFinalResponse = true
+			} else {
+				correctiveToolRetryUsed = true
+			}
+		}
+		pending := make(map[string]struct{}, len(prepared))
+		// The tool name is only known here, while the call is still in hand, and
+		// the result arrives as a bare operation id. Without this the tally could
+		// only count failures, never the denominator they are rates against.
+		toolByCall := make(map[string]string, len(prepared))
+		for _, item := range prepared {
+			pending[item.call.ID] = struct{}{}
+			toolByCall[item.call.ID] = item.tool.Name()
+		}
+		timeout := time.NewTimer(toolTurnWait(prepared))
+	waitResults:
+		for len(pending) > 0 {
+			select {
+			case result := <-r.opMgr.Results():
+				if _, ok := pending[result.OpID]; !ok {
+					continue
+				}
+				delete(pending, result.OpID)
+				// Every tool outcome reaches this point, so it is the one place the
+				// tally can be complete: a call counted whatever happened to it, and
+				// a failure filed under a class that separates a missing target from
+				// a harness bug.
+				if name := toolByCall[result.OpID]; name != "" {
+					recordToolCall(name)
+					toolCalls++
+					if result.Error != "" {
+						recordToolError(name, result.Error)
+					}
+				}
+				// Annotated only on the model-facing path. persistResult keeps the
+				// bare result in the session file, because that record is what the
+				// tool actually returned and a later reader should not have to know
+				// which memories happened to be in the store at the time, or which
+				// of the project's own rules had fired by then.
+				//
+				// The order of the two note calls is fixed and not cosmetic:
+				// This line runs BEFORE persistResult, on purpose. The note is
+				// rendered from the result that just arrived, not from the session
+				// record, and rendering after the persist would read an operation
+				// row whose Status and Error had already been rewritten from this
+				// same event - two answers to "did this fail" taken a few lines
+				// apart. The goal close rides the same sum for the same reason.
+				//
+				// The goal reminder is keyed to the run's tool-call count rather
+				// than to the result itself: it is the count crossing the line
+				// that makes the task multi-step, and this is the result the
+				// model reads next.
+				// The skill recommendation rides the same sum as the other
+				// notes: create_goal arms the matcher (a fresh slot per goal,
+				// latest wins) and pays no latency for it, and the next tool
+				// result - any tool but create_goal itself - carries the
+				// match, once, as a tail append on the model-facing text.
+				skillNote := ""
+				if toolByCall[result.OpID] == "create_goal" {
+					if result.Error == "" {
+						if objective := goalObjective(sess, result.OpID); objective != "" {
+							slot := newSkillRecSlot()
+							slot.spawn(objective)
+							skillRec = slot
+						}
+					}
+				} else if skillRec != nil {
+					skillNote = skillRec.take()
+				}
+				// The failure signature the stall detector compares is the
+				// command plus the error: the bare error is "exit status 1",
+				// which collapsed unrelated failures onto one streak.
+				thrashErr := result.Error
+				if thrashErr != "" && strings.EqualFold(toolByCall[result.OpID], "bash") {
+					if cmd := bashCommand(sess, result.OpID); cmd != "" {
+						thrashErr = cmd + "\n" + thrashErr
+					}
+				}
+				results[result.OpID] = r.resultText(sess, runID, result) + r.instructionNote(sess, result) + r.goalCloseNote(sess, result) + r.goalSetupNote(sess, result, toolCalls) + thrash.observe(toolByCall[result.OpID], thrashErr, r.editedPath(sess, result.OpID), expensiveTurn(sess)) + skillNote
+				if err := r.persistResult(sess, runID, result); err != nil {
+					return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+				}
+				r.noteFileMutation(sess, result)
+				r.notifyToolDone(sess, result)
+			case <-ctx.Done():
+				r.opMgr.CancelAll()
+				for id := range pending {
+					results[id] = "Error: operation canceled before a durable result was recorded"
+					if err := r.persistUnknown(sess, runID, id, ctx.Err()); err != nil {
+						return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+					}
+				}
+				r.appendResults(sess, calls, results)
+				if saveErr := r.store.Save(sess); saveErr != nil {
+					return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, saveErr)
+				}
+				return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunCanceled, ctx.Err())
+			case <-timeout.C:
+				// A timeout is not the end of the run. The calls are marked
+				// unknown, the batch ends, and the results the model reads on
+				// the next request carry the timeout error, so it decides
+				// whether to retry or move on. Ending the run here used to
+				// drop the conversation mid-task instead of notifying it.
+				r.opMgr.CancelAll()
+				for id := range pending {
+					results[id] = "Error: operation outcome is unknown after timeout"
+					if err := r.persistUnknown(sess, runID, id, fmt.Errorf("operation timeout")); err != nil {
+						return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+					}
+				}
+				break waitResults
+			}
+		}
+		if !timeout.Stop() {
+			select {
+			case <-timeout.C:
+			default:
+			}
+		}
+		r.appendResults(sess, calls, results)
+		if err := r.store.Save(sess); err != nil {
+			return Result{Usage: runUsage, Cost: runCost, PricingStatus: pricingStatus}, finish(sessionstore.RunFailed, err)
+		}
+		step++
+	}
+}
+
+// handleInbox drains every event waiting in the run's inbox.
+//
+// A steer event is the user talking into a live run: the text becomes a real
+// user message appended after the tool results this step just saved, so the
+// next request carries it and the model folds it into what it does next. That
+// is the boundary the surfaces inject at - after a result, before the next
+// call - and not a queue the run finishes before it reads. Every pending
+// event is taken, so a burst of steers lands as separate turns in one pass.
+func (r *Runner) handleInbox(ctx context.Context, sess *sessionstore.Session) error {
+	if r.cfg.Inbox == nil {
+		return nil
+	}
+	for {
+		select {
+		case sub, ok := <-r.cfg.Inbox.Output():
+			if !ok {
+				// out is closed (the inbox context is done): nothing more
+				// will ever arrive, and a one-value receive here would spin
+				// on zero submissions forever.
+				return nil
+			}
+			if sub.Kind == inbox.KindSteer {
+				var payload struct {
+					Text string `json:"text"`
+				}
+				_ = json.Unmarshal(sub.Payload, &payload)
+				text := strings.TrimSpace(payload.Text)
+				if text == "" {
+					continue
+				}
+				sess.Messages = append(sess.Messages, sessionstore.Message{Role: llm.RoleUser, Content: text})
+				// A steer is by construction a mid-run instruction or correction, so it
+				// enters the verbatim directive ledger with the same save. An explicit
+				// update retires the prior set; a bare rejection of the artifact in
+				// front of the run is state, not policy, and records nothing.
+				recordDirectiveTurn(sess, text, "steer")
+				if err := r.store.Save(sess); err != nil {
+					return err
+				}
+				if r.cb.OnSteerPrompt != nil {
+					r.cb.OnSteerPrompt(text)
+				}
+				continue
+			}
+			if err := handleInboxEvent(sub, nil, nil, &r.cfg, r.cb); err != nil {
+				return err
+			}
+		default:
+			return nil
+		}
+	}
+}
+
+func (r *Runner) toolDefs() []llm.ToolDef {
+	if r.reg == nil {
+		return nil
+	}
+	// Offered, not All. A tool kept registered so old history can still execute
+	// it must not appear in the catalogue, because showing the model both shapes
+	// teaches it the one that caused the problem.
+	items := r.reg.Offered()
+	definitions := make([]llm.ToolDef, 0, len(items))
+	for _, item := range items {
+		definitions = append(definitions, llm.ToolDef{Name: item.Name(), Description: item.Description(), Parameters: item.Schema()})
+	}
+	return definitions
+}
+
+func (r *Runner) uniqueToolCallIDs(calls []llm.StreamedToolCall, sess *sessionstore.Session) []llm.StreamedToolCall {
+	used := make(map[string]struct{})
+	for _, message := range sess.Messages {
+		for _, call := range message.AllToolCalls() {
+			used[call.ID] = struct{}{}
+		}
+		if message.Role == llm.RoleTool {
+			used[message.ToolCallID] = struct{}{}
+		}
+	}
+	for i := range calls {
+		base := calls[i].ID
+		if base == "" {
+			base = fmt.Sprintf("call_%d", i)
+		}
+		candidate := base
+		for suffix := 1; ; suffix++ {
+			if _, exists := used[candidate]; !exists {
+				break
+			}
+			candidate = fmt.Sprintf("%s_%d", base, suffix)
+		}
+		calls[i].ID = candidate
+		used[candidate] = struct{}{}
+	}
+	return calls
+}
+
+func (r *Runner) messages(sess *sessionstore.Session, tools []llm.ToolDef, tailTokens int) []llm.Item {
+	r.freezeSessionImages(sess)
+	history := *sess
+	if len(history.Messages) > 0 && history.Messages[0].Role == llm.RoleSystem && history.Messages[0].Compaction == nil {
+		history.Messages = history.Messages[1:]
+	}
+	budget := r.effectiveContextLimit()
+	// Assembly trims at 95% of the window, and the 5% is this subtraction. It
+	// is not a tuning margin that can be spent: the provider counts the request
+	// AND the reply against one window, so the output reserve and the tool
+	// schemas have to come off the top before history is budgeted against what
+	// is left. On a 200k window with the default 8,192 output cap and a ~1,225
+	// token tool catalogue this lands at 190,583, which is 95.3%.
+	//
+	// Collapsing it to a bare `budget` would move the trim threshold to 100% of
+	// the window, where a request that fits by estimate is refused by the
+	// provider for exceeding it. TestAssemblyTrimThresholdHoldsFivePercentBack
+	// pins the ratio so the simplification cannot pass quietly.
+	// tailTokens is the run's own per-request suffix (goal block, run
+	// nudges) plus the directive ledger's weight, which now rides the stable
+	// prefix but is paid from the same reserve. It
+	// comes off the limit here rather than being appended past it, so near
+	// a full window the trim pays for the tail instead of the provider
+	// seeing the request overflow.
+	limit := budget - r.cfg.MaxOutputTokens - llm.EstimateToolDefinitionTokens(tools) - tailTokens
+	if limit <= 0 {
+		limit = budget - r.cfg.MaxOutputTokens - tailTokens
+	}
+	if limit <= 0 {
+		// The model window is smaller than our own reserve. Budget whatever is
+		// left rather than a remembered constant that may be larger still.
+		limit = budget / 2
+	}
+	request := contextbuilder.New(&history, r.systemPrompt()).
+		ReasoningReplayed(r.replaysReasoning()).
+		BuildWithLimit(limit)
+	request.Messages = normalizeDispatcherMessages(request.Messages)
+	// The body cap: a tool result over the request-text ceiling is stubbed for
+	// this request only. The record keeps the full output for compaction and
+	// recall; the request stays inside the provider's body limit. Inline media
+	// is budgeted the same way, inside each transport's encoder.
+	request.Messages = llm.CapOversizedOutputs(request.Messages)
+	// The media pre-check: a model with a learned refusal on file is never
+	// offered images, at attach time rather than at send time. Dropping them
+	// here keeps the transports' gate a no-op in the normal path, and the note
+	// lands on the newest image-carrying turn, so a mid-session switch to a
+	// text-only model never rewrites the turns the history already served.
+	mediaModel := r.resolvedCacheModel().Model
+	if ok, _ := llm.ModelSupportsMedia(mediaModel); !ok {
+		request.Messages = llm.StripImageItems(request.Messages, llm.ImageOmittedNote(mediaModel))
+	}
+	// The once-per-run memory tail: the newest log state rides at the very end of
+	// the request, as its own user turn.
+	//
+	// It used to be appended to the text of the newest existing user message
+	// instead, which was suffix-local for exactly one run. A new user message
+	// makes the previous one stop being the newest, and the tail was not
+	// written into the session, so on the next run that message lost its suffix
+	// and got shorter. The change sat in the middle of the history, the
+	// provider's cached prefix died from there to the end, and the audit
+	// correctly named the position on every run boundary: item369 of 379, then
+	// item378 of 387, then item159 of 226. Same 140 tokens survived each time.
+	//
+	// Appending a separate turn puts the volatile content at the end where a
+	// change costs nothing: the request is the previous one plus a suffix, which
+	// is a cache hit by construction, and every earlier message stays
+	// byte-identical forever.
+
+	// The standing-directive ledger rides the stable prefix, immediately
+	// after the leading system and checkpoint items and before any
+	// conversation turn, so the newest user message and the active goal
+	// stay the last things the model sees.
+	request.Messages = r.withDirectivePrefix(request.Messages)
+
+	return request.Messages
+}
+
+// LiveRequest returns the request the running agent would send for this session
+// right now: the same system prompt, the same pinned context, the same history
+// and the same tool catalogue.
+//
+// It is what an in-band compaction appends its instruction to, so the summary
+// comes from the agent that did the work, over the cache prefix the turn just
+// paid to open. The fields a run needs but a summary does not - the reasoning
+// level, the output cap - are deliberately left out here and set by the
+// compactor.
+func (r *Runner) LiveRequest(sess *sessionstore.Session) llm.StreamRequest {
+	tools := r.toolDefs()
+	// EphemeralTailCount stays 0: a live request appends no ephemeral turn,
+	// so its newest message is the stable end of the conversation. The
+	// keepalive replay relies on that to refresh the cache through the final
+	// turn, and the compactor bumps the count itself when it appends its
+	// instruction.
+	return llm.StreamRequest{
+		Messages:           r.messages(sess, tools, r.directiveBlockTokens()),
+		Tools:              tools,
+		PromptCacheKey:     sessionPromptCacheKey(r.resolvedCacheModel(), r.cfg.SessionID),
+		SystemCacheSeam:    r.systemCacheSeam(),
+		SessionID:          r.cfg.SessionID,
+		EphemeralTailCount: 0,
+	}
+}
+
+// LiveRequestFor builds the request a runner with this config would send,
+// without a runner.
+//
+// It exists for callers that only ever compact: the Mini App's button has no
+// run in flight, and without this it is stuck on the cold summariser. The
+// store is accepted because request assembly may one day need it; nil is fine
+// today.
+func LiveRequestFor(cfg RunnerConfig, reg *tool.Registry, store *sessionstore.Store) func(context.Context, *sessionstore.Session) llm.StreamRequest {
+	runner := New(cfg, store, reg)
+	return func(_ context.Context, sess *sessionstore.Session) llm.StreamRequest {
+		return runner.LiveRequest(sess)
+	}
+}
+
+// attachLiveRequest gives the compactor the runner's own request assembly, so a
+// compaction triggered from inside a run produces the same bytes the run sends.
+//
+// It is done here rather than at construction because the compactor is built
+// before the runner is - the config carries it in, and the runner is what turns
+// that config into requests. A caller that already installed a builder keeps
+// it, which is what lets a caller wrap or replace the default.
+func (r *Runner) attachLiveRequest() {
+	if r.cfg.Compactor == nil || r.cfg.Compactor.LiveRequest != nil {
+		return
+	}
+	r.cfg.Compactor.LiveRequest = func(_ context.Context, sess *sessionstore.Session) llm.StreamRequest {
+		return r.LiveRequest(sess)
+	}
+}
+
+// hasConversationTurn reports whether a request carries something the provider
+// can answer. A request of only system messages is not a conversation: gateways
+// forward it as an empty messages array and the provider refuses it with
+// "messages must not be empty (2013)". Trimming produced exactly that once, so
+// the runner checks rather than trusting the assembly.
+func hasConversationTurn(items []llm.Item) bool {
+	for _, item := range items {
+		switch item.Kind {
+		case "tool_call", "tool_calls":
+			return true
+		case "text":
+			if item.Role != llm.RoleSystem && strings.TrimSpace(item.Text) != "" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func normalizeDispatcherMessages(items []llm.Item) []llm.Item {
+	callNames := make(map[string]string)
+	for i := range items {
+		switch items[i].Kind {
+		case "tool_call":
+			items[i] = normalizeLegacyRunToolCall(items[i])
+			if items[i].Name != "" {
+				callNames[items[i].CallID] = items[i].Name
+			}
+		case "tool_calls":
+			for j := range items[i].ToolCalls {
+				items[i].ToolCalls[j] = normalizeLegacyRunToolCallRef(items[i].ToolCalls[j])
+				if items[i].ToolCalls[j].Name != "" {
+					callNames[items[i].ToolCalls[j].ID] = items[i].ToolCalls[j].Name
+				}
+			}
+		}
+	}
+	for i := range items {
+		if items[i].Kind == "text" && items[i].Role == llm.RoleTool {
+			if name := callNames[items[i].CallID]; name != "" {
+				items[i].Name = name
+			}
+		}
+	}
+	return items
+}
+
+func normalizeLegacyRunToolCall(item llm.Item) llm.Item {
+	if item.Name != "run" {
+		return item
+	}
+	var envelope struct {
+		Tool      string          `json:"tool"`
+		Arguments json.RawMessage `json:"arguments"`
+	}
+	if err := json.Unmarshal([]byte(item.Args), &envelope); err != nil || envelope.Tool == "" || len(envelope.Arguments) == 0 {
+		return item
+	}
+	item.Name = envelope.Tool
+	item.Args = string(envelope.Arguments)
+	return item
+}
+
+func normalizeLegacyRunToolCallRef(call llm.ToolCall) llm.ToolCall {
+	if call.Name != "run" {
+		return call
+	}
+	var envelope struct {
+		Tool      string          `json:"tool"`
+		Arguments json.RawMessage `json:"arguments"`
+	}
+	if err := json.Unmarshal([]byte(call.Args), &envelope); err != nil || envelope.Tool == "" || len(envelope.Arguments) == 0 {
+		return call
+	}
+	call.Name = envelope.Tool
+	call.Args = string(envelope.Arguments)
+	return call
+}
+
+// todayContext tells the model the current date.
+//
+// It was a literal "This is year 2026" in the prompt file, which is correct
+// exactly until 1 January and silently wrong after that. The model also needs
+// more than a year: "is that certificate expiring" is unanswerable without a
+// month and day.
+func todayContext() string {
+	now := time.Now()
+	return fmt.Sprintf("<current-date>\nToday is %s.\n</current-date>", now.Format("2006-01-02"))
+}
+
+// workspaceContext tells the model where its commands actually run.
+//
+// Every filesystem tool resolves a relative path against this directory, and the
+// model is not told that anywhere: the convention is documented for us in
+// AGENTS.md and appears in no prompt the model reads. So it guesses, and a
+// plausible guess looks authoritative until the tool answers "no such file or
+// directory". Observed: asked to review a project, MiniMax reached for
+// /home/assistant/auxlo-neo/… because that is a home directory that exists,
+// while the project was at /workspace/auxlo-neo.
+//
+// The directory is whatever this session was given — each chat may select its own
+// project — so nothing here is pinned to a particular repository. Naming it alone
+// is also not enough, because the model has a strong prior that files live under
+// $HOME, which is what produced the observed failure.
+func (r *Runner) workspaceContext() string {
+	workdir := strings.TrimSpace(r.cfg.WorkDir)
+	if workdir == "" {
+		return ""
+	}
+	return fmt.Sprintf(`<workspace>
+Commands and file paths run in %s.
+- A relative path resolves against that directory. Prefer relative paths.
+- Do not invent absolute paths, and do not assume files live under your home directory.
+- To find something, list the directory before reading, rather than guessing a path.
+</workspace>`, workdir)
+}
+
+func (r *Runner) systemPrompt() string {
+	parts, _ := r.systemPromptParts()
+	return strings.Join(parts, "\n\n")
+}
+
+// systemPromptParts returns the ordered prompt sections and how many of them are
+// stable.
+//
+// The count is returned rather than inferred from an index because the leading
+// identity block is optional: with it absent the date moves from index 2 to index
+// 1, and an index-based rule then caches the date and re-reads the entire prefix
+// every time the day changes.
+func (r *Runner) systemPromptParts() ([]string, int) {
+	parts := []string{r.cfg.SystemPrompt}
+	// Identity comes before the vendored prompt text: the model has to be able to
+	// answer "which model am I" from its own instructions rather than guessing,
+	// and it cannot know that unless it is told.
+	identityAdded := false
+	if identity := strings.TrimSpace(r.modelIdentity()); identity != "" {
+		parts = append([]string{identity}, parts...)
+		identityAdded = true
+	}
+	// Order is by how rarely a part changes, least volatile first, because the
+	// seam below makes this a hard boundary rather than a gradient.
+	//
+	// It was the other way round, and the ordering reasoning in the comment above
+	// was about the wrong thing: placing a volatile fact late inside the cached
+	// prefix does cost less, but anything past the seam is not cached at all, so
+	// "late" there means "never". The workspace was therefore paying full price
+	// on every request while changing monthly, sitting downstream of a date
+	// that changes daily.
+	//
+	// Moving them ahead of the seam puts them in the cache. The cost is that
+	// switching project invalidates the prefix, which is a rare event against a
+	// saving on every request.
+	stableCount := 1
+	if identityAdded {
+		stableCount = 2
+	}
+	if workspace := r.workspaceContext(); workspace != "" {
+		parts = append(parts, workspace)
+		stableCount++
+	}
+	// The date changes daily, so it belongs past the seam, where a change costs
+	// only the part that changed. Memory no longer rides the prompt at all: it
+	// reaches the model through sidekick annotations on tool results instead.
+	if date := todayContext(); date != "" {
+		parts = append(parts, date)
+	}
+	return parts, stableCount
+}
+
+// systemCacheSeam is the byte offset in the system prompt where stable text ends
+// and volatile text begins.
+//
+// The runner is the only place that knows the seam, because only it knows which
+// parts change: identity and the vendored prompt do not, while the date does.
+// Getting this wrong in either direction is expensive
+// rather than merely wrong, since the system prompt is under a thousand tokens and
+// a breakpoint on a volatile block re-reads the whole prefix after every edit.
+func (r *Runner) systemCacheSeam() int {
+	parts, stableCount := r.systemPromptParts()
+	stable := 0
+	for i := 0; i < stableCount && i < len(parts); i++ {
+		stable += len(parts[i])
+		if i < len(parts)-1 {
+			stable += 2 // the join separator in systemPrompt
+		}
+	}
+	return stable
+}
+
+// resolvedCacheModel is the provider config the request path keys on: the
+// resolver consulted when the config carries one, the static config on
+// error or when there is none. A run resolves per attempt and refuses to
+// start on failure; a side channel (a keepalive replay, an in-band summary,
+// the Mini App's compaction button) cannot refuse, so it falls back to the
+// static config the same way modelIdentity does. What matters is that every
+// request for a session hashes the same endpoint and model the run hashed:
+// a key built from the static config puts the side channel's request in a
+// different provider-side bucket, and it re-reads the whole prefix.
+func (r *Runner) resolvedCacheModel() llm.ProviderConfig {
+	if r.cfg.ResolveModel != nil {
+		if resolved, err := r.cfg.ResolveModel(context.Background()); err == nil {
+			return resolved
+		}
+	}
+	return r.cfg.Model
+}
+
+// promptCacheKey is the per-run accessor used by tests and diagnostics. It
+// includes the session, because the request path does; a diagnostic that
+// disagreed with the wire would be worse than none.
+func (r *Runner) promptCacheKey() string {
+	return sessionPromptCacheKey(r.resolvedCacheModel(), r.cfg.SessionID)
+}
+
+// modelIdentity names the model and provider serving this run, resolved once and
+// then held.
+//
+// ResolveModel is consulted rather than the static Model config because the
+// provider is resolved per run: a session that switches provider mid-flight would
+// otherwise be told it is the model it started on.
+//
+// It is memoised rather than recomputed per step for two reasons. ResolveModel can
+// read the credential store, so a long run paid a store read on every step. More
+// importantly, the error fallback silently renders the static config's host
+// instead of the resolved one, so a transient resolution failure would rewrite the
+// first token of the system prompt mid-run and invalidate the provider's cached
+// prefix from byte zero. Pinning makes the block provably constant within a run.
+//
+// The block stays at the front of the prompt on purpose. Moving it later would
+// not help the cache at all: a provider or model change invalidates the cache
+// regardless, because the model is in the request body.
+func (r *Runner) modelIdentity() string {
+	r.identityOnce.Do(func() { r.identity = r.resolveModelIdentity() })
+	return r.identity
+}
+
+// replaysReasoning reports whether the transport carrying this run sends stored
+// reasoning back to the provider.
+//
+// The Codex transport does not: codexInput has a case for text, tool calls and
+// tool results and none for reasoning, so the reasoning a run accumulates is
+// display-only and never reaches the model. Measuring the context against it
+// would charge the window for bytes that are not sent, and the builder would
+// trim real history to stay inside a limit the provider was never near.
+func (r *Runner) replaysReasoning() bool {
+	r.codexOnce.Do(func() { r.codexNative = r.resolveCodexNative() })
+	return !r.codexNative
+}
+
+func (r *Runner) resolveCodexNative() bool {
+	if r.cfg.ResolveModel != nil {
+		if resolved, err := r.cfg.ResolveModel(context.Background()); err == nil && resolved.CodexNative {
+			return true
+		}
+	}
+	return r.cfg.Model.CodexNative
+}
+
+func (r *Runner) resolveModelIdentity() string {
+	model := r.cfg.Model.Model
+	provider := r.cfg.Model.BaseURL
+	codex := r.cfg.Model.CodexNative
+	// Resolved once: ResolveModel can read the credential store, so calling it
+	// twice per run does real work twice.
+	if r.cfg.ResolveModel != nil {
+		if resolved, err := r.cfg.ResolveModel(context.Background()); err == nil {
+			if strings.TrimSpace(resolved.Model) != "" {
+				model = resolved.Model
+			}
+			if strings.TrimSpace(resolved.BaseURL) != "" {
+				provider = resolved.BaseURL
+			}
+			codex = resolved.CodexNative
+		}
+	}
+	model = strings.TrimSpace(model)
+	if model == "" {
+		return ""
+	}
+	var out strings.Builder
+	out.WriteString("<model-identity>\n")
+	out.WriteString("You are running as model `" + model + "`")
+	if codex {
+		out.WriteString(" on the ChatGPT Codex subscription")
+	} else if host := providerHost(provider); host != "" {
+		out.WriteString(" served by " + host)
+	}
+	out.WriteString(".\n")
+	// The closing sentence exists because a repeat of the same question was
+	// answered from the model's own earlier replies instead of this block. The
+	// config had been switched, this prompt already carried the new id, and the
+	// agent still reported the old one and then told the user the config was
+	// wrong. "Trust this line" cannot fix that once the model has decided what
+	// the line said, so it is pointed back at the block itself: the current
+	// prompt is the thing to read, and an earlier answer may predate a switch.
+	out.WriteString("Answer questions about which model or provider is running from this, and do not guess. If a tool result contradicts it, trust this line and say so. When asked again, re-read this exact block again.\n")
+	out.WriteString("</model-identity>")
+	return out.String()
+}
+
+// providerHost reduces a base URL to a host for display.
+func providerHost(baseURL string) string {
+	trimmed := strings.TrimSpace(baseURL)
+	if trimmed == "" {
+		return ""
+	}
+	rest := trimmed
+	if index := strings.Index(rest, "://"); index >= 0 {
+		rest = rest[index+3:]
+	}
+	if index := strings.IndexAny(rest, "/?#"); index >= 0 {
+		rest = rest[:index]
+	}
+	return rest
+}
+
+func toolCatalogArguments(schema map[string]any) string {
+	properties, _ := schema["properties"].(map[string]any)
+	required := make(map[string]bool)
+	switch values := schema["required"].(type) {
+	case []string:
+		for _, key := range values {
+			required[key] = true
+		}
+	case []any:
+		for _, value := range values {
+			if key, ok := value.(string); ok {
+				required[key] = true
+			}
+		}
+	}
+	keys := make([]string, 0, len(properties))
+	for key := range properties {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	arguments := make([]string, 0, len(keys))
+	for _, key := range keys {
+		argumentType := "value"
+		if property, ok := properties[key].(map[string]any); ok {
+			if name, ok := property["type"].(string); ok && name != "" {
+				argumentType = name
+			}
+		}
+		if !required[key] {
+			argumentType += "?"
+		}
+		arguments = append(arguments, key+": "+argumentType)
+	}
+	return "{" + strings.Join(arguments, ", ") + "}"
+}
+
+type preparedTool struct {
+	call    llm.StreamedToolCall
+	spec    operation.Spec
+	tool    tool.Tool
+	args    map[string]any
+	rawArgs string
+}
+
+// toolTurnGrace lets a result that lands at the operation's own deadline still be
+// collected and persisted before the step gives up on it.
+const toolTurnGrace = 30 * time.Second
+
+// toolTurnWait is how long a step waits for the tool calls it dispatched.
+//
+// Sized from the operations rather than a constant. The manager ends each
+// operation at operation.SpecTimeout, and a waiter with a shorter deadline
+// cancels work that was about to finish and reports it as an unknown outcome.
+// The fixed 180s this replaced was shorter than the shell default of 15 minutes,
+// so an ordinary long command was cut off at three minutes and read as a failed
+// operation.
+func toolTurnWait(prepared []preparedTool) time.Duration {
+	wait := time.Duration(0)
+	for _, item := range prepared {
+		if d := operation.SpecTimeout(item.spec); d > wait {
+			wait = d
+		}
+	}
+	if wait <= 0 {
+		wait = operation.SpecTimeout(operation.Spec{Type: "shell"})
+	}
+	return wait + toolTurnGrace
+}
+
+var canonicalToolAliases = map[string]string{
+	"cat":            "read",
+	"read_file":      "read",
+	"fs_read":        "read",
+	"workspace_read": "read",
+	"shell":          "bash",
+	"exec":           "bash",
+	"file_write":     "write",
+	"file_edit":      "edit_line",
+	"edit":           "edit_line",
+	"apply_patch":    "batch_edit_file",
+	"web_fetch":      "webfetch",
+	// The recon tools that were merged into one. A session recorded before
+	// the merge called the old names, and that history has to stay
+	// executable: the merge changed the name, not the capability.
+	"auth_login":    "auth",
+	"auth_replay":   "auth",
+	"auth_sessions": "auth",
+	"discover":      "sweep",
+	"fuzz":          "sweep",
+	"verify":        "finding",
+	"coverage":      "ledger",
+	"history":       "ledger",
+}
+
+var canonicalToolArgumentAliases = map[string]map[string]string{
+	"read":            {"file": "path", "filename": "path", "file_path": "path"},
+	"write":           {"file": "path", "filename": "path", "file_path": "path"},
+	"edit_line":       {"file": "path", "filename": "path", "file_path": "path"},
+	"batch_edit_file": {"file": "path", "filename": "path", "file_path": "path"},
+	"bash":            {"cmd": "command", "script": "command", "shell_command": "command"},
+	"webfetch":        {"uri": "url", "link": "url"},
+}
+
+// Sanitize the name every tool call carries before the registry lookup, here
+// and nowhere else.
+//
+// This function is the single funnel every tool call on every transport passes
+// through before lookup: direct calls, envelope calls, retries, replays. A
+// model that fuses two calls into one name, leaks <tool_call:...> framing tags
+// into it, or echoes the display spelling with spaces reaches the registry as
+// garbage, and garbage here means every tool fails the same way. Sanitizing at
+// this one point covers all current tools and every tool registered in future:
+// a new tool needs a Register call and nothing else, and its garbled names
+// resolve the day it exists. Do NOT add per-tool or per-transport name handling
+// at call sites; it drifts, it duplicates, and the last copy someone added for
+// one model is the one that breaks the next. Future sessions take note: if a
+// new failure shape appears, extend SanitizeToolCallNameCandidates in
+// harness/llm/model.go and extend the test next to it, not a branch here.
+func canonicalToolName(reg *tool.Registry, requested string) string {
+	requested = strings.TrimSpace(requested)
+	if _, ok := reg.Get(requested); ok {
+		return requested
+	}
+	if canonical, ok := canonicalToolAliases[requested]; ok {
+		if _, active := reg.Get(canonical); active {
+			return canonical
+		}
+	}
+	// The name the model sent matches nothing: it may be fused, tagged, or
+	// spaced. Each candidate is tried as a name and as an alias, first
+	// registered hit wins, so get_goal</tool_call:6124c78e>...bash resolves
+	// to get_goal while a genuinely unknown name still falls through to the
+	// unknown-tool error below.
+	for _, candidate := range llm.SanitizeToolCallNameCandidates(requested) {
+		if _, ok := reg.Get(candidate); ok {
+			return candidate
+		}
+		if canonical, ok := canonicalToolAliases[candidate]; ok {
+			if _, active := reg.Get(canonical); active {
+				return canonical
+			}
+		}
+	}
+	return requested
+}
+
+func repairToolArguments(toolName string, args map[string]any) bool {
+	aliases, ok := canonicalToolArgumentAliases[toolName]
+	if !ok {
+		return false
+	}
+	changed := false
+	keys := make([]string, 0, len(aliases))
+	for alias := range aliases {
+		keys = append(keys, alias)
+	}
+	sort.Strings(keys)
+	for _, alias := range keys {
+		value, exists := args[alias]
+		if !exists {
+			continue
+		}
+		canonical := aliases[alias]
+		if _, exists := args[canonical]; !exists {
+			args[canonical] = value
+		}
+		delete(args, alias)
+		changed = true
+	}
+	return changed
+}
+
+func activeToolNames(reg *tool.Registry) string {
+	items := reg.Offered()
+	names := make([]string, 0, len(items))
+	for _, item := range items {
+		names = append(names, item.Name())
+	}
+	return strings.Join(names, ", ")
+}
+
+// emptyFinalFallback reports what a run actually did when the model ends
+// silent: no text, retry exhausted. Tool calls that completed are progress,
+// and telling the user nothing happened when the transcript proves otherwise
+// reads as the agent dying mid-task. The fallback names the completed calls
+// and carries the latest result excerpt; a run with no completed calls keeps
+// the honest nothing-happened line.
+func (r *Runner) emptyFinalFallback(sess *sessionstore.Session, runID string) string {
+	var names []string
+	seen := map[string]bool{}
+	latest := ""
+	for _, op := range sess.Operations {
+		if op.RunID != runID || op.Status != sessionstore.StatusCompleted {
+			continue
+		}
+		if !seen[op.Tool] {
+			seen[op.Tool] = true
+			names = append(names, op.Tool)
+		}
+		if strings.TrimSpace(op.Output) != "" {
+			latest = op.Output
+		}
+	}
+	if len(names) == 0 {
+		return "The model completed without producing a final response."
+	}
+	count := 0
+	for _, op := range sess.Operations {
+		if op.RunID == runID && op.Status == sessionstore.StatusCompleted {
+			count++
+		}
+	}
+	answer := fmt.Sprintf("Worked through %d tool call(s) (%s) with no final summary.", count, strings.Join(names, ", "))
+	if excerpt := strings.TrimSpace(latest); excerpt != "" {
+		if len(excerpt) > 400 {
+			excerpt = excerpt[:400] + "..."
+		}
+		answer += " Latest result: " + excerpt
+	}
+	return answer
+}
+
+func (r *Runner) prepareTools(ctx context.Context, sess *sessionstore.Session, runID string, calls []llm.StreamedToolCall) ([]preparedTool, map[string]string, bool, error) {
+	prepared := make([]preparedTool, 0, len(calls))
+	results := make(map[string]string, len(calls))
+	corrective := false
+	for _, call := range calls {
+		op := sessionstore.Operation{ID: call.ID, Tool: call.Name, Status: sessionstore.StatusPending, RunID: runID, ToolCallID: call.ID}
+		sess.Operations = append(sess.Operations, op)
+		results[call.ID] = ""
+		toolName := canonicalToolName(r.reg, call.Name)
+		args := make(map[string]any)
+		if call.Name == "run" {
+			if !json.Valid([]byte(call.Arguments)) {
+				corrective = true
+				results[call.ID] = "Error: invalid JSON arguments for run; use the run schema and canonical tool catalog"
+				if err := r.persistPreparedFailure(sess, runID, call.ID, results[call.ID], "invalid JSON arguments"); err != nil {
+					return nil, nil, false, err
+				}
+				continue
+			}
+			var envelope struct {
+				Tool      string         `json:"tool"`
+				Arguments map[string]any `json:"arguments"`
+			}
+			if err := json.Unmarshal([]byte(call.Arguments), &envelope); err != nil || strings.TrimSpace(envelope.Tool) == "" || envelope.Arguments == nil {
+				corrective = true
+				results[call.ID] = "Error: run requires tool and arguments; use a canonical tool from the tool catalog with its listed argument keys"
+				if err := r.persistPreparedFailure(sess, runID, call.ID, results[call.ID], "run requires tool and arguments"); err != nil {
+					return nil, nil, false, err
+				}
+				continue
+			}
+			toolName = canonicalToolName(r.reg, envelope.Tool)
+			args = envelope.Arguments
+		} else {
+			if !json.Valid([]byte(call.Arguments)) {
+				corrective = true
+				results[call.ID] = "Error: invalid JSON arguments for " + toolName
+				if err := r.persistPreparedFailure(sess, runID, call.ID, results[call.ID], "invalid JSON arguments"); err != nil {
+					return nil, nil, false, err
+				}
+				continue
+			}
+			if err := json.Unmarshal([]byte(call.Arguments), &args); err != nil || args == nil {
+				corrective = true
+				results[call.ID] = "Error: " + toolName + " requires a JSON object"
+				if err := r.persistPreparedFailure(sess, runID, call.ID, results[call.ID], "arguments must be a JSON object"); err != nil {
+					return nil, nil, false, err
+				}
+				continue
+			}
+		}
+		repairToolArguments(toolName, args)
+		rawArgs, err := json.Marshal(args)
+		if err != nil {
+			corrective = true
+			results[call.ID] = "Error: invalid arguments for " + toolName + ": " + err.Error()
+			if err := r.persistPreparedFailure(sess, runID, call.ID, results[call.ID], err.Error()); err != nil {
+				return nil, nil, false, err
+			}
+			continue
+		}
+		t, ok := r.reg.Get(toolName)
+		if !ok {
+			corrective = true
+			message := "Error: unknown tool " + toolName + "; use canonical tools: " + activeToolNames(r.reg)
+			results[call.ID] = message
+			if err := r.persistPreparedFailure(sess, runID, call.ID, message, "unknown tool"); err != nil {
+				return nil, nil, false, err
+			}
+			continue
+		}
+		// Coerced after the registry lookup because it needs the tool's schema,
+		// and before validation because coercion exists to prevent the failures
+		// validation reports. Aliases ran earlier: they need only the name.
+		if coerceToolArguments(t, args) {
+			logger.Debug("coerced tool argument types for " + toolName)
+		}
+		if err := tool.ValidateArguments(t.Schema(), args); err != nil {
+			corrective = true
+			message := "Error: invalid arguments for " + toolName + ": " + err.Error() + "; use arguments " + toolCatalogArguments(t.Schema())
+			results[call.ID] = message
+			if err := r.persistPreparedFailure(sess, runID, call.ID, message, err.Error()); err != nil {
+				return nil, nil, false, err
+			}
+			continue
+		}
+		spec, err := t.Translate(args)
+		if err != nil {
+			corrective = true
+			message := "Error: " + err.Error() + "; use arguments " + toolCatalogArguments(t.Schema())
+			results[call.ID] = message
+			if err := r.persistPreparedFailure(sess, runID, call.ID, message, err.Error()); err != nil {
+				return nil, nil, false, err
+			}
+			continue
+		}
+		if spec.Args == nil {
+			spec.Args = map[string]any{}
+		}
+		spec.Args["goal_dir"] = r.cfg.GoalDir
+		if r.cfg.WorkDir != "" {
+			spec.Args["workdir"] = r.cfg.WorkDir
+		}
+		spec.Args["session_id"] = r.cfg.SessionID
+		spec.Args["request_id"] = call.ID
+		// The hosts the operator named, derived from the transcript. The recon
+		// layer reads this to tell a target the human asked about from a target
+		// the model invented, so it comes from the human's words rather than
+		// from a form the human has to fill in first.
+		if hosts := operatorHosts(sess); hosts != "" {
+			spec.Args["operator_hosts"] = hosts
+		}
+		// The archive sidecar lives beside the session file, so the recall
+		// tool resolves it from the store's own directory: the same rule the
+		// compactor writes by, stated once here instead of once per tool.
+		if r.store != nil {
+			spec.Args["archive_dir"] = r.store.Dir()
+			spec.Args["sessionstore_dir"] = r.store.Dir()
+		}
+		if r.cfg.AdjustSpec != nil {
+			r.cfg.AdjustSpec(&spec)
+		}
+		for i := range sess.Operations {
+			if sess.Operations[i].ID == call.ID {
+				sess.Operations[i].Tool = toolName
+				sess.Operations[i].Args = args
+				sess.Operations[i].SpecType = spec.Type
+				sess.Operations[i].SpecArgs = spec.Args
+				break
+			}
+		}
+		prepared = append(prepared, preparedTool{call: call, spec: spec, tool: t, args: args, rawArgs: string(rawArgs)})
+	}
+	if err := r.store.Save(sess); err != nil {
+		return nil, nil, false, err
+	}
+
+	dispatched := make([]preparedTool, 0, len(prepared))
+	start := func(item preparedTool) error {
+		if r.cb.OnToolStart != nil {
+			r.cb.OnToolStart(item.call.ID, item.tool.Name(), map[string]any{"tool": item.tool.Name(), "args": item.rawArgs})
+		}
+		for i := range sess.Operations {
+			if sess.Operations[i].ID == item.call.ID {
+				sess.Operations[i].Status = sessionstore.StatusRunning
+				break
+			}
+		}
+		if err := r.store.Save(sess); err != nil {
+			return err
+		}
+		op := operation.Operation{ID: item.call.ID, Spec: item.spec, Status: operation.StatusRunning, StateKey: sess.ID}
+		if sequential, ok := item.tool.(tool.SequentialTool); ok && sequential.Sequential() {
+			r.opMgr.AddSequential(op, sequentialQueueFor(item.tool))
+		} else {
+			r.opMgr.Add(op)
+		}
+		dispatched = append(dispatched, item)
+		return nil
+	}
+	type authDecision struct {
+		allow bool
+		err   error
+	}
+	decisions := make(map[string]authDecision, len(prepared))
+	allowed := make(chan struct {
+		id    string
+		allow bool
+		err   error
+	}, len(prepared))
+	authCount := 0
+	for _, item := range prepared {
+		needsAuth := r.cfg.AuthorizeTool != nil && (r.cfg.NeedsAuthorization == nil || r.cfg.NeedsAuthorization(item.tool.Name(), item.args))
+		if !needsAuth {
+			decisions[item.call.ID] = authDecision{allow: true}
+			continue
+		}
+		authCount++
+		go func(item preparedTool) {
+			allow, err := r.cfg.AuthorizeTool(ctx, item.call.ID, item.tool.Name(), item.args)
+			allowed <- struct {
+				id    string
+				allow bool
+				err   error
+			}{id: item.call.ID, allow: allow, err: err}
+		}(item)
+	}
+	for i := 0; i < authCount; i++ {
+		decision := <-allowed
+		decisions[decision.id] = authDecision{allow: decision.allow, err: decision.err}
+	}
+	authorized := make([]preparedTool, 0, len(prepared))
+	for _, item := range prepared {
+		decision := decisions[item.call.ID]
+		if decision.err != nil || !decision.allow {
+			message := "Error: permission denied by user"
+			if decision.err != nil {
+				message = "Error: permission request failed: " + decision.err.Error()
+			}
+			results[item.call.ID] = message
+			if err := r.persistPreparedFailure(sess, runID, item.call.ID, message, message); err != nil {
+				return nil, nil, false, err
+			}
+			continue
+		}
+		authorized = append(authorized, item)
+	}
+	// A sequential tool runs in its own lane, and the rest of the batch runs
+	// beside it rather than behind it.
+	//
+	// One sequential tool used to make the whole batch sequential, on the
+	// reasoning that a batch is a pipeline the model expects in order. That is
+	// true of the calls the model sequenced against each other and false of the
+	// rest: a batch of one edit and two reads is not a pipeline, and the reads
+	// lost their parallelism to a file write they do not depend on. Lanes are
+	// per resource now, so an edit and a browser action do not queue either.
+	//
+	// Order within a lane is still arrival order, which is what keeps a browser
+	// pipeline intact: the calls that must be sequential go to the same lane.
+	for _, item := range authorized {
+		if err := start(item); err != nil {
+			return nil, nil, false, err
+		}
+	}
+	return dispatched, results, corrective, nil
+}
+
+// sequentialQueueFor is the lane a sequential tool runs in, or the default lane
+// when it names none. The default is the conservative choice: a tool that does
+// not say what it contends with is assumed to contend with everything.
+func sequentialQueueFor(t tool.Tool) string {
+	if named, ok := t.(tool.SequentialQueueTool); ok {
+		if lane := strings.TrimSpace(named.SequentialQueue()); lane != "" {
+			return lane
+		}
+	}
+	return operation.DefaultSequentialQueue
+}
+
+// fileMutatingSpecs are the operations whose whole purpose is to change a file.
+// The index is refreshed for these and nothing else.
+var fileMutatingSpecs = map[string]bool{
+	"write":           true,
+	"edit_line":       true,
+	"edit":            true,
+	"batch_edit_file": true,
+}
+
+// noteFileMutation reports a completed file write so a search index can follow it.
+//
+// Only on success. A failed write leaves the old contents on disk, and indexing
+// them would put a file into the index that the agent believes it has changed.
+func (r *Runner) noteFileMutation(sess *sessionstore.Session, result operation.ResultEvent) {
+	if r.cfg.OnFileMutated == nil {
+		return
+	}
+	if result.Status != operation.StatusCompleted {
+		return
+	}
+	if path := r.editedPath(sess, result.OpID); path != "" {
+		r.cfg.OnFileMutated(path)
+	}
+}
+
+// editedPath returns the file path a completed call mutated, or "" when the
+// call did not touch a file. The same lookup noteFileMutation makes; the
+// thrash tracker needs it too, to count repeated edits of one file.
+func (r *Runner) editedPath(sess *sessionstore.Session, opID string) string {
+	for _, op := range sess.Operations {
+		if op.ID != opID || !fileMutatingSpecs[op.SpecType] {
+			continue
+		}
+		path, _ := op.SpecArgs["path"].(string)
+		return strings.TrimSpace(path)
+	}
+	return ""
+}
+
+func (r *Runner) notifyToolDone(sess *sessionstore.Session, result operation.ResultEvent) {
+	if r.cb.OnToolDone == nil {
+		return
+	}
+	name := ""
+	for _, op := range sess.Operations {
+		if op.ID == result.OpID {
+			name = op.Tool
+			break
+		}
+	}
+	r.cb.OnToolDone(result.OpID, name, result)
+}
+
+func (r *Runner) persistPreparedFailure(sess *sessionstore.Session, runID, id, output, errorText string) error {
+	for i := range sess.Operations {
+		if sess.Operations[i].ID == id {
+			sess.Operations[i].Status = sessionstore.StatusFailed
+			sess.Operations[i].Output = output
+			sess.Operations[i].Error = errorText
+			sess.Operations[i].ResultPresent = true
+			if err := r.store.Save(sess); err != nil {
+				return err
+			}
+			r.notifyToolDone(sess, operation.ResultEvent{OpID: id, Status: operation.StatusFailed, Output: output, Error: errorText})
+			return nil
+		}
+	}
+	return fmt.Errorf("operation %s not found", id)
+}
+
+func (r *Runner) persistResult(sess *sessionstore.Session, runID string, result operation.ResultEvent) error {
+	for i := range sess.Operations {
+		if sess.Operations[i].ID != result.OpID {
+			continue
+		}
+		sess.Operations[i].Output = r.resultText(sess, runID, result)
+		sess.Operations[i].Error = result.Error
+		sess.Operations[i].ResultPresent = true
+		if len(result.Images) > 0 && r.store != nil {
+			sess.Operations[i].Images = freezeImages(result.Images, r.mediaDir())
+		}
+		switch result.Status {
+		case operation.StatusCompleted:
+			sess.Operations[i].Status = sessionstore.StatusCompleted
+		case operation.StatusCanceled:
+			sess.Operations[i].Status = sessionstore.StatusCanceled
+		default:
+			sess.Operations[i].Status = sessionstore.StatusFailed
+		}
+		return r.store.Save(sess)
+	}
+	return fmt.Errorf("operation %s not found", result.OpID)
+}
+
+func (r *Runner) persistUnknown(sess *sessionstore.Session, runID, id string, cause error) error {
+	for i := range sess.Operations {
+		if sess.Operations[i].ID != id {
+			continue
+		}
+		sess.Operations[i].Status = sessionstore.StatusUnknown
+		sess.Operations[i].Error = cause.Error()
+		sess.Operations[i].Output = "Error: operation outcome is unknown after interruption"
+		sess.Operations[i].ResultPresent = true
+		if err := r.store.Save(sess); err != nil {
+			return err
+		}
+		status := operation.StatusFailed
+		if errors.Is(cause, context.Canceled) {
+			status = operation.StatusCanceled
+		}
+		r.notifyToolDone(sess, operation.ResultEvent{OpID: id, Status: status, Output: sess.Operations[i].Output, Error: cause.Error()})
+		return nil
+	}
+	return fmt.Errorf("operation %s not found", id)
+}
+
+func (r *Runner) appendResults(sess *sessionstore.Session, calls []llm.StreamedToolCall, results map[string]string) {
+	for _, call := range calls {
+		result, recorded := results[call.ID]
+		if !recorded {
+			// Every function call must be answered by exactly one tool message, so this
+			// cannot be skipped. It used to be, on the reasoning that a skipped call is
+			// an absent one, which is exactly wrong: the assistant message above still
+			// declares it.
+			//
+			// An entry prepareTools made itself is a decline and is already recorded as
+			// an empty string, so reaching here means the call was dispatched and never
+			// reported. The outcome is genuinely unknown and the text says so.
+			result = recoveryResult(call.Name, callStarted(sess, call.ID))
+		}
+		sess.Messages = append(sess.Messages, sessionstore.Message{
+			Role:              llm.RoleTool,
+			ToolCallID:        call.ID,
+			ToolName:          call.Name,
+			ToolResult:        result,
+			ToolResultPresent: true,
+			ResultStatus:      r.statusFor(sess, call.ID),
+			ToolImages:        r.imagesFor(sess, call.ID),
+		})
+	}
+}
+
+// imagesFor returns the image paths an operation attached, for a read that landed
+// on a picture. Read alongside statusFor rather than threaded through the results
+// map, which carries text only.
+func (r *Runner) imagesFor(sess *sessionstore.Session, id string) []string {
+	for _, op := range sess.Operations {
+		if op.ID == id {
+			return op.Images
+		}
+	}
+	return nil
+}
+
+// freezeSessionImages migrates every image a session still stores as a raw
+// path into the media cache: sessions written before freezing existed, and
+// anything that reached storage without going through persistResult. It runs
+// once per path, while the request is being assembled; a path that no longer
+// loads stores the missing marker instead, so the history keeps saying what
+// was attached rather than the image block quietly dropping out mid-session
+// when a temp file disappears. Nothing is written unless something moved, and
+// a failed save retries on the next pass, because the raw path is still there
+// to migrate.
+func (r *Runner) freezeSessionImages(sess *sessionstore.Session) {
+	if r.store == nil {
+		// A runner built without a store cannot persist anything, so it
+		// cannot freeze either; it builds requests exactly as before.
+		return
+	}
+	mediaDir := r.mediaDir()
+	changed := false
+	for i := range sess.Operations {
+		next := freezeImages(sess.Operations[i].Images, mediaDir)
+		if !slices.Equal(next, sess.Operations[i].Images) {
+			sess.Operations[i].Images = next
+			changed = true
+		}
+	}
+	for i := range sess.Messages {
+		next := freezeImages(sess.Messages[i].ToolImages, mediaDir)
+		if !slices.Equal(next, sess.Messages[i].ToolImages) {
+			sess.Messages[i].ToolImages = next
+			changed = true
+		}
+	}
+	if changed {
+		_ = r.store.Save(sess)
+	}
+}
+
+// freezeImages returns the frozen form of each path: the media-cache copy for
+// a readable image, the missing marker for one that cannot be served, and
+// paths that are already frozen or marked pass through untouched.
+func freezeImages(paths []string, mediaDir string) []string {
+	if len(paths) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(paths))
+	for _, path := range paths {
+		if llm.IsMissingImage(path) || isFrozenMedia(path, mediaDir) {
+			out = append(out, path)
+			continue
+		}
+		out = append(out, freezeImage(path, mediaDir))
+	}
+	return out
+}
+
+// freezeImage pins one image into the media cache now, while the file the
+// tool just wrote is still on disk, and returns the path to store. The frozen
+// copy is byte-identical to what every later request sends, so the provider
+// cache keeps matching no matter what happens to the tool's output file
+// afterwards. A path that cannot be read - gone, unreadable, over the inline
+// limit - stores the missing marker: the persistent record that an image
+// attached here, which later turns render as a note instead of silently
+// dropping the block.
+func freezeImage(path, mediaDir string) string {
+	frozen, err := llm.FreezeImage(path, mediaDir)
+	if err != nil {
+		return llm.MissingImagePrefix + filepath.Base(path)
+	}
+	return frozen
+}
+
+// mediaDir is the content-addressed media cache, under the session store so
+// it lives and dies with the sessions it serves.
+func (r *Runner) mediaDir() string {
+	return filepath.Join(r.store.Dir(), "media")
+}
+
+// isFrozenMedia reports whether a path already points into the media cache.
+func isFrozenMedia(path, mediaDir string) bool {
+	return filepath.Dir(path) == mediaDir
+}
+
+func (r *Runner) statusFor(sess *sessionstore.Session, id string) sessionstore.OperationStatus {
+	for _, op := range sess.Operations {
+		if op.ID == id {
+			return op.Status
+		}
+	}
+	return sessionstore.StatusUnknown
+}
+
+func (r *Runner) resultText(sess *sessionstore.Session, runID string, result operation.ResultEvent) string {
+	// A fold rewrites the session's front, removing the results the hashes
+	// describe. Once that has happened, collapsing a fresh read to "identical
+	// to a result earlier in this run" is a lie the model cannot check and
+	// cannot escape, so the dedup starts over.
+	r.resetTrimmedIfFolded(sess)
+	output := result.Output
+	if result.OutputPath != "" {
+		if output != "" {
+			output += "\n"
+		}
+		output += "Full output: " + result.OutputPath
+	}
+	// A read whose target is the spool the runner itself pointed at must
+	// always pass through: collapsing it to another pointer is the loop that
+	// locks the model out of its own content.
+	formatted := r.formatOutput(runID, result.OpID, result.SpecType, output, !r.readsSpool(sess, result.OpID))
+	if result.Error != "" {
+		if formatted != "" {
+			formatted += "\nError: " + result.Error
+		} else {
+			formatted = "Error: " + result.Error
+		}
+	}
+	// Every tool result carries its own wall time by default: a result event
+	// that reached a tool run knows how long it took, and the model sees the
+	// number at the end of the text it would read anyway. Results that never
+	// reached a run (a cancel, a manager refusal) carry zero and stay silent.
+	if result.WallTime > 0 {
+		if formatted != "" {
+			formatted += "\n"
+		}
+		formatted += "(time: " + formatToolTime(result.WallTime) + ")"
+	}
+	return formatted
+}
+
+// formatToolTime renders a tool's wall time the way a result line reads:
+// 830ms below a second, then 1.23s, 2m5s.
+func formatToolTime(d time.Duration) string {
+	if d < time.Second {
+		return d.Round(time.Millisecond).String()
+	}
+	return d.Round(10 * time.Millisecond).String()
+}
+
+// instructionNote renders the AGENTS.md rules that bear on the operation that
+// just finished, or "" when nothing applies.
+//
+// Marking comes after the render and uses the ids Annotate hands back: those
+// are the rules that reached the wire. Annotate's render-time budget trim can
+// pop trailing rules the selection still carried, and marking the selection
+// instead would retire rules the model never read - delivered nowhere for
+// the rest of the run. Withheld rules are not lost either: Annotate emits
+// their ids as references inside the note, so a rule the byte budget cut is
+// a rule the model was told exists and where to read.
+func (r *Runner) instructionNote(sess *sessionstore.Session, result operation.ResultEvent) string {
+	if r.instructions == nil {
+		return ""
+	}
+	ev := r.instructionTrigger(sess, result)
+	selection := r.instructions.Select(ev)
+	note, delivered := instruction.Annotate(ev, selection)
+	if note == "" {
+		return ""
+	}
+	if len(delivered) > 0 {
+		r.instructions.Seen().Mark(delivered...)
+	}
+	return note
+}
+
+// goalCloseNudge is the harness's own reminder on the one call that ends a goal.
+const goalCloseNudge = "<goal_complete>\n" +
+	"Goal closed as completed. Document the findings in a Markdown file before reporting: " +
+	"create a new .md in your workspace if there is none yet, otherwise append to an existing one. " +
+	"Keep it concise - the findings, not the process.\n" +
+	"</goal_complete>"
+
+// goalCloseNote asks for the findings to be written down while they are still in
+// context. Closing is the only moment that works: the run ends with an answer, and
+// anything not recorded there leaves with the transcript.
+//
+// It rides the model-facing result for the same reason instructionNote does -
+// persistResult ASSIGNS the bare tool output to the session record, so the file
+// keeps what the tool returned and a later reader does not have to know which
+// reminders the harness chose to fire at the time.
+//
+// Only the closing call fires it: a plan-only update carries an empty status, any
+// other status is not a completion, and a failed close closed nothing.
+func (r *Runner) goalCloseNote(sess *sessionstore.Session, result operation.ResultEvent) string {
+	if result.Status != operation.StatusCompleted {
+		return ""
+	}
+	for _, op := range sess.Operations {
+		if op.ID != result.OpID {
+			continue
+		}
+		if op.SpecType != "update_goal" {
+			return ""
+		}
+		status, _ := op.SpecArgs["status"].(string)
+		if strings.TrimSpace(status) != string(goal.StatusCompleted) {
+			return ""
+		}
+		return goalCloseNudge
+	}
+	return ""
+}
+
+// goalSetupAfter is the number of completed tool calls a run may make before
+// the harness asks for a goal. Six is late enough that the shape of the task is
+// visible and early enough that the remaining work still fits in one goal, and
+// it is small enough to catch the read-build-verify loop before it becomes the
+// whole run.
+const goalSetupAfter = 6
+
+// goalSetupNudge is the harness's own cue to record a goal. It is a reminder,
+// not an auto-created goal: only the model knows the objective, and a goal with
+// a guessed objective is worse than none because the continuation loop would
+// then pursue the guess.
+const goalSetupNudge = "<goal_reminder>\n" +
+	"This run has made %d tool calls and has no active goal, so it is a multi-step task. " +
+	"Before the next step, call create_goal with a one-sentence objective, then update_goal with the remaining work as todos. " +
+	"The goal is what survives this run: it is read back on later turns, continued automatically while active, and closed with a reason when done. " +
+	"If the task is already finished, report that instead of creating a goal.\n" +
+	"</goal_reminder>"
+
+// goalSetupLiveNudge is the reminder's variant for a paused or blocked goal:
+// the record still stands, so the reminder names it and leaves the
+// relatedness call to the model, which knows what the current task is.
+const goalSetupLiveNudge = "<goal_reminder>\n" +
+	"This run has made %d tool calls with no goal for this task, but a %s goal already exists: %s. " +
+	"If it relates to this task, call get_goal and continue it; if not, call create_goal with a one-sentence objective. " +
+	"If the task is already finished, report that instead.\n" +
+	"</goal_reminder>"
+
+// liveGoalSummary gives the model just enough of the existing goal to judge
+// relatedness: the objective, plus a paused or blocked goal's own reason.
+func liveGoalSummary(g goal.Goal) string {
+	s := strings.TrimSpace(g.Objective)
+	if r := strings.TrimSpace(g.Reason); r != "" {
+		s += "; reason: " + r
+	}
+	if len(s) > 300 {
+		s = s[:300] + "..."
+	}
+	return s
+}
+
+// goalSetupNote asks for a goal on the call that makes the run multi-step.
+//
+// The system prompt already tells the model to use the goal tools, but that
+// instruction arrives before the model can know the size of the task: at the
+// first turn every request looks like it needs one answer. The sixth completed
+// call is the first evidence it does not, so the reminder rides that result and
+// lands in the same turn the model is still working in.
+//
+// Quiet on an active goal: it is already being continued. A paused or blocked
+// goal still stands, so the reminder fires with a variant that names the record
+// and leaves it to the model to decide whether it relates to the current task.
+// A completed goal is a finished task, so a later multi-step task may replace it.
+//
+// Quiet on the goal tools themselves. A create that just succeeded shows up in
+// the store, and a close that just fired already carries goalCloseNudge; adding
+// this to either would tell the model to do what it just did.
+//
+// Like the other notes it rides the model-facing result and never the operation
+// record.
+func (r *Runner) goalSetupNote(sess *sessionstore.Session, result operation.ResultEvent, calls int) string {
+	if calls != goalSetupAfter {
+		return ""
+	}
+	for _, op := range sess.Operations {
+		if op.ID != result.OpID {
+			continue
+		}
+		switch op.SpecType {
+		case "create_goal", "update_goal", "get_goal":
+			return ""
+		}
+		break
+	}
+	store, err := goal.New(r.cfg.GoalDir)
+	if err != nil {
+		return ""
+	}
+	current, exists, err := store.Load(goal.SessionKey(r.cfg.SessionID))
+	if err != nil {
+		return ""
+	}
+	if exists {
+		switch current.Status {
+		case goal.StatusActive:
+			return ""
+		case goal.StatusPaused, goal.StatusBlocked:
+			return fmt.Sprintf(goalSetupLiveNudge, calls, current.Status, liveGoalSummary(current))
+		}
+	}
+	return fmt.Sprintf(goalSetupNudge, calls)
+}
+
+// instructionTrigger reads what the completed operation was about.
+//
+// It shares target extraction with the memory sidekick rather than deriving paths
+// a second time: the shell walk skips the program token, drops flags and globs,
+// and refuses anything outside the workdir, and a second copy of that would drift
+// from the first within a release.
+func (r *Runner) instructionTrigger(sess *sessionstore.Session, result operation.ResultEvent) instruction.Trigger {
+	var op sessionstore.Operation
+	found := false
+	for _, candidate := range sess.Operations {
+		if candidate.ID == result.OpID {
+			op = candidate
+			found = true
+			break
+		}
+	}
+	if !found {
+		return instruction.Trigger{Failed: result.Status != operation.StatusCompleted}
+	}
+	return InstructionTrigger(op.SpecType, op.SpecArgs, op.Tool, r.cfg.WorkDir, result.Status != operation.StatusCompleted)
+}
+
+// perToolResultBudget returns the tighter cap the noisy tools carry, 0 for
+// everything else. "bash" is the tool-side name and "shell" the
+// operation-side one, so both appear at this call site depending on the path.
+func perToolResultBudget(specType string) int {
+	switch specType {
+	case "bash", "shell":
+		return 4000
+	}
+	return 0
+}
+
+func (r *Runner) formatOutput(runID, operationID, specType, output string, collapseRepeats bool) string {
+	// Repeated content is collapsed before the cap is consulted, because the
+	// repeats that actually cost anything are not the trimmed ones.
+	//
+	// A 21k file trims to a 4k notice, and that notice then sits comfortably under
+	// the cap, so every later read of the same file passes straight through and
+	// re-sends it. Measured on a real session: one file read five times, its
+	// identical 4,145-byte notice sent seven times, 25k of context for content
+	// the model already had. Gating this on the trim branch missed all of it.
+	if collapseRepeats && r.alreadySent(output) {
+		notice := r.repeatNotice(runID, operationID, output)
+		recordToolOutput(len(output), len(notice))
+		return notice
+	}
+	limit := r.cfg.MaxToolResultChars
+	// Bash and browser results are the noisiest surfaces: a build log or a
+	// page dump rarely needs more than its two ends, and the audit found the
+	// generic cap letting 42.9% of result chars through in the 8k-12k band.
+	// Both carry a tighter ceiling of their own; anything longer spools to a
+	// file below, the way any other oversized result does.
+	if b := perToolResultBudget(specType); b > 0 && (limit <= 0 || b < limit) {
+		limit = b
+	}
+	// A read earns a fatter budget than the generic cap. The whole point of
+	// the read tool is to land a file in one call: an audit of 6,176 real tool
+	// calls found 301 of 451 read calls chasing an offset the previous call's
+	// trimmed window had already shown, each chase a full round trip that
+	// re-sends the whole conversation. Three times the base cap lands most
+	// files whole while the offload still catches the giants.
+	if specType == "read" && limit > 0 {
+		limit *= 3
+	}
+	if limit <= 0 || len(output) <= limit {
+		// Counted here rather than after the trim, so the denominator is every
+		// result that reached the model, not only the ones that were cut. A trim
+		// rate measured only over trimmed results is 100% by construction.
+		recordToolOutput(len(output), len(output))
+		return output
+	}
+	dir := r.cfg.ToolOutputDir
+	if dir == "" {
+		dir = defaultToolOutputDir(r.cfg.GoalDir)
+	}
+	path := filepath.Join(dir, runID, r.safeResultName(operationID)+".txt")
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err == nil {
+		if err := os.WriteFile(path, []byte(output), 0o600); err == nil {
+			trimmed := r.boundedView(output, limit, r.offloadNoticeWithPaging(path, output, limit))
+			recordToolOutput(len(output), len(trimmed))
+			return trimmed
+		}
+	}
+	trimmed := r.boundedView(output, limit, fmt.Sprintf("Large tool output (%d bytes); storage failed.", len(output)))
+	recordToolOutput(len(output), len(trimmed))
+	return trimmed
+}
+
+// boundedView builds what the model actually sees of an oversized result: a
+// shape line, a head, and the tail.
+//
+// The tail was deliberately left alone by two earlier attempts at adding a head,
+// and both are worth recording because this one is not a third try at either.
+// Halving the budget between the two ends covers the same fraction of the file
+// as the tail alone and weakens the end, which is the answer for log output.
+// Filling the whole cap reaches further but sent 2.9x the content and cost more
+// than collapsing repeated reads saves. Both took bytes from the tail.
+//
+// This one does not. At the shipped 12,000 cap the tail is 4,000 and the notice
+// is ~210, so 7,784 bytes were simply unused. The head is funded from that, the
+// tail keeps every byte it had, and the total still lands under the cap.
+//
+// What it is for is the case the tail cannot serve at all: a JSON array arrives
+// starting mid-object, so the model never sees the bracket, the first key, or
+// the schema. A line-1 error in a 4,000-line build log is likewise absent. Both
+// are answered by the first few hundred bytes.
+func (r *Runner) boundedView(output string, limit int, notice string) string {
+	head := headWindow(output, limit)
+	var b strings.Builder
+	b.WriteString(notice)
+	b.WriteString("\n")
+	b.WriteString(shapeLine(output))
+	if head != "" {
+		b.WriteString("\nHead:\n")
+		b.WriteString(head)
+	}
+	b.WriteString("\nTail:\n")
+	b.WriteString(tailWindow(output, limit))
+	return b.String()
+}
+
+// shapeLine describes a blob without quoting it.
+//
+// Size and line count alone leave the model unable to tell a JSON array from a
+// log, and it needs that to decide whether to grep the offloaded path or read
+// straight through. Keys are schema rather than content, so they are reported and
+// values are not: the line is about the shape of what was cut, not a preview of
+// what is in it. Bounded, because a shape that does not fit is not a summary.
+func shapeLine(output string) string {
+	var b strings.Builder
+	b.WriteString("Shape: ")
+	fmt.Fprintf(&b, "%s, %d lines", humanChars(len(output)), countLines(output))
+	if keys := topLevelKeys(output); len(keys) > 0 {
+		kind := "object"
+		if strings.HasPrefix(strings.TrimSpace(output), "[") {
+			kind = "array"
+		}
+		fmt.Fprintf(&b, ", JSON %s, keys: %s", kind, strings.Join(keys, ", "))
+	}
+	return b.String()
+}
+
+// topLevelKeys returns the first few field names of a JSON document, or nil when
+// it is not JSON.
+//
+// Scanned rather than unmarshalled: this runs on the hot path for every trimmed
+// result, and the point is to describe a blob that may be too large or malformed
+// to parse at all.
+//
+// The scan starts at the first object brace rather than at the first brace of any
+// kind, because the common shape is an array of objects - a lockfile, an API
+// response, a search result - where the keys that describe the schema are one
+// level deeper than the array. Scanning from depth 1 of the document itself found
+// nothing there and reported a JSON array as having no keys, which is the case
+// this line exists to describe.
+func topLevelKeys(output string) []string {
+	trimmed := strings.TrimLeft(output, " \t\r\n")
+	if trimmed == "" {
+		return nil
+	}
+	if c := trimmed[0]; c != '{' && c != '[' {
+		return nil
+	}
+	start := strings.IndexByte(trimmed, '{')
+	if start < 0 || start > 512 {
+		return nil
+	}
+	const want = 8
+	keys := make([]string, 0, want)
+	depth := 0
+	inString := false
+	escaped := false
+	expectKey := false
+	var current strings.Builder
+	for i := start; i < len(trimmed) && len(keys) < want; i++ {
+		if i-start > 4096 {
+			break
+		}
+		c := trimmed[i]
+		switch {
+		case escaped:
+			escaped = false
+		case c == '\\' && inString:
+			escaped = true
+		case c == '"':
+			inString = !inString
+			if !inString {
+				// Cleared on every closing quote, not only on one that turned out to
+				// be a key. Leaving a value behind made the next key concatenate onto
+				// it, so a document with "name":"c-0000" then "path" reported a field
+				// called c-0000path.
+				key := current.String()
+				current.Reset()
+				if expectKey {
+					expectKey = false
+					// Only a plausible field name is reported. Anything else is the
+					// value half of a pair, and calling it a key would be a lie.
+					if isFieldName(key) {
+						keys = append(keys, key)
+					}
+				}
+			}
+		case inString:
+			current.WriteByte(c)
+		case c == '{':
+			depth++
+			expectKey = depth == 1
+		case c == ',':
+			if depth == 1 {
+				expectKey = true
+			}
+		case c == '}':
+			depth--
+			if depth <= 0 {
+				return keys
+			}
+		}
+	}
+	return keys
+}
+
+func isFieldName(s string) bool {
+	if s == "" || len(s) > 40 {
+		return false
+	}
+	for _, r := range s {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '_', r == '-', r == '.':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func countLines(s string) int {
+	if s == "" {
+		return 0
+	}
+	n := 1
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\n' {
+			n++
+		}
+	}
+	return n
+}
+
+// headWindow returns the opening bytes of a blob, funded from the cap the tail
+// was not already using.
+//
+// Sized as an eighth of the cap and not a share of the tail. Two earlier layouts
+// took bytes from the tail and were reverted with measurements: halving between
+// the ends weakens the end, which is the answer for log output, and filling the
+// cap sent 2.9x the content and cost more than collapsing repeated reads saves.
+// Reading a number that was already spare keeps the tail whole.
+func headWindow(output string, limit int) string {
+	used := len(offloadNotice("", len(output)))
+	budget := limit - (limit / 3) - used
+	n := budget / 6
+	if n < 256 {
+		n = 256
+	}
+	if n > 1600 {
+		n = 1600
+	}
+	if len(output) <= n*2 {
+		// Short enough that head and tail would overlap and read as the same
+		// lines twice.
+		return ""
+	}
+	cut := output[:n]
+	if i := strings.LastIndexByte(cut, '\n'); i > 0 {
+		cut = cut[:i+1]
+	}
+	return cut
+}
+
+// offloadNotice tells the model the content exists, where it is, and that the
+// location is usable.
+//
+// The last part is the one that was missing. A real session was handed this path
+// five times for the same unchanged file and never once ran grep against it,
+// re-reading the identical tail each time instead, while the answer sat in the
+// part of the file it could not see. A path is only useful if the reader knows
+// it can open it.
+func offloadNotice(path string, size int) string {
+	return fmt.Sprintf(
+		"Large tool output saved to %s (%d bytes). It is greppable from bash, and you can read any part of it from that path; re-reading the source will only return this notice again.",
+		path, size)
+}
+
+// offloadNoticeWithPaging extends the offload notice with the one pointer a
+// trimmed result needs to continue cheaply: the line the head ends on, so a
+// model that wants the cut middle asks the read tool for exactly that offset
+// instead of re-reading the file from the top. A real session re-read its own
+// truncated output through the read tool, paying a second full round trip for
+// bytes the notice could have pointed at.
+func (r *Runner) offloadNoticeWithPaging(path, output string, limit int) string {
+	notice := offloadNotice(path, len(output))
+	headLines := countLines(headWindow(output, limit))
+	if headLines > 0 {
+		notice += fmt.Sprintf(" The head below ends at line %d; to see the cut middle, ask the read tool for %s from offset %d.", headLines, path, headLines+1)
+	}
+	return notice
+}
+
+func tailWindow(output string, limit int) string {
+	n := limit / 3
+	if n < 1024 {
+		n = 1024
+	}
+	if n > len(output) {
+		n = len(output)
+	}
+	return runeSafe(output[len(output)-n:])
+}
+
+// runeSafe backs a cut back to a rune boundary.
+//
+// Cutting mid-sequence produces invalid UTF-8, which a strict decoder rejects
+// and a lenient one turns into replacement characters. Slicing on bytes is the
+// cheap way to trim and the easy way to get this wrong, and it now happens twice
+// per result instead of once.
+func runeSafe(s string) string {
+	for len(s) > 0 {
+		r, size := utf8.DecodeLastRuneInString(s)
+		if r != utf8.RuneError || size > 1 {
+			return s
+		}
+		s = s[:len(s)-1]
+	}
+	return s
+}
+
+// repeatNotice points at the content instead of resending it.
+//
+// The file is written on a repeat too, not only on the first send, so the path
+// quoted here always resolves. It matters because the earlier copy can be gone
+// from the model's context by compaction, and a reference to a file that is not
+// there is worse than the repetition it saves.
+func (r *Runner) repeatNotice(runID, operationID, output string) string {
+	dir := r.cfg.ToolOutputDir
+	if dir == "" {
+		dir = defaultToolOutputDir(r.cfg.GoalDir)
+	}
+	path := filepath.Join(dir, runID, r.safeResultName(operationID)+".txt")
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return fmt.Sprintf("Identical to a tool result earlier in this run (%d bytes); not repeated.", len(output))
+	}
+	if err := os.WriteFile(path, []byte(output), 0o600); err != nil {
+		return fmt.Sprintf("Identical to a tool result earlier in this run (%d bytes); not repeated.", len(output))
+	}
+	return fmt.Sprintf(
+		"Identical to a tool result earlier in this run (%d bytes); not repeated. Full content: %s",
+		len(output), path)
+}
+
+// safeResultName keeps an operation ID from escaping the output directory.
+func (r *Runner) safeResultName(operationID string) string {
+	safe := filepath.Base(operationID)
+	if safe == "." || safe == string(filepath.Separator) || safe == "" {
+		return "result"
+	}
+	return safe
+}
+
+// alreadySent reports whether this exact content has already gone to the model in
+// this run, recording it the first time.
+//
+// Keyed on content, not operation, because the repeat is the same file read twice
+// and the two calls carry different IDs.
+//
+// The floor keeps short results out of it. A model re-reading a 200-byte file is
+// usually checking something specific, and collapsing that would trade real
+// information for a few hundred bytes. A thousand bytes is where a repeat starts
+// costing more than the certainty is worth.
+//
+// Bounded because a long run keeps adding to this and it holds strings.
+func (r *Runner) alreadySent(output string) bool {
+	const minRepeatWorthCollapsing = 1000
+	if len(output) < minRepeatWorthCollapsing {
+		return false
+	}
+	sum := sha256.Sum256([]byte(output))
+	key := string(sum[:])
+	r.trimmedMu.Lock()
+	defer r.trimmedMu.Unlock()
+	if r.trimmedSeen == nil {
+		r.trimmedSeen = make(map[string]struct{})
+	}
+	if _, seen := r.trimmedSeen[key]; seen {
+		return true
+	}
+	const maxRemembered = 64
+	if len(r.trimmedOrder) >= maxRemembered {
+		delete(r.trimmedSeen, r.trimmedOrder[0])
+		r.trimmedOrder = append(r.trimmedOrder[:0], r.trimmedOrder[1:]...)
+	}
+	r.trimmedSeen[key] = struct{}{}
+	r.trimmedOrder = append(r.trimmedOrder, key)
+	return false
+}
+
+// setPromptTail replaces the prompts the next request carries beyond the
+// session's messages. It replaces rather than accumulates: a later condition
+// supersedes an earlier one, and the run loop re-sends the tail on every
+// request until the run ends, which is the within-run behaviour persistence
+// used to give by accident.
+func (r *Runner) setPromptTail(items ...llm.Item) {
+	r.promptMu.Lock()
+	defer r.promptMu.Unlock()
+	r.promptTail = items
+}
+
+// promptTailItems returns a copy of the prompts riding the next request:
+// the active-goal block first, then the run's own nudges. The two are
+// stored separately so neither erases the other: a budget notice must not
+// drop the goal's facts, and the goal's facts must not drop a stop notice.
+// The directive ledger is not here: it rides the stable prefix, after the
+// checkpoints, where old ledger entries cannot read as a live user turn.
+func (r *Runner) promptTailItems() []llm.Item {
+	r.promptMu.Lock()
+	defer r.promptMu.Unlock()
+	if len(r.goalTail) == 0 && len(r.promptTail) == 0 {
+		return nil
+	}
+	merged := make([]llm.Item, 0, len(r.goalTail)+len(r.promptTail))
+	merged = append(merged, r.goalTail...)
+	merged = append(merged, r.promptTail...)
+	return merged
+}
+
+// withDirectivePrefix inserts the standing-directive ledger into the stable
+// prefix, immediately after the leading system and checkpoint items and
+// before any conversation turn. The ledger is historical state, not a live
+// turn: riding after the newest user message made the model read old ledger
+// entries as a fresh user interruption, and the newest turn and the active
+// goal must stay the last things it sees. An empty block changes nothing.
+func (r *Runner) withDirectivePrefix(items []llm.Item) []llm.Item {
+	r.promptMu.Lock()
+	block := r.directiveBlock
+	r.promptMu.Unlock()
+	if block == "" || len(items) == 0 {
+		return items
+	}
+	end := 0
+	for end < len(items) && items[end].Role == llm.RoleSystem {
+		end++
+	}
+	inserted := make([]llm.Item, 0, len(items)+1)
+	inserted = append(inserted, items[:end]...)
+	inserted = append(inserted, llm.Item{Kind: "text", Role: llm.RoleSystem, Text: block})
+	inserted = append(inserted, items[end:]...)
+	return inserted
+}
+
+// directiveBlockTokens estimates the directive ledger's weight so the
+// assembly limit pays for it before history is trimmed, the same way the
+// per-request tail is paid for.
+func (r *Runner) directiveBlockTokens() int {
+	r.promptMu.Lock()
+	block := r.directiveBlock
+	r.promptMu.Unlock()
+	if block == "" {
+		return 0
+	}
+	item := llm.Item{Kind: "text", Role: llm.RoleSystem, Text: block}
+	return llm.EstimateTokenBreakdownFor([]llm.Item{item}, nil, false).Total()
+}
+
+// setGoalTail sets the active-goal block riding every request while a goal
+// is live. refreshGoalTail refreshes it per request, so plan progress and
+// pacing facts reflect the goal as it stands now, not as the run found it.
+func (r *Runner) setGoalTail(items ...llm.Item) {
+	r.promptMu.Lock()
+	defer r.promptMu.Unlock()
+	r.goalTail = items
+}
+
+// refreshGoalTail re-reads the owner's goal and, while one is active, rides
+// its per-turn block on every request. The pin lives in the folded memory
+// and changes only at folds; between folds a long run drifts off the facts
+// that steer it, so the goal rides each request as tail-positioned state
+// that never disturbs the cached prefix. No active goal clears the block.
+// A store failure leaves the previous block standing: a stale pin beats
+// none.
+func (r *Runner) refreshGoalTail() {
+	if r.cfg.GoalDir == "" {
+		r.setGoalTail()
+		return
+	}
+	store, err := goal.New(r.cfg.GoalDir)
+	if err != nil {
+		return
+	}
+	current, exists, err := store.Load(goal.SessionKey(r.cfg.SessionID))
+	if err != nil || !exists || current.Status != goal.StatusActive || strings.TrimSpace(current.Objective) == "" {
+		r.setGoalTail()
+		return
+	}
+	r.setGoalTail(llm.Item{Kind: "text", Role: llm.RoleUser, Text: goal.RenderActive(current)})
+}
+
+// clearPromptTail drops the run-scoped prompts, called when a run starts and
+// when it ends so one run's nudges cannot leak into the next. The goal block
+// goes with them: the next run re-reads the goal itself.
+func (r *Runner) clearPromptTail() {
+	r.promptMu.Lock()
+	defer r.promptMu.Unlock()
+	r.promptTail = nil
+	r.goalTail = nil
+}
+
+// resetTrimmedIfFolded clears the repeat dedup when a compaction has
+// rewritten the session's prefix since the map was last read. The map's
+// hashes describe results the model saw; a fold removes exactly those
+// messages, and collapsing a fresh read to "identical to an earlier result"
+// when the model can no longer see that result locks it out of its own
+// content.
+func (r *Runner) resetTrimmedIfFolded(sess *sessionstore.Session) {
+	if sess == nil {
+		return
+	}
+	r.trimmedMu.Lock()
+	defer r.trimmedMu.Unlock()
+	if r.trimmedEpoch == sess.PrefixRewrites {
+		return
+	}
+	r.trimmedEpoch = sess.PrefixRewrites
+	r.trimmedSeen = nil
+	r.trimmedOrder = nil
+}
+
+// readsSpool reports whether the operation ran against a path under the tool
+// output directory, the place repeat notices point at. The runner wrote that
+// file precisely so the model could read its full content; collapsing that
+// read to another pointer is the loop that locks the model out of its own
+// content.
+func (r *Runner) readsSpool(sess *sessionstore.Session, opID string) bool {
+	if sess == nil {
+		return false
+	}
+	for _, op := range sess.Operations {
+		if op.ID != opID {
+			continue
+		}
+		path, _ := op.SpecArgs["path"].(string)
+		return r.isSpoolPath(strings.TrimSpace(path))
+	}
+	return false
+}
+
+// spoolDir is the directory repeat notices write their full-content files to.
+func (r *Runner) spoolDir() string {
+	dir := r.cfg.ToolOutputDir
+	if dir == "" {
+		dir = defaultToolOutputDir(r.cfg.GoalDir)
+	}
+	return dir
+}
+
+// isSpoolPath reports whether path sits under the spool directory.
+func (r *Runner) isSpoolPath(path string) bool {
+	if path == "" {
+		return false
+	}
+	rel, err := filepath.Rel(r.spoolDir(), path)
+	if err != nil {
+		return false
+	}
+	if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return false
+	}
+	return rel != "."
+}
+
+// budgetPoints resolves the three thresholds of the graduated request budget.
+//
+// The yield point defaults to 1.5x the soft ceiling and the grace to 5 requests,
+// matching omp's subagent budget. A child told to wrap up needs a turn or two to
+// do it, and cutting it off at the yield point would discard exactly the report the
+// graduation exists to preserve.
+func (r *Runner) budgetPoints() (soft, yieldAt, hardAt int) {
+	soft = r.cfg.MaxRequests
+	if soft <= 0 {
+		return 0, 0, 0
+	}
+	yieldAt = r.cfg.YieldAt
+	if yieldAt <= soft {
+		yieldAt = soft + soft/2
+	}
+	grace := r.cfg.HardGrace
+	if grace <= 0 {
+		grace = 5
+	}
+	return soft, yieldAt, yieldAt + grace
+}
+
+// logCachePrefix fingerprints the request and reports the first element where it
+// differs from the previous one.
+//
+// A hit rate says how much was reused. It cannot say where the reuse stopped, and
+// those need different fixes: a break at element 0 is something rewriting the
+// system prompt, a break at the last element is the provider refusing to extend
+// its own cache. Guessing between those two produced one confident wrong answer
+// already, so the instrument reports the position instead.
+func logCachePrefix(sess *sessionstore.Session, step int, items []llm.Item, tools []llm.ToolDef, bd llm.TokenBreakdown) {
+	// The comparable prefix is everything up to and including the last message
+	// that is identical to the previous request. Tool definitions are hashed
+	// separately because they change on their own schedule.
+	var sb strings.Builder
+	for _, t := range tools {
+		sb.WriteString(t.Name)
+		sb.WriteString(t.Description)
+	}
+	toolSum := sha256.Sum256([]byte(sb.String()))
+	toolHash := fmt.Sprintf("%x", toolSum[:4])
+	cur := cacheSignature(items)
+	diverged := "n/a"
+	// Compared against the last request this session sent rather than against
+	// whatever session ran last in the process. The process global stays as a
+	// second opinion for within-run steps, but it is cross-session: a subagent
+	// interleaving with the main conversation reports a divergence at item1 for
+	// a prefix that never moved, and that false positive is what made it
+	// untrustworthy for the one comparison that pays.
+	if sess != nil && sess.PrefixSignature != "" {
+		ch := classifyPrefixChange(sess.PrefixSignature, cur)
+		switch {
+		case !ch.Regressed:
+			diverged = ch.Note
+		case sess.PrefixSignatureEpoch != sess.PrefixRewrites:
+			// A fold, a tier merge or a chain roll rewrote the front of the
+			// history since this signature was written. That is the rewrite the
+			// session is allowed to make, and reporting it as a regression would
+			// bury the one that matters.
+			diverged = ch.Note + " (expected: prefix rewritten this epoch)"
+		case ch.IsTailRewrite(len(items)):
+			// A few items changed at the end. Everything the provider cached up
+			// to the divergence point is still there, so this costs a re-read and
+			// a re-price of the tail, not a full write. Reported at info and in
+			// its own words, because the regression warning used to describe
+			// exactly this as the cached prefix dying.
+			diverged = ch.Note + " (tail rewrite)"
+			logger.Info(fmt.Sprintf("prefix tail rewrite session=%s step=%d %s: %d of %d items changed at the tail, so the cached prefix before item%d still stands and the turn costs a re-read of the remainder",
+				sess.ID, step, ch.Note, ch.Rewritten, len(items), ch.At))
+		default:
+			diverged = ch.Note
+			logger.Warn(fmt.Sprintf("prefix regression session=%s step=%d %s: %d of %d items changed from item%d onward, so the provider's cached prefix is dead from there and the next turn pays to rewrite the remainder",
+				sess.ID, step, ch.Note, ch.Rewritten, len(items), ch.At))
+		}
+	}
+	if sess != nil {
+		sess.PrefixSignature = cur
+		sess.PrefixSignatureEpoch = sess.PrefixRewrites
+	}
+	logger.Info(fmt.Sprintf("pfx step=%d items=%d tools=%d toolhash=%s sys=%d conv=%d toolout=%d divergence=%s",
+		step, len(items), len(tools), toolHash, bd.System, bd.Conversation, bd.ToolOutput, diverged))
+}
+
+// cacheSignature is a cheap identity for the shape of a request: one entry per
+// message naming its kind and its length.
+//
+// Length rather than content, because the question it answers is whether
+// anything earlier in the conversation changed, and a changed string almost
+// always changed length. This is the same instrument logCachePrefix has always
+// printed, turned into something that can be stored and compared across runs.
+func cacheSignature(items []llm.Item) string {
+	var sb strings.Builder
+	for i, item := range items {
+		if i > 0 {
+			sb.WriteByte(',')
+		}
+		fmt.Fprintf(&sb, "%s/%d", item.Kind, len(item.Text)+len(item.Output)+len(item.Args))
+	}
+	return sb.String()
+}
+
+// sessionSignature identifies the conversation state a keepalive was armed
+// against, in a form the refresh can recompute and refuse on.
+//
+// Message count plus a hash of the last message rather than the full shape: the
+// refresh is on the hot path of a waiting daemon, and anything that changes the
+// conversation either appends a message or rewrites the newest one.
+func sessionSignature(sess *sessionstore.Session) string {
+	if sess == nil || len(sess.Messages) == 0 {
+		return "empty"
+	}
+	last := sess.Messages[len(sess.Messages)-1]
+	sum := sha256.Sum256([]byte(string(last.Role) + "\x00" + last.Content))
+	return fmt.Sprintf("%d:%x", len(sess.Messages), sum[:6])
+}
+
+// firstShapeChange reports the position at which two request shapes part ways,
+// or "" when one is a pure extension of the other.
+//
+// It is the comparison logCachePrefix has always made inline, extracted so the
+// persisted, per-session form can make the same one. Both sides are already
+// signature strings, so this is a string walk and not a re-derivation.
+func firstShapeChange(prev, cur string) string {
+	if ch := classifyPrefixChange(prev, cur); ch.Regressed {
+		return ch.Note
+	}
+	return ""
+}
+
+// ShapeChange is what comparing two request shapes found.
+//
+// The position and the rewritten count are carried rather than formatted into
+// the note because "something changed" is not the question a reader of this
+// line has. A change at the front of the history and a change three items from
+// the end both produced the same warning and the same wording, "the provider's
+// cached prefix is dead and the next turn pays the full write", while in the
+// production log they cost 0.2% hit rate and 99.4% respectively. The instrument
+// said the same alarming thing about a free rewrite and a total one, so it was
+// worth less than the line it printed.
+type ShapeChange struct {
+	// Note is the human-readable form, as it appears in the log line.
+	Note string
+	// At is the index of the first item that differs, or -1 when the shapes did
+	// not diverge within their overlap.
+	At int
+	// Rewritten is how many items from At to the end must be re-priced, which is
+	// the part of the request the provider can no longer read from cache.
+	Rewritten int
+	// Regressed is whether a cached byte moved at all. A conversation that only
+	// grew is false: the previous request is a prefix of this one.
+	Regressed bool
+}
+
+// TailRewriteFraction is how much of a request may change at the end before the
+// change is treated as a prefix regression rather than a tail rewrite.
+//
+// Chosen from the production log, where the two populations are not close. A
+// change three items from the end of a 173-item request left the cache at 99.4%
+// and 99.0%; a change 125 items from the end of a 171-item request left 140
+// cached tokens out of 110,000. There is a wide gap between those, so a tenth is
+// a dividing line rather than a tuned threshold.
+const TailRewriteFraction = 0.10
+
+// IsTailRewrite reports whether the change is small enough at the end of the
+// request to leave the cached prefix standing.
+//
+// total is the item count of the request that was just sent, which is what the
+// fraction is taken against: three changed items in a short request is most of
+// it, and three in a long one is nothing.
+func (c ShapeChange) IsTailRewrite(total int) bool {
+	if !c.Regressed || c.At < 0 || total <= 0 {
+		return false
+	}
+	if c.Rewritten*10 <= total { // c.Rewritten/total <= TailRewriteFraction
+		return true
+	}
+	return c.At >= total-(total+9)/10
+}
+
+// classifyPrefixChange answers the two questions logCachePrefix asks with one
+// walk of the signatures: where the two shapes part ways, and whether that is a
+// real change to the prefix or a conversation that only grew.
+//
+// The two are not the same question and answering them with one function is what
+// made this instrument unusable. A pure extension returned a non-empty note, so
+// every ordinary turn that added a message was reported as a prefix regression:
+// 657 of the 742 warnings in the production log were appends, which buried the
+// 85 that were real. A warning that fires on normal operation trains its reader
+// to skip it, and then the regressions it exists to catch go unnoticed.
+//
+// A shape that only grew is a cache hit by construction: every byte the provider
+// already holds is still there, in the same order, and the request is the
+// previous one plus a suffix. Only a change at or before the end of the
+// overlapping prefix kills the cached bytes.
+func classifyPrefixChange(prev, cur string) ShapeChange {
+	if prev == cur {
+		return ShapeChange{Note: "none", At: -1}
+	}
+	a, b := strings.Split(prev, ","), strings.Split(cur, ",")
+	n := len(a)
+	if len(b) < n {
+		n = len(b)
+	}
+	for i := 0; i < n; i++ {
+		if a[i] != b[i] {
+			return ShapeChange{
+				Note:      fmt.Sprintf("item%d", i),
+				At:        i,
+				Rewritten: len(b) - i,
+				Regressed: true,
+			}
+		}
+	}
+	// The overlapping prefix is identical. Whether the shape grew or shrank past
+	// it, the bytes the provider cached are untouched.
+	if len(b) > n {
+		return ShapeChange{Note: fmt.Sprintf("none(appended %d)", len(b)-n), At: -1}
+	}
+	return ShapeChange{Note: fmt.Sprintf("none(truncated %d)", n-len(b)), At: -1}
+}
+
+// disarmCacheWarm cancels any keepalive pending for this session.
+//
+// Called at the start of a run, because a keepalive for the same session is
+// about to be superseded by a real request for the same bytes, and paying for
+// both is the cost this feature exists to avoid.
+func (r *Runner) disarmCacheWarm() {
+	if r.cfg.CacheWarmer != nil {
+		r.cfg.CacheWarmer.Disarm()
+	}
+}
+
+// armCacheWarm decides whether a keepalive is worth sending and schedules it.
+//
+// Runs at the end of a successful run with the request that just completed
+// still in hand, because that is the only moment the size of the prefix and the
+// price of the tokens are both known. A run that failed arms nothing: its
+// history may be half-written, and the next turn has to repair it anyway.
+func (r *Runner) armCacheWarm(sess *sessionstore.Session, cfg llm.ProviderConfig, meta llm.ModelMetadata, tokens int) {
+	warmer := r.cfg.CacheWarmer
+	if warmer == nil {
+		return
+	}
+	inputPerMTok, readPerMTok, priced := meta.CacheEconomics()
+	if !priced {
+		// A model the catalogue does not carry is not a reason to skip the
+		// keepalive. The decision is a ratio of prices, and the default claims
+		// a discount at the conservative end, so an unknown price makes the
+		// feature refuse more often rather than spending on a guess. Refusing
+		// outright is what disabled it: on a gateway that reports no catalogue
+		// entry, every run logged "pricing unusable" and every idle gap lost the
+		// whole prompt cache.
+		inputPerMTok, readPerMTok = cachewarm.UnknownEconomics.InputPerMTok, cachewarm.UnknownEconomics.CacheReadPerMTok
+		logger.Info("cachewarm using an assumed cache discount: no catalogue price for " + meta.ID)
+	}
+	decision := cachewarm.Decide(time.Now(), time.Now(), llm.PromptCacheTTLFor(cfg), tokens,
+		cachewarm.Economics{InputPerMTok: inputPerMTok, CacheReadPerMTok: readPerMTok})
+	if !decision.Warm {
+		logger.Info(fmt.Sprintf("cachewarm skipped reason=%s tokens=%d", decision.Reason, tokens))
+		return
+	}
+	// Recurring: one refresh at 90% of the TTL leaves the entry fresh for
+	// another 90%, and the chain keeps the prefix warm until the session has
+	// been idle an hour, past which it is parked and the next turn re-bills
+	// anyway.
+	warmer.ArmRecurring(sessionSignature(sess), decision.Delay, llm.PromptCacheTTLFor(cfg), time.Now())
+}
+
+// RefreshPromptCache replays a session's live request with a one-token output
+// budget so its cached prefix outlives the gap until the owner's next message.
+//
+// It refuses when the conversation has moved on since the keepalive was armed,
+// which is the whole safety property: a real turn arriving in the meantime is
+// about to pay for the write itself, and a second request for the same bytes in
+// front of it would be the exact cost the feature exists to prevent.
+func RefreshPromptCache(ctx context.Context, cfg RunnerConfig, reg *tool.Registry, store *sessionstore.Store, signature string) error {
+	if store == nil || reg == nil {
+		return cachewarm.ErrStale
+	}
+	sess, err := store.Load(cfg.SessionID)
+	if err != nil {
+		return err
+	}
+	if got := sessionSignature(sess); got != signature {
+		return fmt.Errorf("%w: conversation advanced to %s", cachewarm.ErrStale, got)
+	}
+	// A recipe replayed after a run carries the run's resolver, and the recipe
+	// for a stored-credential profile (cline, codex, hermes) must ride it: the
+	// static Model has no key for the gateway to accept, and the keepalive
+	// would answer 401 every interval. Resolving before the runner is built
+	// also pins the cache key: the request below must hash the endpoint and
+	// model the run hashed, or the refresh lands in another provider-side
+	// bucket and buys nothing.
+	model := cfg.Model
+	if cfg.ResolveModel != nil {
+		resolved, err := cfg.ResolveModel(ctx)
+		if err != nil {
+			return fmt.Errorf("resolve keepalive provider: %w", err)
+		}
+		model = resolved
+	}
+	cfg.Model = model
+	req := New(cfg, store, reg).LiveRequest(sess)
+	// One token is enough to touch every breakpoint in the request. The reply
+	// itself is discarded; what is bought is the write.
+	req.MaxTokens = 1
+	usageSeen := false
+	if err := llm.New(model).Stream(ctx, req, func(delta llm.ProviderResponse) {
+		if delta.Usage != nil {
+			usageSeen = true
+		}
+	}); err != nil {
+		return err
+	}
+	if !usageSeen {
+		return errors.New("refresh returned no usage, so nothing is known to be cached")
+	}
+	return nil
+}

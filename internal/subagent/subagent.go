@@ -1,0 +1,436 @@
+// Package subagent builds child runs for the task tool.
+//
+// It lives outside both front-ends because neither may own it: the CLI must not
+// import Telegram, and a child's registry must be built the way its own
+// front-end builds one (NewRegistry), or a child would get a different tool set
+// from its parent.
+package subagent
+
+import (
+	"context"
+	"fmt"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"ceraa/harness/coordinator"
+	"ceraa/harness/compaction"
+	"ceraa/harness/evaluation"
+	"ceraa/harness/goal"
+	"ceraa/harness/instruction"
+	"ceraa/harness/llm"
+	"ceraa/harness/sessionstore"
+
+	"ceraa/harness/tool"
+	"ceraa/internal/config"
+	"ceraa/internal/logger"
+)
+
+// Factory builds child runs for the task tool.
+//
+// The tool layer cannot import the coordinator, which imports the tool layer, so
+// the seam is a factory supplied from here: the one place that knows how a run is
+// assembled, which provider is resolved, and what stores exist.
+//
+// A child is an ordinary run with three differences. All three are cost or safety
+// decisions rather than features.
+//
+// It gets **no history**. The parent's transcript is never copied. Ceraa's largest
+// live context was 118,599 tokens, 91.9% of it tool output, and a child that
+// inherited that would pay for all of it on its first turn at the cold cache rate,
+// for a subtask that usually needs three files. The brief is the whole input.
+//
+// Its tool list and stable system block stay **byte-identical to the parent's**,
+// so parent and child can share one cached prefix where the provider allows it:
+// a tools array that differs by even one entry, or a system prompt with the
+// child's role appended, puts the child's requests in a different provider-side
+// cache bucket from the conversation that spawned them, and the shared head is
+// re-billed at full price. Nesting is refused in the task tool's Translate,
+// where a crafted call actually executes.
+//
+// It gets a **request budget**, graduated rather than hard, so a confused child
+// cannot spend indefinitely and still returns what it found.
+
+// rolePrompt opens the child's first brief. It is a prompt, not
+// a tool description, so usage guidance belongs here rather than in a schema.
+var rolePrompt = map[string]string{
+	"explore": "You are a read-only explorer working for another agent. Find things out and " +
+		"report file paths, line numbers, and what is actually there. Do not edit anything.",
+	"general": "You are a general-purpose agent working one self-contained job for another " +
+		"agent. Do the whole of what you were asked, then report what you did and what is left.",
+	"review": "You are a reviewer working for another agent. Report problems: correctness, " +
+		"security, and anything that would break. Do not fix them; say what is wrong and why.",
+}
+
+// Factory builds child runs for the task tool.
+type Factory struct {
+	Cfg           *config.Config
+	User          string
+	ParentSession string
+	ProjectRoot   string
+	ProviderID    string
+	ProviderCfg   config.LLMProvider
+	// ResolveModel is the parent's credential resolver. A subscription provider
+	// such as DeepSeek authenticates from the encrypted account grant rather
+	// than the profile's api key, and without this a child sends the plain key
+	// and is answered 401 while the parent succeeds on the same turn.
+	ResolveModel    func(context.Context) (llm.ProviderConfig, error)
+	Reasoning       llm.ReasonLevel
+	ParentPrompt    string
+	EvaluationStore *evaluation.Store
+	Store           *sessionstore.Store
+	// OnChildUsage rolls a child's spend into the parent's, so a cheap fan-out and
+	// an expensive one do not look identical in the event stream.
+	OnChildUsage func(llm.UsageInfo)
+	// WallClock bounds one child regardless of what it is doing. Backgrounding makes
+	// cost worse rather than better, because a child keeps spending after the person
+	// stops watching.
+	WallClock time.Duration
+	// NewRegistry builds the child's tool set the way its front-end builds one, so
+	// a child gets the same tools as its parent. A nil seam falls back to the
+	// default registry rather than failing: a child with no tools is a wasted run.
+	NewRegistry func(user string) *tool.Registry
+	// InstructionRules is the parent's compiled project-instruction loader. A
+	// nil field is legal and means the child runs with no instruction
+	// delivery, which is what every construction site did before the field
+	// existed: a child that reads and writes project files had no idea what
+	// AGENTS.md said its parent was held to.
+	InstructionRules func() instruction.Snapshot
+	// InstructionStale is the parent's staleness check for the same loader, so
+	// a child recompiles the rules when the file changes under it too. Nil
+	// keeps the child's snapshot frozen, the same contract the parent's nil
+	// keeps.
+	InstructionStale func() bool
+
+	mu       sync.Mutex
+	children map[string]*childRun
+	counter  int
+}
+
+// childRun records what a child cost, so a completed and a stopped child can be
+// told apart at the Hub.
+type childRun struct {
+	id       string
+	kind     string
+	requests int
+	yielded  bool
+	done     bool
+}
+
+var _ tool.SubagentFactory = (*Factory)(nil)
+
+func (f *Factory) NewSubagent(kind string) (tool.Subagent, string, error) {
+	if f.Store == nil {
+		return nil, "", fmt.Errorf("no session store is available for subagents")
+	}
+	if _, ok := rolePrompt[kind]; !ok {
+		return nil, "", fmt.Errorf("unknown subagent kind %q", kind)
+	}
+	f.mu.Lock()
+	// The map is created here rather than at the construction site because a
+	// nil map assignment is a panic, and every construction site that has ever
+	// existed omitted it: production, the wiring test, and this one. Lazy
+	// creation under the same lock that guards it cannot be beaten by a
+	// construction path that forgets.
+	if f.children == nil {
+		f.children = make(map[string]*childRun)
+	}
+	f.counter++
+	id := fmt.Sprintf("%s-sub-%s-%d", f.ParentSession, kind, f.counter)
+	f.children[id] = &childRun{id: id, kind: kind}
+	f.mu.Unlock()
+
+	if err := f.Store.Save(&sessionstore.Session{
+		ID:       id,
+		ParentID: f.ParentSession,
+		Version:  2,
+		Messages: []sessionstore.Message{},
+	}); err != nil {
+		f.mu.Lock()
+		delete(f.children, id)
+		f.mu.Unlock()
+		return nil, "", fmt.Errorf("create child session: %w", err)
+	}
+	logger.Info(fmt.Sprintf("subagent started: id=%s kind=%s parent=%s", id, kind, f.ParentSession))
+	return &childAgent{factory: f, id: id, kind: kind}, id, nil
+}
+
+// SubagentFor resumes a child by id.
+//
+// The same session is reused, so the child's context and therefore its warm cache
+// survive. It is also re-checked against its budget on every resume: a child that
+// is resumed is a child that can outlive the run which started it.
+func (f *Factory) SubagentFor(id string) (tool.Subagent, error) {
+	f.mu.Lock()
+	child, known := f.children[id]
+	f.mu.Unlock()
+	if !known {
+		return nil, fmt.Errorf("no subagent with that id")
+	}
+	sess, err := f.Store.Load(id)
+	if err != nil {
+		return nil, fmt.Errorf("load child session: %w", err)
+	}
+	// A task id is not a capability. Without this a parent could name another
+	// session's child and read its transcript through the brief it supplies.
+	if sess.ParentID != f.ParentSession {
+		return nil, fmt.Errorf("that task belongs to a different session")
+	}
+	return &childAgent{factory: f, id: id, kind: child.kind}, nil
+}
+
+// childAgent is one child. A per-child type rather than the factory itself,
+// because the factory outlives every child it creates and Run has to know which
+// session it is driving.
+type childAgent struct {
+	factory *Factory
+	id      string
+	kind    string
+}
+
+var _ tool.Subagent = (*childAgent)(nil)
+
+func (c *childAgent) Run(ctx context.Context, brief string, budget tool.RequestBudget) (tool.SubagentResult, error) {
+	f := c.factory
+	if f.WallClock > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, f.WallClock)
+		defer cancel()
+	}
+
+	// The child's tool list is built the way the parent built its own, and
+	// nothing is taken out of it. Removing the task tool here would fork the
+	// tools array from the parent's and put the child's requests in a
+	// different provider-side cache bucket from the conversation that
+	// spawned them; nesting is refused in the task tool's Translate instead,
+	// which is the guard a crafted call actually hits.
+	registry := f.childRegistry()
+
+	runner := coordinator.New(c.runnerConfig(budget), f.Store, registry)
+
+	// The role prompt rides the child's first brief only: a resumed child
+	// already carries it in the conversation it is continuing, and repeating
+	// it would shift every later prefix. It lives in the brief rather than
+	// the system prompt so the child's stable system block stays
+	// byte-identical to the parent's.
+	first := true
+	if sess, err := f.Store.Load(c.id); err == nil && len(sess.Messages) > 0 {
+		first = false
+	}
+	// The parent's active goal constraints ride the first brief only: a
+	// resumed child already carries them in the conversation it is
+	// continuing, and repeating them would shift every later prefix.
+	var locked string
+	if first {
+		locked = f.parentLocked()
+	}
+	result, err := runner.Run(ctx, childBrief(c.kind, brief, locked, first))
+	if err != nil {
+		// A child that ran out of budget returns an error, and that is not a
+		// failure to report as one: the findings it had are worth more than the
+		// reason it stopped.
+		if result.Final != "" {
+			logger.Warn(fmt.Sprintf("subagent %s ended early: %v (with findings)", c.id, err))
+		} else {
+			return tool.SubagentResult{}, err
+		}
+	}
+
+	yielded := isBudgetStop(err)
+	f.mu.Lock()
+	if rec, ok := f.children[c.id]; ok {
+		rec.yielded = yielded
+		rec.done = true
+	}
+	f.mu.Unlock()
+	logger.Info(fmt.Sprintf("subagent finished: id=%s kind=%s yielded=%v chars=%d", c.id, c.kind, yielded, len(result.Final)))
+	return tool.SubagentResult{Final: result.Final, Yielded: yielded}, nil
+}
+
+// runnerConfig is the coordinator config one child run drives.
+//
+// The child inherits three things it used to be denied: a compactor of its
+// own, the parent's project instruction rules, and the provider's reasoning
+// effort vocabulary. A child without a compactor never folded - a
+// high-urgency child can take up to sixty requests, and it rode destructive
+// complete-turn trims all the way - and a child without InstructionRules
+// ignored every AGENTS.md rule its parent was held to while reading and
+// writing the same files.
+func (c *childAgent) runnerConfig(budget tool.RequestBudget) coordinator.RunnerConfig {
+	f := c.factory
+	return coordinator.RunnerConfig{
+		SessionID:           c.id,
+		Reasoning:           f.Reasoning,
+		SystemPrompt:        f.ParentPrompt,
+		Model:               childModelConfig(f.ProviderCfg),
+		ResolveModel:        f.ResolveModel,
+		ReasoningEfforts:    f.ProviderCfg.ReasoningEfforts,
+		ReasoningDefault:    f.ProviderCfg.ReasoningDefault,
+		ContextLimit:        f.ProviderCfg.ContextLimit,
+		MaxOutputTokens:     f.ProviderCfg.MaxOutputTokens,
+		WorkDir:             f.ProjectRoot,
+		ToolOutputDir:       filepath.Join(f.Cfg.SessionFile, "subagent-output"),
+		MaxToolResultChars:  f.Cfg.MaxToolResultChars,
+		MaxConcurrentTools:  f.Cfg.MaxConcurrentTools,
+		GoalDir:             f.Cfg.SessionFile,
+		ModelCatalogURL:     f.Cfg.ModelCatalogURL,
+		ModelCatalogCache:   f.Cfg.ModelCatalogCache,
+		ModelCatalogRefresh: time.Duration(f.Cfg.ModelCatalogRefreshHours) * time.Hour,
+
+		Compactor:        childCompactor(f),
+		InstructionRules: f.InstructionRules,
+		InstructionStale: f.InstructionStale,
+
+		EvaluationStore: f.EvaluationStore,
+		// The budget is the point of the child, and it is enforced in the loop rather
+		// than here, because here is the only place that sees the turns a child takes
+		// after compaction and continuations.
+		MaxRequests: budget.Soft,
+		YieldAt:     budget.YieldAt,
+		HardGrace:   budget.HardAfter,
+		// A child cannot ask the person anything. The question tool blocks on an
+		// answer that cannot arrive, because the prompt it would surface is the
+		// parent's chat and nobody is looking at it for a child's question.
+		NeedsAuthorization: func(name string, args map[string]any) bool { return false },
+		// A child exists to return one answer to its parent. The goal went
+		// global, so without this a child that finds the owner's goal active
+		// would continue it inside the child run instead of answering, spending
+		// the goal's budget as someone who was never asked. goalclose_test.go
+		// pins the same flag on its runner for the same reason.
+		StopWhenIdle: true,
+		Callbacks: coordinator.Callbacks{
+			// The child's own verdict is not forwarded: its spend is rolled into the
+			// parent's accumulator here, and the parent reconciles on the way out.
+			OnUsage: func(u llm.UsageInfo, _ llm.UsageTrust) {
+				if f.OnChildUsage != nil {
+					f.OnChildUsage(u)
+				}
+			},
+		},
+	}
+}
+
+// isBudgetStop distinguishes "stopped at its budget" from "broke", so the parent
+// is told which it got. Presenting a partial report as complete is how a model
+// proceeds on a wrong belief.
+func isBudgetStop(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "abandoned after") || strings.Contains(msg, "budget")
+}
+
+// childModelConfig is the model config a child runs on: the parent's provider
+// with the cache settings carried over. A child whose request does not ask for
+// the same cache behaviour its parent asked for cannot share the parent's
+// cached prefix even where the provider supports it, and pays full input price
+// on its first turn for a prompt that is byte-identical to the parent's.
+//
+// Gemini thought signatures need no carrying: FromProvider detects them from
+// the model and host, so the child already asks for the same behaviour. The
+// gateway flag for subscription providers arrives through ResolveModel, which
+// is the parent's resolver and returns the same resolved config the parent's
+// own request loop adopts.
+func childModelConfig(provider config.LLMProvider) llm.ProviderConfig {
+	model := llm.FromProvider(provider.URL, provider.APIKey, provider.Model)
+	model.PromptCacheMode = provider.PromptCacheMode
+	model.PromptCacheTTL = provider.PromptCacheTTL
+	return model
+}
+
+// childCompactor builds the compactor a child run folds with: the child's own
+// model config, its provider's limits, and the same session directory the
+// parent archives into. Nothing is shared with the parent's compactor - the
+// child folds its own transcript, keyed by its own session id.
+func childCompactor(f *Factory) *compaction.Compactor {
+	c := compaction.New(childModelConfig(f.ProviderCfg))
+	c.ContextLimit = f.ProviderCfg.ContextLimit
+	c.MaxOutputTokens = f.ProviderCfg.MaxOutputTokens
+	c.ArchiveDir = f.Cfg.SessionFile
+	c.GoalDir = f.Cfg.SessionFile
+	c.ResolveModel = f.ResolveModel
+	return c
+}
+
+// childRegistry builds the child's tool set the way its front-end builds the
+// parent's, and takes nothing out of it.
+func (f *Factory) childRegistry() *tool.Registry {
+	newRegistry := f.NewRegistry
+	if newRegistry == nil {
+		newRegistry = tool.DefaultRegistryForUser
+	}
+	return newRegistry(f.User)
+}
+
+// childBrief assembles the user text a child run starts from. The role prompt
+// rides the first brief only: a resumed child already carries it in the
+// conversation it is continuing, and repeating it would shift every later
+// prefix. The parent's constraints, when there are any, sit between the role
+// and the task so the child reads what must hold before it reads what to do.
+// The parent's brief itself is passed through untouched.
+func childBrief(kind, brief, constraints string, first bool) string {
+	if !first {
+		return brief
+	}
+	role := rolePrompt[kind]
+	if role == "" {
+		role = rolePrompt["general"]
+	}
+	if constraints != "" {
+		return role + "\n\n" + constraints + "\n\n" + brief
+	}
+	return role + "\n\n" + brief
+}
+
+// parentConstraints opens the constraint block a child inherits from its
+// parent's active goal. It tells the child what holds, not why the parent is
+// locked: the why lives in the goal's own record.
+const parentConstraints = "The parent run is working under a locked goal. The invariants and decisions below bind this task too; do not contradict them:"
+
+// parentLocked renders the parent's active goal lock - the invariants and
+// decisions pinning the work - as constraint lines for a child's opening
+// brief. Empty when the parent has no active goal or the store cannot be
+// read, so a child inherits constraints only when the parent is actually
+// held to them right now. A paused, blocked or completed goal injects
+// nothing: its lock is not the work in progress.
+func (f *Factory) parentLocked() string {
+	if f.Cfg == nil || strings.TrimSpace(f.Cfg.SessionFile) == "" || strings.TrimSpace(f.ParentSession) == "" {
+		return ""
+	}
+	store, err := goal.New(f.Cfg.SessionFile)
+	if err != nil {
+		return ""
+	}
+	current, exists, err := store.Load(goal.SessionKey(f.ParentSession))
+	if err != nil || !exists || current.Status != goal.StatusActive {
+		return ""
+	}
+	return current.RenderLocked()
+}
+
+// Attach hands the registry a subagent tool wired to a factory built from
+// this run's provider, project and stores.
+//
+// Attached rather than constructed in the registry because the tool layer cannot
+// import the coordinator, and because a child that used a different provider or
+// project from its parent would be a surprise rather than a delegation.
+func Attach(registry *tool.Registry, factory *Factory) {
+	task, ok := registry.Get("subagent")
+	if !ok {
+		logger.Warn("subagents unavailable: the subagent tool is not registered")
+		return
+	}
+	wired, ok := task.(*tool.TaskTool)
+	if !ok {
+		logger.Warn("subagents unavailable: the subagent tool has an unexpected type")
+		return
+	}
+	wired.Factory = factory
+	wired.MaxConcurrent = 5
+	wired.MaxDepth = 1
+	if wired.WallClock == 0 {
+		wired.WallClock = factory.WallClock
+	}
+}
