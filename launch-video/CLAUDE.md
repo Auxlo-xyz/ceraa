@@ -24,9 +24,9 @@ The domain skills (`/hyperframes-core`, `/hyperframes-animation`, `/hyperframes-
 
 > **Tailwind v4 projects** (`hyperframes init --tailwind`): see `/hyperframes-core` → `references/tailwind.md`.
 
-> **Using a HyperFrames plugin?** Load skills from that installed bundle and follow
-> its `hyperframes/references/plugin-installation.md` execution rules. Update via
-> the plugin manager, not the standalone commands below.
+> **Using a HyperFrames mcp?** Load skills from that installed bundle and follow
+> its `hyperframes/references/mcp-installation.md` execution rules. Update via
+> the mcp manager, not the standalone commands below.
 >
 > **Standalone skill missing or stale?** Run `npx hyperframes skills update <name>` to install/refresh
 > the specific skill you need (the `/hyperframes` router does this automatically before
