@@ -72,7 +72,7 @@ launch-video/
   .gitignore            renders/*  !renders/ceraa-launch.mp4  node_modules/
   assets/
     gsap.min.js
-    fonts/              DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSansMono.ttf, DejaVuSansMono-Bold.ttf
+    fonts/              Fredoka.ttf (variable), DejaVuSansMono.ttf, DejaVuSansMono-Bold.ttf
     mascot.png           source mark, 1254x1254
     mascot-alpha.png     background-removed (flood fill from border), used in the outro
     audio/               mastered WAV SFX, placed in the composition
@@ -340,6 +340,8 @@ Use `tl.to` on a proxy object, never `tl.fromTo` on a proxy. `gsap_repeated_from
 ```
 
 Fonts are declared in-file with `@font-face` pointing at local `.ttf`. A named `font-family` without an in-file `@font-face` renders as a fallback in headless Chrome. Never depend on a system font or a web font.
+
+`--sans` is Fredoka, shipped as the variable font `Fredoka.ttf` (axes `wdth`, `wght`; the face declares `font-weight: 300 700`, so any weight in that range resolves without a second file). `--mono` stays DejaVu Sans Mono.
 
 Accent discipline is the single biggest visual rule: blue marks one thing, the live or running state. Scattered blue reads as decoration and kills the technical register.
 

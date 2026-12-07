@@ -24,7 +24,7 @@ aesthetic, no invented numbers.
 ## Assets
 
 - assets/mascot.png - the Ceraa mark: a winking cloud, white on pure black (1254x1254). Brand outro and hook.
-- assets/fonts/ - DejaVu Sans + DejaVu Sans Mono, shipped so type renders identically in headless Chrome.
+- assets/fonts/ - Fredoka (variable) + DejaVu Sans Mono, shipped so type renders identically in headless Chrome.
 
 ## Customizations
 
